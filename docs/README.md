@@ -11,7 +11,7 @@
 | [system-map.md](system-map.md) | แผนที่ 54 ระบบ + สถานะการคุย | 🔄 อัปเดตตลอด |
 | [decisions-log.md](decisions-log.md) | บันทึกการตัดสินใจเรียงตามเวลา | 🔄 อัปเดตตลอด |
 | [A-core-time.md](A-core-time.md) | แกน A: เทิร์น ปฏิทิน พลังงาน ย้อนเวลา | ✅ ปิดแกนแล้ว |
-| [B-player.md](B-player.md) | แกน B: ตัวผู้เล่น ค่าสถานะ ทักษะ | 🟡 คุยบางส่วน |
+| [B-player.md](B-player.md) | แกน B: ตัวผู้เล่น ค่าสถานะ ทักษะ | ✅ ปิดแกนแล้ว |
 | [C-study.md](C-study.md) | แกน C: การเรียน | ⬜ ยังไม่คุย |
 | [D-social.md](D-social.md) | แกน D: ชีวิตสังคม ความรัก | 🟡 คุยบางส่วน |
 | [E-school-world.md](E-school-world.md) | แกน E: โรงเรียนที่มีชีวิต | 🟡 คุยบางส่วน |
