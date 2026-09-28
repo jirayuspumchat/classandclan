@@ -16,7 +16,7 @@
 | [A-core-time.md](A-core-time.md) | แกน A: เทิร์น ปฏิทิน พลังงาน ย้อนเวลา | ✅ ปิดแกนแล้ว |
 | [B-player.md](B-player.md) | แกน B: ตัวผู้เล่น ค่าสถานะ ทักษะ | ✅ ปิดแกนแล้ว |
 | [C-study.md](C-study.md) | แกน C: การเรียน | ✅ ปิดแกนแล้ว |
-| [D-social.md](D-social.md) | แกน D: ชีวิตสังคม ความรัก | 🟡 คุยบางส่วน |
+| [D-social.md](D-social.md) | แกน D: ชีวิตสังคม ความรัก | ✅ ปิดแกนแล้ว |
 | [E-school-world.md](E-school-world.md) | แกน E: โรงเรียนที่มีชีวิต | 🟡 คุยบางส่วน |
 | [F-politics.md](F-politics.md) | แกน F: การเมือง พรรค รัฐสภา | 🟡 คุยไปมาก |
 | [G-dark-side.md](G-dark-side.md) | แกน G: ด้านมืดและความยุติธรรม | 🟡 คุยบางส่วน |
