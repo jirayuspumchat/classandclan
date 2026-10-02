@@ -347,4 +347,4 @@
 ### ❌ ตัดทิ้งแล้ว
 Legacy · ขายย้อนเวลา · ย่อเหลือ 36 ห้อง · ปุ่มทำเหมือนเดิม · ข้ามอัตโนมัติ · โหมดเร่งเวลา · ค่าตั้งต้นที่ฉลาด · กฎประจำตัว · โหมดคนดี · ช่วงทดลองเล่น
 
-→ ทั้งหมดอยู่ใน [parking-lot.md](parking-lot.md) · การตัดสินใจรายข้อ 166 ข้อใน [decisions-log.md](decisions-log.md) · ภาพรวมระบบใน [system-map.md](system-map.md)
+→ ทั้งหมดอยู่ใน [parking-lot.md](parking-lot.md) · การตัดสินใจรายข้อทั้งหมดใน [decisions-log.md](decisions-log.md) · ภาพรวมระบบใน [system-map.md](system-map.md)
