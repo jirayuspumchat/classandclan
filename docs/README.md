@@ -24,7 +24,7 @@
 | [F-politics.md](F-politics.md) | แกน F: การเมือง พรรค รัฐสภา | ✅ ปิดแกนแล้ว |
 | [G-dark-side.md](G-dark-side.md) | แกน G: ด้านมืดและความยุติธรรม | ✅ ปิดแกนแล้ว |
 | [H-events-story.md](H-events-story.md) | แกน H: เหตุการณ์ เนื้อเรื่อง ฉากจบ | ✅ ปิดแกนแล้ว |
-| [I-meta-business.md](I-meta-business.md) | แกน I: รายได้ UI ภาษา | ✅ ปิดแกนแล้ว (เหลือแท็บที่ 5 · สไตล์ภาพ) |
+| [I-meta-business.md](I-meta-business.md) | แกน I: รายได้ UI ภาษา | ✅ ปิดแกนแล้ว (เหลือสไตล์ภาพ) |
 
 ## สัญลักษณ์ที่ใช้ในเอกสาร
 
