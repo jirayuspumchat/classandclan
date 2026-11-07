@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SchoolState">
+<style>html,body{margin:0;min-height:100%;background:#E9ECF0}body{display:flex;min-height:100vh;min-height:100dvh}#dc-root{height:auto !important;flex:0 0 auto;margin:auto}#dc-root>.sc-host{height:auto !important}</style>
+<title>รอบ 15 หาเสียง</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer;transition:opacity 90ms ease}
+button:active{opacity:.82}
+a{color:#FFFFFF}a:hover{color:#FFFFFF}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#FFFFFF;font-family:'Google Sans',sans-serif;color:#0F172A;display:flex;flex-direction:column;overflow:hidden">
+
+<div style="padding:16px;display:flex;flex-direction:column;gap:12px;flex-grow:1">
+<div style="background:#F4F6F8;border-radius:20px;height:150px;opacity:.5"></div>
+<div style="background:#F4F6F8;border-radius:20px;height:240px;opacity:.5"></div>
+<div style="flex-grow:1"></div>
+<button type="button" onClick="{{open}}" style="align-self:center;height:52px;border:0;border-radius:999px;background:#FFFFFF;color:#0F172A;padding:0 20px 0 16px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;box-shadow:0 1px 3px rgba(17,17,19,0.08), 0 4px 14px rgba(17,17,19,0.05)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10z"></path><path d="M16.5 9a4 4 0 0 1 0 6"></path></svg>หาเสียง</button>
+<div style="background:#0F172A;border-radius:20px;height:62px;opacity:.5"></div>
+</div>
+
+<sc-if value="{{isOpen}}" hint-placeholder-val="{{true}}">
+<div style="position:absolute;left:0;top:0;width:390px;height:844px;background:rgba(15,23,42,0.42);display:flex;align-items:center;justify-content:center;animation:fade .2s ease both">
+<div role="dialog" aria-modal="true" aria-label="หาเสียง" style="width:358px;max-height:812px;overflow-y:auto;box-sizing:border-box;background:#FFFFFF;border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:14px;animation:rise .25s ease both;box-shadow:0 12px 40px rgba(15,23,42,0.22)">
+
+<div style="display:flex;align-items:center;gap:8px">
+<div style="flex-grow:1;display:flex;flex-direction:column;gap:2px"><div style="font-size:20px;font-weight:700">หาเสียง</div><div style="font-size:12px;color:#525866">อีก 9 วันถึงวันเลือกตั้ง</div></div>
+<div aria-label="พลังงาน {{energy}} เงิน {{money}} บาท" style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
+<span style="display:flex;align-items:center;gap:3px;font-size:15px;font-weight:700"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3.5L5.5 13.5H12l-1 7 7.5-10H12z"></path></svg>{{energy}}</span>
+<span style="font-size:12px;color:#525866">{{money}} บาท</span>
+</div>
+<button type="button" aria-label="ปิด" onClick="{{close}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#525866;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+</div>
+
+<div style="background:#F4F6F8;border-radius:20px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start">
+<span style="width:36px;height:36px;border-radius:18px;background:#FFFFFF;box-shadow:inset 0 0 0 3px #C3CBD8;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#525866">ม</span>
+<span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;font-weight:600;color:#525866">มะปรางกระซิบ</span><span style="font-size:14px;line-height:1.55">{{gossip}}</span></span>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{acts}}" as="a" hint-placeholder-count="6">
+<div style="border-radius:20px;background:{{a.bg}};box-shadow:{{a.ring}};display:flex;flex-direction:column;transition:background 150ms ease">
+<button type="button" onClick="{{a.tap}}" aria-disabled="{{a.dis}}" aria-expanded="{{a.exp}}" style="border:0;background:transparent;padding:12px 14px;display:flex;align-items:center;gap:12px;color:#0F172A;text-align:left;opacity:{{a.op}}">
+<span style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{a.icon}}"></path></svg></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:15px;font-weight:700">{{a.name}}</span>
+<span style="font-size:12px;line-height:1.45;color:#525866">{{a.gain}}</span>
+<sc-if value="{{a.showCost}}" hint-placeholder-val="{{true}}">
+<span style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-if value="{{a.hasE}}" hint-placeholder-val="{{true}}"><span style="display:flex;align-items:center;gap:3px;border-radius:999px;padding:2px 9px 2px 7px;background:#FFFFFF;font-size:12px;font-weight:600"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2"><path d="M13 3.5L5.5 13.5H12l-1 7 7.5-10H12z"></path></svg>{{a.e}}</span></sc-if>
+<sc-if value="{{a.hasM}}" hint-placeholder-val="{{false}}"><span style="border-radius:999px;padding:2px 9px;background:#FFFFFF;font-size:12px;font-weight:600">{{a.m}} บาท</span></sc-if>
+</span>
+</sc-if>
+<sc-if value="{{a.cant}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:700;color:#525866">{{a.why}}</span></sc-if>
+<sc-if value="{{a.done}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:600;color:#00803C">ทำแล้ววันนี้ พรุ่งนี้ทำได้อีก</span></sc-if>
+</span>
+<sc-if value="{{a.done}}" hint-placeholder-val="{{false}}"><span style="width:28px;height:28px;border-radius:14px;background:#00803C;color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if>
+<sc-if value="{{a.canDo}}" hint-placeholder-val="{{true}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color:#525866;flex-shrink:0;transform:rotate({{a.rot}});transition:transform 150ms ease"><path d="{{a.chev}}"></path></svg></sc-if>
+</button>
+
+<sc-if value="{{a.choosing}}" hint-placeholder-val="{{false}}">
+<div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:6px;animation:pop .2s ease both">
+<span style="font-size:12px;font-weight:600;color:#525866">พูดถึงคำมั่นข้อไหน</span>
+<sc-for list="{{a.pledges}}" as="p" hint-placeholder-count="3">
+<button type="button" onClick="{{p.go}}" style="min-height:44px;border:0;border-radius:14px;background:#FFFFFF;padding:8px 12px;display:flex;align-items:center;gap:8px;color:#0F172A;text-align:left"><span style="width:22px;height:22px;border-radius:11px;background:#F4F6F8;color:#525866;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{p.n}}</span><span style="font-size:14px;font-weight:600;line-height:1.4">{{p.t}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{a.done}}" hint-placeholder-val="{{false}}">
+<div role="status" style="margin:0 8px 8px;background:#FFFFFF;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;animation:pop .3s ease both">
+<span style="font-size:14px;line-height:1.5">{{a.result}}</span>
+<span style="display:flex;flex-wrap:wrap;gap:6px"><span style="border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:#CCF7DF;color:#00803C">{{a.delta}}</span></span>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const done = st.done || {};
+const PL = ['ติวก่อนสอบทุกเย็นวันพฤหัส', 'แบ่งเวรทำความสะอาดให้ยุติธรรม', 'กล่องรับฟังความเห็นทุกสัปดาห์'];
+const A = [
+['talk', 'คุยกับเพื่อนในห้อง', 'ได้ใจทีละคน เพื่อนจำคำมั่นของคุณได้', 10, 0, 'M20 12a7.5 7.5 0 0 1-11 6.6L4.5 20l1.4-4.1A7.5 7.5 0 1 1 20 12z', false, () => 'ภูผาบอกว่าชอบเรื่องติวก่อนสอบ จะลองคิดดูนะ', 'ความนิยม +1'],
+['sign', 'ทำป้ายหาเสียง', 'คนเห็นหน้าคุณกับคำมั่นมากขึ้น', 15, 40, 'M4 5h16v10H4zM12 15v5M8 20h8', true, (p) => 'ป้าย “' + p + '” แปะหน้าห้องแล้ว รุ่นพี่เดินผ่านยังหยุดอ่าน', 'ความนิยม +2'],
+['snack', 'แจกขนม', 'ความนิยมขึ้นนิดหน่อย', 0, 60, 'M6 8h12l-1 11H7zM9 8a3 3 0 0 1 6 0', false, () => 'เพื่อนๆ ยิ้มรับ แต่ต้นข้าวแซวว่าซื้อเสียงหรือเปล่า', 'ความนิยม +1'],
+['flag', 'พูดหน้าเสาธง', 'ทั้งโรงเรียนได้ยินคำมั่นของคุณ', 25, 0, 'M6 21V4M6 4h11l-2 4 2 4H6', true, (p) => 'คุณพูดเรื่อง “' + p + '” หน้าเสาธง มือสั่นนิดหน่อย แต่รุ่นพี่ ม.3 ปรบมือให้', 'ความนิยม +3'],
+['endorse', 'ขอให้คนดังช่วยรับรอง', 'ได้เสียงจากเพื่อนกลุ่มของคนนั้น', 10, 0, 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z', false, () => 'พลอยกัปตันทีมแบดตอบว่า ขอดูคำมั่นก่อนนะ', 'ความนิยม +2'],
+['team', 'ชวนเพื่อนมาเป็นทีม', 'เพื่อนช่วยหาเสียงแทนคุณ', 15, 0, 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19a5.5 5.5 0 0 1 11 0M16 11a2.5 2.5 0 1 0 0-5M17.5 19a4.5 4.5 0 0 0-2-3.7', false, () => 'มะปรางรับปากว่าจะชวนกลุ่มหลังห้องให้', 'ความนิยม +1']
+];
+let energy = 50, money = 340;
+Object.keys(done).forEach((k) => { const x = A.find((y) => y[0] === k); energy -= x[3]; money -= x[4]; });
+const doIt = (x, p) => { const d = Object.assign({}, done); d[x[0]] = x[7](p); this.setState({ done: d, pick: null }); };
+const acts = A.map((x) => {
+const isDone = !!done[x[0]];
+const noE = x[3] > energy, noM = x[4] > money;
+const cant = !isDone && (noE || noM);
+const choosing = !isDone && !cant && st.pick === x[0];
+const canDo = !isDone && !cant;
+return {
+name: x[1], gain: x[2], e: x[3], m: x[4], icon: x[5], hasE: x[3] > 0, hasM: x[4] > 0,
+done: isDone, cant: cant, canDo: canDo, choosing: choosing, showCost: !isDone,
+why: noE && noM ? 'พลังงานและเงินไม่พอ' : noE ? 'พลังงานไม่พอ เหลือ ' + energy : 'เงินไม่พอ เหลือ ' + money + ' บาท',
+op: cant ? '0.45' : '1', dis: canDo ? 'false' : 'true', exp: choosing ? 'true' : 'false',
+bg: isDone ? '#CCF7DF' : '#F4F6F8', ring: choosing ? 'inset 0 0 0 2px #0F172A' : 'none',
+chev: x[6] ? 'M6 9l6 6 6-6' : 'M9 6l6 6-6 6', rot: choosing ? '180deg' : '0deg',
+result: done[x[0]] || '', delta: x[8],
+pledges: PL.map((t, i) => ({ n: i + 1, t: t, go: () => doIt(x, t) })),
+tap: () => { if (!canDo) return; if (x[6]) this.setState({ pick: choosing ? null : x[0] }); else doIt(x); }
+};
+});
+const n = Object.keys(done).length;
+const gossip = n >= 3 ? 'ได้ยินว่าห้องเริ่มพูดถึงคุณเยอะขึ้นแล้วนะ ต้นข้าวดูไม่ค่อยพอใจ' : 'ตอนนี้ต้นข้าวนำอยู่นิดนึงนะ กลุ่มหลังห้องเชียร์เขาเยอะ';
+return { isOpen: st.open === undefined ? true : st.open, open: () => this.setState({ open: true }), close: () => this.setState({ open: false }), energy: energy, money: money, acts: acts, gossip: gossip };
+}
+}
+</script>
+</body>
+</html>

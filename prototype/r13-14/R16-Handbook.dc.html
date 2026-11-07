@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SchoolState">
+<style>html,body{margin:0;min-height:100%;background:#E9ECF0}body{display:flex;min-height:100vh;min-height:100dvh}#dc-root{height:auto !important;flex:0 0 auto;margin:auto}#dc-root>.sc-host{height:auto !important}</style>
+<title>รอบ 16 แท็บโรงเรียน คู่มือ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer;transition:opacity 90ms ease}
+button:active{opacity:.82}
+a{color:#0F172A}a:hover{color:#0F172A}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.seg{scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#FFFFFF;font-family:'Google Sans',sans-serif;color:#0F172A;display:flex;flex-direction:column;overflow:hidden">
+
+<header style="padding:28px 20px 12px;display:flex;flex-direction:column;gap:14px;flex-shrink:0">
+<h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.3px">โรงเรียน</h1>
+<div class="seg" ref="{{segRef}}" role="tablist" aria-label="หมวดในแท็บโรงเรียน" style="background:#F4F6F8;border-radius:24px;padding:4px;display:flex;gap:4px;overflow-x:auto">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="8"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}" style="flex-shrink:0;min-height:44px;border:0;border-radius:20px;background:{{t.bg}};color:{{t.fg}};font-size:14px;font-weight:{{t.w}};box-shadow:{{t.sh}};padding:0 16px;white-space:nowrap">{{t.label}}</button></sc-for>
+</div>
+</header>
+
+<div class="seg" style="flex-grow:1;min-height:0;overflow-y:auto;box-sizing:border-box;padding:4px 16px 20px">
+
+<sc-if value="{{isStudy}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:20px;animation:pop .2s ease both">
+<section aria-label="ใกล้ถึงแล้ว" style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0 4px;font-size:13px;font-weight:700;color:#525866">ใกล้ถึงแล้ว</h2>
+<div style="background:#F4F6F8;border-radius:20px;padding:4px 14px">
+<sc-for list="{{due}}" as="d" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:{{d.line}}">
+<span style="width:36px;height:36px;border-radius:18px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="{{d.icon}}"></path></svg><sc-if value="{{d.near}}" hint-placeholder-val="{{false}}"><span style="position:absolute;top:0;right:0;width:9px;height:9px;border-radius:5px;background:#D97706;box-shadow:0 0 0 2px #F4F6F8"></span></sc-if></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{d.title}}</span><span style="font-size:12px;color:#525866">{{d.sub}}</span></span>
+<span style="font-size:13px;font-weight:700;color:{{d.whenColor}};white-space:nowrap">{{d.when}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="ทุกวิชา" style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 4px">
+<h2 style="margin:0;font-size:13px;font-weight:700;color:#525866">ทุกวิชา</h2>
+<a href="R13-ClassPlan.dc.html" style="min-height:44px;box-sizing:border-box;border-radius:22px;background:#FFFFFF;color:#0F172A;display:flex;align-items:center;gap:6px;padding:0 12px 0 14px;font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 1px 2px rgba(15,23,42,0.08), inset 0 0 0 1px #E2E6EB">แผนห้องเรียน<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2"><path d="M9 6l6 6-6 6"></path></svg></a>
+</div>
+<div style="background:#F4F6F8;border-radius:20px;padding:4px 14px">
+<sc-for list="{{subjects}}" as="s" hint-placeholder-count="8">
+<div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-top:{{s.line}}">
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+<span style="font-size:15px;font-weight:600">{{s.name}}</span>
+<span style="font-size:12px;color:#525866">{{s.teacher}} <b style="color:{{s.moodColor}}">{{s.mood}}</b></span>
+</span>
+<span style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0">
+<span style="display:flex;align-items:center;gap:6px"><span aria-hidden="true" style="display:flex;gap:3px"><sc-for list="{{s.bars}}" as="b" hint-placeholder-count="3"><span style="width:14px;height:6px;border-radius:3px;background:{{b.c}}"></span></sc-for></span><span style="font-size:12px;font-weight:600;color:#007A62;width:58px;text-align:right">{{s.understanding}}</span></span>
+<span style="font-size:12px;color:#525866">{{s.impression}}</span>
+</span>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{isCouncil}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:20px;animation:pop .2s ease both">
+<section aria-label="สถานะสภา" style="background:#F4F6F8;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:4px;background:#525866"></span><span style="font-size:13px;font-weight:700;color:#525866">ปิดสมัยประชุม</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:17px;font-weight:700">สภาผู้แทนนักเรียนรอเปิดหลังเลือกตั้ง</div><div style="font-size:14px;line-height:1.55;color:#525866">ทุกห้องต้องได้หัวหน้าห้องก่อน หัวหน้าห้องทั้ง 90 คนคือ ส.ส. ระหว่างนี้รัฐบาลปีที่แล้วรักษาการไปก่อน</div></div>
+<a href="R13-Election.dc.html" style="min-height:52px;box-sizing:border-box;border-radius:16px;background:#0F172A;color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 18px;text-decoration:none;font-size:15px;font-weight:600">เลือกตั้งหัวหน้าห้อง<span style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:#A9B3C4">อีก 2 สัปดาห์<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="color:#FFFFFF;stroke-width:2.2"><path d="M9 6l6 6-6 6"></path></svg></span></a>
+</section>
+
+<section aria-label="ใครทำหน้าที่อยู่ตอนนี้" style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0 4px;font-size:13px;font-weight:700;color:#525866">ใครทำหน้าที่อยู่ตอนนี้</h2>
+<div style="background:#F4F6F8;border-radius:20px;padding:4px 14px">
+<div style="display:flex;align-items:center;gap:12px;padding:12px 0">
+<span style="width:40px;height:40px;border-radius:20px;background:#FFFFFF;box-shadow:0 0 0 2px #F4F6F8, 0 0 0 5px #EC4899;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#525866;flex-shrink:0">ต</span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">พี่เต้</span><span style="font-size:12px;color:#525866">ประธานนักเรียน รักษาการ พรรคหลังห้อง</span></span>
+</div>
+<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #E2E6EB">
+<span style="width:40px;height:40px;border-radius:20px;border:2px dashed #C3CBD8;box-sizing:border-box;flex-shrink:0"></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600;color:#525866">ยังว่าง</span><span style="font-size:12px;color:#525866">ประธานสภาฯ โหวตเลือกวันจันทร์ สัปดาห์ที่ 7</span></span>
+</div>
+<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #E2E6EB">
+<span style="width:40px;height:40px;border-radius:20px;border:2px dashed #C3CBD8;box-sizing:border-box;flex-shrink:0"></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600;color:#525866">ยังไม่มี</span><span style="font-size:12px;color:#525866">ส.ส. ห้อง ม.1/7 ของคุณ ได้หลังเลือกตั้งหัวหน้าห้อง</span></span>
+</div>
+</div>
+</section>
+
+<section aria-label="ที่นั่งในสภาปีที่แล้ว" style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0 4px;font-size:13px;font-weight:700;color:#525866">ที่นั่งปีที่แล้ว</h2>
+<div style="background:#F4F6F8;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="position:relative">
+<div style="height:8px;border-radius:4px;background:#E2E6EB;display:flex;gap:2px;overflow:hidden">
+<sc-for list="{{seats}}" as="p" hint-placeholder-count="4"><div style="width:{{p.width}};background:{{p.color}}"></div></sc-for>
+</div>
+<div style="position:absolute;left:51.11%;top:-4px;width:2px;height:16px;margin-left:-1px;background:#0F172A"></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{seats}}" as="p" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:10px;font-size:15px"><span style="width:10px;height:10px;border-radius:5px;background:{{p.color}};flex-shrink:0"></span><span style="flex-grow:1">{{p.name}}</span><b style="font-size:16px">{{p.n}}</b></div></sc-for>
+</div>
+<span style="font-size:12px;color:#525866">ขีดดำคือ 46 ที่นั่ง เสียงข้างมากในสภา</span>
+</div>
+</section>
+
+<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;border:1px dashed #C3CBD8">
+<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="color:#525866;flex-shrink:0"><path d="M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg>
+<span style="font-size:13px;line-height:1.5;color:#525866">ได้เป็นหัวหน้าห้องเมื่อไร จะเห็นวาระประชุม การโหวต และงบของสภาที่นี่</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isClub}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:20px;animation:pop .2s ease both">
+<section aria-label="ชมรมของคุณ" style="background:#F4F6F8;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:12px">
+<span style="width:48px;height:48px;border-radius:24px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a7.5 7.5 0 0 1-11 6.6L4.5 20l1.4-4.1A7.5 7.5 0 1 1 20 12z"></path></svg></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:700">ชมรมโต้วาที</span><span style="font-size:12px;color:#525866">สมาชิก 18 คน ครูที่ปรึกษาครูสมศรี</span></span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
+<div style="background:#FFFFFF;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#525866">ประธานชมรม</span><span style="font-size:14px;font-weight:600">พี่ออม ม.4/2</span></div>
+<div style="background:#FFFFFF;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#525866">ซ้อมครั้งต่อไป</span><span style="font-size:14px;font-weight:600">วันศุกร์ หลังเลิกเรียน</span></div>
+</div>
+</section>
+
+<section aria-label="ทำอะไรในชมรม" style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin:0 4px"><h2 style="margin:0;font-size:13px;font-weight:700;color:#525866">ทำอะไรในชมรม</h2><span aria-label="พลังงานเหลือ {{energy}} จาก 50" style="display:flex;align-items:center;gap:3px;font-size:15px;font-weight:700"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3.5L5.5 13.5H12l-1 7 7.5-10H12z"></path></svg>{{energy}}<span style="font-size:12px;font-weight:500;color:#525866">/50</span></span></div>
+<sc-for list="{{clubActs}}" as="a" hint-placeholder-count="3">
+<div style="border-radius:20px;background:{{a.bg}};display:flex;flex-direction:column">
+<button type="button" onClick="{{a.tap}}" aria-disabled="{{a.dis}}" style="border:0;background:transparent;padding:12px 14px;display:flex;align-items:center;gap:12px;color:#0F172A;text-align:left;opacity:{{a.op}}">
+<span style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{a.icon}}"></path></svg></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:15px;font-weight:700">{{a.name}}</span>
+<span style="font-size:12px;line-height:1.45;color:#525866">{{a.gain}}</span>
+<sc-if value="{{a.showCost}}" hint-placeholder-val="{{true}}"><span style="display:flex"><span style="display:flex;align-items:center;gap:3px;border-radius:999px;padding:2px 9px 2px 7px;background:#FFFFFF;font-size:12px;font-weight:600"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2"><path d="M13 3.5L5.5 13.5H12l-1 7 7.5-10H12z"></path></svg>{{a.e}}</span></span></sc-if>
+<sc-if value="{{a.cant}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:700;color:#525866">พลังงานไม่พอ เหลือ {{energy}}</span></sc-if>
+<sc-if value="{{a.done}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:600;color:#00803C">ทำแล้ววันนี้</span></sc-if>
+</span>
+<sc-if value="{{a.done}}" hint-placeholder-val="{{false}}"><span style="width:28px;height:28px;border-radius:14px;background:#00803C;color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if>
+<sc-if value="{{a.canDo}}" hint-placeholder-val="{{true}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color:#525866;flex-shrink:0"><path d="M9 6l6 6-6 6"></path></svg></sc-if>
+</button>
+<sc-if value="{{a.done}}" hint-placeholder-val="{{false}}">
+<div role="status" style="margin:0 8px 8px;background:#FFFFFF;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;animation:pop .3s ease both"><span style="font-size:14px;line-height:1.5">{{a.result}}</span><span style="display:flex"><span style="border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:#CCF7DF;color:#00803C">{{a.delta}}</span></span></div>
+</sc-if>
+</div>
+</sc-for>
+</section>
+
+<section aria-label="ชมรมอื่น" style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0 4px;font-size:13px;font-weight:700;color:#525866">ชมรมอื่น</h2>
+<div style="background:#F4F6F8;border-radius:20px;padding:4px 14px">
+<sc-for list="{{otherClubs}}" as="c" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:{{c.line}}">
+<span style="width:36px;height:36px;border-radius:18px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="{{c.icon}}"></path></svg></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{c.name}}</span><span style="font-size:12px;color:#525866">{{c.sub}}</span></span>
+</div>
+</sc-for>
+</div>
+<span style="margin:0 4px;font-size:12px;color:#525866">อยู่ได้ทีละชมรม ย้ายได้ตอนเปิดเทอมหน้า</span>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{isBuilding}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:8px;animation:pop .2s ease both">
+<h2 style="margin:0 4px;font-size:13px;font-weight:700;color:#525866">เรียงจากที่แย่ที่สุด</h2>
+<sc-for list="{{buildings}}" as="b" hint-placeholder-count="6">
+<button type="button" onClick="{{b.open}}" style="border:0;border-radius:20px;background:#F4F6F8;padding:14px;display:flex;align-items:center;gap:12px;color:#0F172A;text-align:left">
+<span style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{b.icon}}"></path></svg></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+<span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:15px;font-weight:700">{{b.name}}</span><span style="font-size:15px;font-weight:700;color:{{b.numColor}}">{{b.cond}}</span></span>
+<span style="height:6px;border-radius:3px;background:#E2E6EB;overflow:hidden"><span style="display:block;height:6px;border-radius:3px;width:{{b.width}};background:{{b.barColor}}"></span></span>
+<span style="font-size:12px;line-height:1.45;color:#525866">{{b.note}}</span>
+</span>
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color:#525866;flex-shrink:0"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isItems}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:14px;animation:pop .2s ease both">
+<div style="display:flex;align-items:center;gap:12px">
+<div role="tablist" aria-label="กระเป๋าหรือสหกรณ์" style="flex-grow:1;background:#F4F6F8;border-radius:22px;padding:4px;display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:4px">
+<sc-for list="{{itemTabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}" style="min-height:40px;border:0;border-radius:18px;background:{{t.bg}};color:{{t.fg}};font-size:14px;font-weight:{{t.w}};box-shadow:{{t.sh}};padding:0">{{t.label}}</button></sc-for>
+</div>
+<span aria-label="เงิน {{money}} บาท" style="display:flex;align-items:baseline;gap:4px;flex-shrink:0"><b style="font-size:20px">{{money}}</b><span style="font-size:13px;color:#525866">บาท</span></span>
+</div>
+
+<sc-if value="{{isBag}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-if value="{{bagEmpty}}" hint-placeholder-val="{{false}}"><div style="padding:28px 16px;text-align:center;font-size:14px;color:#525866">กระเป๋ายังว่าง ลองแวะสหกรณ์ดู</div></sc-if>
+<sc-for list="{{bag}}" as="i" hint-placeholder-count="4">
+<div style="border-radius:20px;background:#F4F6F8;box-shadow:{{i.ring}};display:flex;flex-direction:column">
+<button type="button" onClick="{{i.toggle}}" aria-expanded="{{i.exp}}" style="border:0;background:transparent;padding:12px 14px;display:flex;align-items:center;gap:12px;color:#0F172A;text-align:left">
+<span style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{i.icon}}"></path></svg></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:700">{{i.name}}</span><span style="font-size:12px;line-height:1.45;color:#525866">{{i.use}}</span></span>
+<span style="font-size:14px;font-weight:700;flex-shrink:0">{{i.count}} ชิ้น</span>
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color:#525866;flex-shrink:0;transform:rotate({{i.rot}});transition:transform 150ms ease"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{i.open}}" hint-placeholder-val="{{false}}">
+<div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:8px;animation:pop .2s ease both">
+<div style="display:flex;gap:8px">
+<sc-if value="{{i.hasUse}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{i.useIt}}" style="flex:1 1 0;min-height:44px;border:0;border-radius:14px;background:#0F172A;color:#FFFFFF;font-size:14px;font-weight:600">{{i.useLabel}}</button></sc-if>
+<button type="button" onClick="{{i.give}}" aria-expanded="{{i.givingAria}}" style="flex:1 1 0;min-height:44px;border:0;border-radius:14px;background:#FFFFFF;color:#0F172A;font-size:14px;font-weight:600">ให้เพื่อน</button>
+</div>
+<sc-if value="{{i.noUseHint}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;color:#525866">{{i.hint}}</span></sc-if>
+<sc-if value="{{i.giving}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:6px;animation:pop .2s ease both"><span style="font-size:12px;font-weight:600;color:#525866">ให้ใคร</span><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{i.friends}}" as="f" hint-placeholder-count="3"><button type="button" onClick="{{f.go}}" style="min-height:44px;border:0;border-radius:22px;background:#FFFFFF;padding:0 14px 0 6px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#0F172A"><span style="width:30px;height:30px;border-radius:15px;background:#F4F6F8;box-shadow:inset 0 0 0 2px {{f.ring}};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#525866">{{f.initial}}</span>{{f.name}}</button></sc-for></div></div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{hasItemMsg}}" hint-placeholder-val="{{false}}">
+<div role="status" style="background:#FFFFFF;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 0 0 1px #E2E6EB;animation:pop .3s ease both"><span style="font-size:14px;line-height:1.5">{{itemMsg}}</span><span style="display:flex"><span style="border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:#CCF7DF;color:#00803C">{{itemDelta}}</span></span></div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isShop}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="margin:0 4px;font-size:12px;color:#525866">สหกรณ์โรงเรียน เปิดช่วงพักกลางวัน ซื้อแล้วของจะอยู่ในกระเป๋า</span>
+<sc-for list="{{shop}}" as="s" hint-placeholder-count="6">
+<div style="border-radius:20px;background:#F4F6F8;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:12px">
+<span style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{s.icon}}"></path></svg></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:700">{{s.name}}</span><span style="font-size:12px;line-height:1.45;color:#525866">{{s.use}}</span></span>
+<button type="button" onClick="{{s.buy}}" aria-disabled="{{s.dis}}" aria-label="ซื้อ{{s.name}} {{s.price}} บาท" style="min-height:44px;min-width:72px;border:0;border-radius:22px;background:{{s.btnBg}};color:{{s.btnFg}};font-size:14px;font-weight:700;padding:0 14px;flex-shrink:0">{{s.price}} บาท</button>
+</div>
+<sc-if value="{{s.cant}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:700;color:#525866">เงินไม่พอ เหลือ {{money}} บาท</span></sc-if>
+<sc-if value="{{s.bought}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:600;color:#00803C;animation:pop .2s ease both">ซื้อแล้ว ตอนนี้มีในกระเป๋า {{s.have}} ชิ้น</span></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isNews}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:20px;animation:pop .2s ease both">
+<section aria-label="ประเด็นร้อนตอนนี้" style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0 4px;font-size:13px;font-weight:700;color:#525866">ประเด็นร้อนตอนนี้</h2>
+<sc-for list="{{issues}}" as="s" hint-placeholder-count="3">
+<div style="background:#F4F6F8;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><span style="font-size:15px;font-weight:700;line-height:1.4">{{s.title}}</span><span style="display:flex;align-items:center;gap:6px;flex-shrink:0"><span aria-hidden="true" style="display:flex;gap:3px"><sc-for list="{{s.heat}}" as="h" hint-placeholder-count="3"><span style="width:6px;height:14px;border-radius:3px;background:{{h.c}}"></span></sc-for></span><span style="font-size:12px;font-weight:700;color:{{s.heatColor}}">{{s.heatWord}}</span></span></div>
+<span style="font-size:13px;line-height:1.5;color:#525866">{{s.body}}</span>
+<span style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:12px;color:#525866">ใครสนใจ</span><sc-for list="{{s.groups}}" as="g" hint-placeholder-count="2"><span style="border-radius:999px;padding:2px 10px;background:#FFFFFF;font-size:12px;font-weight:600">{{g.name}}</span></sc-for></span>
+</div>
+</sc-for>
+</section>
+
+<section aria-label="หนังสือพิมพ์ฉบับก่อนๆ" style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0 4px;font-size:13px;font-weight:700;color:#525866">ข่าวโรงอาหาร ฉบับก่อนๆ</h2>
+<div style="background:#F4F6F8;border-radius:20px;padding:4px 14px">
+<sc-for list="{{papers}}" as="p" hint-placeholder-count="4">
+<a href="R13-Turn.dc.html" style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:{{p.line}};text-decoration:none;color:#0F172A;min-height:44px">
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-size:12px;font-weight:700;color:{{p.dayColor}}">{{p.day}}</span><span style="font-size:14px;font-weight:600;line-height:1.45">{{p.headline}}</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color:#525866;flex-shrink:0"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+</sc-for>
+</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{isHouse}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:20px;animation:pop .2s ease both">
+<section aria-label="คณะสีของคุณ" style="background:#F4F6F8;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;font-weight:700;color:#525866">คณะสีของคุณ</span><span style="font-size:26px;font-weight:700;letter-spacing:-0.3px">สีเหลือง</span><span style="font-size:13px;color:#525866">อยู่สีนี้ไปจนจบ ม.6 สมาชิกราว 720 คน</span></div>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
+<div style="background:#FFFFFF;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#525866">ประธานสี</span><span style="font-size:14px;font-weight:600">พี่ใบเตย ม.6/3</span></div>
+<div style="background:#FFFFFF;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#525866">กีฬาสี</span><span style="font-size:14px;font-weight:600">ยังไม่ประกาศวัน</span></div>
+</div>
+</section>
+
+<section aria-label="อันดับกีฬาสีปีที่แล้ว" style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0 4px;font-size:13px;font-weight:700;color:#525866">อันดับกีฬาสีปีที่แล้ว</h2>
+<div style="background:#F4F6F8;border-radius:20px;padding:4px 14px">
+<sc-for list="{{houses}}" as="h" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:{{h.line}}">
+<span style="width:28px;height:28px;border-radius:14px;background:{{h.rankBg}};color:{{h.rankFg}};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{h.rank}}</span>
+<span style="flex-grow:1;font-size:15px;font-weight:{{h.w}}">{{h.name}}</span>
+<span style="font-size:14px;font-weight:600;color:#525866">{{h.pts}} คะแนน</span>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{isHandbook}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:8px;animation:pop .2s ease both">
+<h2 style="margin:0 4px 4px;font-size:13px;font-weight:700;color:#525866">คู่มือนักเรียนฉบับย่อ</h2>
+<sc-for list="{{rules}}" as="r" hint-placeholder-count="5">
+<div style="border-radius:20px;background:#F4F6F8;display:flex;flex-direction:column">
+<button type="button" onClick="{{r.toggle}}" aria-expanded="{{r.exp}}" style="border:0;background:transparent;min-height:56px;padding:12px 14px;display:flex;align-items:center;gap:12px;color:#0F172A;text-align:left">
+<span style="width:36px;height:36px;border-radius:18px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="{{r.icon}}"></path></svg></span>
+<span style="flex-grow:1;font-size:15px;font-weight:700">{{r.title}}</span>
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color:#525866;flex-shrink:0;transform:rotate({{r.rot}});transition:transform 150ms ease"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{false}}">
+<div style="padding:0 16px 16px 62px;display:flex;flex-direction:column;gap:8px;animation:pop .2s ease both">
+<sc-for list="{{r.lines}}" as="l" hint-placeholder-count="3"><span style="font-size:14px;line-height:1.55">{{l.t}}</span></sc-for>
+<sc-if value="{{r.hasMine}}" hint-placeholder-val="{{false}}"><span style="align-self:flex-start;border-radius:999px;padding:4px 12px;background:#FFFFFF;font-size:13px;font-weight:600">{{r.mine}}</span></sc-if>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+</div>
+
+<div style="padding:0 20px 16px;flex-shrink:0">
+<nav aria-label="แท็บหลัก" style="background:#F4F6F8;border-radius:28px;padding:6px;display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));box-shadow:0 2px 12px rgba(17,17,19,0.08)">
+<button type="button" style="border:0;background:transparent;color:#0F172A;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:48px;padding:4px 0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect><path d="M11 18.5h2"></path></svg>มือถือ</button>
+<a href="R13-Main.dc.html" style="border:0;background:transparent;color:#0F172A;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:48px;padding:4px 0;text-decoration:none;box-sizing:border-box"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"></path></svg>ฉัน</a>
+<a href="R14-People.dc.html" style="border:0;background:transparent;color:#0F172A;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:48px;padding:4px 0;text-decoration:none;box-sizing:border-box"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"></circle><path d="M2.5 20c.9-3.2 3.4-5 6.5-5s5.6 1.8 6.5 5"></path><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6"></path><path d="M17.5 15.3c2 .6 3.4 2.2 4 4.7"></path></svg>ผู้คน</a>
+<button type="button" aria-current="page" style="border:0;background:#00DB66;border-radius:22px;color:#0F172A;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;min-height:48px;padding:4px 0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V10l7-5 7 5v11"></path><path d="M10 21v-5h4v5"></path></svg>โรงเรียน</button>
+<button type="button" style="border:0;background:transparent;color:#0F172A;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:48px;padding:4px 0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>ปฏิทิน</button>
+</nav>
+</div>
+
+<sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+<div style="position:absolute;left:0;top:0;width:390px;height:844px;background:rgba(15,23,42,0.42);display:flex;align-items:flex-end;animation:fade .2s ease both">
+<button type="button" aria-label="ปิด" onClick="{{closeSheet}}" style="position:absolute;left:0;top:0;right:0;bottom:0;border:0;padding:0;background:transparent;cursor:default"></button>
+<div role="dialog" aria-modal="true" aria-label="{{sb.name}}" style="position:relative;width:390px;max-height:760px;overflow-y:auto;box-sizing:border-box;background:#FFFFFF;border-radius:28px 28px 0 0;padding:20px 16px 28px;display:flex;flex-direction:column;gap:16px;animation:rise .25s ease both;box-shadow:0 -8px 32px rgba(15,23,42,0.18)">
+<div style="display:flex;align-items:center;gap:12px">
+<span style="width:48px;height:48px;border-radius:24px;background:#F4F6F8;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{sb.icon}}"></path></svg></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:20px;font-weight:700">{{sb.name}}</span><span style="font-size:12px;color:#525866">{{sb.owner}}</span></span>
+<button type="button" aria-label="ปิด" onClick="{{closeSheet}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#525866;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+</div>
+
+<div style="background:#F4F6F8;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;font-weight:600;color:#525866">สภาพตอนนี้</span><span style="font-size:24px;font-weight:700;color:{{sb.numColor}}">{{sb.cond}}<span style="font-size:13px;font-weight:500;color:#525866"> จาก 100</span></span></div>
+<span style="height:8px;border-radius:4px;background:#E2E6EB;overflow:hidden"><span style="display:block;height:8px;border-radius:4px;width:{{sb.width}};background:{{sb.barColor}}"></span></span>
+<span style="font-size:14px;line-height:1.55">{{sb.effect}}</span>
+<span style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font-size:12px;color:#525866">ใครเดือดร้อน</span><sc-for list="{{sb.groups}}" as="g" hint-placeholder-count="2"><span style="border-radius:999px;padding:2px 10px;background:#FFFFFF;font-size:12px;font-weight:600">{{g.name}}</span></sc-for></span>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin:0 4px"><span style="font-size:13px;font-weight:700;color:#525866">คุณทำอะไรได้บ้าง</span><span aria-label="พลังงานเหลือ {{energy}} จาก 50" style="display:flex;align-items:center;gap:3px;font-size:15px;font-weight:700"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3.5L5.5 13.5H12l-1 7 7.5-10H12z"></path></svg>{{energy}}<span style="font-size:12px;font-weight:500;color:#525866">/50</span></span></div>
+<sc-for list="{{sb.acts}}" as="a" hint-placeholder-count="3">
+<div style="border-radius:20px;background:{{a.bg}};border:{{a.border}};display:flex;flex-direction:column">
+<button type="button" onClick="{{a.tap}}" aria-disabled="{{a.dis}}" style="border:0;background:transparent;padding:12px 14px;display:flex;align-items:center;gap:12px;color:#0F172A;text-align:left;opacity:{{a.op}}">
+<span style="width:40px;height:40px;border-radius:20px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="{{a.icon}}"></path></svg></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:15px;font-weight:700">{{a.name}}</span>
+<span style="font-size:12px;line-height:1.45;color:#525866">{{a.gain}}</span>
+<sc-if value="{{a.showCost}}" hint-placeholder-val="{{true}}"><span style="display:flex"><span style="display:flex;align-items:center;gap:3px;border-radius:999px;padding:2px 9px 2px 7px;background:#FFFFFF;font-size:12px;font-weight:600"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2"><path d="M13 3.5L5.5 13.5H12l-1 7 7.5-10H12z"></path></svg>{{a.e}}</span></span></sc-if>
+<sc-if value="{{a.hasWhy}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:700;color:#525866">{{a.why}}</span></sc-if>
+<sc-if value="{{a.done}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:600;color:#00803C">ทำแล้ววันนี้</span></sc-if>
+</span>
+<sc-if value="{{a.locked}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color:#525866;flex-shrink:0"><path d="M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></sc-if>
+<sc-if value="{{a.done}}" hint-placeholder-val="{{false}}"><span style="width:28px;height:28px;border-radius:14px;background:#00803C;color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if>
+<sc-if value="{{a.canDo}}" hint-placeholder-val="{{true}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color:#525866;flex-shrink:0"><path d="M9 6l6 6-6 6"></path></svg></sc-if>
+</button>
+<sc-if value="{{a.done}}" hint-placeholder-val="{{false}}">
+<div role="status" style="margin:0 8px 8px;background:#FFFFFF;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;animation:pop .3s ease both"><span style="font-size:14px;line-height:1.5">{{a.result}}</span><span style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{a.deltas}}" as="x" hint-placeholder-count="1"><span style="border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:{{x.bg}};color:{{x.fg}}">{{x.t}}</span></sc-for></span></div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+
+<button type="button" onClick="{{closeSheet}}" style="min-height:52px;border:0;border-radius:20px;background:#0F172A;color:#FFFFFF;font-size:16px;font-weight:600">ตกลง</button>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["study","council","club","building","items","news","house","handbook"],"default":"handbook"},"sheet":{"editor":"boolean","default":false},"shopFirst":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+componentDidMount() { this.showSelectedTab(); }
+componentDidUpdate() { this.showSelectedTab(); }
+showSelectedTab() {
+const el = this.segEl;
+if (!el) return;
+const b = el.querySelector('[aria-selected="true"]');
+if (!b) return;
+const left = b.offsetLeft - el.offsetLeft;
+if (left < el.scrollLeft || left + b.offsetWidth > el.scrollLeft + el.clientWidth) el.scrollLeft = left - (el.clientWidth - b.offsetWidth) / 2;
+}
+renderVals() {
+if (!this.segRef) this.segRef = (node) => { this.segEl = node; };
+const st = this.state || {};
+const set = (o) => this.setState(o);
+const tab = st.tab || this.props.start || 'handbook';
+const TABS = [['study', 'เรียน'], ['council', 'สภา'], ['club', 'ชมรม'], ['building', 'อาคาร'], ['items', 'ของ'], ['news', 'ข่าว'], ['house', 'คณะสี'], ['handbook', 'คู่มือ']];
+const tabs = TABS.map((t) => {
+const on = t[0] === tab;
+return { label: t[1], sel: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#0F172A' : '#525866', w: on ? '700' : '500', sh: on ? '0 1px 3px rgba(15,23,42,0.12)' : 'none', pick: () => set({ tab: t[0] }) };
+});
+const line = (i) => (i === 0 ? 'none' : '1px solid #E2E6EB');
+const I = {
+book: 'M12 6.5C10.3 5 7.8 4.5 4 4.5v13c3.8 0 6.3.5 8 2 1.7-1.5 4.2-2 8-2v-13c-3.8 0-6.3.5-8 2z M12 6.5v13',
+homework: 'M9 3.5h6v3H9z M7 5H5.5v15.5h13V5H17 M9 12h6 M9 16h4',
+pen: 'M4 20h4L19 9l-4-4L4 16z M14 6l4 4',
+cal: 'M3.5 5h17v15.5h-17z M3.5 10h17 M8 3v4 M16 3v4',
+toilet: 'M12 3.5s6 6.6 6 10.5a6 6 0 0 1-12 0c0-3.9 6-10.5 6-10.5z',
+room: 'M4 4.5h16v11H4z M8 20h8 M12 15.5V20',
+field: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7.5l3.8 2.8-1.5 4.4H9.7l-1.5-4.4z',
+canteen: 'M3.5 12h17a8.5 8.5 0 0 1-17 0z M8 8.5c0-1.5 1-2 1-3.5 M12 8.5c0-1.5 1-2 1-3.5 M16 8.5c0-1.5 1-2 1-3.5',
+hall: 'M3 20.5h18 M5 20.5V9.5l7-4.5 7 4.5v11 M9 20.5v-6h6v6',
+chat: 'M20 12a7.5 7.5 0 0 1-11 6.6L4.5 20l1.4-4.1A7.5 7.5 0 1 1 20 12z',
+camera: 'M4 7.5h3.5L9.5 5h5l2 2.5H20v12H4z M12 16.5a3.5 3.5 0 1 0 0-7a3.5 3.5 0 1 0 0 7z',
+flag: 'M6 21V4 M6 4h11l-2 4 2 4H6',
+music: 'M9 18V5.5l11-2v13 M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0z M20 16.5a3 3 0 1 1-6 0a3 3 0 1 1 6 0z',
+booth: 'M4 9.5l1.5-5h13l1.5 5 M4 9.5h16v11H4z M9 20.5v-6h6v6',
+people: 'M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M3.5 19a5.5 5.5 0 0 1 11 0 M16 11a2.5 2.5 0 1 0 0-5 M17.5 19a4.5 4.5 0 0 0-2-3.7',
+milk: 'M8.5 3h7v3l2 3v12h-11V9l2-3z M6.5 12.5h11',
+bread: 'M5 10.5a7 4.5 0 0 1 14 0V19H5z M9 13v3 M12 13v3 M15 13v3',
+candy: 'M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0z M8 12L4 9v6z M16 12l4-3v6z',
+sign: 'M4 5h16v10H4z M12 15v5 M8 20h8',
+notebook: 'M6 3h12v18H6z M9.5 3v18 M12.5 8h3 M12.5 12h3',
+key: 'M7.5 17.5a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7z M10 12l9-9 M16 6l2 2 M14 8l1.5 1.5',
+megaphone: 'M4 10v4h3l7 4V6L7 10z M18 9a4 4 0 0 1 0 6',
+council: 'M3 9.5L12 4l9 5.5 M5 9.5v8 M9.5 9.5v8 M14.5 9.5v8 M19 9.5v8 M3 20.5h18',
+shield: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z',
+ballot: 'M5 10h14v10.5H5z M9 10V4.5h6V10 M10 14.5h4',
+alarm: 'M12 21a8 8 0 1 0 0-16a8 8 0 0 0 0 16z M12 9v4l2.5 2 M4 4l3 2 M20 4l-3 2'
+};
+
+// study
+const due = [
+{ icon: I.homework, title: 'การบ้านคณิต ชุดที่ 3', sub: 'ครูนภา', when: 'พรุ่งนี้', near: true },
+{ icon: I.pen, title: 'สอบย่อยคณิต', sub: 'บทที่ 2 จำนวนเต็ม', when: 'วันศุกร์', near: false },
+{ icon: I.cal, title: 'สอบกลางภาค', sub: 'ทุกวิชา สัปดาห์ที่ 10', when: 'อีก 6 สัปดาห์', near: false }
+].map((d, i) => Object.assign(d, { line: line(i), whenColor: d.near ? '#9A4A06' : '#0F172A' }));
+const SUBJ = [
+['คณิตศาสตร์', 'ครูนภา', false, 55, 'ครูชอบคุณ'], ['วิทยาศาสตร์', 'ครูธีระ', true, 48, 'ครูเฉยๆ กับคุณ'],
+['ภาษาไทย', 'ครูสมศรี', false, 72, 'ครูชอบคุณ'], ['ภาษาอังกฤษ', 'ครูเจนนี่', true, 35, 'ครูยังไม่ค่อยรู้จักคุณ'],
+['สังคมศึกษา', 'ครูประยูร', false, 60, 'ครูเฉยๆ กับคุณ'], ['ประวัติศาสตร์', 'ครูวันดี', true, 42, 'ครูไม่ค่อยปลื้มคุณ'],
+['พลศึกษา', 'ครูชาตรี', false, 80, 'ครูชอบคุณ'], ['ศิลปะ', 'ครูอรุณี', false, 66, 'ครูเฉยๆ กับคุณ']
+];
+const words = ['', 'ยังงงอยู่', 'พอตามทัน', 'เข้าใจดี'];
+const subjects = SUBJ.map((s, i) => {
+const lv = s[3] >= 70 ? 3 : (s[3] >= 40 ? 2 : 1);
+return { name: s[0], teacher: s[1], mood: s[2] ? 'โหด' : 'ใจดี', moodColor: s[2] ? '#0F172A' : '#525866', understanding: words[lv], bars: [1, 2, 3].map((k) => ({ c: k <= lv ? '#00D1A3' : '#E2E6EB' })), impression: s[4], line: line(i) };
+});
+
+// council
+const SEATS = [['พรรคหลังห้อง', '#EC4899', 38], ['พรรคเสาธง', '#3B82F6', 31], ['พรรคห้องสมุด', '#8B5CF6', 14], ['อิสระ', '#C3CBD8', 7]];
+const seats = SEATS.map((p) => ({ name: p[0], color: p[1], n: p[2], width: (p[2] / 90 * 100).toFixed(2) + '%' }));
+
+// energy shared by club and building actions
+const done = st.done || {};
+let energy = 50 - 20;
+Object.keys(done).forEach((k) => { energy -= done[k]; });
+
+// club
+const CA = [
+['practice', 'ซ้อมโต้วาทีหลังเลิกเรียน', 'วาทศิลป์ขึ้น', 10, I.chat, 'พี่ออมให้คุณซ้อมเปิดประเด็น พูดติดแค่ครั้งเดียว', 'วาทศิลป์ +1'],
+['booth', 'ช่วยจัดบูธรับสมัครสมาชิก', 'สายกิจกรรมรู้จักคุณมากขึ้น', 8, I.booth, 'มีรุ่นน้องห้องอื่นแวะมาถามเรื่องชมรมเยอะเลย', 'สายกิจกรรม ชอบคุณขึ้น'],
+['coach', 'ขอให้พี่ออมช่วยติวการพูดหาเสียง', 'สนิทกับพี่ออมขึ้น', 5, I.people, 'พี่ออมบอกให้พูดช้าลง แล้วมองตาคนฟังทีละคน', 'พี่ออม สนิทขึ้น']
+];
+const doAct = (key, cost) => { const d = Object.assign({}, done); d[key] = cost; set({ done: d }); };
+const clubActs = CA.map((x) => {
+const key = 'club:' + x[0];
+const isDone = done[key] !== undefined;
+const cant = !isDone && x[3] > energy;
+const canDo = !isDone && !cant;
+return { name: x[1], gain: x[2], e: x[3], icon: x[4], result: x[5], delta: x[6], done: isDone, cant: cant, canDo: canDo, showCost: !isDone, op: cant ? '0.45' : '1', dis: canDo ? 'false' : 'true', bg: isDone ? '#CCF7DF' : '#F4F6F8', tap: () => { if (canDo) doAct(key, x[3]); } };
+});
+const otherClubs = [
+['ชมรมฟุตบอล', 'ซ้อมทุกวันพุธ เด็กกีฬาอยู่กันเยอะ', I.field], ['ชมรมดนตรีสากล', 'กำลังหามือกลองเพิ่ม', I.music], ['ชมรมสื่อและถ่ายภาพ', 'ดูแลเพจโรงเรียน', I.camera]
+].map((c, i) => ({ name: c[0], sub: c[1], icon: c[2], line: line(i) }));
+
+// buildings
+const B = [
+['toilet', 'ห้องน้ำตึก 3', I.toilet, 28, 'ก๊อกพัง 2 ห้อง ใครเข้าก็บ่น', ['ทุกกลุ่ม'], 'ถ้าปล่อยไว้ ทั้งตึกจะหงุดหงิดขึ้นเรื่อยๆ และกลายเป็นประเด็นหาเสียงได้ง่าย', 'ครูดูแลอาคารรับเรื่อง'],
+['room', 'ห้องเรียน ม.1/7', I.room, 44, 'แอร์เสีย เหลือพัดลมสองตัว', ['เด็กเรียน', 'สายชิล'], 'คาบบ่ายร้อนจนคนตั้งใจเรียนน้อยลง', 'ครูประจำชั้นรับเรื่อง'],
+['field', 'สนามกีฬา', I.field, 55, 'ตาข่ายประตูขาด เด็กกีฬาอยากได้ใหม่', ['เด็กกีฬา'], 'ซ้อมได้ แต่เด็กกีฬาบ่นทุกเย็น', 'ครูพลศึกษาดูแล'],
+['canteen', 'โรงอาหาร', I.canteen, 61, 'สะอาดดี แต่คนบ่นเรื่องราคามากกว่า', ['ทุกกลุ่ม'], 'ร้านค้าเป็นเรื่องของฝ่ายบริหารโรงเรียน นักเรียนทำได้แค่ร้องเรียนหรือรณรงค์', 'ฝ่ายบริหารโรงเรียนดูแล'],
+['library', 'ห้องสมุด', I.book, 74, 'เงียบ เย็น ที่นั่งเต็มช่วงใกล้สอบ', ['เด็กเรียน'], 'สภาพดี ช่วงใกล้สอบที่นั่งไม่พอ', 'บรรณารักษ์ดูแล'],
+['hall', 'หอประชุม', I.hall, 80, 'เพิ่งทาสีใหม่เมื่อปีที่แล้ว', ['สายกิจกรรม'], 'สภาพดี ใช้จัดงานได้เลย', 'ครูดูแลอาคารดูแล']
+];
+const condStyle = (c) => ({ numColor: c < 35 ? '#9A4A06' : '#0F172A', barColor: c < 35 ? '#D97706' : '#0F172A', width: c + '%' });
+const bld = st.bld !== undefined ? st.bld : ((this.props.sheet ?? false) ? 'toilet' : null);
+const buildings = B.map((b) => Object.assign({ name: b[1], icon: b[2], cond: b[3], note: b[4], open: () => set({ bld: b[0] }) }, condStyle(b[3])));
+let sb = { name: '', icon: '', owner: '', cond: 0, effect: '', groups: [], acts: [], numColor: '#0F172A', barColor: '#0F172A', width: '0%' };
+const cur = B.find((b) => b[0] === bld);
+if (cur) {
+const BA = [
+['complain', 'ร้องเรียนกับครู', 'ครูรู้ว่าคนเดือดร้อน อาจของบซ่อมให้', 5, I.megaphone, 'ครูรับเรื่องไว้ บอกว่าจะลองเสนอผู้บริหารดู', [['ครู ชอบคุณขึ้น', true]], null],
+['post', 'ถ่ายรูปลงเพจเมาท์โรงเรียน', 'คนทั้งโรงเรียนเห็น ครูอาจไม่ชอบ', 3, I.camera, 'โพสต์ของคุณมีคนแชร์ต่อเยอะ แต่ครูฝ่ายอาคารดูไม่ค่อยพอใจ', [['ความเป็นที่รู้จัก +2', true], ['ครู ชอบคุณลดลง', false]], null],
+['propose', 'เสนอซ่อมในสภา', 'ใช้งบสภาซ่อมเล็กได้', 0, I.council, '', [], 'ต้องเป็น ส.ส. และสภาต้องเปิดสมัยก่อน']
+];
+const acts = BA.map((x) => {
+const key = bld + ':' + x[0];
+const isDone = done[key] !== undefined;
+const locked = !!x[7];
+const cant = !isDone && !locked && x[3] > energy;
+const canDo = !isDone && !locked && !cant;
+return {
+name: x[1], gain: x[2], e: x[3], icon: x[4], result: x[5], done: isDone, locked: locked, canDo: canDo, showCost: !isDone && !locked,
+deltas: x[6].map((d) => ({ t: d[0], bg: d[1] ? '#CCF7DF' : '#FDE7E5', fg: d[1] ? '#00803C' : '#B3261E' })),
+hasWhy: locked || cant, why: locked ? x[7] : 'พลังงานไม่พอ เหลือ ' + energy,
+op: (locked || cant) ? '0.55' : '1', dis: canDo ? 'false' : 'true',
+bg: isDone ? '#CCF7DF' : (locked ? '#FFFFFF' : '#F4F6F8'), border: locked ? '1px dashed #C3CBD8' : '0',
+tap: () => { if (canDo) doAct(key, x[3]); }
+};
+});
+sb = Object.assign({ name: cur[1], icon: cur[2], owner: cur[7], cond: cur[3], effect: cur[6], groups: cur[5].map((g) => ({ name: g })), acts: acts }, condStyle(cur[3]));
+}
+
+// items
+const ITEMS = [
+['milk', 'นมกล่อง', I.milk, 'ดื่มแล้วได้แรงคืนนิดหน่อย', 12, 'ดื่มเลย', 'อิ่มขึ้นนิดนึง ตาสว่างพอเรียนคาบบ่ายไหว', 'พลังงาน +5'],
+['bread', 'ขนมปังไส้สังขยา', I.bread, 'กินรองท้องก่อนเข้าคาบบ่าย', 15, 'กินเลย', 'หายหิวแล้ว ไม่ต้องรอพักเที่ยง', 'พลังงาน +8'],
+['candy', 'ลูกอมถุงใหญ่', I.candy, 'แจกเพื่อนทั้งห้องได้หนึ่งรอบ', 35, 'แจกทั้งห้อง', 'เพื่อนๆ ยิ้มรับ แต่ต้นข้าวแซวว่าซื้อเสียงหรือเปล่า', 'ความนิยม +1'],
+['sign', 'ชุดทำป้ายหาเสียง', I.sign, 'กระดาษชาร์ตกับปากกาเมจิก ทำป้ายได้หนึ่งแผ่น', 40, '', '', ''],
+['notebook', 'สมุดสรุปคณิต', I.notebook, 'อ่านก่อนสอบย่อย ช่วยให้เข้าใจคณิตขึ้น', 60, 'อ่านเลย', 'อ่านจบไปหนึ่งบท จำนวนเต็มเริ่มไม่น่ากลัวแล้ว', 'ความเข้าใจคณิต ขึ้น'],
+['keychain', 'พวงกุญแจโรงเรียน', I.key, 'ของขวัญเล็กๆ ให้เพื่อนได้', 25, '', '', '']
+];
+const bag = st.bag || { candy: 1, sign: 1, milk: 2 };
+const money = st.money !== undefined ? st.money : 340;
+const itemTab = st.itemTab || ((this.props.shopFirst ?? false) ? 'shop' : 'bag');
+const itemTabs = [['bag', 'กระเป๋า'], ['shop', 'สหกรณ์']].map((t) => {
+const on = t[0] === itemTab;
+return { label: t[1], sel: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#0F172A' : '#525866', w: on ? '700' : '500', sh: on ? '0 1px 3px rgba(15,23,42,0.12)' : 'none', pick: () => set({ itemTab: t[0] }) };
+});
+const FRIENDS = [['มะปราง', '#C3CBD8'], ['น้ำหวาน', '#C3CBD8'], ['ภีม', '#3B82F6']];
+const takeOne = (id) => { const b = Object.assign({}, bag); b[id] = (b[id] || 0) - 1; if (b[id] <= 0) delete b[id]; return b; };
+const bagList = ITEMS.filter((x) => bag[x[0]] > 0).map((x) => {
+const open = st.openItem === x[0];
+const giving = open && st.giving === x[0];
+return {
+name: x[1], icon: x[2], use: x[3], count: bag[x[0]], open: open, exp: open ? 'true' : 'false', rot: open ? '180deg' : '0deg',
+ring: open ? 'inset 0 0 0 2px #0F172A' : 'none',
+hasUse: x[5] !== '', useLabel: x[5], noUseHint: x[5] === '' && !giving, hint: x[0] === 'sign' ? 'ใช้ได้ตอนทำป้ายในการ์ดหาเสียง' : 'ของชิ้นนี้เอาไว้ให้คนอื่น',
+giving: giving, givingAria: giving ? 'true' : 'false',
+toggle: () => set({ openItem: open ? null : x[0], giving: null }),
+useIt: () => set({ bag: takeOne(x[0]), itemMsg: { text: x[6], delta: x[7] }, openItem: null, giving: null }),
+give: () => set({ giving: giving ? null : x[0] }),
+friends: FRIENDS.map((f) => ({ name: f[0], initial: f[0].charAt(0), ring: f[1], go: () => set({ bag: takeOne(x[0]), itemMsg: { text: f[0] + 'รับ' + x[1] + 'ไปแล้ว ยิ้มกว้างเลย', delta: f[0] + ' สนิทขึ้น' }, openItem: null, giving: null }) }))
+};
+});
+const bought = st.bought || {};
+const shop = ITEMS.map((x) => {
+const cant = x[4] > money;
+return {
+name: x[1], icon: x[2], use: x[3], price: x[4], cant: cant, bought: !!bought[x[0]], have: bag[x[0]] || 0,
+dis: cant ? 'true' : 'false', btnBg: cant ? '#E2E6EB' : '#0F172A', btnFg: cant ? '#525866' : '#FFFFFF',
+buy: () => { if (cant) return; const b = Object.assign({}, bag); b[x[0]] = (b[x[0]] || 0) + 1; const bo = Object.assign({}, bought); bo[x[0]] = true; set({ bag: b, money: money - x[4], bought: bo }); }
+};
+});
+const msg = st.itemMsg;
+
+// news
+const heatOf = (n) => [1, 2, 3].map((k) => ({ c: k <= n ? '#D97706' : '#E2E6EB' }));
+const issues = [
+['ข้าวมันไก่ขึ้นราคา 5 บาท', 'โรงอาหารบอกว่าไก่แพงขึ้น นักเรียนเริ่มชวนกันห่อข้าวมาเอง', 3, 'ร้อนมาก', ['ทุกกลุ่ม']],
+['ห้องน้ำตึก 3 พังมาสองสัปดาห์', 'มีคนถ่ายรูปลงเพจเมาท์โรงเรียน คนแชร์ต่อกันทั้งตึก', 2, 'กำลังมา', ['เด็กเรียน', 'สายชิล']],
+['ขอเปิดแอร์ตอนบ่าย', 'มีจดหมายถึงหนังสือพิมพ์ ขอให้หัวหน้าห้องคนใหม่ช่วยเรื่องนี้', 1, 'เริ่มมีคนพูด', ['สายชิล']]
+].map((s) => ({ title: s[0], body: s[1], heat: heatOf(s[2]), heatWord: s[3], heatColor: s[2] === 3 ? '#9A4A06' : '#525866', groups: s[4].map((g) => ({ name: g })) }));
+const papers = [
+['วันพุธ สัปดาห์ที่ 4 ฉบับวันนี้', 'โพลเพจโรงเรียน: ต้นข้าวนำ ม.1/7 แต่คะแนนห่างกันแค่หยิบมือ', true],
+['วันจันทร์ สัปดาห์ที่ 4', 'ผู้สมัครหัวหน้าห้อง ม.1 ปีนี้มากเป็นประวัติการณ์', false],
+['วันศุกร์ สัปดาห์ที่ 3', 'ครูประจำชั้นทุกห้องประกาศวันเลือกตั้งหัวหน้าห้อง', false],
+['วันพุธ สัปดาห์ที่ 3', 'พรรคเสาธงเปิดรับสมาชิก ม.1 เป็นพรรคแรก', false]
+].map((p, i) => ({ day: p[0], headline: p[1], dayColor: p[2] ? '#00803C' : '#525866', line: line(i) }));
+
+// houses (names are placeholders until the house details are decided)
+const houses = [['สีแดง', 412], ['สีเหลือง', 388], ['สีเขียว', 351], ['สีฟ้า', 340], ['สีชมพู', 297]].map((h, i) => {
+const mine = h[0] === 'สีเหลือง';
+return { rank: i + 1, name: mine ? h[0] + ' สีของคุณ' : h[0], pts: h[1], w: mine ? '700' : '500', rankBg: mine ? '#0F172A' : '#FFFFFF', rankFg: mine ? '#FFFFFF' : '#0F172A', line: line(i) };
+});
+
+// handbook
+const R = [
+['vote', 'เลือกตั้งหัวหน้าห้อง', I.ballot, ['ทุกห้องเลือกหัวหน้าห้องพร้อมกันในสัปดาห์ที่ 6', 'ผู้สมัครเลือกคำมั่นหาเสียงได้ไม่เกิน 3 ข้อ', 'ได้เป็นหัวหน้าห้องแล้วจะเป็น ส.ส. ทันที ทั้งโรงเรียนมี ส.ส. 90 คน'], ''],
+['council', 'สภาผู้แทนนักเรียนทำงานยังไง', I.council, ['พรรคหรือกลุ่มที่รวมเสียงได้ 46 จาก 90 คือเสียงข้างมาก', 'วันจันทร์ สัปดาห์ที่ 7 ส.ส. โหวตเลือกประธานสภาฯ', 'สัปดาห์ที่ 8 ส.ส. โหวตเลือกประธานนักเรียน วันจันทร์ พุธ และศุกร์ รอบละวัน'], ''],
+['conduct', 'คะแนนความประพฤติ', I.shield, ['คะแนนเต็ม 100 ทำผิดกฎจะโดนหัก', 'ต่ำกว่า 80 ครูฝ่ายปกครองเริ่มจับตา ต่ำกว่า 60 ต้องทำทัณฑ์บนและเชิญผู้ปกครอง', 'ทำความดีช่วยให้คะแนนกลับมาได้ แต่ช้ามาก'], 'คะแนนของคุณตอนนี้ 92'],
+['rules', 'กฎที่คนโดนบ่อย', I.alarm, ['มาสายเกินสามครั้งในเดือนเดียวโดนหักคะแนน', 'ใช้มือถือในคาบ ครูยึดไว้จนเลิกเรียน', 'โดดเรียนบ่อยเกินไปจะไม่มีสิทธิ์สอบวิชานั้น'], ''],
+['clubhouse', 'ชมรมและคณะสี', I.flag, ['อยู่ชมรมได้ทีละชมรม ย้ายได้ตอนเปิดเทอมใหม่', 'ได้คณะสีตั้งแต่ ม.1 และอยู่สีเดิมไปจนจบ ม.6'], '']
+];
+const openRule = st.openRule !== undefined ? st.openRule : 'vote';
+const rules = R.map((r) => {
+const open = openRule === r[0];
+return { title: r[1], icon: r[2], lines: r[3].map((t) => ({ t: t })), hasMine: r[4] !== '', mine: r[4], open: open, exp: open ? 'true' : 'false', rot: open ? '180deg' : '0deg', toggle: () => set({ openRule: open ? null : r[0] }) };
+});
+
+return {
+tabs: tabs, segRef: this.segRef,
+isStudy: tab === 'study', isCouncil: tab === 'council', isClub: tab === 'club', isBuilding: tab === 'building', isItems: tab === 'items', isNews: tab === 'news', isHouse: tab === 'house', isHandbook: tab === 'handbook',
+due: due, subjects: subjects, seats: seats, energy: energy, clubActs: clubActs, otherClubs: otherClubs,
+buildings: buildings, sheetOpen: !!cur, sb: sb, closeSheet: () => set({ bld: null }),
+itemTabs: itemTabs, isBag: itemTab === 'bag', isShop: itemTab === 'shop', money: money, bag: bagList, bagEmpty: bagList.length === 0, shop: shop,
+hasItemMsg: !!msg && itemTab === 'bag', itemMsg: msg ? msg.text : '', itemDelta: msg ? msg.delta : '',
+issues: issues, papers: papers, houses: houses, rules: rules
+};
+}
+}
+</script>
+</body>
+</html>

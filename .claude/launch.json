@@ -4,8 +4,38 @@
     {
       "name": "design-render",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "C:\\Users\\watas\\AppData\\Local\\Temp\\claude\\C--Users-watas-Documents-FlashthinkProject-SchoolStateProject\\a0bbdaf1-7180-4d98-b5e4-2c3a796ff845\\scratchpad\\design-canvas\\render"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--directory",
+        "C:\\Users\\watas\\AppData\\Local\\Temp\\claude\\C--Users-watas-Documents-FlashthinkProject-SchoolStateProject\\a0bbdaf1-7180-4d98-b5e4-2c3a796ff845\\scratchpad\\design-canvas\\render"
+      ],
       "port": 8765
+    },
+    {
+      "name": "prototype",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--directory",
+        "C:/Users/watas/Documents/FlashthinkProject/SchoolStateProject/prototype/r13-14"
+      ],
+      "port": 8766
+    },
+    {
+      "name": "prototype-all",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8767",
+        "--directory",
+        "C:/Users/watas/Documents/FlashthinkProject/SchoolStateProject/prototype"
+      ],
+      "port": 8767
     }
   ]
 }

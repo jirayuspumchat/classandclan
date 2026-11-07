@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SchoolState">
+<style>html,body{margin:0;min-height:100%;background:#E9ECF0}body{display:flex;min-height:100vh;min-height:100dvh}#dc-root{height:auto !important;flex:0 0 auto;margin:auto}#dc-root>.sc-host{height:auto !important}</style>
+<title>รอบ 15 พูดหน้าห้อง</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer;transition:opacity 90ms ease}
+button:active{opacity:.82}
+a{color:#FFFFFF}a:hover{color:#FFFFFF}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:transparent}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:transparent}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:12px;background:#FFFFFF;margin-top:-8px;box-shadow:0 0 0 2px #0F172A, 0 1px 3px rgba(17,17,19,0.2)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:12px;background:#FFFFFF;box-shadow:0 0 0 2px #0F172A, 0 1px 3px rgba(17,17,19,0.2)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#FFFFFF;font-family:'Google Sans',sans-serif;color:#0F172A;display:flex;flex-direction:column;overflow:hidden">
+<div style="padding:16px;display:flex;flex-direction:column;gap:12px;opacity:.5">
+<div style="background:#F4F6F8;border-radius:20px;height:150px"></div>
+<div style="background:#F4F6F8;border-radius:20px;height:240px"></div>
+</div>
+
+<div style="position: absolute; left: 0px; top: 0px; width: 390px; height: 844px; background: rgba(15,23,42,0.42); display: flex; align-items: center; justify-content: center; animation: fade .2s ease both">
+<div role="dialog" aria-modal="true" aria-label="พูดหน้าห้อง 1 นาที" style="width:358px;max-height:812px;overflow-y:auto;box-sizing:border-box;background:#FFFFFF;border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:12px;animation:rise .25s ease both;box-shadow:0 12px 40px rgba(15,23,42,0.22)">
+<div style="display:flex;align-items:center;gap:10px">
+<div style="width:44px;height:44px;border-radius:22px;background:#E6F8C8;color:#4A7300;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"></path></svg></div>
+<div style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><div style="font-size:20px;font-weight:700;line-height:1.3">พูดหน้าห้อง 1 นาที</div><div style="font-size:12px;color:#525866">คาบโฮมรูม วันพุธ</div></div>
+</div>
+
+<sc-if value="{{choosing}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="margin:0;font-size:14px;line-height:1.6;color:#525866">ครูนภาเรียกคุณออกไปก่อน ต้นข้าวกอดอกรอฟังอยู่แถวหน้า คุณจะแบ่งหนึ่งนาทีนี้ยังไง</p>
+
+<div style="background:#F4F6F8;border-radius:20px;padding:6px 14px 10px;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0 2px">
+<span style="font-size:13px;font-weight:600;color:#525866">แบ่งให้ครบ 100</span>
+<button type="button" onClick="{{even}}" style="height:44px;border:0;background:transparent;padding:0 4px;font-size:13px;font-weight:600;color:#0F172A;display:flex;align-items:center;gap:4px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5"></path></svg>แบ่งเท่ากัน</button>
+</div>
+<sc-for list="{{attrs}}" as="a" hint-placeholder-count="5">
+<div style="display:flex;flex-direction:column;padding-top:4px">
+<div style="display:flex;align-items:baseline;justify-content:space-between"><label for="{{a.id}}" style="font-size:15px;font-weight:700">{{a.label}}</label><span style="font-size:15px;font-weight:700">{{a.v}}</span></div>
+<input id="{{a.id}}" type="range" min="0" max="100" step="5" value="{{a.v}}" onChange="{{a.set}}" aria-valuetext="{{a.label}} {{a.v}} จาก 100" style="background:linear-gradient(to right, #0F172A 0%, #0F172A {{a.pct}}, #DDE2E9 {{a.pct}}, #DDE2E9 100%) center / 100% 8px no-repeat;border-radius:4px">
+</div>
+</sc-for>
+</div>
+
+<div style="position:relative;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:13px;font-weight:600;color:#525866;padding-left:4px">ท่าไม้ตาย</span>
+<button type="button" aria-haspopup="listbox" aria-expanded="{{menuOpen}}" onClick="{{toggleMenu}}" style="height:56px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:inset 0 0 0 1.5px #E2E6EC, 0 1px 3px rgba(17,17,19,0.06);padding:0 16px;display:flex;align-items:center;gap:10px;color:#0F172A;text-align:left">
+<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"></path></svg>
+<span style="flex-grow:1;font-size:15px;font-weight:600">{{skillName}}</span>
+<span style="font-size:12px;color:#525866">{{unlockCount}}</span>
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color:#525866"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+<div role="listbox" aria-label="ท่าไม้ตาย" style="background:#FFFFFF;border-radius:20px;padding:6px;box-shadow:0 1px 3px rgba(17,17,19,0.08), 0 4px 14px rgba(17,17,19,0.05);display:flex;flex-direction:column;animation:pop .18s ease both">
+<sc-for list="{{skills}}" as="k" hint-placeholder-count="6">
+<button type="button" role="option" aria-selected="{{k.sel}}" aria-disabled="{{k.dis}}" onClick="{{k.pick}}" style="min-height:56px;border:0;border-radius:14px;background:{{k.bg}};padding:8px 10px;display:flex;align-items:center;gap:10px;color:#0F172A;text-align:left;opacity:{{k.op}}">
+<span style="width:36px;height:36px;border-radius:18px;background:#F4F6F8;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="{{k.icon}}"></path></svg></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:700">{{k.name}}</span><span style="font-size:12px;color:{{k.subC}}">{{k.sub}}</span></span>
+<sc-if value="{{k.on}}" hint-placeholder-val="{{false}}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="color:#00803C;stroke-width:2.4;flex-shrink:0"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+
+<button type="button" onClick="{{speak}}" style="height:56px;border:0;border-radius:20px;background:#0F172A;color:#FFFFFF;font-size:16px;font-weight:700">ออกไปพูด</button>
+</div>
+</sc-if>
+
+<sc-if value="{{shown}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:12px;animation:fade .2s ease both">
+<p style="margin:0;font-size:15px;line-height:1.6">{{story}}</p>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{reacts}}" as="r" hint-placeholder-count="3">
+<div style="display:flex;gap:10px;align-items:flex-start;animation:pop .35s ease both;animation-delay:{{r.delay}}">
+<span style="position:relative;width:36px;height:36px;border-radius:18px;background:#FFFFFF;box-shadow:inset 0 0 0 3px {{r.ring}};flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#525866">{{r.i}}<span aria-hidden="true" style="position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:9px;background:{{r.mBg}};color:#FFFFFF;box-shadow:0 0 0 2px #FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="11" height="11" viewBox="0 0 24 24" style="stroke-width:3.4"><path d="{{r.mIcon}}"></path></svg></span></span>
+<span style="background:#F4F6F8;border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;font-weight:600;color:#525866">{{r.who}} {{r.mood}}</span><span style="font-size:14px;line-height:1.5">{{r.say}}</span></span>
+</div>
+</sc-for>
+</div>
+<section aria-label="ผลการพูด" style="background:#F4F6F8;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;animation:pop .35s ease both;animation-delay:520ms">
+<div style="display:flex;flex-direction:column;gap:2px">
+<div style="font-size:17px;font-weight:700;line-height:1.35">{{verdict}}</div>
+<div style="font-size:12px;line-height:1.5;color:#525866">{{cause}}</div>
+</div>
+<div style="display:flex;flex-direction:column;background:#FFFFFF;border-radius:14px;padding:0 12px">
+<sc-for list="{{rows}}" as="x" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:10px;min-height:48px;border-top:{{x.line}}">
+<span style="width:32px;height:32px;border-radius:16px;background:{{x.iconBg}};box-shadow:{{x.ring}};color:#0F172A;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;font-weight:700"><sc-if value="{{x.isStat}}" hint-placeholder-val="{{true}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="{{x.icon}}"></path></svg></sc-if><sc-if value="{{x.isPerson}}" hint-placeholder-val="{{false}}"><span style="color:#525866">{{x.i}}</span></sc-if></span>
+<span style="flex-grow:1;min-width:0;font-size:14px;font-weight:600">{{x.label}}</span>
+<span style="display:flex;align-items:center;gap:3px;font-size:14px;font-weight:700;color:{{x.fg}}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="{{x.arrow}}"></path></svg>{{x.value}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+<button type="button" onClick="{{reset}}" style="height:56px;border:0;border-radius:20px;background:#0F172A;color:#FFFFFF;font-size:16px;font-weight:700">ต่อไป</button>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const A = [['real', 'จริงใจ'], ['fun', 'ตลก'], ['policy', 'ขายคำมั่น'], ['hype', 'ปลุกใจ'], ['attack', 'โจมตีคู่แข่ง']];
+const vals = st.vals || [20, 20, 20, 20, 20];
+const setAt = (i, raw) => {
+const v = Math.max(0, Math.min(100, Math.round(Number(raw) / 5) * 5));
+const rest = vals.map((x, j) => (j === i ? 0 : x));
+const restSum = rest.reduce((s, x) => s + x, 0);
+const need = 100 - v;
+let next = rest.map((x, j) => (j === i ? v : restSum === 0 ? need / 4 : (x / restSum) * need));
+next = next.map((x, j) => (j === i ? v : Math.round(x / 5) * 5));
+let diff = 100 - next.reduce((s, x) => s + x, 0);
+const order = next.map((x, j) => j).filter((j) => j !== i).sort((p, q) => next[q] - next[p]);
+let k = 0;
+while (diff !== 0 && k < 40) { const j = order[k % order.length]; const step = diff > 0 ? 5 : -5; if (next[j] + step >= 0) { next[j] += step; diff -= step; } k++; }
+const skill = st.skill;
+const S = SK.find((x) => x[0] === skill);
+const keep = S && next[S[2]] >= S[3] ? skill : null;
+this.setState({ vals: next, skill: keep });
+};
+const SK = [
+['tears', 'เล่าเรื่องจนน้ำตาซึม', 0, 40, 'M12 4c3 4 5 6.6 5 9a5 5 0 0 1-10 0c0-2.4 2-5 5-9z'],
+['punch', 'มุกปิดท้ายเรียกเสียงฮา', 1, 40, 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM8.5 13.5c.9 1.6 2.1 2.5 3.5 2.5s2.6-.9 3.5-2.5M9 9.5v.5M15 9.5v.5'],
+['numbers', 'ยกตัวเลขให้เห็นภาพ', 2, 40, 'M5 19V11M10 19V6M15 19v-5M20 19V9'],
+['chant', 'ชวนทั้งห้องตะโกนตาม', 3, 40, 'M4 10v4h3l6 4V6L7 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11'],
+['expose', 'แฉกลางห้อง', 4, 50, 'M3.5 12s3-6 8.5-6 8.5 6 8.5 6-3 6-8.5 6-8.5-6-8.5-6zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'],
+['allround', 'พูดได้ครบทุกอารมณ์', -1, 15, 'M12 3.5v17M3.5 12h17M6 6l12 12M18 6L6 18']
+];
+const unlocked = (x) => (x[2] < 0 ? vals.every((v) => v >= x[3]) : vals[x[2]] >= x[3]);
+const skill = st.skill || null;
+const skills = [['none', 'ไม่ใช้ท่าไม้ตาย', -2, 0, 'M6 12h12']].concat(SK).map((x) => {
+const none = x[0] === 'none'; const ok = none || unlocked(x); const on = none ? !skill : skill === x[0];
+const need = x[2] === -1 ? 'ทุกด้านต้องได้ ' + x[3] + ' ขึ้นไป' : none ? 'พูดตามที่แบ่งไว้' : (ok ? 'ปลดล็อกแล้ว ' : 'ต้องมี') + A[x[2]][1] + ' ' + x[3] + ' ขึ้นไป';
+return { name: x[1], icon: x[4], on: on, sel: on ? 'true' : 'false', dis: ok ? 'false' : 'true', op: ok ? '1' : '0.45', bg: on ? '#F4F6F8' : 'transparent', sub: none ? need : (x[2] === -1 && ok ? 'ปลดล็อกแล้ว ' + need : need), subC: ok && !none ? '#00803C' : '#525866',
+pick: () => { if (!ok) return; this.setState({ skill: none ? null : x[0], menu: false }); } };
+});
+const cur = SK.find((x) => x[0] === skill);
+const unlockN = SK.filter(unlocked).length;
+const attrs = A.map((a, i) => ({ id: 'att-' + a[0], label: a[1], v: vals[i], pct: vals[i] + '%', set: (e) => setAt(i, e.target.value) }));
+const UPC = '#00803C', DNC = '#B3261E';
+const T = {
+real: ['คุณเล่าว่าเคยเห็นเพื่อนโดนเวรทำความสะอาดซ้ำทุกสัปดาห์ เลยอยากเปลี่ยนเรื่องนี้ ทุกคนฟังจนจบ', 'ทั้งห้องเชื่อคุณมากขึ้น',
+[['ม', 'มะปราง', '#C3CBD8', 'พูดดีมากเลย ฟังแล้วเชื่อ', 1], ['ภ', 'ภูผา', '#C3CBD8', 'เรื่องเวรนี่จริง โดนมาสามรอบแล้ว', 1], ['ต', 'ต้นข้าว', '#EC4899', 'ก็ซึ้งดี แต่ทำได้จริงเหรอ', 0]],
+[['ความนิยม', 3]], [['ภ', 'ภูผา', '#C3CBD8', 'อยากเลือกคุณ', 1]]],
+fun: ['คุณเปิดด้วยมุกครูนภาลืมแว่นทุกวัน ทั้งห้องหัวเราะลั่น แต่คำมั่นของคุณแทบไม่มีใครได้ยิน', 'ห้องฮา แต่จำคำมั่นไม่ได้',
+[['ม', 'มะปราง', '#C3CBD8', 'ฮามาก ฮ่าๆ', 1], ['พ', 'พลอย', '#C3CBD8', 'ขำดีนะ แต่สรุปจะทำอะไร', 0], ['ต', 'ต้นข้าว', '#EC4899', 'นี่เลือกหัวหน้าห้องหรือดาวตลก', -1]],
+[['ความนิยม', 2], ['ความเชื่อใจ', -1]], []],
+policy: ['คุณไล่คำมั่นทีละข้อ ติวก่อนสอบทุกวันพฤหัส แบ่งเวรให้ยุติธรรม และกล่องรับฟังความเห็น สายเรียนพยักหน้าตาม', 'สายเรียนเริ่มเอนมาทางคุณ',
+[['ภ', 'ภูผา', '#C3CBD8', 'ติววันพฤหัสนี่เอาเลย', 1], ['พ', 'พลอย', '#C3CBD8', 'ฟังดูทำได้จริงนะ', 1], ['ต', 'ต้นข้าว', '#EC4899', 'น่าเบื่อไปหน่อยมั้ง', -1]],
+[['ความนิยม', 2], ['ความเชื่อใจ', 1]], [['ส', 'กลุ่มสายเรียน', '#C3CBD8', 'ชอบคุณขึ้น', 1]]],
+hype: ['คุณตะโกนว่า ห้อง 7 ต้องไม่แพ้ใคร ทั้งห้องลุกขึ้นปรบมือ ครูนภาต้องเคาะโต๊ะให้เงียบ', 'ห้องคึก แต่ยังไม่แน่ใจในตัวคุณ',
+[['ม', 'มะปราง', '#C3CBD8', 'ขนลุกเลย ห้อง 7 สู้ๆ', 1], ['พ', 'พลอย', '#C3CBD8', 'มันส์ดี แต่จำไม่ได้ว่าจะทำอะไรบ้าง', 0], ['ต', 'ต้นข้าว', '#EC4899', 'แค่ตะโกนเสียงดังเองนี่', -1]],
+[['ความนิยม', 3], ['ความเชื่อใจ', -1]], [['ม', 'มะปราง', '#C3CBD8', 'อยากช่วยหาเสียง', 1]]],
+attack: ['คุณพูดถึงตอนที่ต้นข้าวเบี้ยวงานกลุ่มเมื่อสัปดาห์ก่อน บางคนหัวเราะ แต่กลุ่มหลังห้องหน้าบึ้งทันที', 'ได้เสียงนิดหน่อย แต่ได้ศัตรูมาด้วย',
+[['ต', 'ต้นข้าว', '#EC4899', 'เอาเรื่องนั้นมาพูดเลยเหรอ จำไว้นะ', -1], ['ม', 'มะปราง', '#C3CBD8', 'แรงไปหน่อยมั้ย', 0], ['ภ', 'ภูผา', '#C3CBD8', 'ก็จริงนี่ เขาเบี้ยวจริง', 1]],
+[['ความนิยม', 1]], [['ต', 'ต้นข้าว', '#EC4899', 'ไม่ชอบคุณ', -1]]]
+};
+const SKX = { tears: ['ตอนจบคุณเล่าเรื่องยายที่รอคุณกลับบ้านทุกเย็น ห้องเงียบกริบ', [['ความนิยม', 2]], []], punch: ['ประโยคสุดท้ายคุณปล่อยมุก ทั้งห้องฮาจนครูยังยิ้ม', [['ความนิยม', 2]], []], numbers: ['คุณชูกระดาษบอกว่าห้องเราโดนเวรซ้ำ 14 ครั้งในเดือนเดียว', [['ความเชื่อใจ', 2]], []], chant: ['คุณชวนทุกคนตะโกนชื่อห้องพร้อมกันสามรอบ', [['ความนิยม', 2]], []], expose: ['คุณหยิบแชตกลุ่มที่ต้นข้าวบ่นครูขึ้นมาอ่าน', [['ความเชื่อใจ', -2]], [['ห', 'ทั้งห้อง', '#C3CBD8', 'ตกใจ มองคุณแรงขึ้น', -1]]], allround: ['คุณสลับอารมณ์ได้ลื่นจนไม่มีใครละสายตา', [['ความนิยม', 2]], []] };
+const SI = { 'ความนิยม': 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z', 'ความเชื่อใจ': 'M12 3.5l7 2.8v5.2c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6.3z' };
+const AUP = 'M12 19V5M6 11l6-6 6 6', ADN = 'M12 5v14M6 13l6 6 6-6';
+const topI = vals.indexOf(Math.max.apply(null, vals));
+const top = A[topI][0];
+const r = st.spoken ? T[st.top] : null;
+const sx = st.spoken && st.usedSkill ? SKX[st.usedSkill] : null;
+let rows = [];
+if (r) {
+const sum = {}; r[3].concat(sx ? sx[1] : []).forEach((x) => { sum[x[0]] = (sum[x[0]] || 0) + x[1]; });
+const statRows = Object.keys(sum).filter((k) => sum[k] !== 0).map((k) => ({ isStat: true, isPerson: false, icon: SI[k], i: '', label: k, value: String(Math.abs(sum[k])), up: sum[k] > 0, ring: 'none', iconBg: '#F4F6F8' }));
+const relRows = r[4].concat(sx ? sx[2] : []).map((x) => ({ isStat: false, isPerson: true, icon: '', i: x[0], label: x[1] + ' ' + x[3], value: '', up: x[4] > 0, ring: 'inset 0 0 0 2.5px ' + x[2], iconBg: '#FFFFFF' }));
+rows = statRows.concat(relRows).map((x, idx) => Object.assign(x, { fg: x.up ? UPC : DNC, arrow: x.up ? AUP : ADN, line: idx ? '1px solid #EEF1F4' : 'none' }));
+}
+const SKN = {}; SK.forEach((x) => { SKN[x[0]] = x[1]; });
+const MOOD = { '1': ['M5 12.5l4.5 4.5L19 7.5', UPC, 'ชอบ'], '0': ['M6 12h12', '#8A93A3', 'เฉยๆ'], '-1': ['M7 7l10 10M17 7L7 17', DNC, 'ไม่ชอบ'] };
+return {
+choosing: !st.spoken, shown: !!st.spoken, attrs: attrs, skills: skills, menuOpen: !!st.menu, skillName: cur ? cur[1] : 'ไม่ใช้ท่าไม้ตาย', unlockCount: 'ปลดล็อก ' + unlockN + ' จาก ' + SK.length,
+toggleMenu: () => this.setState({ menu: !st.menu }), even: () => this.setState({ vals: [20, 20, 20, 20, 20] }),
+speak: () => this.setState({ spoken: true, top: top, topV: vals[topI], usedSkill: skill, menu: false }),
+story: r ? r[0] + (sx ? ' ' + sx[0] : '') : '',
+verdict: r ? r[1] : '', cause: r ? 'คุณเน้น' + A.find((x) => x[0] === st.top)[1] + ' ' + st.topV + ' แต้ม' + (st.usedSkill ? ' และใช้ท่า' + SKN[st.usedSkill] : '') : '',
+reacts: r ? r[2].map((x, i) => { const m = MOOD[String(x[4])]; return { i: x[0], who: x[1], ring: x[2], say: x[3], mIcon: m[0], mBg: m[1], mood: m[2], delay: (i * 160) + 'ms' }; }) : [],
+rows: rows,
+reset: () => this.setState({ spoken: false })
+};
+}
+}
+</script>
+</body>
+</html>

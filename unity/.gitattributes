@@ -1,0 +1,19 @@
+# Unity writes LF on every platform; keep LF in the working copy so files
+# do not show as changed after Unity re-saves them on Windows
+* text=auto eol=lf
+
+# Binary assets: never touch line endings
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.psd binary
+*.tga binary
+*.ttf binary
+*.otf binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.mp4 binary
+*.dll binary
+*.so binary
+*.a binary

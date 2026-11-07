@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SchoolState ดีไซน์รวม (ฉบับ PDF)</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: 1.6; }
+  main { max-width: 1120px; margin: 0 auto; padding: 40px 16px 80px; }
+  h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.4px; }
+  h2 { font-size: 22px; margin: 56px 0 6px; letter-spacing: -0.2px; }
+  .lead { color: var(--ink-2); margin: 0; max-width: 640px; }
+  .note { color: var(--ink-2); font-size: 13px; margin: 0 0 20px; }
+  .card { background: var(--surface); border-radius: var(--r-card); padding: 20px; }
+
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .sw { background: var(--surface); border-radius: var(--r-card); padding: 10px; }
+  .sw i { display: block; height: 64px; border-radius: 14px; margin-bottom: 8px; box-shadow: inset 0 0 0 1px rgba(15,23,42,.06); }
+  .sw b { display: block; font-size: 14px; font-weight: 600; }
+  .sw span { display: block; font-size: 12px; color: var(--ink-2); }
+
+  .family { display: grid; grid-template-columns: 96px repeat(4, 1fr); gap: 8px; align-items: center; }
+  .family div.h { font-size: 12px; color: var(--ink-2); }
+  .family i { display: block; height: 40px; border-radius: 12px; }
+  .family .name { font-weight: 600; font-size: 14px; }
+  .family .name small { display: block; font-weight: 400; color: var(--ink-2); font-size: 12px; }
+
+  .type-row { display: flex; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid #E3E7EC; }
+  .type-row:last-child { border-bottom: 0; }
+  .type-row code { width: 120px; flex: none; font-size: 12px; color: var(--ink-2); }
+
+  .shapes { display: flex; flex-wrap: wrap; gap: 16px; }
+  .shape { width: 150px; height: 96px; background: var(--surface-on); box-shadow: var(--shadow); display: grid; place-items: center; font-size: 13px; color: var(--ink-2); text-align: center; }
+  .cta { height: var(--cta-h); border-radius: var(--r-card); background: var(--ink); color: #fff; display: flex; align-items: center; padding: 0 22px; font-weight: 600; font-size: 17px; max-width: 340px; }
+  .pill { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: var(--r-pill); background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; }
+  .ring { width: 56px; height: 56px; border-radius: 50%; background: var(--surface-on); box-shadow: 0 0 0 2px var(--surface), 0 0 0 5px var(--c); }
+  .rings { display: flex; flex-wrap: wrap; gap: 24px; }
+  .rings figure { margin: 0; display: grid; justify-items: center; gap: 10px; font-size: 13px; }
+
+  .screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 28px 20px; }
+  .screen a { display: block; text-decoration: none; color: inherit; }
+  .frame { width: 234px; height: 506px; overflow: hidden; border-radius: 28px; background: var(--surface); box-shadow: var(--shadow); position: relative; }
+  .frame iframe { width: 390px; height: 844px; border: 0; transform: scale(.6); transform-origin: 0 0; pointer-events: none; }
+  .screen h3 { font-size: 16px; margin: 14px 0 2px; }
+  .screen p { margin: 0; font-size: 13px; color: var(--ink-2); max-width: 250px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #E3E7EC; vertical-align: top; }
+  th { font-size: 12px; color: var(--ink-2); font-weight: 600; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: var(--r-pill); background: var(--mint-soft); color: var(--mint-deep); }
+  .tag.todo { background: #FDECD3; color: #8A4B00; }
+  .scroll { overflow-x: auto; }
+
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 12px; }
+  main { max-width: none; padding: 0; }
+  h1 { font-size: 26px; }
+  h2 { font-size: 17px; margin: 22px 0 4px; break-after: avoid; }
+  .lead { font-size: 13px; }
+  .meta { color: var(--ink-2); font-size: 11px; margin: 6px 0 0; }
+  .note { font-size: 11px; margin-bottom: 10px; break-after: avoid; }
+  .card, .swatches, .rings, .shapes, .family { break-inside: avoid; }
+  .card { padding: 14px; }
+  .swatches { grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .sw { padding: 6px; border-radius: 14px; }
+  .sw i { height: 40px; border-radius: 10px; }
+  .sw b { font-size: 11px; line-height: 1.3; }
+  .sw span { font-size: 10px; }
+  .family { grid-template-columns: 80px repeat(4, 1fr); }
+  .family i { height: 28px; }
+  .type-row { padding: 6px 0; }
+  .shape { width: 130px; height: 72px; font-size: 11px; }
+  .cta { height: 48px; font-size: 15px; }
+  .screens-title { break-before: page; }
+  .screens { grid-template-columns: repeat(3, 50mm); justify-content: space-between; gap: 6mm 0; }
+  .screen { break-inside: avoid; }
+  .frame { width: 100%; height: auto; aspect-ratio: 390 / 844; border-radius: 18px; }
+  .frame img { display: block; width: 100%; height: 100%; }
+  .screen h3 { font-size: 13px; margin: 8px 0 0; }
+  .screen p { font-size: 10.5px; max-width: none; }
+  .todo-title { margin-top: 10mm; }
+  .todo-title + .note, .todo-title ~ .card { break-inside: avoid; }
+  table { font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SchoolState ดีไซน์รวม</h1>
+  <p class="lead">ระบบดีไซน์และหน้าจอทั้งหมดจากรอบ 13 ถึง 15 รวมไว้ที่เดียว ใช้เป็นแบบอ้างอิงตอนสร้าง Vertical Slice ที่เล่นได้ ค่าทุกตัวมาจาก tokens.css</p>
+  <p class="meta">ฉบับวันที่ 10 ตุลาคม 2026 · เลขข้อในวงเล็บอ้างอิง docs/decisions-log.md</p>
+
+  <h2>สีหลัก 60 : 30 : 10</h2>
+  <p class="note">60 สีกลางสว่าง, 30 น้ำเงินดำสำหรับตัวอักษรและชิ้นส่วนย่อย, 10 มิ้นต์สำหรับไอคอนหลักและจุดเน้น (#207 #208 #209)</p>
+  <div class="swatches">
+    <div class="sw"><i style="background:var(--bg)"></i><b>พื้น</b><span>#FFFFFF</span></div>
+    <div class="sw"><i style="background:var(--surface)"></i><b>การ์ดและแถบแท็บ</b><span>#F4F6F8</span></div>
+    <div class="sw"><i style="background:var(--ink)"></i><b>น้ำเงินดำ</b><span>#0F172A</span></div>
+    <div class="sw"><i style="background:var(--ink-2)"></i><b>ตัวอักษรรอง</b><span>#525866</span></div>
+    <div class="sw"><i style="background:var(--mint)"></i><b>Main Color มิ้นต์</b><span>#00DB66</span></div>
+    <div class="sw"><i style="background:var(--warn)"></i><b>ส้ม เตือนเท่านั้น</b><span>#D97706</span></div>
+    <div class="sw"><i style="background:var(--down)"></i><b>ค่าลดลง</b><span>#B3261E</span></div>
+  </div>
+
+  <h2>ตระกูลเขียวตามค่าสถานะ</h2>
+  <p class="note">เฉดกลางใช้เป็นพื้นการ์ดเรื่องรอคำตอบ เฉดอ่อนใช้กับรางวงแหวนและป้ายผล เฉดเข้มใช้กับไอคอนและตัวอักษร (#207 #209 #210)</p>
+  <div class="card">
+    <div class="family">
+      <div></div><div class="h">สด</div><div class="h">กลาง</div><div class="h">อ่อน</div><div class="h">เข้ม</div>
+      <div class="name">มิ้นต์<small>ความนิยม</small></div><i style="background:var(--mint)"></i><i style="background:var(--mint-mid)"></i><i style="background:var(--mint-soft)"></i><i style="background:var(--mint-deep)"></i>
+      <div class="name">ทะเล<small>การเรียน</small></div><i style="background:var(--sea)"></i><i style="background:var(--sea-mid)"></i><i style="background:var(--sea-soft)"></i><i style="background:var(--sea-deep)"></i>
+      <div class="name">มะนาว<small>ความสุข</small></div><i style="background:var(--lime)"></i><i style="background:var(--lime-mid)"></i><i style="background:var(--lime-soft)"></i><i style="background:var(--lime-deep)"></i>
+      <div class="name">ใบไม้<small>สุขภาพ</small></div><i style="background:var(--leaf)"></i><i></i><i style="background:var(--leaf-soft)"></i><i style="background:var(--leaf-deep)"></i>
+    </div>
+  </div>
+
+  <h2>ขอบรูปตัวละคร</h2>
+  <p class="note">บอกสถานะทางการเมืองด้วยขอบวงกลมอย่างเดียว และบรรทัดใต้ชื่อต้องบอกสถานะเดียวกันด้วย สีพรรคยังเป็นสีชั่วคราว (#212 #213)</p>
+  <div class="rings">
+    <figure><span class="ring" style="--c:var(--ring-student)"></span>นักเรียนทั่วไป</figure>
+    <figure><span class="ring" style="--c:var(--ring-officer)"></span>หัวหน้าห้อง</figure>
+    <figure><span class="ring" style="--c:var(--party-saotong)"></span>พรรคเสาธง</figure>
+    <figure><span class="ring" style="--c:var(--party-langhong)"></span>พรรคหลังห้อง</figure>
+    <figure><span class="ring" style="--c:var(--party-hongsamut)"></span>พรรคห้องสมุด</figure>
+  </div>
+
+  <h2>ตัวอักษร</h2>
+  <p class="note">Google Sans อย่างเดียว (#192) ขนาดตามที่ใช้ในรอบ 13</p>
+  <div class="card">
+    <div class="type-row"><code>36 ชื่อวัน Bento</code><span style="font-size:var(--fs-bento-day);font-weight:700;line-height:1">วันพุธ</span></div>
+    <div class="type-row"><code>26 พาดหัวข่าว</code><span style="font-size:var(--fs-headline);font-weight:700;line-height:1.25">ต้นข้าวนำ ม.1/7 แบบหายใจรดต้นคอ</span></div>
+    <div class="type-row"><code>24 ตัวเลขเงิน</code><span style="font-size:var(--fs-money);font-weight:700">1,250 บาท</span></div>
+    <div class="type-row"><code>17 ชื่อในการ์ด</code><span style="font-size:var(--fs-card-title);font-weight:600">มะปรางขอให้ช่วยติวคณิต</span></div>
+    <div class="type-row"><code>15 เนื้อเรื่อง</code><span>ครูนภาชมว่าคุณตั้งใจเรียนดีมาก</span></div>
+    <div class="type-row"><code>11 ตัวรองต่ำสุด</code><span style="font-size:var(--fs-min);color:var(--ink-2)">อีก 2 วัน</span></div>
+  </div>
+
+  <h2>รูปทรงและปุ่ม</h2>
+  <p class="note">มุมโค้ง 3 ระดับ (#201) เงาบางอย่างเดียว (#196) จุดกดอย่างน้อย 44px</p>
+  <div class="shapes">
+    <div class="shape" style="border-radius:var(--r-card)">การ์ดและปุ่มหลัก<br>20px</div>
+    <div class="shape" style="border-radius:var(--r-choice)">ตัวเลือกในเหตุการณ์<br>14px</div>
+    <div class="shape" style="border-radius:var(--r-sheet)">หน้าต่างเด้งและแถบแท็บ<br>28px</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:20px">
+    <div class="cta" style="flex:1 1 280px">ต่อไป</div>
+    <span class="pill">ต้องตอบ</span>
+  </div>
+
+  <h2 class="screens-title">หน้าจอที่ออกแบบแล้ว (16 จอ)</h2>
+  <p class="note">ภาพจากต้นแบบในสถานะเริ่มต้นของแต่ละจอ ขนาดจริง 390 × 844 จอที่เป็นหน้าต่างเด้งขึ้นจะเปิดค้างไว้ให้เห็น</p>
+  <div class="screens">
+    <div class="screen"><div class="frame"><img src="shots/R13-Create.png" alt=""></div><h3>สร้างตัวละคร</h3><p>รอบ 13 (#222 #223) ใน Slice ล็อกชั้นที่ ม.1 (#230)</p></div>
+    <div class="screen"><div class="frame"><img src="shots/R13-ClassPlan.png" alt=""></div><h3>แผนห้องเรียน</h3><p>รอบ 13 เปิดทุกวันจันทร์ (#225 ถึง #229)</p></div>
+    <div class="screen"><div class="frame"><img src="shots/R13-Turn.png" alt=""></div><h3>ฉากเปลี่ยนวัน</h3><p>รอบ 13 หนังสือพิมพ์และ Bento สรุปวัน (#214 #215 #216)</p></div>
+    <div class="screen"><div class="frame"><img src="shots/R13-Main.png" alt=""></div><h3>หน้าหลัก</h3><p>รอบ 13 การ์ดวันนี้และเรื่องราว (#204 #205 #211 #212) แตะเฟืองเพื่อเปิดการ์ดตั้งค่ารอบ 14</p></div>
+    <div class="screen"><div class="frame"><img src="shots/R13-Mission.png" alt=""></div><h3>การ์ดเหตุการณ์</h3><p>รอบ 13 เรื่องรอคำตอบ (#199 #200 #202)</p></div>
+    <div class="screen"><div class="frame"><img src="shots/R13-Election.png" alt=""></div><h3>วันเลือกตั้ง</h3><p>รอบ 13 นับคะแนนและผังสภา 90 ที่นั่ง (#195 #217)</p></div>
+    <div class="screen"><div class="frame"><img src="shots/R14-Me.png" alt=""></div><h3>โปรไฟล์ฉัน</h3><p>รอบ 14 (#235)</p></div>
+    <div class="screen"><div class="frame"><img src="shots/R14-People.png" alt=""></div><h3>ผู้คน</h3><p>รอบ 14 (#232 #233)</p></div>
+    <div class="screen"><div class="frame"><img src="shots/R14-PersonCard.png" alt=""></div><h3>การ์ดคนที่รู้จัก</h3><p>รอบ 14 (#234) เปิดการ์ดของต้นข้าวค้างไว้</p></div>
+    <div class="screen"><div class="frame"><img src="shots/R14-Stranger.png" alt=""></div><h3>การ์ดคนแปลกหน้า</h3><p>รอบ 14 (#232 #234) เปิดการ์ดของกันต์ค้างไว้</p></div>
+    <div class="screen"><div class="frame"><img src="shots/R14-Filter.png" alt=""></div><h3>ตัวกรองผู้คน</h3><p>รอบ 14 (#232) เปิดเมนูตัวกรองพรรคค้างไว้</p></div>
+    <div class="screen"><div class="frame"><img src="shots/R14-Settings.png" alt=""></div><h3>ตั้งค่า</h3><p>รอบ 14 (#236) เปิดการ์ดตั้งค่าค้างไว้</p></div>
+    <div class="screen"><div class="frame"><img src="shots/R15-Signup.png" alt=""></div><h3>ลงสมัครหัวหน้าห้อง</h3><p>รอบ 15 (#237) สัปดาห์ 3</p></div>
+    <div class="screen"><div class="frame"><img src="shots/R15-Pledges.png" alt=""></div><h3>คำมั่นหาเสียง</h3><p>รอบ 15 (#238) เลือกได้ไม่เกิน 3 ข้อ</p></div>
+    <div class="screen"><div class="frame"><img src="shots/R15-Campaign.png" alt=""></div><h3>หาเสียง</h3><p>รอบ 15 (#239) สัปดาห์ 4 ถึง 5</p></div>
+    <div class="screen"><div class="frame"><img src="shots/R15-Speech.png" alt=""></div><h3>พูดหน้าห้อง</h3><p>รอบ 15 (#240) สัปดาห์ 5</p></div>
+  </div>
+
+  <h2 class="todo-title">หน้าจอที่ Slice ยังต้องมี</h2>
+  <p class="note">ออกแบบตอนสร้างตัวเกม ตามกติกาใน skill schoolstate-design แล้วให้ผู้ออกแบบดูบนเกมที่เล่นได้ (#231)</p>
+  <div class="card scroll">
+    <table>
+      <thead><tr><th>หน้าจอ</th><th>ใช้ตอนไหนใน Slice</th><th>สถานะ</th></tr></thead>
+      <tbody>
+        <tr><td>Tutorial ปฐมนิเทศ</td><td>สัปดาห์ 1 รุ่นพี่พี่เลี้ยงพาทัวร์</td><td><span class="tag todo">ยังไม่ออกแบบ</span></td></tr>
+        <tr><td>เลือกชมรม</td><td>สัปดาห์ 2</td><td><span class="tag todo">ยังไม่ออกแบบ</span></td></tr>
+        <tr><td>แท็บโรงเรียน: หน้าสภา</td><td>สัปดาห์ 7 และ 8 โหวตประธานสภาฯ และประธานนักเรียน</td><td><span class="tag todo">ยังไม่ออกแบบ</span></td></tr>
+        <tr><td>แท็บปฏิทิน</td><td>ตลอด 8 สัปดาห์</td><td><span class="tag todo">ยังไม่ออกแบบ</span></td></tr>
+        <tr><td>แท็บมือถือ: แชทและรายชื่อติดต่อ</td><td>ตลอด 8 สัปดาห์</td><td><span class="tag todo">ยังไม่ออกแบบ</span></td></tr>
+        <tr><td>โหมดดีบัก</td><td>เปิดดูค่าซ่อนสำหรับผู้ออกแบบ</td><td><span class="tag todo">ยังไม่ออกแบบ</span></td></tr>
+        <tr><td>หน้าจบ Slice</td><td>วันศุกร์ สัปดาห์ 8</td><td><span class="tag todo">ยังไม่ออกแบบ</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

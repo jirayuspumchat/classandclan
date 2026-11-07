@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SchoolState">
+<style>html,body{margin:0;min-height:100%;background:#E9ECF0}body{display:flex;min-height:100vh;min-height:100dvh}#dc-root{height:auto !important;flex:0 0 auto;margin:auto}#dc-root>.sc-host{height:auto !important}</style>
+<title>รอบ 13 แผนห้องเรียน</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer;transition:opacity 90ms ease}
+button:active{opacity:.82}
+a{color:#FFFFFF}a:hover{color:#FFFFFF}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+input.focus{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer}
+input.focus:disabled{cursor:not-allowed}
+input.focus::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:transparent}
+input.focus::-moz-range-track{height:8px;border-radius:4px;background:transparent}
+input.focus::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:14px;background:#FFFFFF;border:3px solid #007A62;box-sizing:border-box;box-shadow:0 1px 3px rgba(15,23,42,0.2)}
+input.focus::-moz-range-thumb{width:28px;height:28px;border-radius:14px;background:#FFFFFF;border:3px solid #007A62;box-sizing:border-box;box-shadow:0 1px 3px rgba(15,23,42,0.2)}
+input.focus:focus-visible{outline:2px solid #00803C;outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion: reduce){*{transition:none !important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#FFFFFF;font-family:'Google Sans',sans-serif;color:#0F172A;overflow:hidden;display:flex;flex-direction:column">
+<sc-if value="{{anyMenu}}" hint-placeholder-val="{{false}}"><button type="button" aria-label="ปิดเมนู" onClick="{{closeMenu}}" style="position:absolute;left:0;top:0;right:0;bottom:0;z-index:4;border:0;padding:0;background:transparent;cursor:default"></button></sc-if>
+<div style="flex-grow:1;min-height:0;overflow-y:auto;scrollbar-width:none;box-sizing:border-box;padding:28px 16px 24px;display:flex;flex-direction:column;gap:20px">
+
+<header style="display:flex;flex-direction:column;gap:6px;padding:0 4px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:-8px 0 6px -4px">
+<a href="R13-Turn.dc.html" aria-label="ย้อนกลับ" style="width:44px;height:44px;flex-shrink:0;border-radius:22px;background:#F4F6F8;color:#0F172A;display:flex;align-items:center;justify-content:center;text-decoration:none"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<div role="status" aria-label="{{energyLeftAria}}" style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
+<span style="font-size:12px;color:#525866">พลังงานเหลือทั้งสัปดาห์</span>
+<div style="display:flex;align-items:center;gap:4px"><img src="blob/0608979d7ce3c4afcd9f1de18dc4aed2.png" width="20" height="20" alt="" style="display:block"><span style="font-size:24px;font-weight:700;line-height:1.1;color:#0F172A">{{energyLeft}}</span><span style="font-size:13px;font-weight:600;color:#525866;margin-left:2px">จาก {{energyMax}}</span></div>
+</div>
+</div>
+<span style="font-size:13px;font-weight:700;color:#00803C">วันจันทร์ สัปดาห์ที่ 4</span>
+<h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.3px">แผนห้องเรียน</h1>
+<p style="margin:0;font-size:14px;line-height:1.55;color:#525866">ตั้งทีเดียวใช้ทั้งสัปดาห์ ถ้าไม่แก้ สัปดาห์หน้าจะใช้แบบนี้ต่อ</p>
+</header>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{subjects}}" as="s" hint-placeholder-count="8">
+<section aria-label="{{s.name}}" style="position:relative;z-index:{{s.z}};background:#F4F6F8;border-radius:20px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+<div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+<span style="font-size:17px;font-weight:700">{{s.name}}</span>
+<span style="font-size:13px;color:#525866">{{s.teacher}} <span style="font-weight:700;color:{{s.moodColor}}">{{s.mood}}</span></span>
+<div style="display:flex;align-items:center;gap:8px;margin-top:2px">
+<div aria-hidden="true" style="display:flex;gap:3px"><sc-for list="{{s.bars}}" as="b" hint-placeholder-count="3"><span style="width:16px;height:6px;border-radius:3px;background:{{b.c}}"></span></sc-for></div>
+<span style="font-size:12px;font-weight:600;color:#007A62">{{s.understanding}}</span>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
+<div aria-label="{{s.energyAria}}" style="display:flex;align-items:center;gap:3px"><img src="blob/0608979d7ce3c4afcd9f1de18dc4aed2.png" width="16" height="16" alt="" style="display:block"><span style="font-size:15px;font-weight:700;color:{{s.energyColor}}">{{s.energy}}</span></div>
+<div style="position:relative">
+<button type="button" aria-haspopup="menu" aria-expanded="{{s.menuOpenAria}}" aria-label="ระหว่างคาบ{{s.name}} {{s.actLabel}}" onClick="{{s.toggleMenu}}" style="min-height:44px;max-width:170px;box-sizing:border-box;border:0;border-radius:22px;background:#FFFFFF;color:#0F172A;display:flex;align-items:center;gap:6px;padding:0 12px 0 10px;font-size:13px;font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,0.08)">
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;color:#525866"><path d="{{s.actIcon}}"></path></svg>
+<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{s.actLabel}}</span>
+<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;color:#525866;stroke-width:2.2"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{s.menuOpen}}" hint-placeholder-val="{{false}}">
+<div role="menu" aria-label="กิจกรรมระหว่างคาบ{{s.name}}" style="position:absolute;right:0;{{s.menuPos}};z-index:5;width:256px;box-sizing:border-box;background:#FFFFFF;border-radius:20px;padding:6px;box-shadow:0 12px 32px rgba(15,23,42,0.18), 0 1px 3px rgba(15,23,42,0.08);display:flex;flex-direction:column">
+<sc-for list="{{s.menu}}" as="m" hint-placeholder-count="7">
+<button type="button" role="menuitemradio" aria-checked="{{m.checked}}" onClick="{{m.pick}}" style="min-height:52px;border:0;border-radius:14px;background:{{m.bg}};color:#0F172A;display:flex;align-items:center;gap:10px;padding:8px 10px;text-align:left">
+<span style="width:32px;height:32px;border-radius:16px;background:{{m.iconBg}};color:{{m.iconFg}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="{{m.icon}}"></path></svg></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:{{m.weight}}">{{m.label}}</span><sc-if value="{{m.hasEffect}}" hint-placeholder-val="{{true}}"><span style="font-size:12px;line-height:1.4;color:#525866">{{m.effect}}</span></sc-if></span>
+<sc-if value="{{m.on}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;color:#00803C;stroke-width:2.4"><path d="M5 12l5 5L20 7"></path></svg></sc-if>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;opacity:{{s.focusOpacity}}">
+<div style="padding:0 2px"><span style="font-size:12px;color:#525866">ความตั้งใจ</span></div>
+<div style="position:relative;padding-bottom:20px">
+<div aria-hidden="true" style="position:absolute;left:0;right:0;top:18px;height:8px;border-radius:4px;background:#E2E6EB"></div>
+<div aria-hidden="true" style="position:absolute;left:0;top:18px;height:8px;border-radius:4px;background:{{s.fillColor}};width:{{s.fillWidth}}"></div>
+<input class="focus" type="range" min="0" max="4" step="1" value="{{s.focusValue}}" onChange="{{s.onFocus}}" disabled="{{s.focusDisabled}}" aria-label="ความตั้งใจในคาบ{{s.name}}" aria-valuetext="{{s.focusName}}" style="position:relative">
+<sc-for list="{{s.levels}}" as="t" hint-placeholder-count="5"><span aria-hidden="true" style="position:absolute;bottom:0;left:{{t.left}};transform:translateX(-50%);font-size:11px;font-weight:{{t.weight}};color:{{t.fg}};white-space:nowrap">{{t.label}}</span></sc-for>
+</div>
+</div>
+<sc-if value="{{s.hasNote}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:4px">
+<sc-if value="{{s.hasEffect}}" hint-placeholder-val="{{true}}"><span style="font-size:12px;color:#525866">{{s.effect}}</span></sc-if>
+<sc-if value="{{s.risky}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#9A4A06"><span style="width:6px;height:6px;border-radius:3px;background:#D97706;flex-shrink:0"></span>{{s.riskText}}</div></sc-if>
+</div>
+</sc-if>
+</section>
+</sc-for>
+</div>
+
+</div>
+<div style="flex-shrink:0;padding:12px 16px 24px;background:#FFFFFF;border-top:1px solid #EDEFF2">
+<a href="R13-Main.dc.html" style="min-height:62px;box-sizing:border-box;border-radius:20px;background:#0F172A;display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;padding:8px 18px 8px 22px"><span style="font-size:22px;font-weight:700">ตกลง</span></a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const LEVELS = [['เหม่อ', 2], ['เรื่อยๆ', 4], ['ปกติ', 6], ['ตั้งใจ', 9], ['ทุ่มสุด', 12]];
+const RAMP = ['#99EBD9', '#4FDDC0', '#00D1A3', '#00A88A', '#007A62'];
+const ACTS = [
+['none', 'เรียนอย่างเดียว', 0, '', 'M12 6.5C10.3 5 7.8 4.5 4 4.5v13c3.8 0 6.3.5 8 2 1.7-1.5 4.2-2 8-2v-13c-3.8 0-6.3.5-8 2z M12 6.5v13'],
+['talk', 'คุยกับเพื่อนข้างๆ', 1, 'สนิทกับเพื่อนข้างๆ มากขึ้น', 'M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z'],
+['nap', 'แอบงีบ', -4, 'ได้แรงคืน แต่ตามบทเรียนไม่ค่อยทัน', 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'],
+['homework', 'แอบทำการบ้านวิชาอื่น', 2, 'การบ้านวิชาอื่นเสร็จเร็วขึ้น', 'M4 20h4L19 9l-4-4L4 16z M14 6l4 4'],
+['campaign', 'แอบเขียนป้ายหาเสียง', 2, 'งานหาเสียงคืบหน้า', 'M4 10v4h3l7 4V6L7 10z M18 9a4 4 0 0 1 0 6'],
+['phone', 'แอบเล่นมือถือ', -2, 'ตามข่าวในเพจเมาท์โรงเรียนทัน', 'M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M11 18h2'],
+['skip', 'โดดคาบนี้', -6, 'ได้เวลาว่างเพิ่มทั้งคาบ', 'M14 4H6v16h8 M10 12h10 M17 9l3 3-3 3']
+];
+const SUBJECTS = [
+['คณิตศาสตร์', 'ครูนภา', 'kind', 55, 4, 'none'],
+['วิทยาศาสตร์', 'ครูธีระ', 'strict', 48, 2, 'talk'],
+['ภาษาไทย', 'ครูสมศรี', 'kind', 72, 2, 'none'],
+['ภาษาอังกฤษ', 'ครูเจนนี่', 'strict', 35, 3, 'none'],
+['สังคมศึกษา', 'ครูประยูร', 'kind', 60, 1, 'campaign'],
+['ประวัติศาสตร์', 'ครูวันดี', 'strict', 42, 2, 'homework'],
+['พลศึกษา', 'ครูชาตรี', 'kind', 80, 2, 'none'],
+['ศิลปะ', 'ครูอรุณี', 'kind', 66, 1, 'nap']
+];
+const st = this.state || {};
+const focus = st.focus || SUBJECTS.map((s) => s[4]);
+const acts = st.acts || SUBJECTS.map((s) => s[5]);
+const openMenu = st.openMenu === undefined ? -1 : st.openMenu;
+const level = (u) => (u >= 70 ? 3 : (u >= 40 ? 2 : 1));
+const words = ['', 'ยังงงอยู่', 'พอตามทัน', 'เข้าใจดี'];
+const WEEK_MAX = 170;
+const used = SUBJECTS.reduce((sum, s, i) => {
+const a = ACTS.find((x) => x[0] === acts[i]) || ACTS[0];
+return sum + (a[0] === 'skip' ? a[2] : LEVELS[focus[i]][1] + a[2]);
+}, 0);
+const left = WEEK_MAX - used;
+return {
+energyLeft: left, energyMax: WEEK_MAX, energyLeftAria: 'พลังงานเหลือ ' + left + ' จาก ' + WEEK_MAX + ' ทั้งสัปดาห์',
+anyMenu: openMenu !== -1, closeMenu: () => this.setState({ openMenu: -1 }),
+subjects: SUBJECTS.map((s, i) => {
+const act = ACTS.find((a) => a[0] === acts[i]) || ACTS[0];
+const skip = act[0] === 'skip';
+const cost = skip ? act[2] : LEVELS[focus[i]][1] + act[2];
+const strict = s[2] === 'strict';
+const risky = skip || (strict && act[0] !== 'none');
+const lv = level(s[3]);
+return {
+name: s[0], teacher: s[1], mood: strict ? 'โหด' : 'ใจดี', moodColor: strict ? '#0F172A' : '#525866',
+energy: cost > 0 ? 'ใช้ ' + cost : 'คืน ' + (-cost), energyColor: cost > 0 ? '#0F172A' : '#00803C',
+energyAria: cost > 0 ? 'ใช้พลังงาน ' + cost + ' ทั้งสัปดาห์' : 'ได้พลังงานคืน ' + (-cost) + ' ทั้งสัปดาห์',
+understanding: words[lv], bars: [1, 2, 3].map((k) => ({ c: k <= lv ? '#00D1A3' : '#E2E6EB' })),
+actLabel: act[1], actIcon: act[4], z: openMenu === i ? '6' : 'auto',
+menuPos: i >= SUBJECTS.length - 2 ? 'bottom:52px' : 'top:52px',
+menuOpen: openMenu === i, menuOpenAria: openMenu === i ? 'true' : 'false',
+toggleMenu: () => this.setState({ openMenu: openMenu === i ? -1 : i }),
+menu: ACTS.map((a) => {
+const on = a[0] === act[0];
+return {
+label: a[1], icon: a[4], effect: a[3], hasEffect: a[3] !== '', on: on, checked: on ? 'true' : 'false',
+bg: on ? '#F4F6F8' : 'transparent', weight: on ? '700' : '600',
+iconBg: on ? '#CCF7DF' : '#F4F6F8', iconFg: on ? '#00803C' : '#525866',
+pick: () => { const n = acts.slice(); n[i] = a[0]; this.setState({ acts: n, openMenu: -1 }); }
+};
+}),
+focusOpacity: skip ? '0.4' : '1', focusLocked: skip ? 'true' : 'false',
+focusName: skip ? 'โดดคาบนี้' : LEVELS[focus[i]][0],
+focusValue: focus[i], focusDisabled: skip,
+fillColor: skip ? '#E2E6EB' : RAMP[focus[i]], fillWidth: 'calc(14px + (100% - 28px) * ' + (focus[i] / 4) + ')',
+onFocus: (e) => { if (skip) return; const n = focus.slice(); n[i] = Number(e.target.value); this.setState({ focus: n }); },
+levels: LEVELS.map((t, k) => {
+const on = !skip && k === focus[i];
+return { label: t[0], left: 'calc(14px + (100% - 28px) * ' + (k / 4) + ')', fg: on ? '#0F172A' : '#525866', weight: on ? '700' : '500' };
+}),
+hasEffect: act[3] !== '', effect: act[3],
+risky: risky,
+riskText: skip ? 'โดดบ่อยเกินไปจะไม่มีสิทธิ์สอบวิชานี้' : s[1] + 'โหด ถ้าจับได้อาจโดนลงโทษ',
+hasNote: act[3] !== '' || risky
+};
+})
+};
+}
+}
+</script>
+</body>
+</html>

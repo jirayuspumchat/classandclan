@@ -1,0 +1,73 @@
+/*
+ * SchoolState design tokens (ฐานรอบ 13)
+ * ที่มา: .claude/skills/schoolstate-design/SKILL.md และ docs/decisions-log.md
+ * ทุกค่ามีเลขข้อตัดสินใจกำกับ ค่าที่เขียนว่า "ชั่วคราว" ยังรอผู้ออกแบบยืนยัน
+ * ใช้ไฟล์นี้ไฟล์เดียวในต้นแบบที่เล่นได้ และแปลงเป็น USS ตอนย้ายไป Unity
+ */
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap");
+
+:root {
+  /* 60 สีกลางสว่าง (#207 #208) */
+  --bg: #FFFFFF;
+  --surface: #F4F6F8;          /* การ์ด แถบแท็บ */
+  --surface-on: #FFFFFF;       /* ชิ้นส่วนในการ์ด เช่น รูปตัวละคร ปุ่มไอคอน */
+
+  /* 30 ตัวอักษรและชิ้นส่วนย่อย (#197 #207) */
+  --ink: #0F172A;
+  --ink-2: #525866;
+
+  /* 10 Main Color มิ้นต์ (#209 #210) */
+  --mint: #00DB66;
+  --mint-mid: #99EDBF;
+  --mint-soft: #CCF7DF;
+  --mint-deep: #00803C;
+
+  /* ตระกูลเขียวตามค่าสถานะ (#207 #209 #210) */
+  --sea: #00D1A3;     --sea-mid: #99EBD9;  --sea-soft: #CCF5EC;  --sea-deep: #007A62;   /* การเรียน */
+  --lime: #92E000;    --lime-mid: #CDEE8F; --lime-soft: #E6F8C8; --lime-deep: #4A7300;  /* ความสุข */
+  --leaf: #22C13A;                         --leaf-soft: #D3F3D8; --leaf-deep: #12701F;  /* สุขภาพ */
+  /* ความนิยมใช้มิ้นต์ */
+
+  /* สีความหมาย */
+  --warn: #D97706;          /* เตือนเท่านั้น (#201) */
+  --down: #B3261E;          /* ค่าลดลงบนพื้นสว่าง (ใช้ในรอบ 13 ยังไม่มีเลขข้อ) */
+  --down-on-dark: #FF8A80;  /* ค่าลดลงบนพื้นน้ำเงินดำ */
+
+  /* ฉากเปลี่ยนวัน (#214) */
+  --night: #0F172A;
+  --night-cell: #1E293B;
+  --night-line: #334155;
+  --night-ink-2: #A9B3C4;
+
+  /* ขอบรูปตัวละคร สีพรรคและตำแหน่ง (ชั่วคราว #212 #213) */
+  --ring-student: #C3CBD8;
+  --ring-officer: #E8AE00;          /* ตัวอย่าง หัวหน้าห้อง */
+  --party-saotong: #3B82F6;         /* พรรคเสาธง */
+  --party-langhong: #EC4899;        /* พรรคหลังห้อง */
+  --party-hongsamut: #8B5CF6;       /* พรรคห้องสมุด */
+  --party-independent: #C3CBD8;     /* อิสระ */
+
+  /* ตัวอักษร (#192 · ขนาดตามรอบ 13 ยังไม่มีเลขข้อ) */
+  --font: "Google Sans", system-ui, sans-serif;
+  --fs-min: 11px;
+  --fs-body: 15px;
+  --fs-card-title: 17px;
+  --fs-money: 24px;
+  --fs-headline: 26px;
+  --fs-bento-day: 36px;
+
+  /* มุมโค้ง 3 ระดับ (#201) */
+  --r-card: 20px;       /* การ์ด ปุ่มหลัก */
+  --r-choice: 14px;     /* ปุ่มตัวเลือกในการ์ดเหตุการณ์ */
+  --r-sheet: 28px;      /* หน้าต่างเด้งขึ้น แถบแท็บ */
+  --r-pill: 999px;      /* ป้าย */
+
+  /* เงาบางอย่างเดียว (#196) */
+  --shadow: 0 1px 3px rgba(17, 17, 19, 0.08), 0 4px 14px rgba(17, 17, 19, 0.05);
+
+  /* ขนาด */
+  --tap: 44px;          /* จุดกดเล็กสุด */
+  --cta-h: 62px;        /* ปุ่มเดินเรื่อง "ต่อไป" (#203) */
+  --screen-w: 390px;
+  --screen-h: 844px;
+}

@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SchoolState">
+<style>html,body{margin:0;min-height:100%;background:#E9ECF0}body{display:flex;min-height:100vh;min-height:100dvh}#dc-root{height:auto !important;flex:0 0 auto;margin:auto}#dc-root>.sc-host{height:auto !important}</style>
+<title>รอบ 14 ตั้งค่า</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer;transition:opacity 90ms ease}
+button:active{opacity:.82}
+a{color:#FFFFFF}a:hover{color:#FFFFFF}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#FFFFFF;font-family:'Google Sans',sans-serif;color:#0F172A;display:flex;flex-direction:column;overflow:hidden">
+
+<section aria-label="วันนี้" style="margin:12px 16px 8px;background:#F4F6F8;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 3px rgba(17,17,19,0.08), 0 4px 14px rgba(17,17,19,0.05)">
+<div style="display:flex;align-items:center;gap:12px">
+<button type="button" aria-label="โปรไฟล์ของคุณ" onClick="{{openMe}}" style="position:relative;width:56px;height:56px;border:0;padding:0;border-radius:28px;background:#FFFFFF;box-shadow:0 0 0 2px #F4F6F8, 0 0 0 5px #C3CBD8;display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="blob/791b92845803a3995cb078efcd869d3e.png" width="42" height="42" alt="" style="display:block"></button>
+<div style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+<div style="font-size:17px;font-weight:700">ภูมิ ศรีสวัสดิ์</div>
+<div style="font-size:12px;color:#525866">ผู้สมัครอิสระ ห้อง ม.1/7</div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
+<div aria-label="เงิน {{money}} บาท" style="display:flex;align-items:center;gap:5px"><img src="blob/934a36d1819ece82a0036c390762c08c.png" width="22" height="22" alt="" style="display:block"><span style="font-size:24px;font-weight:700;line-height:1;letter-spacing:-0.3px">{{money}}</span><span style="font-size:12px;font-weight:600;color:#525866;align-self:flex-end;padding-bottom:1px">บาท</span><sc-if value="{{hasMoneyDelta}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;font-weight:600;color:{{moneyDColor}};animation:pop .4s ease both">{{moneyDelta}}</span></sc-if></div>
+<div aria-label="พลังงานวันนี้ {{energyLeft}} จาก 50" style="display:flex;align-items:center;gap:2px"><img src="blob/0608979d7ce3c4afcd9f1de18dc4aed2.png" width="16" height="16" alt="" style="display:block"><span style="font-size:14px;font-weight:700">{{energyLeft}}</span><span style="font-size:12px;color:#525866">/50</span></div>
+</div>
+</div>
+<div style="height:1px;background:#EDEDEA"></div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+<div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+<div style="font-size:16px;font-weight:700">วันพุธ สัปดาห์ที่ 4</div>
+<div style="font-size:12px;color:#525866">อีก 2 สัปดาห์ถึงวันเลือกตั้ง</div>
+</div>
+<span style="display:flex;gap:8px;flex-shrink:0"><a href="R13-Turn.dc.html" aria-label="อ่านหนังสือพิมพ์โรงเรียน มีข่าวใหม่" style="width:44px;height:44px;border:0;padding:0;border-radius:22px;background:#FFFFFF;color:#0F172A;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;box-shadow:0 1px 2px rgba(15,23,42,0.08);text-decoration:none;box-sizing:border-box"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h12.5v13a1.5 1.5 0 0 0 1.5 1.5H5.5A1.5 1.5 0 0 1 4 18.5z"></path><path d="M16.5 9H20v9.5a1.5 1.5 0 0 1-3 0"></path><path d="M7 9h6.5M7 12.5h6.5M7 16h4"></path></svg><span style="position:absolute;top:3px;right:3px;width:10px;height:10px;border-radius:5px;background:#00DB66;box-shadow:0 0 0 2px #FFFFFF"></span></a><button type="button" aria-label="ตั้งค่า" onClick="{{openSet}}" style="width:44px;height:44px;border:0;padding:0;border-radius:22px;background:#FFFFFF;color:#0F172A;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;box-shadow:0 1px 2px rgba(15,23,42,0.08)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button></span>
+</div>
+<div style="height:1px;background:#EDEDEA"></div>
+<div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));margin:-2px -8px">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+<div aria-label="{{s.label}} {{s.value}}" style="display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px">
+<span style="position:relative;width:34px;height:34px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:{{s.color}}"><svg width="34" height="34" viewBox="0 0 34 34" style="position:absolute;left:0;top:0"><circle cx="17" cy="17" r="15" style="fill:none;stroke:{{s.track}};stroke-width:3"></circle><circle cx="17" cy="17" r="15" transform="rotate(-90 17 17)" style="fill:none;stroke:{{s.ringColor}};stroke-width:3;stroke-linecap:round;stroke-dasharray:{{s.dash}};transition:stroke-dasharray .6s ease"></circle></svg>
+<sc-if value="{{s.isGrade}}" hint-placeholder-val="{{true}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="position:relative;stroke-width:2"><path d="M12 6.5C10.3 5 7.8 4.5 4 4.5v13c3.8 0 6.3.5 8 2 1.7-1.5 4.2-2 8-2v-13c-3.8 0-6.3.5-8 2z"></path><path d="M12 6.5v13"></path></svg></sc-if>
+<sc-if value="{{s.isHappy}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="position:relative;stroke-width:2"><circle cx="12" cy="12" r="8.5"></circle><path d="M8.5 14c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"></path><path d="M9 9.5v.5M15 9.5v.5"></path></svg></sc-if>
+<sc-if value="{{s.isFame}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="position:relative;stroke-width:2"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"></path></svg></sc-if>
+<sc-if value="{{s.isHealth}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="position:relative;stroke-width:2"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"></path><path d="M7.5 12.5h2.2l1.3-2.2 2 4 1.3-1.8h2.2"></path></svg></sc-if>
+</span>
+<div style="display:flex;flex-direction:column;line-height:1.2;min-width:0">
+<span style="display:flex;align-items:baseline;gap:3px"><b style="font-size:15px;font-weight:700">{{s.value}}</b><sc-if value="{{s.hasDelta}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;font-weight:600;color:{{s.dColor}};animation:pop .4s ease both">{{s.delta}}</span></sc-if></span>
+<span style="font-size:11px;color:#525866;white-space:nowrap">{{s.short}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+
+
+<main style="flex-grow:1;min-height:0;overflow:hidden;padding:0 20px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px">
+<div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;color:#6B6F78;padding:4px 0"><span style="flex-grow:1;height:1px;background:#E5E5E2"></span>วันศุกร์ สัปดาห์ที่ 3<span style="flex-grow:1;height:1px;background:#E5E5E2"></span></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><span style="width:24px;height:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center"><img src="blob/f65812597690ba29e64437b72205f078.png" width="22" height="22" alt="" style="display:block"></span><p style="margin:0;font-size:15px;line-height:1.6">ครูประจำชั้นประกาศว่าจะเลือกตั้งหัวหน้าห้องในอีก 3 สัปดาห์ ทั้งห้องหันมามองกันเลิ่กลั่ก</p></div>
+<div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;color:#6B6F78;padding:4px 0"><span style="flex-grow:1;height:1px;background:#E5E5E2"></span>วันจันทร์ สัปดาห์ที่ 4<span style="flex-grow:1;height:1px;background:#E5E5E2"></span></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><span style="width:24px;height:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center"><img src="blob/f65812597690ba29e64437b72205f078.png" width="22" height="22" alt="" style="display:block"></span><p style="margin:0;font-size:15px;line-height:1.6">คุณลงสมัครหัวหน้าห้องแบบไม่สังกัดพรรค คู่แข่งคือต้นข้าวจากพรรคหลังห้อง กับภีมจากพรรคเสาธง</p></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><span style="width:24px;height:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center"><img src="blob/67f0b25c8a9e5aac5592512260f7d823.png" width="22" height="22" alt="" style="display:block"></span><p style="margin:0;font-size:15px;line-height:1.6">ครูนภา (คณิต) ชมว่าคุณตั้งใจเรียนดีมาก</p></div>
+<div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:#00803C;padding:4px 0"><span style="flex-grow:1;height:2px;border-radius:1px;background:#00DB66"></span>วันนี้<span style="flex-grow:1;height:2px;border-radius:1px;background:#00DB66"></span></div>
+<div style="display:flex;gap:10px;align-items:flex-start"><span style="width:24px;height:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center"><img src="blob/28d41bb8b2d34d92af9099704d5b96d5.png" width="22" height="22" alt="" style="display:block"></span><p style="margin:0;font-size:15px;line-height:1.6">คุณแจกลูกอมทั้งห้อง คนส่วนใหญ่ก็ยิ้มรับดีนะ แต่ต้นข้าวดันตะโกนแซวว่า “ซื้อเสียงชัดๆ”</p></div><section aria-label="เรื่องรอคำตอบ" style="flex-shrink: 0; margin: 6px -20px 0; padding: 2px 20px 8px; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; width: 515px">
+<sc-if value="{{pending}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{openModal}}" style="flex:0 0 160px;height:128px;box-sizing:border-box;scroll-snap-align:start;border:0;border-radius:20px;color:#0F172A;padding:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;box-shadow:0 1px 3px rgba(17,17,19,0.08), 0 4px 14px rgba(17,17,19,0.05);background:#99EDBF"><span style="align-self:stretch;display:flex;align-items:flex-start;justify-content:space-between;gap:6px"><span style="width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center"><img src="blob/9cf0fbb96e1944b98dc4de9bb343202f.png" width="24" height="24" alt="" style="display:block"></span><span style="display:flex;align-items:center;gap:4px;background:#0F172A;color:#FFFFFF;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700;white-space:nowrap"><span style="width:6px;height:6px;border-radius:3px;background:#F59E0B"></span>ต้องตอบ</span></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600;line-height:1.3">มะปรางขอให้ช่วยติวคณิต</span><span style="font-size:12px;color:#525866">สอบย่อยวันศุกร์</span></span></button>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+<div style="flex:0 0 160px;height:128px;box-sizing:border-box;scroll-snap-align:start;border:0;border-radius:20px;color:#0F172A;padding:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;box-shadow:0 1px 3px rgba(17,17,19,0.08), 0 4px 14px rgba(17,17,19,0.05);background:#99EDBF"><span style="width:40px;height:40px;border-radius:20px;background:#00803C;color:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"></path></svg></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600;line-height:1.3">มะปรางขอให้ช่วยติวคณิต</span><span style="font-size:12px;color:#525866">{{pickedLabel}}</span></span></div>
+</sc-if>
+<button type="button" style="flex:0 0 160px;height:128px;box-sizing:border-box;scroll-snap-align:start;border:0;border-radius:20px;color:#0F172A;padding:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;box-shadow:0 1px 3px rgba(17,17,19,0.08), 0 4px 14px rgba(17,17,19,0.05);background:#CDEE8F"><span style="align-self:stretch;display:flex;align-items:flex-start;justify-content:space-between;gap:6px"><span style="width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center"><img src="blob/0d73fac0e4f35672d895c04bb580c1a9.png" width="24" height="24" alt="" style="display:block"></span></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600;line-height:1.3">ซ้อมพูดหน้าห้อง 1 นาที</span><span style="font-size:12px;color:#525866">ก่อนพูดหาเสียงในห้อง</span></span></button>
+<button type="button" style="flex:0 0 160px;height:128px;box-sizing:border-box;scroll-snap-align:start;border:0;border-radius:20px;color:#0F172A;padding:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;box-shadow:0 1px 3px rgba(17,17,19,0.08), 0 4px 14px rgba(17,17,19,0.05);background:#99EBD9"><span style="align-self:stretch;display:flex;align-items:flex-start;justify-content:space-between;gap:6px"><span style="width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center"><img src="blob/f65812597690ba29e64437b72205f078.png" width="24" height="24" alt="" style="display:block"></span><span style="display:flex;align-items:center;gap:4px;background:#0F172A;color:#FFFFFF;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700;white-space:nowrap">ต้องตอบ</span></span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600;line-height:1.3">ภีมชวนเข้าพรรคเสาธง</span><span style="font-size:12px;color:#525866">คุยกันหลังเลิกเรียน</span></span></button>
+</section>
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;gap:10px;align-items:flex-start;animation:pop .4s ease both"><span style="width:24px;height:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center"><img src="blob/9cf0fbb96e1944b98dc4de9bb343202f.png" width="22" height="22" alt="" style="display:block"></span><p style="margin:0;font-size:15px;line-height:1.6">{{logLine}}</p></div>
+</sc-if>
+
+
+</main>
+
+<div style="padding:12px 16px 0">
+<a href="R13-Turn.dc.html" style="width:100%;box-sizing:border-box;min-height:62px;border-radius:20px;background:#0F172A;display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;padding:8px 18px 8px 22px"><span style="font-size:22px;font-weight:700">ต่อไป</span><span style="display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:1px;min-width:0"><span style="font-size:11px;color:#AEB4C2">{{hintLabel}}</span><span style="font-size:13px;font-weight:600;color:#FFFFFF">{{hintText}}</span></span></a>
+</div>
+
+<div style="padding:12px 20px 16px">
+<nav aria-label="แท็บหลัก" style="background:#F4F6F8;border-radius:28px;padding:6px;display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));box-shadow:0 2px 12px rgba(17,17,19,0.08)">
+<button type="button" style="border:0;background:transparent;color:#0F172A;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:48px;padding:4px 0"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect><path d="M11 18.5h2"></path></svg>มือถือ</button>
+<button type="button" aria-current="page" style="border:0;background:#00DB66;border-radius:22px;color:#0F172A;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;min-height:48px;padding:4px 0"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"></path></svg>ฉัน</button>
+<a href="R14-People.dc.html" style="border:0;background:transparent;color:#0F172A;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:48px;padding:4px 0;text-decoration:none;box-sizing:border-box"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"></circle><path d="M2.5 20c.9-3.2 3.4-5 6.5-5s5.6 1.8 6.5 5"></path><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6"></path><path d="M17.5 15.3c2 .6 3.4 2.2 4 4.7"></path></svg>ผู้คน</a>
+<a href="R13-Election.dc.html" style="border:0;background:transparent;color:#0F172A;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:48px;padding:4px 0;text-decoration:none;box-sizing:border-box"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 21h18"></path><path d="M5 21V10l7-5 7 5v11"></path><path d="M10 21v-5h4v5"></path></svg>โรงเรียน</a>
+<button type="button" style="border:0;background:transparent;color:#0F172A;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:48px;padding:4px 0"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>ปฏิทิน</button>
+</nav>
+</div>
+
+<sc-if value="{{modalOpen}}" hint-placeholder-val="{{false}}">
+<div style="position:absolute;left:0;top:0;width:390px;height:844px;background:rgba(15,23,42,0.42);display:flex;align-items:center;justify-content:center;animation:fade .2s ease both">
+<div role="dialog" aria-modal="true" aria-label="มะปรางขอให้ช่วยติวคณิต" style="width:358px;box-sizing:border-box;background:#FFFFFF;border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:12px;animation:rise .25s ease both;box-shadow:0 12px 40px rgba(15,23,42,0.22)">
+<div style="display:flex;align-items:center;gap:10px">
+<div style="width:44px;height:44px;border-radius:22px;background:#CCF7DF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="blob/9263184196bd708bc4556757b221fab8.png" width="32" height="32" alt="" style="display:block"></div>
+<div style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><div style="font-size:12px;font-weight:700;color:#9A4A06">รอคำตอบ</div><div style="font-size:12px;color:#525866">มะปราง เพื่อนร่วมห้อง</div></div>
+<button type="button" aria-label="ปิด" onClick="{{closeModal}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#525866;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+</div>
+<div style="font-size:20px;font-weight:700;line-height:1.35">ขอให้ช่วยติวคณิต</div>
+<p style="margin:0;font-size:14px;line-height:1.6;color:#525866">สอบย่อยวันศุกร์แล้ว แต่ยังทำโจทย์บทที่ 3 ไม่ได้เลย แถมยังไม่ได้ตัดสินใจด้วยว่าจะเลือกใครเป็นหัวหน้าห้อง</p>
+<sc-if value="{{choosing}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{choices}}" as="o" hint-placeholder-count="5">
+<button type="button" onClick="{{o.pick}}" style="border:0;border-radius:14px;background:#F4F6F8;color:#0F172A;min-height:48px;padding:8px 12px;display:flex;align-items:center;gap:10px;font-size:15px;text-align:left">
+<img src="{{o.tone}}" width="24" height="24" alt="" style="display:block;flex-shrink:0">
+<span style="flex-grow:1;min-width:0">{{o.label}}</span>
+<span style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+<sc-for list="{{o.dirs}}" as="d" hint-placeholder-count="2"><span style="display:flex;align-items:center;font-size:12px;font-weight:700;color:{{d.color}}"><img src="{{d.icon}}" width="15" height="15" alt="{{d.alt}}" style="display:block">{{d.arrow}}</span></sc-for>
+<sc-if value="{{o.hasCost}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:1px;font-size:12px;color:#525866"><img src="blob/0608979d7ce3c4afcd9f1de18dc4aed2.png" width="14" height="14" alt="" style="display:block">−{{o.cost}}</span></sc-if>
+</span>
+</button>
+</sc-for>
+<button type="button" disabled="disabled" style="border:1px dashed #CFCFC9;border-radius:14px;background:#FFFFFF;color:#525866;min-height:48px;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:15px;text-align:left;cursor:not-allowed"><svg width="18" height="18" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span style="flex-grow:1">ชวนมาเป็นทีมหาเสียง</span><span style="font-size:12px;flex-shrink:0">ต้องมีวาทศิลป์ 40</span></button>
+</div>
+</sc-if>
+<sc-if value="{{resultShown}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:12px;animation:pop .4s ease both">
+<p style="margin:0;font-size:15px;line-height:1.6">{{resultText}}</p>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="3">
+<span style="display:flex;align-items:center;gap:3px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;background:{{c.bg}};color:{{c.fg}};animation:pop .35s cubic-bezier(.34,1.56,.64,1) both;animation-delay:{{c.delay}}"><sc-if value="{{c.bolt}}" hint-placeholder-val="{{false}}"><img src="blob/0608979d7ce3c4afcd9f1de18dc4aed2.png" width="14" height="14" alt="" style="display:block"></sc-if>{{c.t}}</span>
+</sc-for>
+</div>
+<button type="button" onClick="{{closeModal}}" style="height:52px;border:0;border-radius:20px;background:#0F172A;color:#FFFFFF;font-size:16px;font-weight:600">ตกลง</button>
+<button type="button" onClick="{{reset}}" style="align-self:center;border:0;background:transparent;padding:0;min-height:44px;font-size:13px;color:#525866;text-decoration:underline">ลองเลือกใหม่</button>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{meOpen}}" hint-placeholder-val="{{false}}">
+<div style="position:absolute;left:0;top:0;width:390px;height:844px;z-index:20;background:rgba(15,23,42,0.42);animation:fade .2s ease both">
+<button type="button" aria-label="ปิด" onClick="{{closeMe}}" style="position:absolute;left:0;top:0;right:0;bottom:0;border:0;padding:0;background:transparent;cursor:default"></button>
+<div role="dialog" aria-modal="true" aria-label="โปรไฟล์ของคุณ" style="position:absolute;left:16px;right:16px;bottom:16px;height:720px;box-sizing:border-box;background:#FFFFFF;border-radius:28px;padding:18px 18px 0;display:flex;flex-direction:column;gap:14px;animation:rise .25s ease both;box-shadow:0 12px 40px rgba(15,23,42,0.22)">
+<div style="display:flex;align-items:center;gap:14px">
+<span style="width:60px;height:60px;border-radius:30px;background:#F4F6F8;box-shadow:0 0 0 2px #FFFFFF, 0 0 0 5px #C3CBD8;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:5px"><img src="blob/791b92845803a3995cb078efcd869d3e.png" width="44" height="44" alt="" style="display:block"></span>
+<div style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+<div style="font-size:20px;font-weight:700;line-height:1.3">ภูมิ ศรีสวัสดิ์</div>
+<div style="font-size:13px;color:#525866">ผู้สมัครอิสระ ห้อง ม.1/7</div>
+</div>
+<button type="button" aria-label="ปิด" onClick="{{closeMe}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#525866;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;align-self:flex-start"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+</div>
+<div role="tablist" aria-label="หมวดโปรไฟล์" style="background:#F4F6F8;border-radius:24px;padding:4px;display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:4px;flex-shrink:0">
+<sc-for list="{{meTabs}}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}" style="min-height:44px;border:0;border-radius:20px;background:{{t.bg}};color:{{t.fg}};font-size:14px;font-weight:{{t.w}};box-shadow:{{t.sh}};padding:0">{{t.label}}</button></sc-for>
+</div>
+<div style="flex-grow:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding-bottom:18px">
+
+<sc-if value="{{meIsStats}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<sc-for list="{{meStats}}" as="s" hint-placeholder-count="6">
+<div aria-label="{{s.label}} {{s.value}}" style="display:flex;align-items:center;gap:12px">
+<span style="width:36px;height:36px;border-radius:18px;background:{{s.track}};color:{{s.color}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2"><path d="{{s.icon}}"></path></svg></span>
+<div style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:14px;font-weight:600">{{s.label}}</span><span style="display:flex;align-items:baseline;gap:4px"><sc-if value="{{s.hasDelta}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;font-weight:600;color:{{s.dColor}}">{{s.delta}}</span></sc-if><b style="font-size:15px">{{s.value}}</b></span></div>
+<span aria-hidden="true" style="height:6px;border-radius:3px;background:{{s.track}};overflow:hidden"><span style="display:block;height:6px;border-radius:3px;width:{{s.pct}};background:{{s.fill}}"></span></span>
+</div>
+</div>
+</sc-for>
+<div style="display:flex;align-items:center;gap:12px;border-top:1px solid #EDEFF2;padding-top:14px">
+<img src="blob/934a36d1819ece82a0036c390762c08c.png" width="28" height="28" alt="" style="display:block;margin:0 4px">
+<span style="flex-grow:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">เงิน</span><span style="font-size:12px;color:#525866">ค่าขนมเข้าทุกวันจันทร์ สัปดาห์ละ 500 บาท</span></span>
+<b style="font-size:20px">{{money}} <span style="font-size:12px;font-weight:600;color:#525866">บาท</span></b>
+</div>
+<p style="margin:0;font-size:12px;line-height:1.5;color:#525866">ตัวเลขเล็กข้างค่าคือที่เปลี่ยนไปสัปดาห์นี้</p>
+</div>
+</sc-if>
+
+<sc-if value="{{meIsSkills}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{meSkills}}" as="k" hint-placeholder-count="5">
+<div style="background:#F4F6F8;border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:10px">
+<span style="width:36px;height:36px;border-radius:18px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="{{k.icon}}"></path></svg></span>
+<span style="flex-grow:1;font-size:15px;font-weight:700">{{k.label}}</span>
+<b style="font-size:17px">{{k.value}}</b>
+</div>
+<span aria-hidden="true" style="height:6px;border-radius:3px;background:#E2E6EB;overflow:hidden"><span style="display:block;height:6px;border-radius:3px;width:{{k.pct}};background:#0F172A"></span></span>
+<span style="font-size:12px;line-height:1.45;color:#525866">{{k.note}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{meIsFame}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
+<div style="background:#F4F6F8;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#525866">ความเป็นที่รู้จัก</span><b style="font-size:24px;line-height:1.1">38</b><span style="font-size:12px;line-height:1.4">ทั้งห้องรู้จักคุณ แต่ห้องอื่นยังไม่ค่อยรู้</span></div>
+<div style="background:#99EDBF;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#0F172A">ความนิยมโดยรวม</span><b style="font-size:24px;line-height:1.1">{{fameValue}}</b><span style="font-size:12px;line-height:1.4">ค่อนข้างเป็นที่ชื่นชอบ</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:15px;font-weight:700">ฉายา</span>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{meNicks}}" as="n" hint-placeholder-count="2"><span style="background:#F4F6F8;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600">{{n.t}}</span></sc-for></div>
+<span style="font-size:12px;line-height:1.5;color:#525866">ได้มาจากสิ่งที่คุณทำ และจะเปลี่ยนไปเรื่อยๆ ฉายาสุดท้ายจะอยู่ในหนังสือรุ่น</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<span style="font-size:15px;font-weight:700;margin-bottom:4px">แต่ละกลุ่มมองคุณยังไง</span>
+<sc-for list="{{meGroups}}" as="g" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid #EDEFF2">
+<span style="flex-grow:1;font-size:14px">{{g.name}}</span>
+<span style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:{{g.color}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="{{g.mouth}}"></path><path d="M9 9.5v.5M15 9.5v.5"></path></svg>{{g.mood}}</span>
+</div>
+</sc-for>
+<span style="font-size:12px;line-height:1.5;color:#525866;margin-top:6px">อยากเห็นเป็นตัวเลข ต้องทำโพลก่อน</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{meIsHistory}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{meBio}}" as="b" hint-placeholder-count="5">
+<div style="display:grid;grid-template-columns:76px minmax(0, 1fr);gap:10px;align-items:start"><span style="font-size:13px;color:#525866;padding-top:3px">{{b.label}}</span><span style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{b.chips}}" as="c" hint-placeholder-count="2"><span style="background:#F4F6F8;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600">{{c.t}}</span></sc-for></span></div>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column;border-top:1px solid #EDEFF2;padding-top:14px">
+<span style="font-size:15px;font-weight:700;margin-bottom:10px">ประสบการณ์</span>
+<sc-for list="{{meExp}}" as="x" hint-placeholder-count="4">
+<div style="display:flex;gap:12px">
+<span style="display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:12px"><span style="width:10px;height:10px;border-radius:5px;background:{{x.dot}};margin-top:5px;flex-shrink:0"></span><span style="flex-grow:1;width:2px;background:#EDEFF2;display:{{x.line}}"></span></span>
+<span style="display:flex;flex-direction:column;gap:2px;padding-bottom:14px"><span style="font-size:14px;font-weight:600;line-height:1.4">{{x.t}}</span><span style="font-size:12px;color:#525866">{{x.when}}</span></span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{setOpen}}" hint-placeholder-val="{{false}}">
+<div onClick="{{closeSet}}" style="position:absolute;left:0;top:0;width:390px;height:844px;z-index:30;background:rgba(15,23,42,0.42);display:flex;align-items:center;justify-content:center;animation:fade .2s ease both">
+<div role="dialog" aria-modal="true" aria-label="ตั้งค่า" onClick="{{stopSet}}" style="width:358px;max-height:812px;overflow-y:auto;box-sizing:border-box;background:#FFFFFF;border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:14px;animation:rise .25s ease both;box-shadow:0 12px 40px rgba(15,23,42,0.22)">
+<sc-if value="{{isMain}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:14px;animation:fade .18s ease both">
+<div style="display:flex;align-items:center;justify-content:space-between"><div style="font-size:20px;font-weight:700">ตั้งค่า</div><button type="button" aria-label="ปิด" onClick="{{closeSet}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#525866;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+<div style="background:#F4F6F8;border-radius:20px;padding:0 14px">
+<sc-for list="{{setToggles}}" as="t" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:12px;min-height:52px;border-top:{{t.line}}">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;color:#0F172A"><path d="{{t.icon}}"></path></svg>
+<span style="flex-grow:1;font-size:15px;font-weight:600">{{t.label}}</span>
+<button type="button" role="switch" aria-checked="{{t.on}}" aria-label="{{t.label}}" onClick="{{t.flip}}" style="width:52px;height:44px;border:0;padding:0;background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="width:48px;height:28px;border-radius:14px;background:{{t.track}};position:relative;transition:background 150ms ease"><span style="position:absolute;top:3px;left:{{t.knob}};width:22px;height:22px;border-radius:11px;background:#FFFFFF;box-shadow:0 1px 3px rgba(17,17,19,0.2);transition:left 150ms ease"></span></span></button>
+</div>
+</sc-for>
+</div>
+<div style="background:#F4F6F8;border-radius:20px;padding:0 14px">
+<button type="button" onClick="{{goLang}}" style="width:100%;min-height:52px;border:0;background:transparent;padding:0;display:flex;align-items:center;gap:12px;color:#0F172A;text-align:left"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="8.5"></circle><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"></path></svg><span style="flex-grow:1;font-size:15px;font-weight:600">ภาษา</span><span style="font-size:14px;color:#525866">{{langName}}</span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color:#525866;flex-shrink:0"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div style="display:flex;gap:8px">
+<button type="button" onClick="{{goSave}}" style="flex:1;min-width:0;min-height:96px;border:0;border-radius:20px;background:#F4F6F8;padding:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;color:#0F172A;text-align:left"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"></path><path d="M8 4v5h7V4M8 20v-6h8v6"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">บันทึกเกม</span><span style="font-size:12px;color:#525866">{{lastSave}}</span></span></button>
+<button type="button" onClick="{{goLoad}}" style="flex:1;min-width:0;min-height:96px;border:0;border-radius:20px;background:#F4F6F8;padding:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;color:#0F172A;text-align:left"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4.5l2 2H19a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"></path><path d="M12 11v5M9.8 13.8L12 16l2.2-2.2"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">โหลดเกม</span><span style="font-size:12px;color:#525866">เลือกเกมที่บันทึกไว้</span></span></button>
+</div>
+<div style="background:#F4F6F8;border-radius:20px;padding:0 14px">
+<button type="button" onClick="{{goHelp}}" style="width:100%;min-height:52px;border:0;background:transparent;padding:0;display:flex;align-items:center;gap:12px;color:#0F172A;text-align:left"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="8.5"></circle><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6"></path><path d="M12 17h.01"></path></svg><span style="flex-grow:1;font-size:15px;font-weight:600">วิธีเล่น</span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color:#525866;flex-shrink:0"><path d="M9 6l6 6-6 6"></path></svg></button>
+<button type="button" onClick="{{goPriv}}" style="width:100%;min-height:52px;border:0;border-top:1px solid #E2E6EC;background:transparent;padding:0;display:flex;align-items:center;gap:12px;color:#0F172A;text-align:left"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><path d="M12 3.5l7 2.8v5.2c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6.3z"></path><path d="M9.2 12l2 2 3.6-3.8"></path></svg><span style="flex-grow:1;font-size:15px;font-weight:600">นโยบายความเป็นส่วนตัว</span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color:#525866;flex-shrink:0"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div style="background:#F4F6F8;border-radius:20px;padding:0 14px">
+<button type="button" onClick="{{goExit}}" style="width:100%;min-height:52px;border:0;background:transparent;padding:0;display:flex;align-items:center;gap:12px;color:#0F172A;text-align:left"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><path d="M14 4.5H6.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5H14"></path><path d="M10.5 12H20M16.5 8.5L20 12l-3.5 3.5"></path></svg><span style="flex-grow:1;font-size:15px;font-weight:600">ออกจากเกม</span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color:#525866;flex-shrink:0"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<button type="button" onClick="{{closeSet}}" style="height:56px;border:0;border-radius:20px;background:#0F172A;color:#FFFFFF;font-size:16px;font-weight:700">ตกลง</button>
+</div>
+</sc-if>
+<sc-if value="{{isLang}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:14px;animation:fade .18s ease both">
+<div style="display:flex;align-items:center;gap:8px"><button type="button" aria-label="กลับไปตั้งค่า" onClick="{{goMain}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#0F172A;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></svg></button><div style="flex-grow:1;font-size:20px;font-weight:700">ภาษา</div><button type="button" aria-label="ปิด" onClick="{{closeSet}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#525866;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+<div role="radiogroup" aria-label="ภาษา" style="background:#F4F6F8;border-radius:20px;padding:0 14px">
+<sc-for list="{{langs}}" as="l" hint-placeholder-count="2">
+<button type="button" role="radio" aria-checked="{{l.sel}}" onClick="{{l.pick}}" style="width:100%;min-height:60px;border:0;border-top:{{l.line}};background:transparent;padding:0;display:flex;align-items:center;gap:12px;color:#0F172A;text-align:left"><span style="flex-grow:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:{{l.w}}">{{l.name}}</span><span style="font-size:12px;color:#525866">{{l.sub}}</span></span><sc-if value="{{l.on}}" hint-placeholder-val="{{false}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="color:#00803C;stroke-width:2.4;flex-shrink:0"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></button>
+</sc-for>
+</div>
+<p style="margin:0;font-size:13px;line-height:1.6;color:#525866;padding:0 4px">ชื่อตัวละครและชื่อพรรคที่คุณตั้งเองจะไม่เปลี่ยนตามภาษา</p>
+</div>
+</sc-if>
+<sc-if value="{{isSave}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:14px;animation:fade .18s ease both">
+<div style="display:flex;align-items:center;gap:8px"><button type="button" aria-label="กลับไปตั้งค่า" onClick="{{goMain}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#0F172A;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></svg></button><div style="flex-grow:1;font-size:20px;font-weight:700">บันทึกเกม</div><button type="button" aria-label="ปิด" onClick="{{closeSet}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#525866;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+<p style="margin:0;font-size:14px;line-height:1.6;color:#525866;padding:0 4px">เลือกช่องที่จะบันทึก เกมยังบันทึกอัตโนมัติให้ทุกเช้าด้วย</p>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{saveSlots}}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{o.tap}}" aria-disabled="{{o.dis}}" style="width:100%;min-height:72px;border:0;border-radius:20px;background:{{o.bg}};opacity:{{o.op}};padding:12px 14px;display:flex;align-items:center;gap:12px;color:#0F172A;text-align:left;transition:background 150ms ease"><span style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;font-weight:700;color:#525866">{{o.num}}</span><span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;font-weight:600;color:#525866">{{o.name}}</span><span style="font-size:15px;font-weight:700">{{o.title}}</span><span style="font-size:12px;color:{{o.subC}}">{{o.sub}}</span></span></button>
+</sc-for>
+</div>
+<sc-if value="{{hasNote}}" hint-placeholder-val="{{false}}"><div role="status" style="display:flex;align-items:center;gap:6px;justify-content:center;font-size:14px;font-weight:600;color:#00803C;animation:pop .3s ease both"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{note}}</div></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{isLoad}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:14px;animation:fade .18s ease both">
+<div style="display:flex;align-items:center;gap:8px"><button type="button" aria-label="กลับไปตั้งค่า" onClick="{{goMain}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#0F172A;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></svg></button><div style="flex-grow:1;font-size:20px;font-weight:700">โหลดเกม</div><button type="button" aria-label="ปิด" onClick="{{closeSet}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#525866;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+<p style="margin:0;font-size:14px;line-height:1.6;color:#525866;padding:0 4px">เลือกเกมที่จะเล่นต่อ</p>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{loadSlots}}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{o.tap}}" aria-disabled="{{o.dis}}" style="width:100%;min-height:72px;border:0;border-radius:20px;background:{{o.bg}};opacity:{{o.op}};padding:12px 14px;display:flex;align-items:center;gap:12px;color:#0F172A;text-align:left;transition:background 150ms ease"><span style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;font-weight:700;color:#525866">{{o.num}}</span><span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;font-weight:600;color:#525866">{{o.name}}</span><span style="font-size:15px;font-weight:700">{{o.title}}</span><span style="font-size:12px;color:{{o.subC}}">{{o.sub}}</span></span></button>
+</sc-for>
+</div>
+<sc-if value="{{hasNote}}" hint-placeholder-val="{{false}}"><div role="status" style="display:flex;align-items:center;gap:6px;justify-content:center;font-size:14px;font-weight:600;color:#00803C;animation:pop .3s ease both"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{note}}</div></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{isHelp}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:14px;animation:fade .18s ease both">
+<div style="display:flex;align-items:center;gap:8px"><button type="button" aria-label="กลับไปตั้งค่า" onClick="{{goMain}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#0F172A;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></svg></button><div style="flex-grow:1;font-size:20px;font-weight:700">วิธีเล่น</div><button type="button" aria-label="ปิด" onClick="{{closeSet}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#525866;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;gap:12px"><span style="width:44px;height:44px;border-radius:22px;background:#F4F6F8;color:#0F172A;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h12.5v13a1.5 1.5 0 0 0 1.5 1.5H5.5A1.5 1.5 0 0 1 4 18.5z"></path><path d="M16.5 9H20v9.5a1.5 1.5 0 0 1-3 0"></path><path d="M7 9h6.5M7 12.5h6.5M7 16h4"></path></svg></span><span style="display:flex;flex-direction:column;gap:3px;padding-top:2px"><span style="font-size:15px;font-weight:700">วันหนึ่งของคุณ</span><span style="font-size:14px;line-height:1.6;color:#525866">อ่านเรื่องราวของวันนี้ให้จบ แล้วกด “ต่อไป” เพื่อไปวันถัดไป</span></span></div>
+<div style="display:flex;gap:12px"><span style="width:44px;height:44px;border-radius:22px;background:#F4F6F8;color:#0F172A;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a7.5 7.5 0 0 1-11 6.6L4.5 20l1.4-4.1A7.5 7.5 0 1 1 20 12z"></path></svg></span><span style="display:flex;flex-direction:column;gap:3px;padding-top:2px"><span style="font-size:15px;font-weight:700">เรื่องรอคำตอบ</span><span style="font-size:14px;line-height:1.6;color:#525866">เพื่อนจะมาขอให้ช่วยหรือชวนไปไหนบ่อยๆ ถ้าไม่ตอบทัน คุณจะตัดสินใจไปตามอารมณ์</span></span></div>
+<div style="display:flex;gap:12px"><span style="width:44px;height:44px;border-radius:22px;background:#F4F6F8;color:#0F172A;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3.5L5.5 13.5H12l-1 7 7.5-10H12z"></path></svg></span><span style="display:flex;flex-direction:column;gap:3px;padding-top:2px"><span style="font-size:15px;font-weight:700">พลังงาน</span><span style="font-size:14px;line-height:1.6;color:#525866">ทุกอย่างที่ทำใช้พลังงาน วางแผนห้องเรียนทุกวันจันทร์ให้พอใช้ทั้งสัปดาห์</span></span></div>
+<div style="display:flex;gap:12px"><span style="width:44px;height:44px;border-radius:22px;background:#F4F6F8;color:#0F172A;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10.5h14V20H5z"></path><path d="M9 10.5V5h6v5.5M10.5 7.5h3"></path></svg></span><span style="display:flex;flex-direction:column;gap:3px;padding-top:2px"><span style="font-size:15px;font-weight:700">วันเลือกตั้ง</span><span style="font-size:14px;line-height:1.6;color:#525866">สะสมความนิยมไว้ให้มากพอ แล้วไปลุ้นตำแหน่งหัวหน้าห้องกัน</span></span></div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{isPriv}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:14px;animation:fade .18s ease both">
+<div style="display:flex;align-items:center;gap:8px"><button type="button" aria-label="กลับไปตั้งค่า" onClick="{{goMain}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#0F172A;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></svg></button><div style="flex-grow:1;font-size:20px;font-weight:700">นโยบายความเป็นส่วนตัว</div><button type="button" aria-label="ปิด" onClick="{{closeSet}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#525866;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+<div style="display:flex;flex-direction:column;gap:14px;padding:0 4px">
+<div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:15px;font-weight:700">เกมเก็บอะไรบ้าง</div><p style="margin:0;font-size:14px;line-height:1.6;color:#525866">ตัวละคร เรื่องที่คุณตอบไป และการตั้งค่า ทั้งหมดอยู่ในเครื่องของคุณ</p></div>
+<div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:15px;font-weight:700">ใครเห็นข้อมูลนี้</div><p style="margin:0;font-size:14px;line-height:1.6;color:#525866">ไม่มีใครเห็นนอกจากคุณ เกมไม่ส่งข้อมูลส่วนตัวไปที่ไหน</p></div>
+<div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:15px;font-weight:700">ลบข้อมูล</div><p style="margin:0;font-size:14px;line-height:1.6;color:#525866">ลบเกมออกจากเครื่องเมื่อไร ข้อมูลทั้งหมดจะหายไปด้วย</p></div>
+</div>
+<div style="background:#F4F6F8;border-radius:20px;padding:0 14px">
+<button type="button" onClick="{{stopSet}}" style="width:100%;min-height:52px;border:0;background:transparent;padding:0;display:flex;align-items:center;gap:12px;color:#0F172A;text-align:left"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><path d="M14 4.5h5.5V10M19.5 4.5L11 13M17 13.5v5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h5"></path></svg><span style="flex-grow:1;font-size:15px;font-weight:600">อ่านฉบับเต็ม</span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="color:#525866;flex-shrink:0"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{isExit}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:14px;animation:fade .18s ease both">
+<div style="display:flex;justify-content:flex-end"><button type="button" aria-label="ปิด" onClick="{{closeSet}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#525866;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:0 8px"><span style="width:56px;height:56px;border-radius:28px;background:#F4F6F8;color:#0F172A;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5H6.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5H14"></path><path d="M10.5 12H20M16.5 8.5L20 12l-3.5 3.5"></path></svg></span><div style="font-size:20px;font-weight:700">ออกจากเกมเลยไหม</div><p style="margin:0;font-size:14px;line-height:1.6;color:#525866">เกมบันทึกอัตโนมัติถึงวันพุธ สัปดาห์ที่ 4 แล้ว กลับมาเล่นต่อได้ทุกเมื่อ</p></div>
+<div style="display:flex;flex-direction:column;gap:8px"><a href="R13-Create.dc.html" style="height:56px;border-radius:20px;background:#0F172A;color:#FFFFFF;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none">ออกจากเกม</a><button type="button" onClick="{{goMain}}" style="height:56px;border:0;border-radius:20px;background:#F4F6F8;color:#0F172A;font-size:16px;font-weight:700">เล่นต่อ</button></div>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"meStart":{"editor":"boolean","default":false},"setStart":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const START_OPEN = false;
+const I = { bolt: 'blob/0608979d7ce3c4afcd9f1de18dc4aed2.png', grade: 'blob/fa7afd5c9e3f06c2538d39c1d72d6ce8.png', happy: 'blob/abd10f855f71e8e9edb7e1dc49ece9ad.png', fame: 'blob/5f90d57b463c7ce1ba0fe0a9bd4f78ec.png', money: 'blob/934a36d1819ece82a0036c390762c08c.png', heart: 'blob/5f90d57b463c7ce1ba0fe0a9bd4f78ec.png', ballot: 'blob/f65812597690ba29e64437b72205f078.png', warn: 'blob/c6e0060315a68f24fc97e16b038db595.png', hug: 'blob/d8d18de677893c8c5ee4bff555edf8e8.png', stop: 'blob/d4c0baa8e02b967fe800878dc2d9f57e.png', note: 'blob/7c3bbc760fc16ffc443561f9fb8842d9.png', shake: 'blob/ecbee4efb37906bedf3d2efefbffbffd.png', cross: 'blob/74a02e37ee5dd4a7dff7b1c40a208e45.png' };
+const st = this.state || {};
+const modalOpen = st.modal === undefined ? START_OPEN : st.modal;
+const picked = st.picked || null;
+const UP = '#00803C';
+const DOWN = '#B3261E';
+const dir = (icon, arrow, alt) => ({ icon: I[icon], arrow: arrow, alt: alt, color: arrow === '↑' ? UP : (arrow === '↓' ? DOWN : '#525866') });
+const OPTS = [
+{ k: 'full', tone: 'hug', label: 'ติวให้จนเข้าใจ', cost: 15, dirs: [dir('heart', '↑', 'สนิทขึ้น'), dir('ballot', '↑', 'คะแนนเสียงขึ้น')] },
+{ k: 'quick', tone: 'stop', label: 'ติวแบบเร็วๆ ชั่วโมงเดียว', cost: 8, dirs: [dir('heart', '↑', 'สนิทขึ้น')] },
+{ k: 'notes', tone: 'note', label: 'ให้ยืมสมุดไปอ่านเอง', cost: 0, dirs: [dir('heart', '↑', 'สนิทขึ้น'), dir('warn', '', 'มีความเสี่ยง')] },
+{ k: 'trade', tone: 'shake', label: 'ติวให้ แต่ขอให้ช่วยหาเสียงด้วย', cost: 15, dirs: [dir('ballot', '↑', 'คะแนนเสียงขึ้น'), dir('heart', '↓', 'สนิทลดลง')] },
+{ k: 'no', tone: 'cross', label: 'ปฏิเสธไป ไม่ว่างจริงๆ', cost: 0, dirs: [dir('heart', '↓', 'สนิทลดลง')] }
+];
+const R = {
+full: { text: 'คุณติวให้มะปรางจนหกโมงเย็น จนมะปรางทำโจทย์เองได้แล้ว ก่อนกลับยังหันมาบอกว่า “วันเลือกตั้งเราเลือกเธอนะ”', chips: [['−15', 'n', true], ['สนิทกับมะปราง +8', 'g'], ['คะแนนเสียง +1', 'g']], d: { grade: 1, happy: 2 }, energy: 15, log: 'คุณติวคณิตให้มะปรางจนเข้าใจ มะปรางบอกว่าจะเลือกคุณ' },
+quick: { text: 'ติวได้แค่ชั่วโมงเดียว มะปรางเข้าใจครึ่งๆ กลางๆ แต่ก็ขอบคุณที่คุณสละเวลาให้นะ', chips: [['−8', 'n', true], ['สนิทกับมะปราง +3', 'g']], d: { happy: 1 }, energy: 22, log: 'คุณติวให้มะปรางแบบเร็วๆ ชั่วโมงเดียว' },
+notes: { text: 'มะปรางรับสมุดไปแบบดีใจสุดๆ… แต่เดี๋ยวนะ หน้าท้ายสมุดมีร่างคำปราศรัยของคุณอยู่นี่นา', chips: [['สนิทกับมะปราง +2', 'g'], ['สมุดเล่มนั้นอาจมีปัญหา…', 'n']], d: {}, energy: 30, log: 'คุณให้มะปรางยืมสมุดคณิตไปอ่าน' },
+trade: { text: 'มะปรางรับปากว่าจะช่วยหาเสียงให้ แต่ยิ้มไม่ค่อยออก เหมือนรู้สึกว่าโดนยื่นเงื่อนไขยังไงไม่รู้', chips: [['−15', 'n', true], ['มะปรางมาช่วยหาเสียง', 'g'], ['มะปรางเชื่อใจน้อยลง', 'b']], d: { fame: 1 }, energy: 15, log: 'คุณติวให้มะปราง แต่ขอให้มาช่วยหาเสียงด้วย' },
+no: { text: 'มะปรางพยักหน้าเงียบๆ แล้วหันไปขอให้ต้นข้าวช่วยแทน', chips: [['สนิทกับมะปราง −4', 'b'], ['ต้นข้าวได้ใจมะปราง', 'b']], d: { happy: -1 }, energy: 30, log: 'คุณบอกมะปรางว่าไม่ว่าง มะปรางเลยไปขอให้ต้นข้าวช่วยแทน' }
+};
+const tone = { n: { bg: '#F4F6F8', fg: '#0F172A' }, g: { bg: '#CCF7DF', fg: UP }, b: { bg: '#FBE9E7', fg: DOWN } };
+const res = picked ? R[picked] : null;
+const d = res ? res.d : {};
+const base = [
+{ key: 'grade', label: 'ผลการเรียน', short: 'การเรียน', value: 72, color: '#007A62', track: '#CCF5EC', ring: '#00D1A3' },
+{ key: 'happy', label: 'ความสุข', short: 'ความสุข', value: 61, color: '#4A7300', track: '#E6F8C8', ring: '#92E000' },
+{ key: 'fame', label: 'ความนิยมโดยรวม', short: 'ความนิยม', value: 54, color: '#00803C', track: '#CCF7DF', ring: '#00DB66' },
+{ key: 'health', label: 'สุขภาพ', short: 'สุขภาพ', value: 80, color: '#12701F', track: '#D3F3D8', ring: '#22C13A' }
+];
+const stats = base.map((s) => {
+const dv = d[s.key] || 0;
+const v = s.value + dv;
+return { label: s.label, short: s.short, value: v, color: s.color, track: s.track, ring: s.ring, isGrade: s.key === 'grade', isHappy: s.key === 'happy', isFame: s.key === 'fame', isHealth: s.key === 'health', dash: (Math.min(v, 100) / 100 * 94.2).toFixed(1) + ' 94.2', ringColor: v < 35 ? '#D97706' : s.ring, hasDelta: dv !== 0, delta: (dv > 0 ? '+' : '−') + Math.abs(dv), dColor: dv > 0 ? UP : DOWN };
+});
+const mDelta = d.money || 0;
+const pickedOpt = OPTS.find((o) => o.k === picked);
+const meOpen = st.me === undefined ? !!(this.props.meStart ?? false) : st.me;
+const meTab = st.meTab || 'stats';
+const ICS = { grade: 'M12 6.5C10.3 5 7.8 4.5 4 4.5v13c3.8 0 6.3.5 8 2 1.7-1.5 4.2-2 8-2v-13c-3.8 0-6.3.5-8 2z M12 6.5v13', happy: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z M8.5 14c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2 M9 9.5v.5M15 9.5v.5', fame: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z', health: 'M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z', known: 'M4 10v4h3l7 4V6L7 10z M18 9a4 4 0 0 1 0 6', conduct: 'M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z M9 12l2 2 4-4' };
+const sv = {}; stats.forEach((x) => { sv[x.label] = x.value; });
+const MS = [['ผลการเรียน', sv['ผลการเรียน'], ICS.grade, '#007A62', '#CCF5EC', '#00D1A3', 1], ['ความสุข', sv['ความสุข'], ICS.happy, '#4A7300', '#E6F8C8', '#92E000', -2], ['ความนิยมโดยรวม', sv['ความนิยมโดยรวม'], ICS.fame, '#00803C', '#CCF7DF', '#00DB66', 3], ['สุขภาพ', sv['สุขภาพ'], ICS.health, '#12701F', '#D3F3D8', '#22C13A', 0], ['ความเป็นที่รู้จัก', 38, ICS.known, '#0F172A', '#E2E6EB', '#0F172A', 4], ['ความประพฤติ', 92, ICS.conduct, '#0F172A', '#E2E6EB', '#0F172A', 0]];
+const meStats = MS.map((x) => ({ label: x[0], value: x[1], icon: x[2], color: x[1] < 35 ? '#9A4A06' : x[3], track: x[4], fill: x[1] < 35 ? '#D97706' : x[5], pct: Math.min(x[1], 100) + '%', hasDelta: x[6] !== 0, delta: (x[6] > 0 ? '+' : '−') + Math.abs(x[6]), dColor: x[6] > 0 ? '#00803C' : '#B3261E' }));
+const SK = [['วาทศิลป์', 32, 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z M6 11a6 6 0 0 0 12 0 M12 17v4 M9 21h6', 'อีก 8 ปลดล็อก ชวนเพื่อนมาเป็นทีมหาเสียง'], ['ความเป็นผู้นำ', 18, 'M4 8l4 4 4-7 4 7 4-4-2 11H6z', 'โตจากการเป็นหัวหน้า คุมทีม หรือจัดงาน'], ['กีฬา', 24, 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 3v18 M3 12h18', 'โตจากการซ้อมและเข้าชมรมกีฬา'], ['ศิลปะ/ดนตรี', 41, 'M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', 'ป้ายหาเสียงของคุณสวยกว่าคนอื่นนิดหน่อย'], ['ไหวพริบ', 15, 'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z', 'โตจากเกมการเมืองและเรื่องด้านมืด']];
+const meSkills = SK.map((x) => ({ label: x[0], value: x[1], icon: x[2], note: x[3], pct: x[1] + '%' }));
+const MOOD = { like: ['ชอบ', '#00803C', 'M8.5 14c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2'], meh: ['เฉยๆ', '#525866', 'M9 15h6'], dislike: ['ไม่ค่อยชอบ', '#B3261E', 'M8.5 16c.9-1.3 2.1-2 3.5-2s2.6.7 3.5 2'] };
+const meGroups = [['เด็กเรียน', 'like'], ['เด็กกีฬา', 'meh'], ['สายกิจกรรม', 'like'], ['สายชิลหรือเด็กหลังห้อง', 'dislike'], ['ครู', 'like']].map((g) => ({ name: g[0], mood: MOOD[g[1]][0], color: MOOD[g[1]][1], mouth: MOOD[g[1]][2] }));
+const ch = (arr) => arr.map((t) => ({ t: t }));
+const meBio = [{ label: 'ชื่อเล่น', chips: ch(['ภูมิ']) }, { label: 'บ้านเกิด', chips: ch(['เชียงใหม่']) }, { label: 'ฐานะ', chips: ch(['ปานกลาง']) }, { label: 'นิสัย', chips: ch(['ปากไว', 'ใจนักเลง', 'ความจำดี']) }, { label: 'อุดมการณ์', chips: ch(['เอียงไปทางเสรีภาพ']) }];
+const meExp = [['ลงสมัครหัวหน้าห้อง ม.1/7 แบบผู้สมัครอิสระ', 'สัปดาห์ที่ 4', '#00DB66'], ['ปฏิเสธคำชวนเข้าพรรคเสาธง', 'สัปดาห์ที่ 3', '#0F172A'], ['เข้าชมรมศิลปะ', 'สัปดาห์ที่ 2', '#0F172A'], ['เข้าโรงเรียนวันปฐมนิเทศ', 'สัปดาห์ที่ 1', '#0F172A']].map((x, i, a) => ({ t: x[0], when: x[1], dot: x[2], line: i === a.length - 1 ? 'none' : 'block' }));
+const TABS = [['stats', 'สถานะ'], ['skills', 'ทักษะ'], ['fame', 'ชื่อเสียง'], ['history', 'ประวัติ']];
+const meTabs = TABS.map((t) => { const on = t[0] === meTab; return { label: t[1], sel: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#0F172A' : '#525866', w: on ? '700' : '600', sh: on ? '0 1px 3px rgba(17,17,19,0.08)' : 'none', pick: () => this.setState({ meTab: t[0] }) }; });
+const setOpen = st.set === undefined ? !!(this.props.setStart ?? true) : st.set;
+const setView = st.setView || 'main';
+const go = (v) => () => this.setState({ setView: v, arm: null, note: null });
+const NOW = 'วันพุธ สัปดาห์ที่ 4';
+const slots = st.slots || [{ day: NOW, when: 'เช้าวันนี้' }, { day: 'วันจันทร์ สัปดาห์ที่ 4', when: 'เมื่อ 2 วันก่อน' }, { day: 'วันศุกร์ สัปดาห์ที่ 2', when: 'เมื่อ 8 วันก่อน' }, null];
+const slotRows = (mode) => slots.map((x, i) => ({ x: x, i: i })).filter((o) => mode === 'load' || o.i > 0).map((o) => {
+const x = o.x, i = o.i, empty = !x, armed = st.arm === i, dis = mode === 'load' && empty;
+const name = i === 0 ? 'บันทึกอัตโนมัติ' : 'ช่อง ' + i;
+const warn = mode === 'save' ? 'แตะอีกครั้งเพื่อบันทึกทับ' : 'แตะอีกครั้งเพื่อโหลด เรื่องหลังจากนั้นจะหายไป';
+return { num: i === 0 ? 'A' : String(i), name: name, title: empty ? 'ช่องว่าง' : x.day, sub: armed ? warn : empty ? (mode === 'save' ? 'แตะเพื่อบันทึกลงช่องนี้' : 'ยังไม่มีเกมในช่องนี้') : 'บันทึก' + x.when, subC: armed ? '#9A4A06' : '#525866', bg: armed ? '#FDEBD3' : '#F4F6F8', op: dis ? '0.45' : '1', dis: dis ? 'true' : 'false',
+tap: () => { if (dis) return; if (!empty && !armed) return this.setState({ arm: i, note: null });
+if (mode === 'save') { const ns = slots.slice(); ns[i] = { day: NOW, when: 'เมื่อสักครู่' }; this.setState({ slots: ns, arm: null, note: 'บันทึกลง' + name + ' แล้ว' }); }
+else this.setState({ arm: null, note: 'โหลดเกม' + x.day + ' แล้ว' }); } };
+});
+const lang = st.lang || 'th';
+const langs = [['th', 'ไทย', 'ภาษาไทย'], ['en', 'English', 'ภาษาอังกฤษ']].map((x, i) => { const on = x[0] === lang; return { name: x[1], sub: x[2], on: on, sel: on ? 'true' : 'false', w: on ? '700' : '600', line: i ? '1px solid #E2E6EC' : 'none', pick: () => this.setState({ lang: x[0] }) }; });
+const so = st.so || { music: true, sfx: true, buzz: false };
+const setToggles = [['music', 'เพลง', 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'], ['sfx', 'เสียงประกอบ', 'M11 5L6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'], ['buzz', 'สั่นเมื่อแตะ', 'M8 3h8v18H8zM4 8v8M20 8v8']].map((x, i) => { const on = !!so[x[0]]; return { label: x[1], icon: x[2], on: on ? 'true' : 'false', track: on ? '#0F172A' : '#C3CBD8', knob: on ? '23px' : '3px', line: i ? '1px solid #E2E6EC' : 'none', flip: () => this.setState({ so: Object.assign({}, so, { [x[0]]: !on }) }) }; });
+return {
+setOpen: setOpen, setToggles: setToggles, openSet: () => this.setState({ set: true, setView: 'main', arm: null, note: null }), closeSet: () => this.setState({ set: false }),
+isMain: setView === 'main', isLang: setView === 'lang', isSave: setView === 'save', isLoad: setView === 'load', isHelp: setView === 'help', isPriv: setView === 'priv', isExit: setView === 'exit', goMain: go('main'), goLang: go('lang'), goSave: go('save'), goLoad: go('load'), goHelp: go('help'), goPriv: go('priv'), goExit: go('exit'),
+langs: langs, langName: lang === 'th' ? 'ไทย' : 'English', lastSave: 'บันทึกไว้' + (slots.slice(1).some((x) => x && x.when === 'เมื่อสักครู่') ? 'เมื่อสักครู่' : 'เช้าวันนี้'), saveSlots: slotRows('save'), loadSlots: slotRows('load'), hasNote: !!st.note, note: st.note || '', stopSet: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+meOpen: meOpen, meTabs: meTabs, meStats: meStats, meSkills: meSkills, meGroups: meGroups, meBio: meBio, meExp: meExp, meNicks: ch(['นักแจกลูกอม', 'ม้ามืดห้อง 7']), fameValue: sv['ความนิยมโดยรวม'], meIsStats: meTab === 'stats', meIsSkills: meTab === 'skills', meIsFame: meTab === 'fame', meIsHistory: meTab === 'history', openMe: () => this.setState({ me: true }), closeMe: () => this.setState({ me: false }),
+modalOpen: modalOpen,
+choosing: modalOpen && !picked,
+resultShown: modalOpen && !!picked,
+pending: !picked,
+done: !!picked,
+pickedLabel: pickedOpt ? pickedOpt.label : '',
+logLine: res ? res.log : '',
+resultText: res ? res.text : '',
+chips: res ? res.chips.map((c, idx) => Object.assign({ t: c[0], bolt: !!c[2], delay: (idx * 110) + 'ms' }, tone[c[1]])) : [],
+choices: OPTS.map((o) => ({ label: o.label, tone: I[o.tone], dirs: o.dirs, cost: o.cost, hasCost: o.cost > 0, pick: () => this.setState({ picked: o.k, modal: true }) })),
+stats: stats,
+money: 340 + mDelta,
+hasMoneyDelta: mDelta !== 0,
+moneyDelta: (mDelta > 0 ? '+' : '−') + Math.abs(mDelta),
+moneyDColor: mDelta > 0 ? UP : DOWN,
+energyLeft: res ? res.energy : 30,
+hintLabel: picked ? 'พร้อมแล้ว' : 'แนะนำ',
+hintText: picked ? 'ไปวันศุกร์ได้เลย ยังรออีก 2 เรื่อง' : 'ตอบเรื่องของมะปรางก่อน',
+openModal: () => this.setState({ modal: true }),
+closeModal: () => this.setState({ modal: false }),
+reset: () => this.setState({ picked: null, modal: true })
+};
+}
+}
+</script>
+</body>
+</html>
