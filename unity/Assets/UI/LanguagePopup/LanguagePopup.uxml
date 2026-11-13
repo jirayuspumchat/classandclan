@@ -1,0 +1,44 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:cc="ClassAndClan.UI">
+    <Style src="project://database/Assets/UI/Tokens.uss" />
+    <Style src="project://database/Assets/UI/LanguagePopup/LanguagePopup.uss" />
+
+    <!-- หน้าต่างเลือกภาษา: พื้นหลังมืด 50% หน้าต่างขาวมุมโค้ง 28px (#201) แถวภาษาสร้างจาก Resources/Localization/languages.json -->
+    <ui:VisualElement name="lang-root" class="lp-root">
+        <ui:VisualElement name="lang-scrim" class="lp-scrim" />
+        <ui:VisualElement name="lang-area" class="lp-area" picking-mode="Ignore">
+            <ui:VisualElement name="lang-sheet-wrap" class="lp-sheet-wrap">
+                <ui:VisualElement class="lp-shadow" picking-mode="Ignore" />
+                <ui:VisualElement name="lang-sheet" class="lp-sheet">
+
+                    <ui:VisualElement class="lp-header">
+                        <ui:Label text="@lang.title" class="lp-title bold" />
+                        <ui:VisualElement name="lang-close" class="lp-close" focusable="true">
+                            <cc:LineIcon kind="Close" class="lp-close-icon" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:ScrollView name="lang-list" class="lp-list" />
+                    <ui:Label name="lang-empty" text="@lang.empty" class="lp-empty" />
+
+                    <ui:VisualElement class="lp-note">
+                        <ui:Label text="@lang.note.soon" class="lp-note-text" />
+                        <ui:VisualElement class="lp-note-row">
+                            <ui:Label text="@lang.note.help" class="lp-note-text" />
+                            <ui:Label name="lang-link" class="lp-note-link medium" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="lp-search">
+                        <ui:TextField name="lang-search" class="lp-search-field" />
+                        <ui:VisualElement name="lang-clear" class="lp-clear" focusable="true">
+                            <ui:VisualElement class="lp-clear-dot">
+                                <cc:LineIcon kind="Close" class="lp-clear-icon" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

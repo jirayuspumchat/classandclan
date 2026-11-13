@@ -1,0 +1,97 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:cc="ClassAndClan.UI">
+    <Style src="project://database/Assets/UI/Tokens.uss" />
+    <Style src="project://database/Assets/UI/MainMenu/MainMenu.uss" />
+    <ui:Template name="LanguagePopup" src="project://database/Assets/UI/LanguagePopup/LanguagePopup.uxml" />
+
+    <!-- ข้อความที่ขึ้นต้นด้วย @ คือคีย์ภาษา (Resources/Localization/*.json) LocBinder แทนให้ตอนเปิดหน้า -->
+
+    <ui:VisualElement name="studio-splash" class="studio-splash" picking-mode="Ignore">
+        <ui:VisualElement name="studio-logo" class="studio-logo" picking-mode="Ignore" />
+    </ui:VisualElement>
+
+    <ui:VisualElement name="screen" class="screen intro-pending">
+        <ui:VisualElement name="paper-edge" class="paper-edge" picking-mode="Ignore" />
+
+        <cc:NotebookBackground name="notebook-background" class="notebook-background" />
+
+        <ui:VisualElement name="brand" class="brand">
+            <ui:VisualElement name="game-logo" class="game-logo" picking-mode="Ignore" />
+            <ui:Label name="title" text="Class and Clan" class="brand-title bold" />
+            <!-- คำขวัญพิมพ์ทีละตัว เปลี่ยนทุก 10 วินาที ข้อความอยู่ใน คีย์ slogan.* ใน Resources/Localization/*.json -->
+            <ui:VisualElement name="slogan-box" class="slogan-box">
+                <ui:Label name="slogan" class="slogan" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="actions" class="actions">
+
+            <!-- เล่นต่อ: การ์ดเดียว รวมตัวละครที่เซฟไว้ แสดงเมื่อมีเซฟเท่านั้น -->
+            <ui:VisualElement name="continue" class="continue-card intro-item hidden" focusable="true">
+                <ui:VisualElement name="save-ring" class="avatar-ring">
+                    <ui:VisualElement class="avatar">
+                        <ui:Label name="save-initial" class="avatar-initial bold" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="continue-text">
+                    <ui:Label text="@menu.continue" class="continue-label bold" />
+                    <ui:Label name="save-name" class="continue-name medium" />
+                    <ui:VisualElement class="continue-meta">
+                        <ui:Label name="save-class" class="continue-meta-text" />
+                        <ui:Label name="save-role" text="@role.student" class="continue-meta-text gap" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <cc:LineIcon kind="ChevronRight" class="continue-chevron" />
+            </ui:VisualElement>
+
+            <!-- เริ่มเกม: ปุ่มหลักเมื่อไม่มีเซฟ ปุ่มรองเมื่อมีเซฟ (แตะ 2 ครั้งเพราะทับตัวละครเดิม) -->
+            <ui:VisualElement name="new-game" class="new-game intro-item" focusable="true">
+                <ui:Label name="new-game-label" text="เริ่มเกม" class="new-game-label bold" />
+                <ui:Label name="new-game-sub" text="@menu.start.warning" class="new-game-sub" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="tile-row intro-item">
+                <ui:VisualElement name="multiplayer" class="tile" focusable="true">
+                    <cc:LineIcon kind="Users" class="tile-icon" />
+                    <ui:Label text="@menu.multiplayer" class="tile-label medium" />
+                </ui:VisualElement>
+                <ui:VisualElement name="load" class="tile gap" focusable="true">
+                    <cc:LineIcon kind="Folder" class="tile-icon" />
+                    <ui:Label text="@menu.load" class="tile-label medium" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="tile-row intro-item">
+                <ui:VisualElement name="language" class="tile" focusable="true">
+                    <cc:LineIcon kind="Globe" class="tile-icon" />
+                    <ui:Label text="@menu.language" class="tile-label medium" />
+                </ui:VisualElement>
+                <ui:VisualElement name="achievements" class="tile gap" focusable="true">
+                    <cc:LineIcon kind="Trophy" class="tile-icon" />
+                    <ui:Label text="@menu.achievements" class="tile-label medium" />
+                </ui:VisualElement>
+                <ui:VisualElement name="settings" class="tile gap" focusable="true">
+                    <cc:LineIcon kind="Gear" class="tile-icon" />
+                    <ui:Label text="@menu.settings" class="tile-label medium" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="menu-footer" class="menu-footer intro-item">
+                <ui:Label name="version" text="เวอร์ชัน 0.1.0" class="version" />
+                <ui:VisualElement class="social-links">
+                    <ui:Button name="social-youtube" tooltip="YouTube — Class and Clan" class="social-button">
+                        <cc:LineIcon kind="YouTube" class="social-icon" />
+                    </ui:Button>
+                    <ui:Button name="social-instagram" tooltip="Instagram — Class and Clan" class="social-button">
+                        <cc:LineIcon kind="Instagram" class="social-icon" />
+                    </ui:Button>
+                    <ui:Button name="social-x" tooltip="X — Class and Clan" class="social-button">
+                        <cc:LineIcon kind="SocialX" class="social-icon" />
+                    </ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+
+    <ui:Instance template="LanguagePopup" name="language-popup" class="overlay" />
+</ui:UXML>

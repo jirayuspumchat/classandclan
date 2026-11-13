@@ -1,0 +1,319 @@
+/* หน้าต่างเลือกภาษา */
+
+.lp-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* พื้นหลังมืด 50% แตะเพื่อปิด */
+.lp-scrim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--scrim);
+}
+
+.lp-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: 24px 16px;
+    justify-content: center;
+}
+
+.lp-sheet-wrap {
+    flex-shrink: 1;
+    max-height: 100%;
+}
+
+/* เงานุ่มรอบหน้าต่าง: ภาพ 9 ช่องขยายตามขนาดหน้าต่าง (UI Toolkit ไม่มี box-shadow) */
+.lp-shadow {
+    position: absolute;
+    left: -40px;
+    right: -40px;
+    top: -40px;
+    bottom: -40px;
+    background-image: url("/Assets/UI/Images/popup-shadow.png");
+    -unity-slice-left: 68;
+    -unity-slice-right: 68;
+    -unity-slice-top: 78;
+    -unity-slice-bottom: 64;
+}
+
+.lp-sheet {
+    flex-shrink: 1;
+    padding: 8px 16px 16px 16px;
+    border-radius: var(--r-sheet);
+    background-color: var(--bg);
+}
+
+/* ---------- หัวหน้าต่าง: ชื่ออยู่กลาง ปุ่มปิดขวาบน ---------- */
+
+.lp-header {
+    height: 64px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.lp-title {
+    font-size: var(--fs-money);
+    color: var(--ink);
+    -unity-text-align: middle-center;
+}
+
+.lp-close {
+    position: absolute;
+    right: -6px;
+    top: 10px;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-pill);
+    background-color: var(--surface);
+    justify-content: center;
+    align-items: center;
+    transition-property: scale, background-color;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.lp-close:active {
+    scale: 0.92 0.92;
+    background-color: var(--track);
+    transition-duration: 0.06s;
+}
+
+.lp-close-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--ink);
+}
+
+/* ---------- รายการภาษา ---------- */
+
+.lp-list {
+    flex-shrink: 1;
+}
+
+.lp-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 64px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-radius: var(--r-choice);
+    background-color: var(--surface);
+    transition-property: scale, translate, background-color;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.lp-row:active {
+    scale: 0.98 0.98;
+    translate: 0 1px;
+    background-color: var(--track);
+    transition-duration: 0.06s;
+}
+
+/* ภาษาที่ใช้อยู่: พื้นน้ำเงินดำ พร้อมติ๊ก (ไม่ใช้สีอย่างเดียวบอกความหมาย) */
+.lp-row.selected {
+    background-color: var(--ink);
+}
+
+.lp-row.selected:active {
+    background-color: var(--night-cell);
+}
+
+.lp-row.hidden {
+    display: none;
+}
+
+/* ภาพธงเป็นวงกลมพร้อมเส้นขอบในตัวแล้ว ไม่ใส่มุมโค้งหรือขอบซ้ำ (ใส่แล้ว Unity เตือนตอนอยู่ในรายการเลื่อน) */
+.lp-flag {
+    width: 36px;
+    height: 36px;
+}
+
+/* ชื่อภาษาชิดขวา ธงอยู่ซ้าย */
+.lp-names {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-left: 14px;
+    align-items: flex-end;
+}
+
+.lp-native {
+    font-size: var(--fs-card-title);
+    color: var(--ink);
+    -unity-text-align: middle-right;
+    transition-property: color;
+    transition-duration: 0.18s;
+}
+
+.lp-translated {
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--ink-2);
+    -unity-text-align: middle-right;
+    transition-property: color;
+    transition-duration: 0.18s;
+}
+
+.lp-row.selected .lp-native {
+    color: var(--bg);
+}
+
+.lp-row.selected .lp-translated {
+    color: var(--night-ink-2);
+}
+
+/*
+ * ติ๊กโผล่เฉพาะแถวที่เลือก แถวอื่นชื่อภาษาชิดขอบขวาเต็มที่ (ผู้ออกแบบเลือก 2026-11-07)
+ * แถวที่ไม่ได้เลือก: margin ซ้าย -22px หักความกว้างของติ๊กออกหมด ติ๊กย่อเหลือ 0 จึงมองไม่เห็น
+ * พอเลือก: margin เลื่อนเป็น 8px ชื่อภาษาค่อย ๆ เลื่อนไปทางซ้าย แล้วติ๊กเด้งขยายเกินนิดหนึ่งก่อนเข้าที่ (ease-out-back)
+ * แถวที่ถูกยกเลิก: ติ๊กหดหายและชื่อเลื่อนกลับเร็วกว่า
+ */
+.lp-check {
+    width: 22px;
+    height: 22px;
+    margin-left: -22px;
+    scale: 0 0;
+    opacity: 0;
+    color: var(--bg);
+    transition-property: margin-left, scale, opacity;
+    transition-duration: 0.22s, 0.14s, 0.1s;
+    transition-delay: 0s, 0s, 0s;
+    transition-timing-function: ease-out-cubic, ease-in-cubic, linear;
+}
+
+.lp-row.selected .lp-check {
+    margin-left: 8px;
+    scale: 1 1;
+    opacity: 1;
+    transition-duration: 0.26s, 0.36s, 0.12s;
+    transition-delay: 0s, 0.1s, 0.1s;
+    transition-timing-function: ease-out-cubic, ease-out-back, linear;
+}
+
+.lp-empty {
+    display: none;
+    padding: 20px 0;
+    font-size: var(--fs-body);
+    color: var(--ink-2);
+    -unity-text-align: middle-center;
+}
+
+.lp-empty.show {
+    display: flex;
+}
+
+/* ---------- หมายเหตุ ---------- */
+
+.lp-note {
+    margin-top: 8px;
+    margin-bottom: 14px;
+    align-items: center;
+}
+
+.lp-note-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+}
+
+.lp-note-text {
+    font-size: 13px;
+    color: var(--ink-2);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+/* ลิงก์: ขยายพื้นที่แตะด้วย padding แล้วหักออกด้วย margin ติดลบ หน้าตาไม่เปลี่ยน */
+.lp-note-link {
+    font-size: 13px;
+    color: var(--mint-deep);
+    padding: 12px 6px;
+    margin: -12px -6px -12px -2px;
+}
+
+/* ---------- ช่องค้นหา ---------- */
+
+.lp-search {
+    justify-content: center;
+}
+
+.lp-search-field {
+    margin: 0;
+}
+
+.lp-search .lp-search-field > .unity-base-text-field__input,
+.lp-search .lp-search-field:hover > .unity-base-text-field__input,
+.lp-search .lp-search-field:focus > .unity-base-text-field__input,
+.lp-search .lp-search-field:hover:enabled > .unity-base-text-field__input,
+.lp-search .lp-search-field:focus:enabled > .unity-base-text-field__input {
+    height: 48px;
+    margin: 0;
+    padding: 0 48px 0 16px;
+    border-width: 1px;
+    border-color: var(--track);
+    border-radius: var(--r-choice);
+    background-color: var(--bg);
+    font-size: var(--fs-body);
+    color: var(--ink);
+    --unity-cursor-color: var(--ink);
+    --unity-selection-color: var(--mint-soft);
+}
+
+.lp-search .lp-search-field.focused > .unity-base-text-field__input {
+    border-color: var(--ink-2);
+}
+
+.lp-search .unity-base-text-field__input--placeholder {
+    color: var(--ink-2);
+}
+
+/* ปุ่มล้างข้อความ: โผล่เมื่อพิมพ์แล้ว พื้นที่แตะ 44px */
+.lp-clear {
+    display: none;
+    position: absolute;
+    right: 2px;
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    align-items: center;
+}
+
+.lp-clear.show {
+    display: flex;
+}
+
+.lp-clear-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: var(--r-pill);
+    background-color: var(--surface);
+    justify-content: center;
+    align-items: center;
+    transition-property: scale, background-color;
+    transition-duration: 0.18s;
+}
+
+.lp-clear:active .lp-clear-dot {
+    scale: 0.9 0.9;
+    background-color: var(--track);
+    transition-duration: 0.06s;
+}
+
+.lp-clear-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--ink-2);
+}

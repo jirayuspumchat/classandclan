@@ -1,0 +1,9 @@
+{
+  "languages": [
+    { "code": "th", "native": "ไทย", "english": "Thai", "flag": "th" },
+    { "code": "en", "native": "English", "english": "English", "flag": "us" },
+    { "code": "id", "native": "Bahasa Indonesia", "english": "Indonesian", "flag": "id" },
+    { "code": "zh-TW", "native": "繁體中文", "english": "Chinese (Traditional)", "flag": "tw" },
+    { "code": "fil", "native": "Filipino", "english": "Filipino", "flag": "ph" }
+  ]
+}

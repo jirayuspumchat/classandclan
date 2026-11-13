@@ -1,0 +1,86 @@
+/* Uses the project's shared design tokens. Notebook rules come from NotebookBackground. */
+.school-screen {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    background-color: var(--bg); padding-top: 12px; padding-bottom: 8px;
+}
+.school-paper { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.school-header { height: 52px; flex-shrink: 0; flex-direction: row; align-items: center; padding: 0 12px; }
+.school-title { flex-grow: 1; flex-shrink: 1; font-size: 20px; margin-left: 4px; }
+.school-progress { color: var(--ink-2); font-size: 12px; }
+.school-icon-button { width: var(--tap); height: var(--tap); align-items: center; justify-content: center; border-radius: var(--r-choice); }
+.school-tools { flex-direction: row; padding: 4px 16px 8px 48px; flex-shrink: 0; }
+.school-secondary {
+    min-height: var(--tap); border-radius: var(--r-choice); background-color: var(--bg);
+    border-width: 1px; border-color: var(--track); padding: 10px 12px; align-items: center; justify-content: center;
+}
+.school-dice-button { margin-left: 8px; flex-direction: row; }
+.school-small-icon { width: 20px; height: 20px; margin-right: 6px; color: var(--ink); }
+.school-button-label { font-size: 13px; white-space: normal; -unity-text-align: middle-center; }
+.school-stage { height: 28%; min-height: 176px; max-height: 244px; flex-shrink: 0; overflow: hidden; }
+.school-timeline { flex-grow: 1; }
+.school-timeline-space { flex-shrink: 0; }
+.school-checkpoint { height: 96px; flex-shrink: 0; justify-content: center; }
+.school-line { position: absolute; left: 55px; top: 0; bottom: 0; width: 2px; background-color: var(--track); }
+.school-checkpoint.done .school-line { background-color: var(--ink); }
+.school-dot {
+    position: absolute; left: 46px; top: 38px; width: 20px; height: 20px;
+    border-radius: 10px; background-color: var(--track); align-items: center; justify-content: center;
+}
+.school-checkpoint.done .school-dot { background-color: var(--ink); }
+.school-checkpoint.current .school-dot { background-color: var(--ink); }
+.school-checkpoint.locked .school-dot { background-color: var(--surface); }
+.school-dot-icon { width: 14px; height: 14px; color: var(--bg); }
+.school-lock-icon { width: 14px; height: 14px; color: var(--ink-2); }
+.school-selection-ring {
+    position: absolute; left: 40px; top: 50%; margin-top: -16px; width: 32px; height: 32px;
+    border-width: 3px; border-color: var(--mint); border-radius: 16px;
+}
+.school-checkpoint-label { margin-left: 82px; margin-right: 16px; }
+.school-group { color: var(--ink-2); font-size: 11px; margin-bottom: 2px; }
+.school-point-name { color: var(--ink-2); font-size: 13px; }
+.school-point-value { color: var(--ink); font-size: 17px; white-space: normal; }
+.school-lock-reason { color: var(--ink-2); font-size: 11px; white-space: normal; }
+.school-choices {
+    flex-grow: 1; flex-shrink: 1; min-height: 0; margin: 0 16px;
+    padding: 12px 0 0 0; background-color: var(--bg); border-top-width: 1px; border-top-color: var(--track);
+}
+.school-tray-title { font-size: 17px; margin-bottom: 10px; }
+.school-choice {
+    padding: 12px; border-width: 2px; border-color: var(--track); border-radius: var(--r-choice);
+    background-color: var(--bg); margin-bottom: 8px; flex-shrink: 0;
+}
+.school-choice.selected { border-color: var(--ink); background-color: var(--surface); }
+.school-choice-top { flex-direction: row; align-items: center; margin-bottom: 4px; }
+.school-radio { width: 16px; height: 16px; border-width: 1px; border-color: var(--ink-2); border-radius: 8px; margin-right: 8px; flex-shrink: 0; }
+.school-choice.selected .school-radio { background-color: var(--ink); border-color: var(--ink); }
+.school-choice-title { font-size: 15px; white-space: normal; flex-grow: 1; flex-shrink: 1; }
+.school-default-badge { font-size: 11px; color: var(--ink-2); margin-left: 6px; }
+.school-choice-copy { font-size: 13px; color: var(--ink-2); white-space: normal; margin-bottom: 3px; }
+.school-name-input { margin: 12px 0; }
+.school-context { font-size: 13px; white-space: normal; margin: 4px 0 12px 0; color: var(--ink-2); }
+.school-footer { padding: 10px 16px 6px 16px; background-color: var(--bg); flex-shrink: 0; }
+.school-primary { min-height: 56px; background-color: var(--ink); border-radius: var(--r-choice); align-items: center; justify-content: center; }
+.school-primary .school-button-label { color: var(--bg); font-size: 17px; }
+.school-primary:disabled { background-color: var(--track); }
+.school-primary:disabled .school-button-label { color: var(--ink-2); }
+.school-primary:active { background-color: var(--night-cell); }
+.school-secondary:active, .school-menu-item:active { background-color: var(--surface); }
+.school-choice:focus, .school-secondary:focus, .school-icon-button:focus { border-color: var(--ink); }
+
+/* ---------- การ์ดต้อนรับนักเรียนใหม่ (💡 รอยืนยัน) ----------
+ * กระดาษขาวเรียบแบบทางการ ไม่มีพื้นสีรอบๆ ขอบเทาบางให้เห็นขอบกระดาษบนถาดสีขาว ตัวอักษรจัดกลางทั้งหมด ชื่อโรงเรียนเด่นสุด */
+.school-welcome-paper {
+    flex-shrink: 0; background-color: var(--bg); border-width: 1px; border-color: var(--track);
+    border-radius: 4px; padding: 26px 20px 24px 20px; align-items: center;
+}
+.school-welcome-paper > .unity-label { -unity-text-align: middle-center; white-space: normal; }
+.school-welcome-to { font-size: 13px; color: var(--ink-2); }
+.school-welcome-name { font-size: var(--fs-card-title); margin-top: 10px; }
+.school-welcome-grade { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+.school-welcome-into { font-size: 13px; color: var(--ink-2); margin-top: 14px; }
+.school-welcome-school { font-size: var(--fs-headline); margin-top: 2px; }
+.school-welcome-wish { font-size: 13px; color: var(--ink-2); margin-top: 16px; }
+.school-menu-overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.school-dice-menu { position: absolute; right: 16px; top: 112px; padding: 8px; background-color: var(--bg); border-radius: var(--r-choice); border-width: 1px; border-color: var(--track); width: 240px; }
+.school-menu-item { min-height: var(--tap); padding: 12px; justify-content: center; border-radius: 8px; }
+.school-menu-item:disabled { opacity: 0.4; }

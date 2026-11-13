@@ -1,0 +1,373 @@
+/* หน้าเปิดเกม (Main Menu) · ฉบับคร่าว ใช้ชิ้นส่วนจากรอบ 13–14 */
+
+.screen {
+    flex-grow: 1;
+    background-color: rgb(255, 253, 247);
+    overflow: hidden;
+    padding-left: 20px;
+    padding-right: 20px;
+    padding-top: 24px;     /* controller บวกพื้นที่ปลอดภัยของจอให้อีกที */
+    padding-bottom: 16px;
+}
+
+.studio-splash {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    background-color: white;
+    align-items: center;
+    justify-content: center;
+}
+
+.studio-logo {
+    width: 196px;
+    height: 196px;
+    opacity: 0;
+    background-image: url("/Assets/UI/Images/FlashthinkIcon.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.screen.intro-pending {
+    translate: 0 100%;
+}
+
+.paper-edge {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 28px;
+    opacity: 0;
+}
+
+/* กระดาษอยู่เต็มจอใต้เนื้อหา รวมพื้นที่รอยบากและขอบล่าง */
+.notebook-background {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* ซ่อนตั้งแต่เฟรมแรก เพื่อให้เห็นกระดาษก่อนตัวควบคุมเริ่มแอนิเมชัน */
+.intro-pending .brand,
+.intro-pending .intro-item {
+    opacity: 0;
+}
+
+/* ---------- ชื่อเกมและคำขวัญ ---------- */
+
+.brand {
+    flex-grow: 1;
+    justify-content: center;
+    align-items: center;
+    padding-top: 24px;
+    padding-bottom: 24px;
+}
+
+.game-logo {
+    width: 184px;
+    height: 114px;
+    flex-shrink: 0;
+    margin-bottom: 16px;
+    background-image: url("/Assets/UI/Images/ClassAndClanLineArt.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.brand-title {
+    flex-shrink: 0;
+    font-size: 48px;
+    letter-spacing: -1.5px;
+    color: var(--ink);
+    -unity-text-align: middle-center;
+}
+
+/* สูงพอ 2 บรรทัด คำขวัญยาวสั้นต่างกันแล้วชื่อเกมจะไม่ขยับ */
+.slogan-box {
+    flex-shrink: 0;
+    align-self: stretch;
+    height: 48px;
+    margin-top: 18px;
+    overflow: hidden;
+}
+
+.slogan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    font-size: var(--fs-body);
+    color: var(--ink-2);
+    -unity-text-align: upper-center;
+    white-space: normal;
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+/* ---------- เล่นต่อ: การ์ดเดียวรวมตัวละคร ---------- */
+
+.actions {
+    flex-shrink: 0;
+}
+
+.continue-card {
+    flex-direction: row;
+    align-items: center;
+    padding: 18px 16px 18px 18px;
+    border-radius: var(--r-card);
+    background-color: var(--ink);
+    margin-bottom: 12px;
+    transition-property: scale, translate, background-color;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out-cubic;
+}
+
+/* กด: ยุบลงและจมลง 2px เปลี่ยนสีทันที ปล่อยแล้วค่อยเด้งกลับ */
+.continue-card:active {
+    scale: 0.97 0.97;
+    translate: 0 2px;
+    background-color: var(--night-cell);
+    transition-duration: 0.06s;
+}
+
+.continue-card.hidden {
+    display: none;
+}
+
+/* ขอบวงกลมรอบรูป 3px ห่างจากรูป 2px (#212) */
+.avatar-ring {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--r-pill);
+    border-width: 3px;
+    border-color: var(--ring-student);
+    padding: 2px;
+}
+
+.avatar {
+    flex-grow: 1;
+    border-radius: var(--r-pill);
+    background-color: var(--surface-on);
+    justify-content: center;
+    align-items: center;
+}
+
+.avatar-initial {
+    font-size: 22px;
+    color: var(--ink);
+    -unity-text-align: middle-center;
+}
+
+.continue-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-left: 16px;
+}
+
+.continue-label {
+    font-size: var(--fs-money);
+    color: var(--bg);
+}
+
+.continue-name {
+    margin-top: 6px;
+    font-size: var(--fs-card-title);
+    color: var(--bg);
+}
+
+.continue-meta {
+    flex-direction: row;
+    margin-top: 6px;
+}
+
+.continue-meta-text {
+    font-size: 13px;
+    color: var(--night-ink-2);
+}
+
+.continue-meta-text.gap {
+    margin-left: 14px;
+}
+
+.continue-chevron {
+    width: 22px;
+    height: 22px;
+    color: var(--night-ink-2);
+}
+
+/* ---------- เริ่มเกม ---------- */
+
+.new-game {
+    min-height: var(--cta-h);
+    justify-content: center;
+    align-items: center;
+    padding: 10px 22px;
+    border-radius: var(--r-card);
+    background-color: var(--ink-75);
+    margin-bottom: 12px;
+    transition-property: scale, translate, background-color;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.new-game:active {
+    scale: 0.97 0.97;
+    translate: 0 2px;
+    background-color: var(--ink);
+    transition-duration: 0.06s;
+}
+.new-game-label {
+    font-size: var(--fs-card-title);
+    color: var(--bg);
+    -unity-text-align: middle-center;
+}
+
+.new-game-sub {
+    display: none;
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--warn-text);
+    -unity-text-align: middle-center;
+}
+
+/* ไม่มีเซฟ: เริ่มเกมเป็นปุ่มหลัก */
+.new-game.primary {
+    background-color: var(--ink);
+}
+
+.new-game.primary:active {
+    background-color: var(--night-cell);
+}
+
+.new-game.primary .new-game-label {
+    color: var(--bg);
+}
+
+/* แตะครั้งแรกเมื่อมีเซฟ: ส้มอ่อน บอกว่าแตะอีกครั้งจะเกิดอะไร (#236 💡) */
+.new-game.armed {
+    background-color: var(--warn-soft);
+}
+
+.new-game.armed .new-game-label {
+    color: var(--warn-text);
+}
+
+.new-game.armed .new-game-sub {
+    display: flex;
+}
+
+/* ---------- ปุ่มเมนูย่อย: ปุ่มในแถวเดียวกัน (#236) ---------- */
+/* ไอคอนใหญ่อยู่กลางปุ่มค่อนขึ้นบน ชื่ออยู่กลางด้านล่าง เว้นจากขอบ (ผู้ออกแบบเลือก 2026-11-07) */
+/* มุมโค้งระดับกลาง 14px (#201) เพราะปุ่มเล็กกว่าการ์ด */
+
+.tile-row {
+    flex-direction: row;
+    margin-bottom: 12px;
+}
+
+.tile {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 84px;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    padding-bottom: 10px;
+    border-radius: var(--r-choice);
+    background-color: var(--ink-75);
+    transition-property: scale, translate, background-color;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.tile:active {
+    scale: 0.95 0.95;
+    translate: 0 2px;
+    background-color: var(--ink);
+    transition-duration: 0.06s;
+}
+
+.tile.gap {
+    margin-left: 12px;
+}
+
+.tile-icon {
+    width: 30px;
+    height: 30px;
+    color: var(--bg);
+}
+
+.tile-label {
+    font-size: 13px;
+    color: var(--bg);
+    -unity-text-align: middle-center;
+}
+
+.menu-footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+}
+
+.version {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: var(--fs-min);
+    color: var(--ink-2);
+    -unity-text-align: middle-left;
+}
+
+.social-links {
+    flex-direction: row;
+    flex-shrink: 0;
+}
+
+.social-button {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 22px;
+    background-color: transparent;
+    color: var(--ink);
+    align-items: center;
+    justify-content: center;
+}
+
+.social-button:hover,
+.social-button:focus {
+    background-color: rgba(15, 23, 42, 0.07);
+}
+
+.social-button:active {
+    background-color: rgba(15, 23, 42, 0.15);
+}
+
+.social-icon {
+    width: 21px;
+    height: 21px;
+    color: var(--ink);
+}
+
+/* หน้าต่างที่เด้งขึ้นวางทับทั้งจอ */
+.overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* รูปตัวละครจริงจากเซฟ: ชิบิครอปเฉพาะหัว */
+.avatar {
+    overflow: hidden;
+}
+
+.avatar-chibi {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}

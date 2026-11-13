@@ -1,0 +1,38 @@
+{
+  "menu.continue": "Continue",
+  "menu.start": "Start Game",
+  "menu.start.confirm": "Tap again to start over",
+  "menu.start.warning": "Your current character will be lost",
+  "menu.multiplayer": "Multiplayer",
+  "menu.load": "Load Game",
+  "menu.language": "Language",
+  "menu.achievements": "Achievements",
+  "menu.settings": "Settings",
+  "menu.version": "Version {0}",
+
+  "role.student": "Student",
+
+  "slogan.01": "One voice can change the whole class.",
+  "slogan.02": "A great class starts with someone brave enough to speak up.",
+  "slogan.03": "Good leaders listen before they speak.",
+  "slogan.04": "Whatever you promise on the campaign, your friends will remember.",
+  "slogan.05": "Study hard, play harder, then back to campaigning.",
+  "slogan.06": "It's our school. Let's make it better together.",
+  "slogan.07": "You don't have to be good at everything. Just have friends you trust.",
+  "slogan.08": "Get some rest. You'll need the energy tomorrow.",
+  "slogan.09": "Every Monday is a fresh start. Plan your classes well.",
+  "slogan.10": "Grades matter, but friends matter more.",
+
+  "lang.title": "Language",
+  "lang.search.placeholder": "Type your language, e.g. English",
+  "lang.note.soon": "More languages are coming soon",
+  "lang.note.help": "Help translate into your language",
+  "lang.note.link": "here",
+  "lang.empty": "No matching language",
+
+  "lang.th": "Thai",
+  "lang.en": "English",
+  "lang.id": "Indonesian",
+  "lang.zh-TW": "Chinese (Traditional)",
+  "lang.fil": "Filipino"
+}

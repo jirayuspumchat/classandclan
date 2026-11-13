@@ -1,0 +1,38 @@
+{
+  "menu.continue": "Magpatuloy",
+  "menu.start": "Magsimula",
+  "menu.start.confirm": "I-tap ulit para magsimula muli",
+  "menu.start.warning": "Mawawala ang kasalukuyan mong karakter",
+  "menu.multiplayer": "Multiplayer",
+  "menu.load": "I-load",
+  "menu.language": "Wika",
+  "menu.achievements": "Mga Nakamit",
+  "menu.settings": "Mga Setting",
+  "menu.version": "Bersyon {0}",
+
+  "role.student": "Karaniwang estudyante",
+
+  "slogan.01": "Kayang baguhin ng isang boto mo ang buong klase.",
+  "slogan.02": "Ang magandang klase ay nagsisimula sa taong may lakas ng loob magsalita.",
+  "slogan.03": "Ang mabuting lider ay nakikinig muna bago magsalita.",
+  "slogan.04": "Anumang ipinangako mo sa kampanya, tatandaan ng mga kaklase mo.",
+  "slogan.05": "Mag-aral nang mabuti, maglaro nang todo, tapos balik sa kampanya.",
+  "slogan.06": "Paaralan natin ito, sama-sama nating pagandahin.",
+  "slogan.07": "Hindi mo kailangang magaling sa lahat, basta may kaibigan kang mapagkakatiwalaan.",
+  "slogan.08": "Magpahinga nang sapat para may lakas ka bukas.",
+  "slogan.09": "Bawat Lunes ay bagong simula. Planuhin nang mabuti ang pag-aaral.",
+  "slogan.10": "Mahalaga ang grado, pero mas mahalaga ang mga kaibigan.",
+
+  "lang.title": "Wika",
+  "lang.search.placeholder": "I-type ang wika mo, hal. Filipino",
+  "lang.note.soon": "May mga bagong wika na darating",
+  "lang.note.help": "Tumulong sa pagsalin sa wika mo",
+  "lang.note.link": "dito",
+  "lang.empty": "Walang nahanap na wika",
+
+  "lang.th": "Thai",
+  "lang.en": "Ingles",
+  "lang.id": "Indonesian",
+  "lang.zh-TW": "Chinese (Tradisyonal)",
+  "lang.fil": "Filipino"
+}

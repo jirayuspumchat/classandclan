@@ -1,0 +1,1040 @@
+/* หน้าสร้างตัวละคร · ใช้ตัวแปรสีจาก Assets/UI/Tokens.uss (#207–#210 · #201 · #247) */
+
+.cc-screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--bg);
+    padding-top: 12px;
+}
+
+.grow { flex-grow: 1; flex-basis: 0; }
+.grow2 { flex-grow: 2; flex-basis: 0; }
+
+/* ---------- หัวจอ ---------- */
+
+.cc-header {
+    flex-direction: row;
+    align-items: center;
+    height: 56px;
+    padding: 0 8px;
+    flex-shrink: 0;
+}
+
+.cc-icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-pill);
+    justify-content: center;
+    align-items: center;
+    transition-property: scale, background-color;
+    transition-duration: 0.18s;
+}
+
+.cc-icon-btn:active { scale: 0.92 0.92; background-color: var(--surface); transition-duration: 0.06s; }
+.cc-icon-btn.armed { background-color: var(--warn-soft); }
+.cc-icon { width: 24px; height: 24px; color: var(--ink); }
+
+.cc-next { background-color: var(--ink); margin-left: 4px; }
+.cc-next:active { background-color: var(--night-cell); }
+.cc-icon-next { width: 22px; height: 22px; color: var(--bg); }
+
+.cc-title {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-left: 4px;
+    font-size: 20px;
+    color: var(--ink);
+}
+
+.cc-title.warn { font-size: var(--fs-body); color: var(--warn-text); }
+
+.cc-editor { flex-grow: 1; flex-shrink: 1; }
+
+/* ---------- กรอบ 1: ภาพตัวละคร ---------- */
+
+.cc-preview {
+    height: 236px;
+    margin: 0 16px;
+    border-radius: var(--r-card);
+    background-color: var(--surface);
+    align-items: center;
+    justify-content: flex-end;
+    overflow: hidden;
+    flex-shrink: 0;
+    transition-property: height;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.cc-preview.compact { height: 128px; }
+
+.cc-chibi {
+    width: 236px;
+    height: 236px;
+    margin-bottom: -6px;
+}
+
+.cc-preview.compact .cc-chibi { width: 128px; height: 128px; }
+
+.cc-body-stats {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    width: 84px;
+    padding: 8px;
+    border-radius: 8px;
+    background-color: var(--bg);
+    border-width: 1px;
+    border-color: var(--track);
+}
+
+.cc-body-stat-name {
+    font-size: var(--fs-min);
+    color: var(--ink-2);
+}
+
+.cc-body-stat-value {
+    font-size: 13px;
+    color: var(--ink);
+}
+
+.cc-body-stat-weight { margin-top: 6px; }
+
+/* ---------- กรอบ 2: แถบแท็บ (#247) ---------- */
+
+.cc-tabbar-scroll {
+    flex-shrink: 0;
+    margin: 12px 16px 4px 16px;
+    border-radius: 24px;
+    background-color: var(--surface);
+}
+
+.cc-tabbar {
+    flex-direction: row;
+    padding: 4px;
+}
+
+.cc-tab {
+    flex-direction: row;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 20px;
+    align-items: center;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0);
+    transition-property: background-color;
+    transition-duration: 0.18s;
+}
+
+.cc-tab.selected {
+    background-color: var(--bg);
+    border-color: var(--track);
+}
+
+.cc-tab-label { font-size: 14px; color: var(--ink-2); white-space: nowrap; }
+.cc-tab.selected .cc-tab-label { color: var(--ink); }
+.cc-tab-icon { width: 14px; height: 14px; margin-left: 4px; color: var(--ink-2); }
+.cc-tab.selected .cc-tab-icon { color: var(--ink); }
+
+/* ---------- กรอบ 3: เนื้อหา ---------- */
+
+.cc-content { flex-grow: 1; flex-shrink: 1; }
+.cc-bottom-space { height: 48px; }
+.cc-bottom-space-sm { height: 16px; }
+
+.cc-error {
+    margin: 4px 0 8px 0;
+    padding: 10px 14px;
+    border-radius: var(--r-choice);
+    background-color: var(--warn-soft);
+    color: var(--warn-text);
+    font-size: 14px;
+    white-space: normal;
+}
+
+.cc-row { flex-direction: row; margin-left: -4px; margin-right: -4px; }
+.cc-row > .cc-field { margin-left: 4px; margin-right: 4px; }
+
+.cc-field { margin-bottom: 14px; }
+/* ป้ายบรรทัดเดียว ยาวเกินคอลัมน์ให้ตัดท้าย ห้ามล้นไปทับป้ายข้างๆ */
+.cc-field-label {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cc-input { margin: 0; }
+/* ข้อความกับเคอร์เซอร์อยู่กลางแนวตั้งของช่อง (เดิมติดขอบบน เคอร์เซอร์เลยดูสั้นและลอย) */
+.cc-input > .unity-base-text-field__input,
+.cc-input:hover > .unity-base-text-field__input,
+.cc-input:focus > .unity-base-text-field__input,
+.cc-input:hover:enabled > .unity-base-text-field__input,
+.cc-input:focus:enabled > .unity-base-text-field__input {
+    height: 46px;
+    margin: 0;
+    padding: 0 12px;
+    border-width: 1px;
+    border-color: var(--track);
+    border-radius: var(--r-choice);
+    background-color: var(--bg);
+    font-size: var(--fs-body);
+    color: var(--ink);
+    justify-content: center;
+    -unity-text-align: middle-left;
+    --unity-cursor-color: var(--ink);
+    /* แถบเลือกวาดทับตัวอักษร ต้องโปร่งให้ยังอ่านได้ (มิ้นต์ 35%) */
+    --unity-selection-color: rgba(0, 219, 102, 0.35);
+}
+.cc-input .unity-text-element--inner-input-field-component {
+    -unity-text-align: middle-left;
+    margin: 0;
+    padding: 0;
+}
+.cc-input.focused > .unity-base-text-field__input { border-color: var(--ink-2); }
+.cc-input .unity-base-text-field__input--placeholder { color: var(--ink-2); }
+
+.cc-picker {
+    flex-direction: row;
+    align-items: center;
+    height: 46px;
+    padding: 0 10px 0 12px;
+    border-radius: var(--r-choice);
+    background-color: var(--surface);
+    transition-property: background-color;
+    transition-duration: 0.15s;
+}
+.cc-picker:active { background-color: var(--track); }
+.cc-picker-value { flex-grow: 1; flex-shrink: 1; font-size: var(--fs-body); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-picker-value.placeholder { color: var(--ink-2); }
+.cc-picker-icon { width: 16px; height: 16px; color: var(--ink-2); }
+.cc-picker.flagged { overflow: hidden; }
+.cc-picker-flag { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+
+/* ปุ่มเลือกแบบแคปซูล */
+.cc-seg {
+    flex-direction: row;
+    padding: 3px;
+    border-radius: var(--r-choice);
+    background-color: var(--surface);
+}
+.cc-seg-item {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 40px;
+    border-radius: 11px;
+    justify-content: center;
+    align-items: center;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0);
+}
+.cc-seg-item.selected { background-color: var(--bg); border-color: var(--track); }
+.cc-seg-label { font-size: 14px; color: var(--ink-2); -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-seg-item.selected .cc-seg-label { color: var(--ink); }
+
+/* ปุ่มที่ 4 ของสรรพนาม: สี่เหลี่ยมจัตุรัสเท่าความสูงช่อง (สัดส่วนเดียวกับปุ่มลูกเต๋า) */
+.cc-seg-square { flex-grow: 0; flex-basis: auto; width: 40px; flex-shrink: 0; }
+.cc-seg-icon { width: 18px; height: 18px; color: var(--ink-2); }
+.cc-seg-item.selected .cc-seg-icon { color: var(--ink); }
+.cc-seg-ink .cc-seg-item.selected { background-color: var(--ink); border-color: var(--ink); }
+.cc-seg-ink .cc-seg-item.selected .cc-seg-label { color: var(--bg); }
+.cc-seg-ink .cc-seg-item.selected .cc-seg-icon { color: var(--bg); }
+.cc-pronoun-line { margin: 6px 0 0 2px; }
+
+/* เพศชายที่เลือกเป็นฟ้า หญิงเป็นชมพู (สีอ่อนพอให้ตัวอักษรน้ำเงินดำอ่านออก ไม่ชนสีพรรคเสาธงกับพรรคหลังห้อง) */
+.cc-seg-item.selected.male { background-color: #9ED8FF; border-color: #9ED8FF; }
+.cc-seg-item.selected.female { background-color: #FFB8D6; border-color: #FFB8D6; }
+
+/* ธงเพศ LGBTQ+: แถบเฉียง 3 สีของธงเพศนั้น */
+.cc-flag { flex-direction: column; overflow: hidden; }
+.cc-flag-stripe { flex-grow: 1; }
+.cc-seg-flag { position: absolute; left: -1px; top: -1px; right: -1px; bottom: -1px; border-radius: 11px; }
+.cc-seg-item.flagged { overflow: hidden; border-color: rgba(0, 0, 0, 0); }
+/* แถวในหน้าต่างเลือกเพศ: ทั้งแถวเป็นธง แถวที่เลือกมีขอบน้ำเงินดำหนา 3px กับติ๊ก (ข้อความอยู่กลางแถบสี) */
+.cc-row-flag { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.cc-list-row.flag-row { overflow: hidden; min-height: 68px; }
+.cc-list-row.flag-row .cc-list-text { margin-left: 20px; margin-right: 20px; }
+.cc-list-row.flag-row:active { opacity: 0.85; }
+.cc-list-row.flag-row.selected { border-width: 3px; border-color: var(--ink); }
+.cc-list-row.flag-row .cc-list-label {
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Bold SDF.asset");
+}
+.cc-list-row.flag-row .cc-list-sub {
+    font-size: 11px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Regular SDF.asset");
+    -unity-font-style: normal;
+    opacity: 0.85;
+    margin-top: 3px;
+}
+/* Absolute check keeps the text centred even on the selected row. */
+.cc-list-row.flag-row .cc-list-check { position: absolute; right: 12px; }
+.cc-list-flag {
+    width: 28px;
+    height: 20px;
+    margin-right: 12px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: var(--track);
+    flex-shrink: 0;
+}
+
+/* ชิป */
+.cc-wrap { flex-direction: row; flex-wrap: wrap; margin-right: -8px; }
+.cc-chip {
+    flex-direction: row;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    margin: 0 8px 8px 0;
+    border-radius: var(--r-choice);   /* ⛔ ห้ามแคปซูล (#250) */
+    background-color: var(--surface);
+    transition-property: background-color, scale;
+    transition-duration: 0.15s;
+}
+.cc-chip:active { scale: 0.96 0.96; }
+.cc-chip.selected { background-color: var(--ink); }
+.cc-chip.disabled { opacity: 0.4; }
+.cc-chip-label { font-size: 14px; color: var(--ink); }
+.cc-chip.selected .cc-chip-label { color: var(--bg); }
+.cc-chip-sub { margin-left: 6px; font-size: 11px; color: var(--ink-2); }
+.cc-chip-icon { width: 14px; height: 14px; margin-left: 6px; color: var(--ink-2); }
+.cc-chip.selected .cc-chip-icon { color: var(--bg); }
+.cc-color-dot { width: 16px; height: 16px; border-radius: var(--r-pill); margin-right: 8px; border-width: 1px; border-color: var(--track); }
+.cc-mbti { width: 76px; justify-content: center; }
+
+/* กล่องเทาแบ่งกลุ่ม (#236) */
+.cc-group {
+    padding: 14px;
+    margin-bottom: 12px;
+    border-radius: var(--r-card);
+    background-color: var(--surface);
+}
+.cc-gap-top { margin-top: 12px; }
+.cc-group .cc-picker, .cc-group .cc-seg, .cc-group .cc-chip { background-color: var(--bg); }
+.cc-group .cc-chip.selected { background-color: var(--ink); }
+.cc-group .cc-seg-item.selected { background-color: var(--surface); }
+.cc-group-head { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.cc-group-title { font-size: var(--fs-card-title); color: var(--ink); margin-bottom: 6px; white-space: normal; flex-shrink: 1; }
+.cc-group-head .cc-group-title { margin-bottom: 0; }
+.cc-sub-title { font-size: var(--fs-body); color: var(--ink); margin: 14px 0 8px 0; }
+.cc-count { font-size: 13px; color: var(--ink-2); flex-shrink: 0; margin-left: 8px; }
+.cc-count.warn { color: var(--warn-text); }
+.cc-note { font-size: 13px; color: var(--ink-2); white-space: normal; margin-bottom: 10px; }
+.cc-note.center { -unity-text-align: middle-center; padding: 20px 0; }
+.cc-warn-text { font-size: 12px; color: var(--warn-text); -unity-text-align: middle-center; }
+.cc-warn-note { font-size: 13px; color: var(--warn-text); white-space: normal; margin: 4px 0 12px 0; }
+
+/* ตารางช่อง 4 คอลัมน์ (ศาสนา · สมาชิกครอบครัว) ช่องห่างกัน 8px */
+.cc-tiles { flex-direction: row; flex-wrap: wrap; margin: 0 -4px -8px -4px; }
+.cc-tile-cell { width: 25%; padding: 0 4px 8px 4px; }
+
+/* ช่องศาสนา: ไอคอนอยู่แนวเดียวกันทุกช่อง ชื่อยาวได้ 2 บรรทัด */
+.cc-tile {
+    height: 84px;
+    padding: 14px 2px 6px 2px;
+    border-radius: var(--r-choice);
+    background-color: var(--surface);
+    align-items: center;
+    transition-property: background-color, scale;
+    transition-duration: 0.15s;
+}
+.cc-tile:active { scale: 0.96 0.96; }
+.cc-tile.selected { background-color: var(--ink); }
+.cc-tile-icon { width: 26px; height: 26px; margin-bottom: 6px; color: var(--ink); flex-shrink: 0; }
+.cc-tile.selected .cc-tile-icon { color: var(--bg); }
+.cc-tile-label { font-size: 12px; color: var(--ink); -unity-text-align: upper-center; white-space: normal; }
+.cc-tile.selected .cc-tile-label { color: var(--bg); }
+
+/* ครอบครัว: ช่องสมาชิกแบบบล็อกทางลัด (#232) เลือกแล้วพื้นน้ำเงินดำพร้อมติ๊ก แตะซ้ำเพื่อเอาออก */
+.cc-family-tile {
+    flex-direction: row;
+    height: 52px;
+    padding: 0 4px;
+    border-radius: var(--r-choice);
+    background-color: var(--surface);
+    justify-content: center;
+    align-items: center;
+    transition-property: background-color, scale;
+    transition-duration: 0.15s;
+}
+.cc-family-tile:active { scale: 0.96 0.96; }
+.cc-family-tile.selected { background-color: var(--ink); }
+.cc-family-check { width: 16px; height: 16px; margin-right: 4px; color: var(--bg); flex-shrink: 0; }
+.cc-family-label { font-size: 14px; color: var(--ink); -unity-text-align: middle-center; white-space: normal; flex-shrink: 1; }
+.cc-family-tile.selected .cc-family-label { color: var(--bg); }
+.cc-fam-hint { margin: 10px 0 0 0; }
+.cc-member-card { margin: 12px 0 0 0; }
+.cc-member-card .cc-group-title { margin-bottom: 10px; }
+.cc-member-card .cc-field { margin-bottom: 12px; }
+.cc-member-card .cc-no-income { margin-bottom: 0; }
+.cc-level-value { font-size: 14px; color: var(--ink); }
+
+/* ฐานะกับค่าขนม: ตัวเลขเงิน 24px (ขนาดตัวเลขเงินของรอบ 13) */
+.cc-wealth {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 12px;
+    padding: 14px 2px 0 2px;
+    border-top-width: 1px;
+    border-color: var(--track);
+}
+.cc-wealth-col { flex-shrink: 1; }
+.cc-wealth-col.end { align-items: flex-end; }
+.cc-wealth-label { font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
+.cc-wealth-name { font-size: var(--fs-card-title); color: var(--ink); }
+.cc-money-row { flex-direction: row; align-items: flex-end; }
+.cc-money { font-size: var(--fs-money); color: var(--ink); }
+.cc-money-unit { font-size: var(--fs-body); color: var(--ink); margin: 0 0 3px 6px; }
+
+/* แถบเลือกระดับ (#222): ราง 6px จุดทุกระดับ ปุ่มกลมขาวขอบน้ำเงินดำ */
+.cc-level { height: 44px; justify-content: center; }
+.cc-level-track { height: 6px; margin: 0 12px; border-radius: 3px; background-color: var(--track); }
+.cc-level-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background-color: var(--ink); }
+.cc-level-stop {
+    position: absolute;
+    top: 17px;
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    background-color: var(--track);
+}
+.cc-level-stop.on { background-color: var(--ink); }
+.cc-level-thumb {
+    position: absolute;
+    top: 10px;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--r-pill);
+    background-color: var(--bg);
+    border-width: 2px;
+    border-color: var(--ink);
+}
+
+/* ---------- รูปลักษณ์ ---------- */
+
+.cc-slider-row { margin-bottom: 8px; }
+.cc-slider-head { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+.cc-slider-name { font-size: 14px; color: var(--ink); }
+.cc-slider-value { font-size: 13px; color: var(--ink-2); }
+
+.cc-slider-value.cc-warn-value { color: var(--warn-text); }
+
+/* ---------- เลือกทรงผม (#255) และ Preset รูปลักษณ์ (#256) ใช้ช่องตัวอย่าง ปุ่มปรับแต่ง และกรอบที่กางชุดเดียวกัน ---------- */
+
+/* ตัวกรอง ทั้งหมด ชาย หญิง */
+.cc-hair-filter { margin-bottom: 12px; }
+
+/* แถวตัวอย่างทรงผมเลื่อนแนวนอน ยื่นเต็มกว้างการ์ด (การ์ดมี padding 14px) */
+.cc-hstrip {
+    flex-direction: row;
+    flex-shrink: 0;
+    overflow: hidden;
+    margin: 0 -14px 12px -14px;
+    padding: 0 14px;
+}
+.cc-hstrip-row { flex-direction: row; flex-shrink: 0; }
+.cc-hair-cell { width: 76px; margin-right: 8px; flex-shrink: 0; }
+.cc-hair-cell:active { scale: 0.97 0.97; }
+.cc-hair-tile {
+    width: 76px;
+    height: 76px;
+    border-radius: var(--r-choice);
+    background-color: var(--bg);
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    overflow: hidden;
+}
+.cc-hair-tile.selected { border-color: var(--ink); }
+.cc-hair-view { flex-grow: 1; }
+.cc-hair-name { margin-top: 6px; font-size: 12px; color: var(--ink); -unity-text-align: upper-center; white-space: normal; }
+.cc-hair-cell .cc-warn-text { margin-top: 2px; }
+.cc-hair-note { margin-top: 2px; font-size: 11px; color: var(--ink-2); -unity-text-align: upper-center; white-space: normal; }
+
+/* ระบบจับคู่ตัวเลือก (#259): คำเตือนเบาเป็นตัวอักษรรองสีเทา ไม่ใช้สีส้ม (สีส้มหมายถึงผิดระเบียบที่มีผลจริง) */
+.cc-fit-tag { margin-top: 2px; font-size: 11px; color: var(--ink-2); -unity-text-align: upper-center; white-space: normal; }
+.cc-fit-note { flex-direction: row; align-items: flex-start; margin-top: 10px; }
+.cc-fit-note.tappable { min-height: 44px; align-items: center; margin: 0 0 8px 0; }
+.cc-fit-note.tappable:active { opacity: 0.6; }
+.cc-fit-icon { width: 16px; height: 16px; color: var(--ink-2); margin: 1px 6px 0 0; flex-shrink: 0; }
+.cc-fit-note.tappable .cc-fit-icon { margin-top: 0; }
+.cc-fit-text { flex-grow: 1; flex-shrink: 1; font-size: 13px; color: var(--ink-2); white-space: normal; }
+
+/* ปุ่ม "ปรับแต่ง" ขวาบนของกรอบ (#258): ตัวอักษรอย่างเดียว สีเขียวเข้มให้เด่น พื้นที่แตะสูง 44 ไม่ดันหัวกรอบให้สูงขึ้น */
+.cc-tune-link { height: 44px; margin: -14px -8px -14px 8px; padding: 0 8px; justify-content: center; flex-shrink: 0; }
+.cc-tune-link:active { opacity: 0.6; }
+.cc-tune-link-label { font-size: 15px; color: var(--mint-deep); }
+
+/* ส่วนที่กางออก: แถบปรับทรง แล้วสีผม คั่นด้วยเส้นบาง */
+.cc-hair-more { margin-top: 14px; }
+.cc-hair-tune { padding-bottom: 6px; }
+.cc-hair-colors { margin-top: 8px; padding-top: 14px; border-top-width: 1px; border-color: var(--track); }
+.cc-hair-swatches { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+
+/* เลือกสีผมเอง: กล่องขาวในการ์ด ราง 3 แถบไล่สี (วาดด้วย Painter2D ไม่มีรางเทา) */
+.cc-color-picker { margin-top: 4px; padding: 12px 12px 4px 12px; border-radius: var(--r-choice); background-color: var(--bg); }
+.cc-color-slider .cc-slider-track { height: 12px; border-radius: 6px; background-color: rgba(0, 0, 0, 0); }
+.cc-color-slider .cc-slider-fill { display: none; }
+.cc-hex-row { flex-direction: row; align-items: center; justify-content: space-between; margin: 4px 0 8px 0; }
+.cc-hex-input { width: 132px; }
+
+.cc-slider { height: 44px; justify-content: center; }
+.cc-slider-track { height: 6px; margin: 0 12px; border-radius: 3px; background-color: var(--track); }
+.cc-slider-fill { position: absolute; left: -12px; top: 0; bottom: 0; border-radius: 3px; background-color: var(--ink); }
+.cc-slider-thumb {
+    position: absolute;
+    top: 10px;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--r-pill);
+    background-color: var(--bg);
+    border-width: 2px;
+    border-color: var(--ink);
+}
+
+/* ---------- การแต่งกาย ---------- */
+
+/* Compact category cards; keep thumbnails and touch targets at their existing size. */
+.cc-outfit-group { padding: 10px 14px 6px 14px; margin-bottom: 10px; }
+.cc-outfit-group > .cc-group-head { margin-bottom: 6px; }
+.cc-outfit-group .cc-hstrip { margin-bottom: 0; }
+.cc-outfit-group .cc-hstrip.scrollable { padding-bottom: 8px; }
+.cc-outfit-group .cc-hair-name { margin-top: 3px; }
+.cc-outfit-group .cc-hair-filter { margin-bottom: 8px; }
+.cc-outfit-group .cc-hair-more { margin-top: 10px; }
+.cc-outfit-group > .cc-note { margin-bottom: 0; }
+.cc-outfit-match-note { justify-content: center; margin: 0 0 8px 0; }
+.cc-outfit-match-note .cc-fit-text { flex-grow: 0; -unity-text-align: upper-center; }
+.cc-outfit-warning { -unity-text-align: upper-center; }
+
+/* A quiet position cue follows the drag and disappears when the row fits. */
+.cc-hstrip-hint {
+    position: absolute; bottom: 0; left: 50%; margin-left: -21px;
+    width: 42px; height: 2px; border-radius: 1px; background-color: var(--track);
+}
+.cc-hstrip-thumb {
+    position: absolute; top: 0; height: 2px; border-radius: 1px;
+    background-color: var(--ink-2); opacity: 0.4;
+}
+
+.cc-arrow-row { flex-direction: row; align-items: center; min-height: 52px; }
+.cc-arrow-name { width: 92px; font-size: 14px; color: var(--ink-2); white-space: normal; }
+.cc-arrow-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-pill);
+    background-color: var(--bg);
+    justify-content: center;
+    align-items: center;
+}
+.cc-arrow-btn:active { background-color: var(--track); }
+.cc-arrow-icon { width: 20px; height: 20px; color: var(--ink); }
+.cc-arrow-mid { flex-grow: 1; flex-shrink: 1; align-items: center; padding: 0 6px; }
+.cc-arrow-value { font-size: var(--fs-body); color: var(--ink); -unity-text-align: middle-center; white-space: normal; }
+
+.cc-swatches { flex-direction: row; flex-wrap: wrap; margin-top: 8px; }
+.cc-swatch {
+    width: 36px;
+    height: 36px;
+    margin: 0 8px 8px 0;
+    border-radius: var(--r-pill);
+    border-width: 3px;
+    border-color: var(--bg);
+}
+.cc-swatch.selected { border-color: var(--ink); }
+
+/* ---------- ลักษณะนิสัย ---------- */
+
+.cc-picked {
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 6px 10px 14px;
+    margin-bottom: 6px;
+    border-radius: var(--r-choice);
+    background-color: var(--bg);
+}
+.cc-picked-text { flex-grow: 1; flex-shrink: 1; }
+.cc-picked-name { font-size: var(--fs-body); color: var(--ink); }
+.cc-pro { font-size: 12px; color: var(--mint-deep); white-space: normal; margin-top: 2px; }
+.cc-con { font-size: 12px; color: var(--down); white-space: normal; }
+.cc-picked-x { width: 44px; height: 44px; justify-content: center; align-items: center; }
+.cc-picked-x-icon { width: 16px; height: 16px; color: var(--ink-2); }
+
+/* หมวดแบบเปิดหุบ (#238) สีไล่ตระกูลเขียว */
+.cc-cat {
+    flex-direction: row;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 14px;
+    margin-bottom: 8px;
+    border-radius: var(--r-choice);
+}
+.cc-cat.tint-mint { background-color: var(--mint-soft); }
+.cc-cat.tint-sea { background-color: #CCF5EC; }
+.cc-cat.tint-lime { background-color: #E6F8C8; }
+.cc-cat.tint-leaf { background-color: #D3F3D8; }
+.cc-cat-name { flex-grow: 1; font-size: var(--fs-body); color: var(--ink); }
+.cc-cat-count { font-size: 13px; color: var(--ink-2); margin-right: 8px; }
+.cc-cat-icon { width: 18px; height: 18px; color: var(--ink); }
+.cc-cat-body { margin-bottom: 8px; padding: 4px 0 0 0; }
+
+/* Personality: shared gray tab bar, matching the main creation tabs. */
+.cc-trait-tabs {
+    flex-shrink: 0; margin-bottom: 10px; border-radius: 24px;
+    background-color: var(--surface); overflow: hidden;
+}
+.cc-trait-tabs .unity-scroll-view__content-container { flex-direction: row; flex-wrap: nowrap; padding: 4px; }
+.cc-trait-tab {
+    flex-direction: row; flex-shrink: 0; height: 44px; padding: 0 14px;
+    justify-content: center; align-items: center; border-radius: 20px;
+    border-width: 1px; border-color: rgba(0, 0, 0, 0); background-color: rgba(0, 0, 0, 0);
+    transition-property: background-color; transition-duration: 0.18s;
+}
+.cc-trait-tab:active { background-color: var(--surface); }
+.cc-trait-tab.selected { background-color: var(--bg); border-color: var(--track); }
+.cc-trait-tab-emoji { font-size: 18px; margin-right: 6px; -unity-text-align: middle-center; }
+.cc-trait-tab-label { font-size: 13px; color: var(--ink-2); white-space: nowrap; -unity-text-align: middle-center; }
+.cc-trait-tab.selected .cc-trait-tab-label { color: var(--ink); }
+.cc-trait-tab-count { font-size: 11px; color: var(--ink-2); margin-left: 6px; }
+.cc-trait-tab.selected .cc-trait-tab-count { color: var(--ink); }
+.cc-trait-panel { padding: 14px 10px 4px 14px; border-width: 1px; border-color: var(--track); border-radius: var(--r-card); background-color: var(--surface); }
+.cc-trait-panel > .cc-group-head { margin-right: 4px; }
+.cc-trait-section { margin-bottom: 10px; }
+.cc-trait-section-title { font-size: 13px; color: var(--ink-2); margin: 2px 4px 8px 0; white-space: normal; }
+.cc-trait-grid { flex-direction: row; flex-wrap: wrap; }
+.cc-trait-card {
+    width: 48%; min-height: 60px; margin: 0 2% 6px 0; padding: 10px;
+    justify-content: center; border-radius: 12px; border-width: 1px;
+    border-color: var(--track); background-color: var(--bg);
+}
+.cc-trait-card:active { background-color: var(--mint-soft); }
+.cc-trait-card.selected { background-color: var(--ink); border-color: var(--ink); }
+.cc-trait-card.disabled { opacity: 0.5; }
+.cc-trait-card-head { flex-direction: row; align-items: center; }
+.cc-trait-card-name { flex-grow: 1; flex-shrink: 1; font-size: 14px; color: var(--ink); white-space: normal; }
+.cc-trait-card-check { width: 16px; height: 16px; margin-left: 4px; flex-shrink: 0; color: var(--bg); }
+.cc-trait-card-note { font-size: 11px; color: var(--ink-2); white-space: normal; margin-top: 4px; }
+.cc-trait-card.selected .cc-trait-card-name { color: var(--bg); }
+.cc-trait-card.selected .cc-trait-card-note { color: var(--night-ink-2); }
+
+.cc-like-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 6px 10px 14px;
+    margin-bottom: 6px;
+    border-radius: var(--r-choice);
+    background-color: var(--bg);
+}
+.cc-like-row:active { background-color: var(--track); }
+.cc-like-text { flex-grow: 1; flex-shrink: 1; }
+.cc-like-cat { font-size: var(--fs-body); color: var(--ink); margin-bottom: 2px; }
+.cc-like-items { font-size: 13px; color: var(--ink-2); white-space: normal; }
+.cc-like-icon { width: 18px; height: 18px; color: var(--ink-2); margin-left: 6px; }
+
+/* Six taste categories, three columns by two rows. Options are not yet available. */
+.cc-taste-grid { flex-direction: row; flex-wrap: wrap; margin-right: -6px; }
+.cc-taste-tile {
+    width: 31.33%; min-height: 100px; margin: 0 2% 6px 0; padding: 12px 6px;
+    align-items: center; justify-content: center; border-radius: var(--r-choice);
+    border-width: 1px; border-color: var(--track); background-color: var(--bg);
+}
+.cc-taste-tile:active { background-color: var(--track); }
+.cc-taste-title { font-size: 13px; color: var(--ink); white-space: normal; -unity-text-align: middle-center; margin-bottom: 6px; }
+.cc-taste-note { font-size: 11px; color: var(--ink-2); white-space: normal; -unity-text-align: middle-center; }
+.cc-taste-empty { font-size: 14px; color: var(--ink-2); white-space: normal; -unity-text-align: middle-center; padding: 32px 12px; }
+
+.cc-link { min-height: 44px; justify-content: center; }
+.cc-link-center { align-items: center; }
+.cc-link-label { font-size: 14px; color: var(--mint-deep); }
+
+/* ---------- อุดมการณ์ ---------- */
+
+.cc-group-budget { padding: 4px 8px; border-radius: 12px; background-color: var(--bg); }
+.cc-student-grid { margin-left: -3px; margin-right: -3px; }
+.cc-student-grid-row { flex-direction: row; }
+.cc-student-card {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    align-items: center;
+    margin: 3px;
+    padding: 4px 2px;
+    border-radius: 16px;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+}
+.cc-student-icon { width: 48px; height: 48px; min-height: 24px; flex-shrink: 1; }
+.cc-student-emoji { height: 48px; min-height: 20px; flex-shrink: 1; font-size: 32px; -unity-text-align: middle-center; }
+.cc-issue-card .cc-student-emoji { height: 36px; font-size: 26px; }
+.cc-issue-card .cc-student-name { height: 30px; font-size: 10px; padding-left: 2px; padding-right: 2px; }
+.cc-student-name { flex-shrink: 0; font-size: 12px; color: var(--ink); -unity-text-align: middle-center; white-space: normal; }
+.cc-student-suggestion { height: 10px; flex-shrink: 0; font-size: 8px; color: var(--ink-2); -unity-text-align: middle-center; }
+.cc-student-controls { flex-direction: row; flex-shrink: 0; align-items: center; justify-content: center; align-self: stretch; }
+.cc-student-step { width: 26px; height: 26px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9px; background-color: rgba(255, 255, 255, 0.85); }
+.cc-student-step .cc-step-icon { width: 14px; height: 14px; }
+.cc-student-step:active { background-color: rgba(255, 255, 255, 0.45); }
+.cc-student-step:focus { border-width: 1px; border-color: var(--ink); }
+.cc-student-step:disabled { opacity: 0.28; }
+.cc-student-value { width: 22px; flex-shrink: 0; font-size: 14px; color: var(--ink); -unity-text-align: middle-center; }
+.cc-student-nerd { background-color: rgb(231, 239, 255); }
+.cc-student-troll { background-color: rgb(255, 238, 219); }
+.cc-student-jock { background-color: rgb(225, 245, 232); }
+.cc-student-artist { background-color: rgb(241, 232, 255); }
+.cc-student-activist { background-color: rgb(255, 230, 239); }
+.cc-student-ordinary { background-color: rgb(222, 244, 244); }
+.cc-student-nerd.allocated { border-color: rgb(72, 116, 211); }
+.cc-student-troll.allocated { border-color: rgb(212, 124, 35); }
+.cc-student-jock.allocated { border-color: rgb(53, 151, 91); }
+.cc-student-artist.allocated { border-color: rgb(143, 96, 198); }
+.cc-student-activist.allocated { border-color: rgb(207, 92, 135); }
+.cc-student-ordinary.allocated { border-color: rgb(43, 143, 149); }
+
+.cc-step-row { flex-direction: row; align-items: center; min-height: 52px; }
+.cc-step-text { flex-grow: 1; flex-shrink: 1; margin-right: 8px; }
+.cc-step-name { font-size: 14px; color: var(--ink); margin-bottom: 6px; }
+/* ชื่อกับป้ายสั้นต่อท้าย (เข้ากับคุณ #259) อยู่แถวเดียวกัน */
+.cc-step-head, .cc-level-head { flex-direction: row; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.cc-step-head .cc-step-name, .cc-level-head .cc-level-name { margin-bottom: 0; }
+.cc-step-note { margin-left: 8px; font-size: 11px; color: var(--ink-2); }
+.cc-step-track { height: 6px; border-radius: 3px; background-color: var(--track); }
+.cc-step-fill { height: 6px; border-radius: 3px; background-color: var(--ink); }
+.cc-step-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-pill);
+    background-color: var(--bg);
+    justify-content: center;
+    align-items: center;
+}
+.cc-step-btn:active { background-color: var(--track); }
+.cc-step-btn.disabled { opacity: 0.35; }
+.cc-step-icon { width: 18px; height: 18px; color: var(--ink); }
+.cc-step-value { width: 30px; font-size: var(--fs-card-title); color: var(--ink); -unity-text-align: middle-center; }
+
+.cc-level-row { margin-bottom: 10px; }
+.cc-level-name { font-size: 14px; color: var(--ink); margin-bottom: 6px; }
+.cc-level-dots { flex-direction: row; justify-content: space-between; }
+.cc-level-dot {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-pill);
+    background-color: var(--bg);
+    border-width: 2px;
+    border-color: var(--track);
+    justify-content: center;
+    align-items: center;
+}
+.cc-level-dot.on { background-color: #00D1A3; border-color: #00D1A3; }
+.cc-level-dot.blocked { opacity: 0.35; }
+.cc-level-check { width: 18px; height: 18px; color: var(--ink); }
+.cc-level-num { font-size: 14px; color: var(--ink-2); }
+
+.cc-quiz-card {
+    padding: 20px 18px;
+    margin-bottom: 12px;
+    border-radius: var(--r-card);
+    background-color: var(--mint-mid);
+    min-height: 120px;
+    justify-content: center;
+}
+.cc-quiz-no { font-size: 13px; color: var(--ink); margin-bottom: 8px; }
+.cc-quiz-text { font-size: 19px; color: var(--ink); white-space: normal; }
+.cc-quiz-btns { flex-direction: row; }
+.cc-quiz-btns > .cc-btn-secondary { margin-right: 8px; }
+
+.cc-ideo-name { font-size: var(--fs-headline); color: var(--ink); margin-top: 4px; white-space: normal; }
+.cc-ideo-desc { font-size: 14px; color: var(--ink-2); white-space: normal; margin-top: 6px; }
+.cc-match { margin-bottom: 10px; }
+.cc-match-head { flex-direction: row; justify-content: space-between; margin-bottom: 4px; }
+.cc-match-name { font-size: 14px; color: var(--ink); }
+.cc-match-value { font-size: 14px; color: var(--ink); }
+.cc-match-track { height: 6px; border-radius: 3px; background-color: var(--bg); }
+.cc-match-fill { height: 6px; border-radius: 3px; background-color: var(--ink); }
+
+/* ---------- ปุ่ม ---------- */
+
+.cc-btn-primary {
+    min-height: 54px;
+    border-radius: var(--r-card);
+    background-color: var(--ink);
+    justify-content: center;
+    align-items: center;
+    transition-property: scale, background-color;
+    transition-duration: 0.18s;
+}
+.cc-btn-primary:active { scale: 0.97 0.97; background-color: var(--night-cell); transition-duration: 0.06s; }
+.cc-btn-primary-label { font-size: var(--fs-card-title); color: var(--bg); -unity-text-align: middle-center; }
+
+.cc-btn-secondary {
+    min-height: 54px;
+    border-radius: var(--r-card);
+    background-color: var(--bg);
+    border-width: 1px;
+    border-color: var(--track);
+    justify-content: center;
+    align-items: center;
+    margin-top: 6px;
+    transition-property: scale, background-color;
+    transition-duration: 0.18s;
+}
+.cc-quiz-btns > .cc-btn-secondary, .cc-sum-bar > .cc-btn-secondary { margin-top: 0; }
+.cc-btn-secondary:active { scale: 0.97 0.97; background-color: var(--track); transition-duration: 0.06s; }
+.cc-btn-secondary-label { font-size: var(--fs-body); color: var(--ink); -unity-text-align: middle-center; }
+
+/* ---------- หน้าต่างเด้งขึ้น ---------- */
+
+.cc-sheet-root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.cc-sheet-scrim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--scrim); }
+.cc-sheet-area { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 40px 16px 24px 16px; justify-content: center; }
+.cc-sheet {
+    flex-shrink: 1;
+    max-height: 100%;
+    padding: 6px 16px 16px 16px;
+    border-radius: var(--r-sheet);
+    background-color: var(--bg);
+}
+.cc-sheet-head { height: 60px; justify-content: center; align-items: center; flex-shrink: 0; }
+.cc-sheet-title { font-size: 20px; color: var(--ink); -unity-text-align: middle-center; margin: 0 44px; white-space: normal; }
+.cc-sheet-close {
+    position: absolute;
+    right: -6px;
+    top: 8px;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-pill);
+    background-color: var(--surface);
+    justify-content: center;
+    align-items: center;
+}
+.cc-sheet-close-icon { width: 18px; height: 18px; color: var(--ink); }
+.cc-sheet-top { flex-shrink: 0; }
+.cc-sheet-top > .cc-seg { margin-bottom: 4px; }
+.cc-sheet-search { margin-bottom: 8px; }
+/* แคปซูลกรองใต้ช่องค้นหา เลื่อนแนวนอนได้ (#232) */
+.cc-filter-scroll { margin: 0 -16px 2px -16px; flex-shrink: 0; }
+.cc-filter-scroll .unity-scroll-view__content-container { flex-direction: row; padding: 0 8px 0 16px; }.cc-sheet-body { flex-shrink: 1; }
+.cc-sheet-ok { margin-top: 12px; flex-shrink: 0; }
+
+/* วงล้อวันเกิด: 5 แถว แถว 44px แถบเทาอ่อนมุม 14px หลังแถวกลาง */
+.cc-wheels { flex-direction: row; height: 220px; margin: 4px 0 0 0; }
+.cc-wheel-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 88px;
+    height: 44px;
+    border-radius: var(--r-choice);
+    background-color: var(--surface);
+}
+.cc-wheel { height: 220px; overflow: hidden; }
+.cc-wheel-day { width: 34%; }
+.cc-wheel-month { flex-grow: 1; }
+.cc-wheel-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 44px;
+    font-size: var(--fs-card-title);
+    color: var(--ink-2);
+    -unity-text-align: middle-center;
+}
+.cc-wheel-row.center { color: var(--ink); }
+.cc-wheel-zodiac { margin: 14px 0 4px 0; font-size: 14px; color: var(--ink-2); -unity-text-align: middle-center; }
+
+.cc-list-header { font-size: 13px; color: var(--ink-2); margin: 10px 0 6px 2px; }
+.cc-list-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 52px;
+    padding: 8px 14px;
+    margin-bottom: 6px;
+    border-radius: var(--r-choice);
+    background-color: var(--surface);
+}
+.cc-list-row:active { background-color: var(--track); }
+.cc-list-row.selected { background-color: var(--ink); }
+.cc-list-text { flex-grow: 1; flex-shrink: 1; }
+.cc-list-label { font-size: var(--fs-body); color: var(--ink); white-space: normal; }
+.cc-list-sub { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+.cc-list-row.selected .cc-list-label { color: var(--bg); }
+.cc-list-row.selected .cc-list-sub { color: var(--night-ink-2); }
+.cc-list-check { width: 20px; height: 20px; color: var(--bg); }
+.cc-religion-row .cc-list-text { flex-direction: row; align-items: center; }
+.cc-religion-row .cc-list-label { width: 104px; flex-shrink: 1; margin-right: 10px; }
+.cc-religion-description { flex-grow: 1; flex-shrink: 1; flex-basis: 0; font-size: 11px; color: var(--ink-2); white-space: normal; -unity-font-style: normal; }
+.cc-religion-row.selected .cc-religion-description { color: var(--night-ink-2); }
+.cc-religion-row .cc-list-check { flex-shrink: 0; margin-left: 6px; }
+
+/* ---------- เมนูลอย (#227) ---------- */
+
+.cc-float-root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.cc-float-card {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    padding: 6px;
+    border-radius: var(--r-card);
+    background-color: var(--bg);
+    border-width: 1px;
+    border-color: var(--track);
+}
+.cc-float-row { flex-direction: row; align-items: center; min-height: 48px; padding: 6px 12px; border-radius: var(--r-choice); }
+.cc-float-row:active { background-color: var(--surface); }
+.cc-float-text { flex-grow: 1; flex-shrink: 1; }
+.cc-float-label { font-size: var(--fs-body); color: var(--ink); }
+.cc-float-sub { font-size: 12px; color: var(--ink-2); white-space: normal; }
+.cc-float-check { width: 20px; height: 20px; color: var(--mint-deep); }
+
+/* ---------- บันทึกประจำตัวนักเรียน (ปพ.): แบบรายงานบนพื้นขาว หัวข้อกับเส้นคั่น ไม่ใช้กล่องเทา ---------- */
+
+.cc-sum-id {
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 0 20px 0;
+    border-bottom-width: 2px;
+    border-color: var(--ink);
+}
+.cc-sum-photo {
+    width: 96px;
+    height: 112px;
+    border-radius: var(--r-choice);
+    background-color: var(--surface);
+    overflow: hidden;
+}
+.cc-sum-chibi { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.cc-sum-names { flex-grow: 1; flex-shrink: 1; margin-left: 16px; }
+.cc-sum-name { font-size: 20px; color: var(--ink); white-space: normal; }
+.cc-sum-line { font-size: 14px; color: var(--ink-2); margin-top: 4px; }
+.cc-sum-section { margin-top: 24px; }
+.cc-sum-heading { font-size: var(--fs-card-title); color: var(--ink); margin-bottom: 6px; }
+.cc-sum-row { flex-direction: row; padding: 10px 0; border-top-width: 1px; border-color: var(--track); }
+.cc-sum-key { width: 104px; font-size: 13px; color: var(--ink-2); white-space: normal; flex-shrink: 0; padding-top: 1px; }
+.cc-sum-val { flex-grow: 1; flex-shrink: 1; font-size: var(--fs-body); color: var(--ink); white-space: normal; }
+.cc-sum-text { padding: 10px 0; border-top-width: 1px; border-color: var(--track); font-size: var(--fs-body); color: var(--ink); white-space: normal; }
+.cc-sum-bar { flex-direction: row; padding: 10px 16px 16px 16px; flex-shrink: 0; }
+.cc-sum-bar > .cc-btn-secondary { margin-right: 8px; }
+
+/* แนวทางนิสัย: เลือกใช้ทีละชุด */
+.cc-guide-cards { flex-direction: row; margin: 0 -3px; }
+.cc-guide-card {
+    flex-grow: 1; flex-basis: 0; min-width: 0; margin: 0 3px; padding: 12px 3px;
+    border-radius: 16px; background-color: var(--bg); align-items: center;
+    border-width: 1px; border-color: transparent;
+}
+.cc-guide-card.selected, .cc-guide-option.selected { border-color: var(--ink); background-color: var(--surface); }
+.cc-guide-card-title { font-size: 13px; color: var(--ink); margin-top: 6px; -unity-text-align: middle-center; }
+.cc-guide-card-value { font-size: 11px; color: var(--ink-2); margin-top: 3px; white-space: normal; -unity-text-align: middle-center; }
+.cc-guide-icon { position: relative; align-items: center; justify-content: center; flex-shrink: 0; color: var(--ink); }
+.cc-guide-icon.small { width: 38px; height: 38px; }
+.cc-guide-icon.hero { width: 108px; height: 108px; }
+.cc-guide-drawing { position: absolute; left: 0; top: 0; right: 0; bottom: 0; color: var(--ink); }
+.cc-guide-icon.blood .cc-guide-drawing { color: #F4B8B8; }
+.cc-guide-monogram { font-size: 25px; color: var(--ink); }
+.cc-guide-blood-letter { position: absolute; left: 0; right: 0; top: 32%; bottom: 0; font-size: 12px; color: var(--ink); -unity-text-align: middle-center; }
+.cc-guide-icon.hero .cc-guide-blood-letter { font-size: 28px; }
+.cc-guide-name { font-size: 22px; color: var(--ink); -unity-text-align: middle-center; margin: 4px 0; }
+.cc-guide-hint { align-self: stretch; -unity-text-align: middle-center; }
+.cc-guide-hero { align-items: center; margin: 8px 0 12px 0; }
+.cc-guide-description { font-size: 14px; color: var(--ink-2); white-space: normal; -unity-text-align: middle-center; margin-bottom: 12px; }
+.cc-guide-traits-title { font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+.cc-guide-traits { margin-bottom: 10px; }
+.cc-guide-trait { background-color: var(--surface); border-radius: 10px; padding: 5px 9px; margin: 0 5px 5px 0; font-size: 12px; color: var(--ink); }
+.cc-guide-options { flex-direction: row; flex-wrap: wrap; margin: 0; padding: 1px; }
+.cc-guide-option { width: 25%; align-items: center; padding: 7px 1px; border-width: 1px; border-color: transparent; border-radius: 12px; }
+.cc-guide-option-label { font-size: 11px; color: var(--ink); -unity-text-align: middle-center; }
+.cc-guide-wheel { width: 25%; }
+/* Two choices per column need only three visible rows, with 44px touch targets. */
+.cc-mbti-sheet .cc-wheels { height: 132px; }
+.cc-mbti-sheet .cc-wheel { height: 132px; }
+.cc-mbti-sheet .cc-wheel-band { top: 44px; }
+
+/* ---------- แบบทดสอบ 16 บุคลิก (docs/personality-quiz.md) ---------- */
+
+/* ปุ่มเข้าแบบทดสอบในหน้าต่าง 16 บุคลิก: สี่เหลี่ยมมุมโค้ง 14px (#250) พื้นเทา ไม่แย่งความเด่นจากปุ่ม "ใช้นิสัยชุดนี้" */
+.cc-pq-entry {
+    flex-direction: row;
+    align-items: center;
+    min-height: 56px;
+    padding: 8px 12px;
+    margin: 6px 0 4px 0;
+    border-radius: var(--r-choice);
+    background-color: var(--surface);
+    flex-shrink: 0;
+    transition-property: scale;
+    transition-duration: 0.18s;
+}
+.cc-pq-entry:active { scale: 0.98 0.98; transition-duration: 0.06s; }
+.cc-pq-entry-icon { width: 22px; height: 22px; color: var(--ink); margin-right: 12px; flex-shrink: 0; }
+.cc-pq-entry-text { flex-grow: 1; flex-shrink: 1; }
+.cc-pq-entry-title { font-size: var(--fs-body); color: var(--ink); }
+.cc-pq-entry-sub { font-size: 12px; color: var(--ink-2); white-space: normal; margin-top: 2px; }
+.cc-pq-entry-chevron { width: 18px; height: 18px; color: var(--ink-2); margin-left: 8px; flex-shrink: 0; }
+
+/* หน้าคำถาม: หน้าต่างสูงเต็มพื้นที่ · หน้าละ 5 ข้อ คั่นด้วยเส้นบาง */
+.cc-pq-sheet { flex-grow: 1; }
+.cc-pq-sheet .cc-sheet-body { flex-grow: 1; }
+.cc-pq-nav { flex-direction: row; align-items: center; height: 44px; margin-left: -10px; }
+.cc-pq-page { font-size: 14px; color: var(--ink-2); margin-left: 2px; }
+.cc-pq-progress { height: 4px; border-radius: 2px; background-color: var(--track); margin: 4px 0 8px 0; overflow: hidden; }
+.cc-pq-progress-fill { height: 4px; border-radius: 2px; background-color: var(--ink); }
+.cc-pq-item { padding: 14px 0 12px 0; border-bottom-width: 1px; border-color: var(--track); }
+.cc-pq-no { font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
+.cc-pq-question { font-size: var(--fs-body); color: var(--ink); white-space: normal; margin-bottom: 4px; }
+.cc-pq-ends { flex-direction: row; justify-content: space-between; }
+.cc-pq-end { font-size: 12px; color: var(--ink-2); }
+.cc-btn-primary.disabled { background-color: var(--track); }
+.cc-btn-primary.disabled .cc-btn-primary-label { color: var(--ink-2); }
+
+/* แถบสองขั้ว ไม่เห็นด้วย–เห็นด้วย: ไม่มีส่วนที่ผ่านแล้ว จุดใหญ่ขึ้นตามระยะห่างจากกลาง (จุดกลาง 10px) เน้นเฉพาะจุดที่เลือก */
+.cc-level.bipolar .cc-level-fill { display: none; }
+.cc-level-stop.far-1 { width: 14px; height: 14px; border-radius: 7px; top: 15px; }
+.cc-level-stop.far-2 { width: 18px; height: 18px; border-radius: 9px; top: 13px; }
+
+/* กล่องผลสูงตามเนื้อหาและเว้นขอบจอ · ปุ่มอยู่ใต้กล่องบนพื้นมืด */
+.cc-pq-result-area { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 24px; justify-content: center; }
+.cc-pq-result { width: 100%; max-width: 340px; align-self: center; }
+.cc-pq-card {
+    padding: 20px 18px;
+    border-radius: var(--r-sheet);
+    background-color: var(--bg);
+    align-items: center;
+    justify-content: center;
+}
+.cc-pq-photo { width: 64px; height: 64px; border-radius: 32px; background-color: var(--surface); overflow: hidden; margin-bottom: 8px; }
+.cc-pq-type { font-size: 30px; color: var(--ink); -unity-text-align: middle-center; }
+.cc-pq-desc { font-size: 13px; color: var(--ink-2); white-space: normal; -unity-text-align: middle-center; margin: 4px 0 14px 0; }
+.cc-pq-bars { flex-direction: row; flex-wrap: wrap; align-self: stretch; margin-bottom: 6px; }
+.cc-pq-bar { width: 50%; padding: 0 6px 10px 6px; }
+.cc-pq-bar-head { flex-direction: row; justify-content: space-between; margin-bottom: 4px; }
+.cc-pq-bar-label { font-size: 12px; color: var(--ink); }
+.cc-pq-bar-label.lose { color: var(--ink-2); }
+.cc-pq-bar-track { flex-direction: row; height: 6px; border-radius: 3px; background-color: var(--track); overflow: hidden; }
+.cc-pq-bar-track.right { justify-content: flex-end; }
+.cc-pq-bar-fill { height: 6px; border-radius: 3px; background-color: var(--ink); }
+.cc-pq-traits { align-self: stretch; justify-content: center; }
+.cc-pq-apply {
+    width: 70%;
+    align-self: center;
+    min-height: 48px;
+    margin-top: 12px;
+    border-radius: var(--r-card);
+    background-color: var(--bg);
+    justify-content: center;
+    align-items: center;
+    transition-property: scale, background-color;
+    transition-duration: 0.18s;
+}
+.cc-pq-apply:active { scale: 0.97 0.97; background-color: var(--surface); transition-duration: 0.06s; }
+.cc-pq-apply-label { font-size: var(--fs-card-title); color: var(--ink); -unity-text-align: middle-center; }
+.cc-pq-again { min-height: 44px; margin-top: 4px; justify-content: center; align-items: center; }
+.cc-pq-again-label { font-size: var(--fs-body); color: var(--bg); -unity-text-align: middle-center; }

@@ -1,0 +1,123 @@
+/*
+ * หน้าเกมหลัก (แท็บฉัน ตามจอ R13-Main) และหน้า loading ตอนสร้างโรงเรียน
+ * ใช้ตัวแปรสีจาก Assets/UI/Tokens.uss ทั้งหมด ไม่เขียนรหัสสีลงในไฟล์นี้
+ */
+
+/* ---------- หน้า loading ---------- */
+.gm-loading {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    background-color: var(--bg); justify-content: center; align-items: stretch; padding: 0 40px;
+}
+.gm-loading-school { font-size: var(--fs-headline); -unity-text-align: middle-center; white-space: normal; margin-bottom: 28px; }
+.gm-loading-track { height: 6px; border-radius: 3px; background-color: var(--track); overflow: hidden; }
+.gm-loading-fill { height: 6px; width: 0; border-radius: 3px; background-color: var(--ink); }
+.gm-loading-step { margin-top: 14px; font-size: 13px; color: var(--ink-2); -unity-text-align: middle-center; white-space: normal; }
+.gm-loading-retry {
+    margin-top: 24px; height: var(--tap); border-radius: var(--r-choice); background-color: var(--ink);
+    align-items: center; justify-content: center; align-self: center; padding: 0 24px;
+}
+.gm-loading-retry-label { color: var(--bg); font-size: var(--fs-body); }
+
+/* ---------- โครงหน้า ---------- */
+.gm-screen {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    background-color: var(--bg); padding-top: 12px; padding-bottom: 8px;
+}
+.gm-pages { flex-grow: 1; flex-shrink: 1; }
+.gm-page { flex-grow: 1; flex-shrink: 1; padding: 0 16px; }
+.gm-page.hidden { display: none; }
+
+/* ---------- การ์ดวันนี้ (#204 #205 #211 #212) ---------- */
+.gm-card { background-color: var(--surface); border-radius: var(--r-card); padding: 14px 14px 12px 14px; flex-shrink: 0; }
+.gm-card-top { flex-direction: row; align-items: center; }
+.gm-avatar-ring {
+    width: 64px; height: 64px; border-radius: 32px; border-width: 3px; border-color: var(--ring-student);
+    padding: 2px; flex-shrink: 0;
+}
+.gm-avatar { flex-grow: 1; border-radius: 27px; overflow: hidden; background-color: var(--bg); }
+.gm-avatar-chibi { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.gm-who { flex-grow: 1; flex-shrink: 1; margin-left: 12px; }
+.gm-name { font-size: var(--fs-card-title); white-space: normal; }
+.gm-status { font-size: 13px; color: var(--ink-2); margin-top: 2px; white-space: normal; }
+.gm-purse { align-items: flex-end; flex-shrink: 0; margin-left: 8px; }
+.gm-purse-row { flex-direction: row; align-items: center; }
+.gm-money-icon { width: 22px; height: 22px; color: var(--ink); margin-right: 6px; }
+.gm-money { font-size: var(--fs-money); }
+.gm-energy-icon { width: 18px; height: 18px; color: var(--ink); margin-right: 4px; }
+.gm-energy { font-size: var(--fs-body); }
+.gm-unit { font-size: 13px; color: var(--ink-2); margin-left: 3px; }
+.gm-purse-row.energy { margin-top: 2px; }
+
+.gm-rule { height: 1px; background-color: var(--track); margin: 12px 0; }
+
+.gm-day-row { flex-direction: row; align-items: center; }
+.gm-day { flex-grow: 1; flex-shrink: 1; }
+.gm-day-title { font-size: var(--fs-card-title); }
+.gm-countdown { font-size: 13px; color: var(--ink-2); margin-top: 2px; white-space: normal; }
+.gm-round-button {
+    width: 48px; height: 48px; border-radius: 24px; background-color: var(--bg);
+    align-items: center; justify-content: center; flex-shrink: 0;
+}
+.gm-round-button:active { background-color: var(--track); }
+.gm-round-icon { width: 24px; height: 24px; color: var(--ink); }
+
+/* ค่าสถานะ 4 ค่า: วงแหวนสีตระกูลเขียว ไอคอนสีเข้ม ค่าต่ำกว่า 35 เป็นส้มเตือน (#201 #210) */
+.gm-stats { flex-direction: row; justify-content: space-between; }
+.gm-stat { flex-direction: row; align-items: center; }
+/* วงแหวนวาดเอง: color = สีส่วนที่เต็ม · border-color = สีราง (ขอบกว้าง 0 ไม่ได้วาดขอบจริง) */
+.gm-stat-ring { width: 36px; height: 36px; align-items: center; justify-content: center; flex-shrink: 0; border-width: 0; }
+.gm-stat-icon { width: 20px; height: 20px; flex-shrink: 0; }
+.gm-stat-text { margin-left: 5px; }
+.gm-stat-value { font-size: var(--fs-card-title); }
+.gm-stat-label { font-size: var(--fs-min); color: var(--ink-2); }
+.gm-stat.study .gm-stat-ring { color: var(--sea); border-color: var(--sea-soft); }
+.gm-stat.study .gm-stat-icon { color: var(--sea-deep); }
+.gm-stat.happiness .gm-stat-ring { color: var(--lime); border-color: var(--lime-soft); }
+.gm-stat.happiness .gm-stat-icon { color: var(--lime-deep); }
+.gm-stat.popularity .gm-stat-ring { color: var(--mint); border-color: var(--mint-soft); }
+.gm-stat.popularity .gm-stat-icon { color: var(--mint-deep); }
+.gm-stat.health .gm-stat-ring { color: var(--leaf); border-color: var(--leaf-soft); }
+.gm-stat.health .gm-stat-icon { color: var(--leaf-deep); }
+.gm-stat.warn .gm-stat-ring { color: var(--warn); border-color: var(--track); }
+.gm-stat.warn .gm-stat-icon { color: var(--warn-text); }
+.gm-stat.warn .gm-stat-value { color: var(--warn-text); }
+
+/* ---------- เรื่องราว (#206 #221) ---------- */
+.gm-feed { flex-grow: 1; flex-shrink: 1; margin-top: 8px; }
+.gm-divider { flex-direction: row; align-items: center; margin: 14px 0 6px 0; }
+.gm-divider-line { flex-grow: 1; height: 1px; background-color: var(--track); }
+.gm-divider-label { font-size: 13px; color: var(--ink-2); margin: 0 10px; }
+.gm-divider.today .gm-divider-line { height: 2px; background-color: var(--mint); }
+.gm-divider.today .gm-divider-label { color: var(--mint-deep); }
+.gm-entry { flex-direction: row; align-items: flex-start; padding: 6px 0; }
+.gm-entry-icon { width: 22px; height: 22px; color: var(--ink-2); margin-top: 1px; margin-right: 12px; flex-shrink: 0; }
+.gm-entry-text { flex-grow: 1; flex-shrink: 1; font-size: var(--fs-body); white-space: normal; }
+.gm-feed-end { height: 8px; }
+
+/* ---------- ปุ่มเดินเรื่อง (#203) ---------- */
+.gm-next {
+    height: var(--cta-h); border-radius: var(--r-card); background-color: var(--ink);
+    flex-direction: row; align-items: center; padding: 0 22px; margin: 10px 0 10px 0; flex-shrink: 0;
+}
+.gm-next:active { background-color: var(--night-cell); }
+.gm-next-label { color: var(--bg); font-size: 20px; }
+
+/* ---------- แถบแท็บ (#206 #207) · ⛔ ไม่ใช้แคปซูล ใช้สี่เหลี่ยมมุมโค้ง 14px (#250) ---------- */
+.gm-tabs {
+    flex-direction: row; background-color: var(--surface); border-radius: var(--r-sheet);
+    margin: 0 16px; padding: 6px; flex-shrink: 0;
+}
+.gm-tab {
+    flex-grow: 1; flex-basis: 0; height: 56px; border-radius: var(--r-choice);
+    align-items: center; justify-content: center;
+}
+.gm-tab.selected { background-color: var(--mint); }
+.gm-tab-icon { width: 26px; height: 26px; color: var(--ink-2); flex-shrink: 0; }
+.gm-tab.selected .gm-tab-icon { color: var(--ink); }
+.gm-tab-label { font-size: 12px; color: var(--ink); margin-top: 2px; }
+.gm-tab.selected .gm-tab-label { -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Bold SDF.asset"); }
+
+/* ---------- แท็บที่ยังไม่ได้สร้าง ---------- */
+.gm-placeholder { flex-grow: 1; justify-content: center; align-items: center; padding: 0 32px; }
+.gm-placeholder-title { font-size: var(--fs-headline); }
+.gm-placeholder-copy { margin-top: 8px; font-size: var(--fs-body); color: var(--ink-2); -unity-text-align: middle-center; white-space: normal; }

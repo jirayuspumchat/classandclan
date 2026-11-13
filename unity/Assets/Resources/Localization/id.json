@@ -1,0 +1,38 @@
+{
+  "menu.continue": "Lanjutkan",
+  "menu.start": "Mulai Main",
+  "menu.start.confirm": "Ketuk lagi untuk mulai ulang",
+  "menu.start.warning": "Karakter lamamu akan hilang",
+  "menu.multiplayer": "Multipemain",
+  "menu.load": "Muat Game",
+  "menu.language": "Bahasa",
+  "menu.achievements": "Pencapaian",
+  "menu.settings": "Pengaturan",
+  "menu.version": "Versi {0}",
+
+  "role.student": "Siswa biasa",
+
+  "slogan.01": "Satu suaramu bisa mengubah seisi kelas.",
+  "slogan.02": "Kelas yang hebat dimulai dari orang yang berani bicara.",
+  "slogan.03": "Pemimpin yang baik mendengar sebelum bicara.",
+  "slogan.04": "Janji kampanyemu, teman-temanmu ingat semuanya.",
+  "slogan.05": "Belajar sungguh-sungguh, main sepuasnya, lalu kampanye lagi.",
+  "slogan.06": "Sekolah kita, kita yang membuatnya lebih baik.",
+  "slogan.07": "Tak perlu jago segalanya, cukup punya teman yang bisa dipercaya.",
+  "slogan.08": "Istirahat yang cukup, besok masih harus berjuang.",
+  "slogan.09": "Setiap Senin adalah awal baru. Atur rencana belajarmu.",
+  "slogan.10": "Nilai ujian itu penting, tapi teman lebih penting.",
+
+  "lang.title": "Bahasa",
+  "lang.search.placeholder": "Ketik bahasamu, misalnya Indonesia",
+  "lang.note.soon": "Bahasa baru akan segera hadir",
+  "lang.note.help": "Bantu terjemahkan ke bahasamu",
+  "lang.note.link": "di sini",
+  "lang.empty": "Bahasa tidak ditemukan",
+
+  "lang.th": "Thai",
+  "lang.en": "Inggris",
+  "lang.id": "Indonesia",
+  "lang.zh-TW": "Mandarin (Tradisional)",
+  "lang.fil": "Filipina"
+}

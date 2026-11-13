@@ -1,0 +1,102 @@
+/*
+ * Class and Clan design tokens (USS)
+ * แปลงจาก prototype/design/tokens.css (ฐานรอบ 13) ถ้าค่าเปลี่ยน ต้องแก้ทั้งสองไฟล์ในรอบเดียวกัน
+ * หน่วย px อิงจอ 390 x 844 (PanelSettings ขยายตามความกว้างจอ)
+ */
+
+:root {
+    /* 60 สีกลางสว่าง (#207 #208) */
+    --bg: #FFFFFF;
+    --surface: #F4F6F8;
+    --surface-on: #FFFFFF;
+
+    /* 30 ตัวอักษรและชิ้นส่วนย่อย (#197 #207) */
+    --ink: #0F172A;
+    --ink-2: #525866;
+
+    /* 10 Main Color มิ้นต์ (#209 #210) */
+    --mint: #00DB66;
+    --mint-mid: #99EDBF;
+    --mint-soft: #CCF7DF;
+    --mint-deep: #00803C;
+
+    /* ตระกูลเขียวของค่าสถานะ (#207 #209 #210): ทะเล = การเรียน · มะนาว = ความสุข · ใบไม้ = สุขภาพ */
+    --sea: #00D1A3;
+    --sea-mid: #99EBD9;
+    --sea-soft: #CCF5EC;
+    --sea-deep: #007A62;
+    --lime: #92E000;
+    --lime-mid: #CDEE8F;
+    --lime-soft: #E6F8C8;
+    --lime-deep: #4A7300;
+    --leaf: #22C13A;
+    --leaf-soft: #D3F3D8;
+    --leaf-deep: #12701F;
+
+    /* สีความหมาย */
+    --warn: #D97706;
+    --warn-text: #9A4A06;
+    --warn-soft: #FDEBD3;     /* ปุ่มที่แตะครั้งแรกแล้วรอแตะซ้ำ ก่อนทับข้อมูล (จอตั้งค่ารอบ 14 · #236 💡) */
+    --track: #E2E6EB;
+    --down: #B3261E;
+
+    /* ปุ่มรองบนหน้าเปิดเกม: น้ำเงินดำ 3 ส่วน ขาว 1 ส่วน ตัวอักษรขาวอ่านได้ราว 8:1 (ผู้ออกแบบเลือก 2026-11-07) */
+    --ink-75: #4B515F;
+
+    /*
+     * พื้นหลังมืดหลังหน้าต่างที่เด้งขึ้น ให้ตาเห็นมืดลง 50% (ผู้ออกแบบกำหนด 2026-11-07)
+     * โปรเจกต์ผสมสีแบบ Linear ค่า 0.5 จะเห็นมืดแค่ราว 25% ต้องใช้ 0.79 ถึงจะได้สีกลางเท่ากับมืด 50% บนพื้นขาว
+     */
+    --scrim: rgba(0, 0, 0, 0.79);
+
+    /* ช่องบนพื้นน้ำเงินดำ (#214) ใช้เป็นสีตอนกดปุ่มน้ำเงินดำด้วย */
+    --night-cell: #1E293B;
+
+    /* ตัวอักษรรองบนพื้นน้ำเงินดำ (#214) */
+    --night-ink-2: #A9B3C4;
+
+    /* ขอบรูปตัวละคร (ชั่วคราว #212 #213) */
+    --ring-student: #C3CBD8;
+
+    /* ตัวอักษร (#192 · ขนาดตามรอบ 13) */
+    --fs-min: 11px;
+    --fs-body: 15px;
+    --fs-card-title: 17px;
+    --fs-money: 24px;
+    --fs-headline: 26px;
+    --fs-bento-day: 36px;
+
+    /* มุมโค้ง 3 ระดับ (#201) */
+    --r-card: 20px;
+    --r-choice: 14px;
+    --r-sheet: 28px;
+    --r-pill: 999px;
+
+    /* ขนาด */
+    --tap: 44px;
+    --cta-h: 62px;
+
+    /* ฟอนต์ Google Sans (#192) แยกน้ำหนักเป็นไฟล์ละน้ำหนัก */
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Regular SDF.asset");
+    /* ตัวไทยต้องใช้ตัวจัดตัวอักษรแบบ advanced เพื่อวางสระและวรรณยุกต์ให้ถูกที่ */
+    -unity-text-generator: advanced;
+    color: var(--ink);
+    font-size: var(--fs-body);
+}
+
+/*
+ * ธีมเริ่มต้นของ Unity ใส่ margin และ padding ให้ Label ไม่เท่ากันซ้ายขวา (margin ซ้าย 2 ขวา 4 · padding ซ้าย 1 ขวา 2)
+ * ตัวอักษรที่จัดกลางจึงเบี้ยวไปทางซ้ายราว 2px ล้างทิ้งให้หมด ระยะห่างกำหนดเองในแต่ละจอ
+ */
+.unity-label {
+    margin: 0;
+    padding: 0;
+}
+
+.medium {
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Medium SDF.asset");
+}
+
+.bold {
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Bold SDF.asset");
+}

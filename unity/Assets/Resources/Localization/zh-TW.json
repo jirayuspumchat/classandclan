@@ -1,0 +1,38 @@
+{
+  "menu.continue": "繼續遊戲",
+  "menu.start": "開始遊戲",
+  "menu.start.confirm": "再點一次以重新開始",
+  "menu.start.warning": "目前的角色將會消失",
+  "menu.multiplayer": "多人遊戲",
+  "menu.load": "讀取存檔",
+  "menu.language": "語言",
+  "menu.achievements": "成就",
+  "menu.settings": "設定",
+  "menu.version": "版本 {0}",
+
+  "role.student": "一般學生",
+
+  "slogan.01": "你的一票，能改變整個班級。",
+  "slogan.02": "好的班級，從勇敢發聲的人開始。",
+  "slogan.03": "好的領袖，總是先聽再說。",
+  "slogan.04": "競選時許下的承諾，同學們都記得。",
+  "slogan.05": "認真讀書、盡情玩，然後繼續拉票。",
+  "slogan.06": "我們的學校，一起讓它變得更好。",
+  "slogan.07": "不必樣樣都強，有值得信任的朋友就夠了。",
+  "slogan.08": "好好休息，明天才有力氣繼續拚。",
+  "slogan.09": "每個星期一都是新的開始，好好規劃課業。",
+  "slogan.10": "考試分數很重要，但朋友更重要。",
+
+  "lang.title": "語言",
+  "lang.search.placeholder": "輸入你的語言，例如 中文",
+  "lang.note.soon": "更多語言即將推出",
+  "lang.note.help": "協助翻譯成你的語言，",
+  "lang.note.link": "點這裡",
+  "lang.empty": "找不到這個語言",
+
+  "lang.th": "泰文",
+  "lang.en": "英文",
+  "lang.id": "印尼文",
+  "lang.zh-TW": "繁體中文",
+  "lang.fil": "菲律賓文"
+}

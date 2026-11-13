@@ -1,0 +1,84 @@
+# Antigravity / Gemini ignore rules for SchoolStateProject
+# Excludes Unity caches, nested build/validation projects, binary assets, and redundant archives
+
+# Unity generated caches, intermediate folders, and build outputs (also covers unity/build/*ValidationProject)
+Library/
+library/
+Temp/
+temp/
+Obj/
+obj/
+Logs/
+logs/
+build/
+Builds/
+builds/
+UserSettings/
+MemoryCaptures/
+Recordings/
+.utmp/
+unity/Assets/AssetStoreTools*
+
+# IDE & compiler generated files (Unity regenerates these)
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+*.log
+
+# Compiled binaries & mobile build packages
+*.apk
+*.aab
+*.unitypackage
+*.app
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+
+# Large binary media, archives, PDFs, and font atlases
+*.zip
+*.7z
+*.tar
+*.gz
+*.mp4
+*.mov
+*.avi
+*.webm
+*.pdf
+*.ttf
+*.otf
+*.woff
+*.woff2
+unity/Assets/Fonts/
+
+# Redundant prototype snapshot & heavy screenshot/blob dumps
+SchoolState ต้นแบบ/
+prototype/r13-14/blob/
+prototype/design/shots/
+
+# JS/Node & OS files
+node_modules/
+dist/
+.DS_Store
+Thumbs.db
+sysinfo.txt
+crashlytics-build.properties
