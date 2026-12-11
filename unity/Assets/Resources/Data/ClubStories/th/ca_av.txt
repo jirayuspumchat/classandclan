@@ -1,0 +1,713 @@
+// ca_av|th
+ROUTE|A|skill=cunning
+SUMMARY|1|low|เทอมแรกใน{club} คุณยังหมุนปุ่มมิกเซอร์แบบลุ้น ๆ และถ่ายภาพเบลอมากกว่าชัด มีรูปหนึ่งของคุณที่พอใช้ได้จนถูกส่งเข้าเพจโรงเรียน
+SUMMARY|1|mid|เทอมแรกใน{club} คุณตั้งเกนไมค์โดยไม่หอนและจับจังหวะชัตเตอร์ได้ ภาพแรกของคุณขึ้นเพจโรงเรียนพร้อมชื่อเครดิต
+SUMMARY|1|high|เทอมแรกใน{club} ภาพของคุณบนเพจโรงเรียนมีคนกดถูกใจมากที่สุดของเดือน {captain}เริ่มให้คุณถือรีโมตไฟตอนซ้อม
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยการคุมเสียงในหอประชุมโดยมีพี่ยืนข้าง คุณยังตกใจเสียงหอนอยู่บ้างแต่รู้ว่าต้องลดตรงไหนก่อน
+SUMMARY|2|mid|ปีแรกใน{club} คุณคุมไมค์และไฟในช่วงซ้อมใหญ่ได้เกือบทั้งรายการ และรู้ว่าควรเตรียมถ่านสำรองกี่ก้อน
+SUMMARY|2|high|ปีแรกใน{club} คุณคุมเสียงและไฟในหอประชุมคนเดียวตลอดรายการ {advisor}ยกกุญแจตู้เครื่องเสียงให้คุณเก็บ
+FLAG_SUMMARY|a_checklist|เช็กลิสต์ก่อนเปิดเครื่องที่คุณเขียนติดตู้ กลายเป็นสิ่งที่ทุกคนอ่านก่อนแตะปุ่ม
+FLAG_SUMMARY|a_labeled_cable|สายสัญญาณทุกเส้นมีป้ายสีของคุณ ไม่มีใครต้องดึงสุ่มอีกเลย
+FLAG_SUMMARY|a_asked_first|คุณขออนุญาตก่อนถ่ายจนเพื่อนยอมให้ถ่ายมุมที่ดีที่สุด
+
+EVENT|1|skippable=0|speaker=captain
+TITLE|ตู้เหล็กที่เต็มไปด้วยสาย
+SCENE|ตู้เครื่องเสียงหลังหอประชุมเปิดออกมาเป็นสายดำพันกันก้อนใหญ่ มีมิกเซอร์สิบสองช่องฝุ่นเกาะอยู่ด้านบน
+SPEECH|{captain}ดึงปลายสายหนึ่งแล้วทั้งก้อนขยับ "ก่อนจะแตะปุ่มอะไร ต้องรู้ว่าเส้นไหนไปไหน ใครกล้าเริ่ม"
+ABSENT|ระหว่างที่คุณไม่อยู่ คนใหม่ช่วยกันแกะสาย แต่ยังไม่รู้ว่าเส้นไหนคือเส้นไมค์กลาง
+CHOICE|1|skill=cunning|req=10|extra=0|label=ไล่สายทีละเส้นจากไมค์ถึงช่องมิกเซอร์แล้วจดไว้|desc=ใช้ไหวพริบ
+PASS|npc={captain}ดูผังที่คุณวาดบนกระดาษลัง "ครบแปดเส้น พี่อยู่มาสองปียังไม่เคยมีของแบบนี้"|fx=skill:cunning+3,rel:captain+4,bond+3|flag=a_labeled_cable
+FAIL|npc=คุณไล่ผิดเส้นตรงจุดที่ไขว้กัน {captain}ให้เริ่มจากฝั่งไมค์ใหม่|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=sports|req=11|extra=0|label=ม้วนสายแบบสลับมือให้ไม่บิดเป็นเกลียว|desc=ใช้ความคล่องมือ
+PASS|npc={captain}โยนม้วนสายของคุณออกไป มันคลี่ตรงยาวไม่มีปม "ได้แบบนี้คนทั้งชุมนุมรัก"|fx=skill:sports+2,skill:cunning+1,rel:captain+3
+FAIL|npc=ม้วนไปกลางทางสายบิดเป็นงู ต้องคลายแล้วม้วนใหม่|fx=skill:sports+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เช็ดฝุ่นมิกเซอร์ด้วยแปรงขนอ่อน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าปุ่มเลื่อนลื่นขึ้น ฝุ่นคือตัวการเสียงซ่า|fx=skill:cunning+2,bond+2
+
+EVENT|2|skippable=0|speaker=advisor
+TITLE|กล้องกับปุ่มชัตเตอร์ครั้งแรก
+SCENE|{advisor}แจกกล้องดิจิทัลตัวเก่าของชุมนุมคนละช่วง ให้ถ่ายอะไรก็ได้ในห้องสิบภาพ
+SPEECH|{advisor}สาธิตกดชัตเตอร์ครึ่งทาง "กดครึ่งเดียวให้มันโฟกัสก่อน อย่ากระแทกจนมือสั่นทั้งเครื่อง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทุกคนส่งภาพสิบใบ การ์ดความจำของคุณยังว่างอยู่ในซอง
+CHOICE|1|skill=arts|req=12|extra=0|label=หามุมที่แสงหน้าต่างตกบนของในตู้|desc=ใช้ศิลปะ
+PASS|npc={advisor}ซูมดูเงาบนปุ่มมิกเซอร์ "ภาพนี้ทำให้ของเก่าดูมีชีวิต"|fx=skill:arts+3,rel:advisor+4,bond+3
+FAIL|npc=ภาพย้อนแสงจนเห็นแต่เงาดำ {advisor}ให้หันกล้องออกจากหน้าต่าง|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=14|extra=0|label=ลองค่าความเร็วชัตเตอร์หลายแบบแล้วจดผล|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เห็นรายการค่ากับผลเรียงกัน "รู้แล้วใช่ไหมว่าช้ากว่าหกสิบแล้วมือเราจะทรยศ"|fx=skill:cunning+3,rel:advisor+3,study+2|flag=a_checklist
+FAIL|npc=จดค่าไม่ตรงกับภาพ เทียบไม่ได้ว่าใบไหนตั้งอะไร|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ตั้งโหมดอัตโนมัติแล้วถ่ายตามที่เห็น|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าชัดทุกใบ โหมดนี้ใช้ได้เวลาไม่มีเวลาคิด|fx=skill:cunning+2,bond+2
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|เสียงหอนแสบหู
+SCENE|{buddy}ดันเฟดเดอร์ขึ้นสุดแล้วเสียงหวีดแหลมดังลั่นหอประชุม คนที่ซ้อมอยู่หน้าเวทีปิดหูกันหมด
+SPEECH|{buddy}ยกมือออกจากมิกเซอร์เหมือนโดนไฟ "เราแค่อยากให้ดังขึ้นเอง ทำไมมันกรีดร้องใส่เรา"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ถอดปลั๊กทั้งตู้ให้เงียบ แล้วยืนหน้าซีด
+CHOICE|1|skill=cunning|req=13|extra=0|label=ดึงเฟดเดอร์ลงและย้ายไมค์ให้พ้นหน้าลำโพง|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ลองพูดอีกครั้ง เสียงดังชัดไม่หอน "แค่ไมค์ยืนผิดที่นี่เอง"|fx=skill:cunning+3,rel:buddy+4,bond+3|flag=a_checklist
+FAIL|npc=ย้ายไมค์ไปใกล้ลำโพงอีกตัว เสียงหวีดกลับมาใหม่|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=speech|req=14|extra=0|label=บอกคนบนเวทีว่ากำลังแก้และขอให้พูดทีละคน|desc=ใช้วาทศิลป์
+PASS|npc=คนบนเวทียอมรอและช่วยลองเสียงตามจังหวะ {buddy}ปรับได้ในสองนาที|fx=skill:speech+3,skill:cunning+1,rel:buddy+3,pop+1
+FAIL|npc=ไม่มีใครได้ยินคุณเพราะยังอุดหูกันอยู่|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ลดเสียงรวมลงครึ่งหนึ่ง|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าหายหอนแล้ว แม้แถวหลังจะได้ยินเบาไปหน่อย|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=senior
+TITLE|ถ่านไมค์ลอยหมดกลางประโยค
+SCENE|ซ้อมพูดหน้าห้องอยู่ดี ๆ ไมค์ลอยก็เงียบ ไฟแสดงสถานะที่ด้ามกะพริบแดง
+SPEECH|{senior}เปิดฝาครอบถ่าน "ถ่านนี้ใครใส่ ใส่ตั้งแต่เมื่อไร ถ้าตอบไม่ได้เราจะเจอแบบนี้ในวันจริง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เปลี่ยนถ่านใหม่ แต่ยังไม่มีใครจดว่าเปลี่ยนวันไหน
+CHOICE|1|skill=cunning|req=14|extra=0|label=ทำถาดถ่านชาร์จแล้วกับใช้แล้วแยกกันพร้อมป้ายวันที่|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นถาดสองใบติดเทปสี "ต่อไปไม่ต้องเดาแล้ว หยิบจากถาดเขียวพอ"|fx=skill:cunning+3,rel:senior+4,bond+3|flag=a_labeled_cable
+FAIL|npc=เทปสองถาดสีใกล้กันเกินจนคนหยิบสลับ|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=leadership|req=15|extra=0|label=จัดคนรับผิดชอบเช็กถ่านก่อนใช้ทุกครั้ง|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}ว่าชื่อบนตารางคือหลักประกันที่ดีที่สุด|fx=skill:leadership+3,rel:senior+3,bond+3
+FAIL|npc=คนเวรแรกไม่รู้ว่าต้องเช็กยังไง ถ่านจึงหมดอีก|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใส่ถ่านใหม่ทุกครั้งก่อนซ้อม|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าเปลืองหน่อยแต่ไม่เงียบกลางคัน|fx=skill:cunning+2,bond+1
+
+EVENT|5|skippable=1|speaker=advisor
+TITLE|ถ่ายหน้าเพื่อนต้องถาม
+SCENE|{advisor}เปิดภาพในการ์ดแล้วหยุดที่รูปเพื่อนกำลังหาวเต็มปากในห้องพัก
+SPEECH|{advisor}ลบภาพนั้นต่อหน้า "ถ้าเป็นรูปเธอ อยากให้อยู่บนเพจไหม ก่อนถ่ายคนต้องถามก่อนเสมอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}สอนเรื่องขออนุญาตก่อนถ่ายและเก็บใบสรุปไว้ให้
+CHOICE|1|skill=speech|req=16|extra=0|label=ลองขอถ่ายเพื่อนด้วยคำพูดที่ทำให้เขาอยากยิ้ม|desc=ใช้วาทศิลป์
+PASS|npc=เพื่อนยิ้มจริงและขอดูรูป {advisor}ว่าภาพที่ได้ยินยอมสวยกว่าภาพแอบเสมอ|fx=skill:speech+3,rel:advisor+4,pop+2|flag=a_asked_first
+FAIL|npc=คุณถามอ้อมแอ้มจนเพื่อนไม่แน่ใจว่าถามอะไร|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=18|extra=0|label=ทำการ์ดเล็กให้คนติ๊กว่าลงเพจได้หรือไม่|desc=ใช้ไหวพริบ
+PASS|npc={advisor}พลิกการ์ดแล้วว่านี่ใช้ได้จริง ครูจะให้ทั้งชุมนุมใช้|fx=skill:cunning+3,rel:advisor+5,bond+4|flag=a_asked_first
+FAIL|npc=การ์ดมีตัวหนังสือเล็กแน่นจนคนติ๊กมั่ว|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ลบภาพเสี่ยงทิ้งทั้งหมดก่อนส่ง|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าดี อย่างน้อยไม่มีใครเสียหน้าเพราะกล้องเรา|fx=skill:cunning+2,bond+1
+
+EVENT|6|skippable=0|speaker=captain
+TITLE|ไฟเวทีเปลี่ยนสีเพี้ยน
+SCENE|คอนโซลไฟมีปุ่มเลื่อนแปดตัว พอดันตัวที่สามไฟเวทีกลายเป็นเขียวจัดจนคนบนเวทีเหมือนผี
+SPEECH|{captain}หัวเราะแล้วปิดตา "พี่ก็จำไม่ได้ว่าตัวไหนคือดวงไหน ป้ายเก่าหลุดหมดแล้ว"
+SPEECH_IF|a_labeled_cable|{captain}มองป้ายสายของเธอแล้วชี้คอนโซล "สายเธอยังจัดได้ ไฟก็คงไม่ยากกว่ากัน ลองจัดการดู"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ลองไฟไปมาจนจำได้ครึ่งเดียว
+CHOICE|1|skill=cunning|req=17|extra=0|label=เปิดทีละปุ่มในห้องมืดแล้ววาดผังไฟ|desc=ใช้ไหวพริบ
+PASS|npc={captain}ติดผังข้างคอนโซล "ดวงไหนส่องหน้าดวงไหนส่องหลัง รู้ครบแล้ว"|fx=skill:cunning+3,rel:captain+4,bond+4|flag=a_labeled_cable
+FAIL|npc=ห้องไม่มืดพอ มองไม่ออกว่าดวงหลังติดหรือเปล่า|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=arts|req=19|extra=0|label=ผสมไฟอุ่นกับขาวให้หน้าคนดูเป็นธรรมชาติ|desc=ใช้ศิลปะ
+PASS|npc={captain}ยืนบนเวทีแล้วมองมือตัวเอง "สีมือคนปกติแล้ว ผีหายไปแล้ว"|fx=skill:arts+3,rel:captain+3,bond+3
+FAIL|npc=อุ่นมากไปจนทุกคนเหมือนยืนใต้ตะเกียง|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เปิดเฉพาะไฟขาวดวงกลาง|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าเรียบง่ายไม่พลาด แม้เวทีจะดูแบนหน่อย|fx=skill:cunning+2,bond+1
+
+EVENT|7|skippable=0|speaker=buddy
+TITLE|ย้อนแสงตอนพักเที่ยง
+SCENE|{advisor}ขอภาพกิจกรรมพักเที่ยงส่งเพจ แต่ทุกคนยืนหันหลังให้แดด หน้ามืดเป็นเงาทั้งกลุ่ม
+SPEECH|{buddy}หรี่ตาใส่จอกล้อง "ถ่ายมาสิบใบ หน้าหายสิบใบ จะส่งครูยังไงล่ะ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ส่งภาพเงาดำไปห้าใบ ครูถามว่านี่ใคร
+CHOICE|1|skill=cunning|req=18|extra=0|label=ชดเชยแสงขึ้นสองสต็อปและโฟกัสที่ใบหน้า|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นรอยยิ้มทุกคนโผล่ออกมาจากเงา "กล้องเก่านี้ยังมีของดีอยู่"|fx=skill:cunning+3,rel:buddy+4,bond+3
+FAIL|npc=ชดเชยมากไปจนท้องฟ้าขาวโพลนและหน้าซีด|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=speech|req=19|extra=0|label=ชวนกลุ่มหันอีกทางโดยทำให้เป็นเรื่องสนุก|desc=ใช้วาทศิลป์
+PASS|npc=ทั้งกลุ่มหันพร้อมกันแล้วหัวเราะ ได้ภาพที่สดที่สุดของวัน|fx=skill:speech+3,skill:cunning+1,rel:buddy+3,pop+2|flag=a_asked_first
+FAIL|npc=กลุ่มกำลังกินข้าวไม่อยากขยับ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=sports|req=20|extra=1|label=ปีนบันไดถ่ายจากด้านบนทุกมุมจนได้ภาพที่ดี|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ดูภาพจากมุมสูง เห็นวงข้าวเต็มกรอบอย่างมีชีวิต|fx=skill:sports+3,rel:buddy+3,bond+5,study-1
+FAIL|npc=ครูเวรเรียกลงจากบันไดก่อนได้มุมที่ต้องการ|fx=skill:sports+1,study-1,hap-1
+CHOICE|4|skill=|req=0|extra=0|label=ใช้แฟลชในตัวกล้องยิงเติม|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าเห็นหน้าแล้ว แม้จะแบนไปบ้าง|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|ภาพแรกขึ้นเพจโรงเรียน
+SCENE|ปลายเทอม {advisor}เปิดเพจโรงเรียนบนคอมพิวเตอร์ แล้วให้ทุกคนเลือกภาพของตัวเองหนึ่งใบเพื่อส่งคัด
+SPEECH|{advisor}วางเมาส์ค้างบนโฟลเดอร์ของคุณ "ภาพไหนที่เธอกล้าให้คนทั้งโรงเรียนเห็นชื่อตัวเองใต้ภาพ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}คัดภาพส่งเพจครบ และบันทึกภาพของคุณไว้รอรอบหน้า
+CHOICE|1|skill=cunning|req=20|extra=0|label=เลือกภาพที่แสง โฟกัส และคนยินยอมครบทั้งสามข้อ|desc=ใช้ไหวพริบ
+PASS|npc=ภาพของคุณขึ้นเพจตอนเย็น คนในภาพแชร์ต่อเอง {advisor}ส่งสติกเกอร์ปรบมือมา|fx=skill:cunning+3,rel:advisor+5,bond+6,pop+3
+FAIL|npc=ภาพที่เลือกมีป้ายโฆษณาบังครึ่งหน้า {advisor}ครอปให้ก่อนลง|fx=skill:cunning+1,rel:advisor+2,bond+3
+CHOICE|2|skill=arts|req=21|extra=0|label=ปรับสีและครอปให้สายตาไปที่รอยยิ้ม|desc=ใช้ศิลปะ
+PASS|npc={advisor}ว่าภาพเดิมกลายเป็นภาพปกได้เลย ครูเอาขึ้นหัวเพจทั้งสัปดาห์|fx=skill:arts+3,rel:advisor+4,pop+2,bond+4
+FAIL|npc=ดันสีจัดจนหน้าคนกลายเป็นส้ม ครูให้ใช้ต้นฉบับ|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ส่งภาพที่คมที่สุดโดยไม่แต่ง|desc=ทางปลอดภัย
+PASS|npc={advisor}รับขึ้นเพจในชุดภาพรวม ชื่อคุณอยู่ในเครดิตเป็นครั้งแรก|fx=skill:cunning+2,bond+4,hap+2
+
+EVENT|9|skippable=0|speaker=captain
+TITLE|ทางไปสู่หอประชุม
+SCENE|เปิดเทอมสอง {captain}บอกว่าปลายปีอยากให้คนใหม่สักคนคุมเสียงและไฟรายการปิดชุมนุมได้เอง
+SPEECH|{captain}วางกุญแจตู้ลงบนฝ่ามือคุณครู่หนึ่ง "พี่จะยังไม่ให้ แต่ให้ดูว่ามันหนักแค่ไหน อยากลองไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}จดตารางฝึกคุมเครื่องไว้บนบอร์ด ช่องคนฝึกยังว่าง
+CHOICE|1|skill=cunning|req=20|extra=0|label=ขอฝึกทีละเครื่องและทำเช็กลิสต์ของตัวเอง|desc=ใช้ไหวพริบ
+PASS|npc={captain}อ่านเช็กลิสต์ยี่สิบข้อของคุณ "บางข้อพี่ยังลืมบ่อย ๆ เลย"|fx=skill:cunning+3,rel:captain+5,bond+4|flag=a_checklist
+FAIL|npc=เช็กลิสต์เรียงผิดลำดับ เปิดลำโพงก่อนมิกเซอร์จนเกิดเสียงป๊อก|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=leadership|req=22|extra=0|label=ชวนเพื่อนใหม่ฝึกคู่ จะได้ช่วยกันจำ|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}เห็นคุณสองคนทวนขั้นตอนให้กันฟัง "แบบนี้ปีหน้ามีคนสำรองด้วย"|fx=skill:leadership+3,rel:captain+3,bond+3
+FAIL|npc=คู่ฝึกว่างไม่ตรงกัน นัดได้แค่ครั้งเดียว|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ขอดูพี่คุมก่อนอีกหนึ่งรายการ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าใจเย็นดี แล้วอธิบายทุกปุ่มที่แตะระหว่างทาง|fx=skill:cunning+2,rel:captain+2
+
+EVENT|10|skippable=0|speaker=senior
+TITLE|ไมค์สองตัวชนคลื่นกัน
+SCENE|ซ้อมสัมภาษณ์บนเวทีใช้ไมค์ลอยสองตัว เสียงหนึ่งกลับไปออกอีกช่องและมีเสียงซ่าแทรก
+SPEECH|{senior}ชูไมค์สองด้าม "คลื่นมันทับกัน ใครอ่านคู่มือตัวรับสัญญาณเป็นบ้าง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ใช้ไมค์ตัวเดียวสลับกันไป สัมภาษณ์เลยติดขัด
+CHOICE|1|skill=cunning|req=22|extra=1|label=ศึกษาคู่มือแล้วตั้งช่องความถี่คนละกลุ่มและจดไว้|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}พูดสองไมค์พร้อมกันเสียงแยกใส "เธออ่านคู่มือภาษาอังกฤษจบจริงเหรอ"|fx=skill:cunning+3,rel:senior+5,bond+5,study-1|flag=a_checklist
+FAIL|npc=ตั้งช่องตรงกับสถานีวิทยุ มีเพลงแทรกเข้ามาแทน|fx=skill:cunning+1,study-1,hap+1
+CHOICE|2|skill=speech|req=23|extra=0|label=จัดคนสัมภาษณ์ให้ใช้ไมค์สายแทนฝั่งหนึ่ง|desc=ใช้วาทศิลป์
+PASS|npc=ผู้ถูกสัมภาษณ์ยอมนั่งฝั่งไมค์สาย รายการเดินได้ลื่น|fx=skill:speech+3,skill:cunning+1,rel:senior+3
+FAIL|npc=ผู้ถูกสัมภาษณ์อยากเดินไปมา สายตึงจนไมค์หลุดมือ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ปิดไมค์ตัวที่ไม่ได้พูดทุกครั้ง|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าใช้ได้ แค่ต้องคอยเปิดปิดให้ทันจังหวะ|fx=skill:cunning+2,rel:senior+2
+
+EVENT|11|skippable=1|speaker=buddy
+TITLE|การ์ดความจำเต็มก่อนพิธี
+SCENE|รายการเชิดชูนักกิจกรรมในหอประชุมกำลังจะเริ่ม กล้องขึ้นข้อความว่าการ์ดเต็ม
+SPEECH|{buddy}กดปุ่มรัว "เราลืมย้ายรูปเมื่อวาน ลบทิ้งเลยได้ไหม ไม่งั้นไม่มีที่เหลือ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}กดลบทั้งการ์ด ภาพของเมื่อวานหายหมด
+CHOICE|1|skill=cunning|req=24|extra=0|label=ลบเฉพาะภาพเบลอซ้ำเพื่อเปิดที่ชั่วคราว|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นที่ว่างสองร้อยภาพโดยไม่เสียของดีสักใบ "หัวใจเราจะวายอยู่แล้ว"|fx=skill:cunning+3,rel:buddy+5,bond+3|flag=a_checklist
+FAIL|npc=ลบผิดโฟลเดอร์ไปสิบภาพก่อนหยุดทัน|fx=skill:cunning+1,hap-2
+CHOICE|2|skill=speech|req=25|extra=0|label=ยืมการ์ดจากครูถ่ายอีกคนก่อนรายการเริ่ม|desc=ใช้วาทศิลป์
+PASS|npc=ครูถ่ายยื่นการ์ดให้พร้อมสั่งว่าคืนวันนี้ {buddy}ถอนหายใจโล่ง|fx=skill:speech+3,rel:buddy+3,pop+1
+FAIL|npc=ครูถ่ายก็การ์ดใกล้เต็มเหมือนกัน|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ลดขนาดภาพให้เล็กลงแล้วถ่ายต่อ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าพอถ่ายลงเพจได้ แค่พิมพ์ใหญ่ไม่ได้|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|ดูตัวอย่างเสียงทั้งหอ
+SCENE|หอประชุมว่างเปล่าตอนบ่าย เสียงก้องจนคำพูดทับกัน {advisor}บอกว่าตอนมีคนเต็มจะไม่เหมือนกัน
+SPEECH|{advisor}ปรบมือหนึ่งครั้งแล้วฟังเสียงสะท้อน "ห้องว่างหลอกหู คิดล่วงหน้าว่าวันจริงจะต้องปรับยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ตั้งค่าไว้ตามห้องว่าง วันถัดมาเสียงอู้เมื่อคนเข้า
+CHOICE|1|skill=cunning|req=26|extra=0|label=ให้เพื่อนนั่งเต็มสามแถวแล้วจดค่าที่เปลี่ยน|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เห็นตัวเลขย่านต่ำที่ต้องลดเมื่อคนเยอะ "คิดแบบช่างเสียงจริง"|fx=skill:cunning+3,rel:advisor+5,bond+5|flag=a_checklist
+FAIL|npc=เพื่อนลุกเดินไปมาจนค่าที่ฟังได้ไม่นิ่ง|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=sports|req=27|extra=0|label=เดินฟังเสียงทุกมุมหอสิบรอบแล้วปรับตาม|desc=ใช้ความอึด
+PASS|npc={advisor}เห็นคุณเดินจนเหงื่อชุ่ม ก่อนบอกว่ามุมหลังได้ยินชัดแล้ว|fx=skill:sports+3,rel:advisor+4,health+1
+FAIL|npc=เดินจนมึนจำค่าของมุมแรกไม่ได้แล้ว|fx=skill:sports+1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้ค่าที่พี่เคยจดไว้เมื่อปีก่อน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าใช้เป็นจุดเริ่มได้ แล้วปรับตามหูอีกทีวันจริง|fx=skill:cunning+2,bond+2
+
+EVENT|13|skippable=1|speaker=captain
+TITLE|ไฟตกครึ่งเวที
+SCENE|ระหว่างซ้อมแสง ครึ่งเวทีดับวูบ เบรกเกอร์ในตู้ข้างหลังตัดลง
+SPEECH|{captain}ห้ามมือคนที่จะดันเบรกเกอร์ขึ้นทันที "อย่าเพิ่งดันกลับ ถ้าไม่รู้ว่าทำไมมันตัด"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ตามลุงช่างไฟมาดู ได้คำตอบว่าเสียบอุปกรณ์เกินวงจร
+CHOICE|1|skill=cunning|req=26|extra=0|label=นับกำลังไฟของอุปกรณ์ที่เสียบวงจรเดียวกัน|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นว่าเตารีดชุดแสดงเสียบวงเดียวกับไฟเวที ย้ายออกแล้วไม่ตัดอีก|fx=skill:cunning+3,rel:captain+4,bond+4|flag=a_labeled_cable
+FAIL|npc=นับตกอุปกรณ์ซ่อนใต้เวทีไปหนึ่งตัว ยังตัดอีก|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=speech|req=28|extra=0|label=รีบแจ้งครูและช่างไฟพร้อมเล่าว่าเกิดตอนทำอะไร|desc=ใช้วาทศิลป์
+PASS|npc=ช่างไฟฟังคุณเล่าละเอียดแล้วชี้จุดได้ในนาทีเดียว {captain}พยักหน้า|fx=skill:speech+3,rel:captain+3,bond+3
+FAIL|npc=คุณเล่าสลับลำดับ ช่างต้องถามใหม่อีกหลายรอบ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ถอยออกจากตู้และรอผู้ใหญ่มาดู|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าถูกต้อง เรื่องไฟไม่ใช่เรื่องให้เดา|fx=skill:cunning+2,rel:advisor+2
+
+EVENT|14|skippable=0|speaker=senior
+TITLE|ซ้อมคุมคนเดียวรอบแรก
+SCENE|{senior}นั่งกอดอกบนเก้าอี้หลังห้อง บอกว่าจะไม่ช่วยจนกว่าจะพังจริง รายการซ้อมยาวสิบห้านาที
+SPEECH|{senior}ยื่นคิวชีตให้ "ไมค์สาม ไฟสี่ เพลงสอง จังหวะไหนพลาดพี่จะไม่บอก จนกว่าจะจบ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ให้คนอื่นซ้อมคุมแทน และเก็บคิวชีตของคุณไว้
+CHOICE|1|skill=cunning|req=27|extra=1|label=เขียนคิวใหม่ตัวใหญ่ติดข้างปุ่มก่อนเริ่ม|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}ดูจนจบโดยไม่ต้องลุก "ไมค์ขึ้นก่อนคนพูดครึ่งวินาทีทุกครั้ง สวยมาก"|fx=skill:cunning+3,rel:senior+5,bond+6,study-1
+FAIL|npc=ตัวใหญ่จนคิวชีตบังปุ่มหนึ่ง เพลงเข้าช้าไปสิบวินาที|fx=skill:cunning+1,study-1
+CHOICE|2|skill=leadership|req=29|extra=0|label=ขอคนดูเวทีส่งสัญญาณมือก่อนทุกคิว|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}เห็นสัญญาณกับปุ่มตรงกันตลอด "รู้จักใช้คนช่วยเป็นแล้ว"|fx=skill:leadership+3,rel:senior+3,bond+4
+FAIL|npc=คนดูเวทีส่งผิดคิว คุณกดตามทันทีจนไฟดับตอนพูด|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=คุมเฉพาะเสียงก่อน ไฟให้คนอื่น|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าเสียงเรียบร้อย คราวหน้าลองรวมไฟด้วย|fx=skill:cunning+2,bond+2
+
+EVENT|15|skippable=0|speaker=advisor
+TITLE|คืนซ้อมใหญ่ก่อนรายการจริง
+SCENE|ซ้อมใหญ่ทุกคนมาครบ พิธีกรถามรัว คนร้องเพลงอยากให้เสียงตัวเองดังกว่าดนตรี
+SPEECH|{advisor}ยืนข้างโต๊ะคุม "ทุกคนอยากได้ของตัวเองดังสุด คนคุมต้องฟังเพื่อคนดู"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}คุมเองให้ และโน้ตค่าทุกอย่างไว้ให้คุณ
+CHOICE|1|skill=cunning|req=29|extra=0|label=ปรับสมดุลจากที่นั่งคนดูแล้วบันทึกตำแหน่งปุ่ม|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ฟังจากแถวสุดท้ายแล้วยกนิ้ว ไม่ต้องบอกอะไรเพิ่มเลย|fx=skill:cunning+3,rel:advisor+5,bond+6
+FAIL|npc=เสียงร้องหายไปในดนตรีตอนกลางเพลง ต้องดันขึ้นตามหู|fx=skill:cunning+1,rel:advisor+2
+CHOICE|2|skill=speech|req=31|extra=0|label=อธิบายคนร้องว่าทำไมลำโพงมอนิเตอร์ถึงช่วยได้|desc=ใช้วาทศิลป์
+PASS|npc=คนร้องยอมรับและหยุดเรียกร้อง ซ้อมจบก่อนเวลา {advisor}โล่งใจ|fx=skill:speech+3,skill:cunning+1,rel:advisor+4,pop+1
+FAIL|npc=คนร้องบอกว่าฟังไม่เข้าใจ ขอดังขึ้นอยู่ดี|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ปรับตามคำขอทีละคนจนครบ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าทุกคนพอใจ แม้เสียงรวมจะดังไปหน่อย|fx=skill:cunning+2,bond+1
+
+EVENT|16|skippable=0|speaker=captain
+TITLE|กุญแจตู้เครื่องเสียง
+SCENE|จันทร์สุดท้ายของปี หอประชุมเต็มไปด้วยคนดูรายการปิดชุมนุม คุณนั่งคนเดียวหน้ามิกเซอร์และคอนโซลไฟ
+SPEECH|{captain}ก้มกระซิบข้างหู "พี่จะไปนั่งข้างหน้า ไม่ยืนข้างหลังอีกแล้ว หอนี้เป็นของเธอวันนี้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}คุมรายการเอง และเก็บกุญแจตู้ไว้ให้คุณรับปีหน้า
+CHOICE|1|skill=cunning|req=31|extra=0|label=คุมคิวเสียงและไฟตามเช็กลิสต์ทั้งรายการ|desc=ใช้ไหวพริบ
+PASS|npc=ไม่มีเสียงหอน ไม่มีไฟผิดจังหวะ {captain}ลุกขึ้นหันมาปรบมือคนแรกแล้ววางกุญแจในมือคุณ|fx=skill:cunning+3,rel:captain+6,bond+8,hap+3
+FAIL|npc=ไมค์พิธีกรเงียบไปสองวินาทีก่อนคุณดันขึ้นทัน ผู้ชมแทบไม่รู้ตัว|fx=skill:cunning+1,rel:captain+3,bond+4
+CHOICE|2|skill=arts|req=33|extra=0|label=ออกแบบแสงช่วงจบให้ค่อยดับตามเพลง|desc=ใช้ศิลปะ
+PASS|npc=ไฟหรี่ลงพร้อมโน้ตสุดท้าย คนดูเงียบกริบก่อนจะปรบมือลั่นหอ|fx=skill:arts+3,skill:cunning+2,pop+3,bond+7
+FAIL|npc=ไฟดับเร็วกว่าเพลงครึ่งท่อน คนร้องยืนร้องในความมืดอย่างกล้าหาญ|fx=skill:arts+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=คุมตามคิวพื้นฐานไม่เพิ่มลูกเล่น|desc=ทางปลอดภัย
+PASS|npc=รายการจบเรียบร้อย {advisor}ว่าเรียบคือของยากที่สุดในงานคุมเสียง|fx=skill:cunning+2,bond+5,hap+2
+
+ROUTE|B|skill=speech
+SUMMARY|1|low|เทอมแรกใน{club} คุณได้ยินเรื่องไมค์ดับหน้าเสาธงและช่วยค้นสาเหตุอยู่ข้างหลัง สุดท้ายเจอว่าไม่ใช่ความประมาทของใคร แม้คุณยังไม่ได้เป็นคนอธิบาย
+SUMMARY|1|mid|เทอมแรกใน{club} คุณคอยถามคนที่อยู่ในเหตุการณ์จนเรียงลำดับได้ และช่วยให้ครูฝ่ายกิจกรรมรับฟังหลักฐาน
+SUMMARY|1|high|เทอมแรกใน{club} คุณเปลี่ยนเสียงโทษกันให้กลายเป็นการตามหาจุดเสียจริง พอความจริงออกมา คนที่เคยว่าชุมนุมก็เดินมาคุยกับคุณก่อน
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยพิธีหน้าเสาธงที่เสียงไม่ขาด คุณช่วยเตรียมบ้าง และยังจำวันที่ถูกมองได้
+SUMMARY|2|mid|ปีแรกใน{club} คุณช่วยตั้งขั้นตอนเช็กก่อนพิธีจนครูฝ่ายกิจกรรมกลับมาเรียกชุมนุมคุมเสียงอีก
+SUMMARY|2|high|ปีแรกใน{club} ความไว้ใจกลับมาจนครูให้ชุมนุมคุมงานใหญ่ขึ้นปีหน้า {advisor}บอกว่าทุกอย่างเริ่มจากคำพูดของคุณในวันที่ไม่มีใครฟัง
+FLAG_SUMMARY|b_kept_log|สมุดบันทึกเหตุการณ์ของคุณกลายเป็นหลักฐานที่ทุกคนยอมรับ
+FLAG_SUMMARY|b_no_excuse|คุณยอมรับส่วนที่ชุมนุมพลาดจริงก่อนอธิบายส่วนที่ไม่ได้พลาด ครูจึงเชื่อทั้งหมด
+FLAG_SUMMARY|b_backup_mic|ไมค์สายสำรองข้างเสาธงที่คุณเสนอ ยังถูกวางไว้ทุกเช้า
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|เงียบกลางเพลงชาติ
+SCENE|เช้าวันจันทร์ ไมค์หน้าเสาธงดับกลางพิธี เสียงนำร้องหายไป นักเรียนทั้งแถวหันมาทางโต๊ะเครื่องเสียง
+SPEECH|{advisor}เดินมาหลังพิธีสีหน้าตึง "ครูฝ่ายกิจกรรมถามว่าชุมนุมเตรียมยังไง ครูยังตอบไม่ได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ตอบว่าจะตรวจสอบ แต่เสียงลือว่าชุมนุมลืมเปลี่ยนถ่านแพร่ไปแล้ว
+CHOICE|1|skill=speech|req=10|extra=0|label=เล่าตามที่เห็นจริงทีละขั้นโดยไม่แก้ตัว|desc=ใช้วาทศิลป์
+PASS|npc={advisor}จดตามคำของคุณ แล้วว่าข้อมูลแบบนี้ดีกว่าคำว่าไม่รู้เยอะ|fx=skill:speech+3,rel:advisor+4,bond+2|flag=b_no_excuse
+FAIL|npc=คุณเล่าสลับก่อนหลังจนครูถามซ้ำหลายรอบ|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=11|extra=0|label=เก็บถ่านและตัวรับสัญญาณไว้ตามสภาพก่อนใครแตะ|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ว่าฉลาดมาก ถ้าเปลี่ยนถ่านไปแล้วเราจะไม่รู้อะไรเลย|fx=skill:cunning+2,skill:speech+1,rel:advisor+3|flag=b_kept_log
+FAIL|npc=มีคนเปลี่ยนถ่านใหม่ไปก่อนคุณมาถึง|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ช่วยเก็บสายและโต๊ะให้เรียบร้อย|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าอย่างน้อยของไม่เสียหายเพิ่มจากการวางทิ้ง|fx=skill:speech+2,bond+2
+
+EVENT|2|skippable=0|speaker=buddy
+TITLE|คนพูดว่าชุมนุมมักง่าย
+SCENE|ในโรงอาหารมีคนพูดดังว่าชุมนุมโสตฯ มักง่าย {buddy}ซึ่งเป็นคนเปิดเครื่องเช้านั้นวางช้อน
+SPEECH|{buddy}ก้มหน้า "เราเช็กแล้วนะ เช็กจริง ๆ ทำไมไม่มีใครเชื่อ เราไม่อยากมาชุมนุมแล้ว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}กินข้าวไม่หมดและกลับห้องไปคนเดียว
+CHOICE|1|skill=speech|req=12|extra=0|label=บอกว่าเชื่อเขา และชวนเล่าว่าเช็กอะไรบ้าง|desc=ใช้วาทศิลป์
+PASS|npc={buddy}เล่าได้ครบเก้าข้อ แล้วเงยหน้าขึ้นว่าอย่างน้อยมีคนฟัง|fx=skill:speech+3,rel:buddy+6,bond+2|flag=b_kept_log
+FAIL|npc=คุณถามเร็วเกินจน{buddy}รู้สึกเหมือนโดนสอบสวน|fx=skill:speech+1,rel:buddy+1,hap-1
+CHOICE|2|skill=leadership|req=14|extra=0|label=ชวนคนในชุมนุมมานั่งกินข้าวโต๊ะเดียวกัน|desc=ใช้ภาวะผู้นำ
+PASS|npc=ทั้งโต๊ะคุยเรื่องอื่นกันอย่างสนุก {buddy}กลับมายิ้มได้ครึ่งหนึ่ง|fx=skill:leadership+2,skill:speech+1,rel:buddy+4,bond+3
+FAIL|npc=คนอื่นมีนัดกินกับห้อง เหลือแค่คุณกับเขา|fx=skill:leadership+1,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=ยกจานตามไปนั่งเป็นเพื่อน|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าไม่ต้องพูดก็ได้ แค่นั่งอยู่ก็พอ|fx=skill:speech+2,rel:buddy+3
+
+EVENT|3|skippable=1|speaker=senior
+TITLE|ตามหาคนที่เห็น
+SCENE|{senior}บอกว่าตอนเกิดเรื่องมีคนยืนใกล้โต๊ะเครื่องเสียงหลายคน ทั้งแม่บ้านและครูเวร
+SPEECH|{senior}วาดแผนผังหน้าเสาธง "ใครยืนตรงไหน เห็นอะไร ถ้าเรารู้ครบ ความจริงจะโผล่เอง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ถามครูเวรได้คำเดียวว่าเสียงหายเฉย ๆ
+CHOICE|1|skill=speech|req=13|extra=0|label=ถามแม่บ้านอย่างสุภาพว่าเห็นอะไรก่อนพิธี|desc=ใช้วาทศิลป์
+PASS|npc=แม่บ้านจำได้ว่าเห็นสายไฟต่อพ่วงถูกลากผ่านน้ำที่เพิ่งล้างพื้น {senior}รีบจด|fx=skill:speech+3,rel:senior+4,bond+3|flag=b_kept_log
+FAIL|npc=คุณถามตอนแม่บ้านกำลังรีบถูพื้น ได้แค่คำว่าไม่ทันดู|fx=skill:speech+1,rel:senior+1
+CHOICE|2|skill=cunning|req=14|extra=1|label=ขอดูคลิปจากเพื่อนที่ถ่ายพิธีแล้วไล่ทีละวินาที|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เห็นในคลิปว่าไฟตัวรับดับก่อนเสียงหาย "ปัญหาไม่ได้อยู่ที่ถ่านไมค์"|fx=skill:cunning+3,skill:speech+1,rel:senior+3,study-1|flag=b_kept_log
+FAIL|npc=คลิปถ่ายแต่แถวเพื่อนตัวเอง ไม่เห็นโต๊ะเครื่องเสียงเลย|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=จดชื่อคนที่ยืนใกล้โต๊ะตามความจำของ{senior}|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าได้รายชื่อห้าคน ไว้ค่อยตามถามทีละคน|fx=skill:speech+2,rel:senior+2
+
+EVENT|4|skippable=0|speaker=captain
+TITLE|ครูอยากให้เซ็นรับผิด
+SCENE|ครูฝ่ายกิจกรรมส่งใบบันทึกมาว่าชุมนุมต้องรับผิดเรื่องอุปกรณ์ {captain}ถือใบอยู่นานไม่ยอมเซ็น
+SPEECH|{captain}วางปากกาลง "ถ้าเซ็น เรื่องจบวันนี้ ถ้าไม่เซ็นต้องมีเหตุผล เธอคิดว่าไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เซ็นใบรับผิดไปเพราะเหนื่อยจะเถียง
+CHOICE|1|skill=speech|req=14|extra=0|label=ช่วยเขียนข้อความขอเวลาตรวจสอบหนึ่งสัปดาห์|desc=ใช้วาทศิลป์
+PASS|npc=ครูฝ่ายกิจกรรมอ่านแล้วยอมให้เวลา {captain}ถอนหายใจยาว|fx=skill:speech+3,rel:captain+4,bond+3
+FAIL|npc=ข้อความของคุณฟังเหมือนปฏิเสธ ครูขีดคำว่าด่วนกลับมา|fx=skill:speech+1,rel:captain+1
+CHOICE|2|skill=cunning|req=15|extra=0|label=แยกข้อว่าอะไรยืนยันได้และอะไรยังเดา|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นสองคอลัมน์แล้วว่าเรารู้น้อยกว่าที่คนอื่นคิดว่าเรารู้|fx=skill:cunning+3,skill:speech+1,rel:captain+3|flag=b_kept_log
+FAIL|npc=ข้อเดาหลายข้อหลุดไปอยู่ฝั่งยืนยัน {captain}ให้แก้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ขอให้{advisor}ช่วยตัดสินเรื่องใบนี้|desc=ทางปลอดภัย
+PASS|npc={advisor}บอกว่ายังไม่ต้องเซ็น ครูจะคุยกันเอง|fx=skill:speech+2,rel:advisor+2
+
+EVENT|5|skippable=1|speaker=advisor
+TITLE|เรื่องที่ชุมนุมพลาดจริง
+SCENE|ระหว่างตรวจ พบว่าเช้านั้นไม่ได้ทำเช็กลิสต์ก่อนพิธี แม้อาจไม่เกี่ยวกับเสียงที่ดับ
+SPEECH|{advisor}พูดเสียงเบา "เรื่องนี้เรารู้กันแค่ในห้อง จะบอกครูฝ่ายกิจกรรมด้วยไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}เก็บเรื่องเช็กลิสต์ไว้ก่อน
+CHOICE|1|skill=speech|req=16|extra=0|label=เสนอบอกตรง ๆ พร้อมวิธีที่จะแก้ตั้งแต่พรุ่งนี้|desc=ใช้วาทศิลป์
+PASS|npc={advisor}พยักหน้า ครูฝ่ายกิจกรรมฟังแล้วว่าน้ำเสียงแบบนี้ครูเชื่อได้|fx=skill:speech+3,rel:advisor+5,bond+4|flag=b_no_excuse
+FAIL|npc=คุณพูดข้อพลาดยาวกว่าวิธีแก้ ครูเลยจำแค่ข้อพลาด|fx=skill:speech+1,rel:advisor+1,hap-1
+CHOICE|2|skill=leadership|req=18|extra=0|label=ชวนทั้งชุมนุมเริ่มทำเช็กลิสต์ใหม่ก่อนค่อยแจ้ง|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}ว่าแจ้งพร้อมของที่ทำแล้วจริง น้ำหนักคนละเรื่อง|fx=skill:leadership+3,rel:advisor+4,bond+3
+FAIL|npc=เช็กลิสต์ใหม่ยังไม่มีใครใช้ ครูถามแล้วตอบไม่ได้|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดไว้ในสมุดชุมนุมแล้วรอผลตรวจก่อน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าก็ได้ ขอแค่อย่าลบหรือลืม|fx=skill:speech+2,bond+1
+CHOICE|4|skill=|req=0|extra=0|label=เสนอว่าไม่ต้องพูดถึงเรื่องนี้เลย|desc=หลบเรื่องยุ่งยาก
+PASS|npc={advisor}มองคุณนาน แล้วบอกว่าครูจะพูดเองอยู่ดี|fx=skill:speech+1,rel:advisor-4,bond-3
+
+EVENT|6|skippable=0|speaker=buddy
+TITLE|สายต่อพ่วงเปียกน้ำ
+SCENE|{buddy}พบว่าสายต่อพ่วงเส้นยาวมีคราบน้ำแห้งในปลั๊กตัวหนึ่ง เส้นเดียวกับที่แม่บ้านเล่า
+SPEECH|{buddy}ยกปลั๊กขึ้นดู "นี่ไง ใช่ตัวนี้แน่ เราเอาไปฟาดหน้าคนที่ว่าเราได้เลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ถ่ายรูปปลั๊กโพสต์ลงกลุ่มพร้อมคำแขวะ เรื่องลุกเป็นประเด็นใหม่
+CHOICE|1|skill=speech|req=17|extra=0|label=ชวนใจเย็นและส่งหลักฐานให้ครูก่อนเผยแพร่|desc=ใช้วาทศิลป์
+PASS|npc={buddy}วางมือถือลง "ก็ได้ ถ้าครูเห็นก่อน คนคงเถียงไม่ได้"|fx=skill:speech+3,rel:buddy+5,bond+3|flag=b_no_excuse
+FAIL|npc={buddy}ว่าเธอไม่ได้โดนว่าเหมือนเรา แต่ยอมรอถึงเย็น|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=cunning|req=19|extra=0|label=ให้ลุงช่างไฟตรวจปลั๊กและออกความเห็น|desc=ใช้ไหวพริบ
+PASS|npc=ลุงช่างยืนยันว่ามีรอยลัดวงจร {buddy}มีหลักฐานที่ใครก็ไม่ค้าน|fx=skill:cunning+3,skill:speech+1,rel:buddy+4|flag=b_kept_log
+FAIL|npc=ลุงช่างบอกว่าต้องเอาไปตรวจละเอียดอีกสองวัน|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใส่ปลั๊กลงถุงติดป้ายวันที่|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าอย่างน้อยไม่มีใครเผลอใช้ต่อ|fx=skill:speech+2,rel:buddy+2
+
+EVENT|7|skippable=0|speaker=senior
+TITLE|เตรียมไปอธิบาย
+SCENE|พรุ่งนี้ครูฝ่ายกิจกรรมจะฟังผลตรวจ {senior}ให้ซ้อมพูดกับเก้าอี้ว่างก่อน
+SPEECH|{senior}ลากเก้าอี้มาวางตรงหน้า "สมมติว่าครูนั่งอยู่ตรงนี้และเชื่อไปแล้วว่าเราผิด เริ่มยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ซ้อมคนเดียวและจดแต่ข้อแก้ตัว
+CHOICE|1|skill=speech|req=18|extra=1|label=ซ้อมหลายรอบจนเรียงเหตุการณ์ได้ในสองนาที|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}จับเวลาได้หนึ่งนาทีห้าสิบ "ไม่มีคำฟุ่มเฟือยสักคำ ไปได้เลย"|fx=skill:speech+3,rel:senior+5,bond+4,study-1
+FAIL|npc=ซ้อมจนจำคำเป๊ะแต่พอ{senior}ถามแทรกก็หลง|fx=skill:speech+1,rel:senior+1,study-1
+CHOICE|2|skill=arts|req=20|extra=0|label=ทำแผนภาพเส้นเวลาพร้อมรูปปลั๊กให้ครูดู|desc=ใช้ศิลปะ
+PASS|npc={senior}ว่าครูดูแผ่นเดียวเข้าใจ ไม่ต้องฟังคำอธิบายยาว|fx=skill:arts+3,skill:speech+1,rel:senior+4
+FAIL|npc=เส้นเวลาเบียดกันจนอ่านลำดับไม่ออก|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดหัวข้อสามข้อใส่กระดาษพกไป|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าพกไว้ดูตอนตื่นเต้นก็พอ|fx=skill:speech+2,bond+1
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|วันฟังผลตรวจ
+SCENE|ครูฝ่ายกิจกรรมนั่งกอดอกในห้องประชุมเล็ก ปลั๊กในถุงกับสมุดบันทึกวางอยู่บนโต๊ะ
+SPEECH|{advisor}พยักหน้าให้คุณ "เล่าได้เลย ครูจะนั่งข้าง ๆ ไม่แทรก"
+SPEECH_IF|b_no_excuse|{advisor}กระซิบ "เมื่อก่อนเธอกล้ารับส่วนที่เราพลาด วันนี้พูดแบบนั้นแหละ เขาจะฟัง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}อธิบายเอง ครูฝ่ายกิจกรรมรับฟังแต่ยังมีท่าทีสงวน
+CHOICE|1|skill=speech|req=20|extra=0|label=เล่าส่วนที่พลาดเองก่อน แล้วค่อยแสดงสาเหตุจริง|desc=ใช้วาทศิลป์
+PASS|npc=ครูฝ่ายกิจกรรมคลายแขน พลิกดูปลั๊กแล้วว่าครูด่วนสรุปไป จะแจ้งแถวให้เอง|fx=skill:speech+3,rel:advisor+5,bond+6,hap+3
+FAIL|npc=คุณพูดวกกลับมาเรื่องพลาดหลายรอบ ครูฟังจนจบแล้วขอคิดต่อ|fx=skill:speech+1,rel:advisor+2,bond+2
+CHOICE|2|skill=cunning|req=21|extra=0|label=วางหลักฐานเรียงตามเวลาให้ครูไล่เอง|desc=ใช้ไหวพริบ
+PASS|npc=ครูไล่นิ้วจนถึงปลั๊กแล้วเงยหน้าขอโทษแทนคนที่พูดแรง {advisor}ยิ้ม|fx=skill:cunning+3,skill:speech+1,rel:advisor+4,bond+5|flag=b_kept_log
+FAIL|npc=ลำดับสลับสองใบ ครูถามกลับจนต้องเรียงใหม่|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ยื่นรายงานเขียนให้ครูอ่านเอง|desc=ทางปลอดภัย
+PASS|npc=ครูรับไปอ่านและบอกว่าจะตอบกลับสัปดาห์หน้า|fx=skill:speech+2,bond+3
+
+EVENT|9|skippable=0|speaker=captain
+TITLE|ยังไม่ได้คุมพิธีอีก
+SCENE|เปิดเทอมสอง สาเหตุชัดแล้วแต่ครูฝ่ายกิจกรรมยังให้ครูคนอื่นคุมเสียงหน้าเสาธง
+SPEECH|{captain}มองโต๊ะเครื่องเสียงจากไกล ๆ "เขาไม่ว่าเราแล้ว แต่ก็ยังไม่กล้าฝาก จะได้ความไว้ใจคืนยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ไปขอคุมพิธีตรง ๆ ได้คำตอบว่ารอก่อน
+CHOICE|1|skill=speech|req=20|extra=0|label=ขอช่วยเป็นผู้ช่วยครูก่อนโดยไม่ขอคุมเอง|desc=ใช้วาทศิลป์
+PASS|npc=ครูรับเป็นผู้ช่วย {captain}ว่าเดินเข้าทางประตูเล็กก่อนก็ดี|fx=skill:speech+3,rel:captain+5,bond+4
+FAIL|npc=ครูว่ามีผู้ช่วยครบแล้ว ให้มาใหม่เดือนหน้า|fx=skill:speech+1,rel:captain+1
+CHOICE|2|skill=cunning|req=22|extra=0|label=ทำเช็กลิสต์ก่อนพิธีฉบับจริงยื่นให้ครูดู|desc=ใช้ไหวพริบ
+PASS|npc=ครูฝ่ายกิจกรรมขอคัดลอกไปใช้เอง แล้วว่าพรุ่งนี้มาลองกับครู|fx=skill:cunning+3,skill:speech+1,rel:captain+4|flag=b_backup_mic
+FAIL|npc=เช็กลิสต์ยาวสามหน้า ครูบอกว่าอ่านไม่ทันก่อนพิธี|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=มาช่วยเก็บสายหลังพิธีทุกเช้าโดยไม่ขออะไร|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าครูเริ่มจำหน้าได้แล้ว เดี๋ยวก็ถามเอง|fx=skill:speech+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|คู่หูไม่กล้าแตะปุ่ม
+SCENE|ได้โอกาสช่วยพิธีอีกครั้ง {buddy}ยืนเอามือไพล่หลัง ไม่ยอมแตะมิกเซอร์เลย
+SPEECH|{buddy}ส่ายหน้า "ถ้าดับอีก คนจะหันมามองเราอีก เราไม่เอาแล้ว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ขอเปลี่ยนไปเก็บเก้าอี้แทน และไม่กลับมาที่โต๊ะเสียง
+CHOICE|1|skill=speech|req=22|extra=0|label=บอกว่าครั้งนี้มีไมค์สำรอง ถ้าพลาดเราสลับทัน|desc=ใช้วาทศิลป์
+PASS|npc={buddy}เห็นไมค์สายวางรอแล้วค่อย ๆ จับเฟดเดอร์ "มีของสำรองก็ไม่น่ากลัวเท่า"|fx=skill:speech+3,rel:buddy+6,bond+3|flag=b_backup_mic
+FAIL|npc={buddy}จับปุ่มได้แค่ครู่เดียวแล้วปล่อย|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=leadership|req=23|extra=0|label=จัดให้เขาคุมแค่เพลงเดียวและคุณคุมที่เหลือ|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}กดเพลงตรงจังหวะเป๊ะ แล้วขอทำเพลงถัดไปเอง|fx=skill:leadership+2,skill:speech+1,rel:buddy+5,bond+3
+FAIL|npc=เพลงเดียวที่ให้ดันเป็นเพลงที่ไฟล์เสีย {buddy}ยิ่งกลัว|fx=skill:leadership+1,hap-2
+CHOICE|3|skill=|req=0|extra=0|label=ให้เขายืนข้างและบอกเวลาตามนาฬิกา|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าบอกเวลาได้ ไม่ต้องแตะอะไรก็มีส่วน|fx=skill:speech+2,rel:buddy+3
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|ครูอีกคนยังไม่เชื่อ
+SCENE|มีครูคนหนึ่งพูดในห้องพักว่าเด็กชุมนุมนี้เคยทำพิธีล่ม ไม่ควรยกให้ดูงานประชุม
+SPEECH|{senior}เล่าสิ่งที่ได้ยินอย่างเซ็ง "เขาคงไม่รู้เรื่องปลั๊ก หรือรู้แล้วแต่ไม่สน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}บ่นเรื่องนี้กับเพื่อน ครูคนนั้นได้ยินและไม่พอใจ
+CHOICE|1|skill=speech|req=23|extra=0|label=ขอเข้าไปเล่าข้อเท็จจริงสั้น ๆ อย่างสุภาพ|desc=ใช้วาทศิลป์
+PASS|npc=ครูคนนั้นฟังจบแล้วว่าครูไม่รู้มาก่อน ขอโทษที่พูดไป|fx=skill:speech+3,rel:senior+4,pop+2,bond+3|flag=b_no_excuse
+FAIL|npc=ครูคนนั้นตอบว่าเด็กมาเถียงครูแบบนี้ครูยิ่งไม่ไว้ใจ|fx=skill:speech+1,rel:senior+1,pop-1
+CHOICE|2|skill=cunning|req=25|extra=0|label=เตรียมรายงานผลตรวจฝากครูที่ปรึกษาส่งให้|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ส่งให้ และครูคนนั้นกลับมาถามขอยืมเช็กลิสต์|fx=skill:cunning+3,skill:speech+1,rel:advisor+3,rel:senior+2
+FAIL|npc=รายงานค้างในกองเอกสารครูหลายวัน|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ปล่อยไว้ ให้งานจริงเป็นคำตอบ|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าก็จริง เถียงไปก็เท่านั้น|fx=skill:speech+2,bond+1
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|งานประชุมผู้ปกครอง
+SCENE|ครูฝ่ายกิจกรรมยอมให้ชุมนุมคุมเสียงประชุมผู้ปกครองชั้นเดียว เป็นโอกาสแรกในรอบหลายเดือน
+SPEECH|{advisor}วางคิวชีตลง "ถ้าครั้งนี้ผ่าน ครั้งหน้าจะใหญ่ขึ้น ใครจะเป็นคนประสานกับพิธีกร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ประสานเอง งานผ่านไปได้แบบไม่มีใครสังเกต
+CHOICE|1|skill=speech|req=24|extra=1|label=นัดพิธีกรซ้อมคิวและตกลงสัญญาณมือล่วงหน้า|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=พิธีกรกับโต๊ะเสียงไปพร้อมกันตลอดงาน ผู้ปกครองชมว่าได้ยินชัดถึงแถวหลัง|fx=skill:speech+3,rel:advisor+5,bond+6,study-1|flag=b_backup_mic
+FAIL|npc=พิธีกรลืมสัญญาณตอนตื่นเต้น ไมค์เปิดช้าไปประโยคหนึ่ง|fx=skill:speech+1,study-1
+CHOICE|2|skill=leadership|req=26|extra=0|label=แบ่งคนคุมเสียง คนวิ่งไมค์ และคนสำรอง|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}ว่าถ้าอะไรพังก็มีคนรับทันที ครูฝ่ายกิจกรรมพยักหน้า|fx=skill:leadership+3,rel:advisor+4,bond+4
+FAIL|npc=คนวิ่งไมค์กับคนสำรองคิดว่าอีกคนทำ ผู้ปกครองรอถือไมค์นาน|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้ไมค์สายอย่างเดียวให้ชัวร์|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าไม่หรูแต่ไม่เงียบกลางคัน ซึ่งดีที่สุดวันนี้|fx=skill:speech+2,bond+2
+
+EVENT|13|skippable=1|speaker=captain
+TITLE|คนใหม่ถามเรื่องวันนั้น
+SCENE|น้องที่เพิ่งมาดูชุมนุมถามว่าได้ยินมาว่าเคยทำไมค์ดับหน้าเสาธงจริงไหม ห้องเงียบ
+SPEECH|{captain}มองมาที่คุณ "จะเล่าให้น้องยังไง หรือจะข้ามเรื่องนี้ไปเลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ตอบว่าเรื่องเก่าแล้ว น้องยังทำหน้าสงสัย
+CHOICE|1|skill=speech|req=26|extra=0|label=เล่าเป็นบทเรียนว่าเราเจออะไรและเปลี่ยนอะไร|desc=ใช้วาทศิลป์
+PASS|npc=น้องฟังตาโตแล้วขอสมัคร บอกว่าอยากอยู่ชุมนุมที่แก้ปัญหาเป็น|fx=skill:speech+3,rel:captain+4,pop+2,bond+4|flag=b_no_excuse
+FAIL|npc=คุณเล่ายาวจนน้องหาว ยังไม่ได้สมัคร|fx=skill:speech+1,rel:captain+1
+CHOICE|2|skill=arts|req=28|extra=0|label=ทำบอร์ดเล่าเรื่องปลั๊กเปียกพร้อมกติกาใหม่|desc=ใช้ศิลปะ
+PASS|npc={captain}ติดบอร์ดข้างตู้ คนเดินผ่านหยุดอ่านแล้วอมยิ้ม|fx=skill:arts+3,rel:captain+3,bond+4
+FAIL|npc=บอร์ดมีรูปปลั๊กใหญ่จนคนนึกว่าโฆษณาขายปลั๊ก|fx=skill:arts+1,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=ตอบสั้นว่าเคย แล้วโชว์เช็กลิสต์ให้ดู|desc=ทางปลอดภัย
+PASS|npc=น้องอ่านเช็กลิสต์แล้วพยักหน้า|fx=skill:speech+2,bond+2
+
+EVENT|14|skippable=0|speaker=buddy
+TITLE|ฝนก่อนเข้าแถว
+SCENE|ฝนตกตั้งแต่เช้ามืด พื้นหน้าเสาธงเปียก วันนี้ชุมนุมได้คุมเสียงหน้าเสาธงเป็นครั้งแรกอีกครั้ง
+SPEECH|{buddy}ยืนมองแอ่งน้ำข้างปลั๊ก "เหมือนวันนั้นเลย เราจะเอายังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เปิดเครื่องตามปกติและยืนกลั้นหายใจตลอดพิธี
+CHOICE|1|skill=speech|req=27|extra=0|label=ขอครูย้ายพิธีใต้อาคารพร้อมอธิบายความเสี่ยง|desc=ใช้วาทศิลป์
+PASS|npc=ครูฝ่ายกิจกรรมย้ายทันทีโดยไม่เถียง แล้วว่าครูดีใจที่บอกก่อน|fx=skill:speech+3,rel:buddy+4,bond+5,pop+1
+FAIL|npc=ครูว่าฝนเบาแล้ว ให้ตั้งที่เดิมแต่ระวังให้มาก|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=cunning|req=29|extra=0|label=ยกปลั๊กขึ้นบนโต๊ะและคลุมด้วยกล่องพลาสติก|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นปลั๊กแห้งสนิทตลอดพิธี และเสียงไม่ขาดสักคำ|fx=skill:cunning+3,skill:speech+1,rel:buddy+5|flag=b_backup_mic
+FAIL|npc=กล่องปลิวตอนลมแรง ต้องวิ่งจับกลางพิธี|fx=skill:cunning+1,hap-2
+CHOICE|3|skill=|req=0|extra=0|label=ใช้โทรโข่งแบตแทนวันนี้|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าเสียงแตกหน่อยแต่ไม่มีไฟฟ้าแตะน้ำ|fx=skill:speech+2,rel:buddy+2
+
+EVENT|15|skippable=0|speaker=senior
+TITLE|คำขอจากครูฝ่ายกิจกรรม
+SCENE|ครูฝ่ายกิจกรรมเรียกชุมนุมไปถามว่าปีหน้าอยากคุมงานในหอประชุมด้วยไหม ถ้ารับต้องมีแผนชัด
+SPEECH|{senior}สะกิดเบา ๆ "เขาถามเราเองแล้วนะ ตอบให้สมกับที่รอมาทั้งปี"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ตอบรับทันทีโดยยังไม่มีแผนอะไร
+CHOICE|1|skill=speech|req=29|extra=1|label=เสนอแผนอบรมคนใหม่และคนสำรองทุกงาน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=ครูฝ่ายกิจกรรมเซ็นรับแผนทันที และบอกว่าไม่คิดว่าเด็กจะคิดละเอียดขนาดนี้|fx=skill:speech+3,rel:senior+5,bond+6,study-1
+FAIL|npc=แผนใหญ่เกินจำนวนคนที่มี ครูให้ย่อก่อน|fx=skill:speech+1,study-1
+CHOICE|2|skill=leadership|req=31|extra=0|label=ตกลงรับงานเล็กก่อนและตั้งหัวหน้าชุดคุมงาน|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}ว่าค่อย ๆ โตแบบนี้ไม่พังกลางทาง ครูเห็นด้วย|fx=skill:leadership+3,rel:senior+4,bond+4
+FAIL|npc=ไม่มีใครอยากเป็นหัวหน้าชุด ต้องคุยกันใหม่|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ขอเวลาถามคนในชุมนุมก่อนตอบ|desc=ทางปลอดภัย
+PASS|npc=ครูว่าดี ให้ตอบภายในสัปดาห์|fx=skill:speech+2,bond+2
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|เพลงชาติจบครบประโยค
+SCENE|เช้าจันทร์สุดท้ายของปี ชุมนุมคุมเสียงหน้าเสาธงทั้งพิธี เพลงชาติดังชัดจนจบ ครูฝ่ายกิจกรรมเดินมาหา
+SPEECH|{advisor}ยิ้มตาหยี "เขาอยากขอบคุณชุมนุม และถามว่าอยากพูดอะไรกับครูบ้าง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูฝ่ายกิจกรรมขอบคุณชุมนุมหน้าแถว {buddy}ยืนรับแทน
+CHOICE|1|skill=speech|req=31|extra=0|label=ขอบคุณที่ให้โอกาสและเล่าว่าเราเปลี่ยนอะไร|desc=ใช้วาทศิลป์
+PASS|npc=ครูฝ่ายกิจกรรมยื่นมือมาจับแน่น "ปีหน้าหอประชุมฝากด้วยนะ" {advisor}น้ำตาคลอ|fx=skill:speech+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=คุณพูดตะกุกตะกักเพราะตื่นเต้น ครูยิ้มรับว่าเสียงเมื่อกี้พูดแทนแล้ว|fx=skill:speech+1,rel:advisor+3,bond+4
+CHOICE|2|skill=leadership|req=33|extra=0|label=เรียกคนทั้งทีมออกมารับคำขอบคุณพร้อมกัน|desc=ใช้ภาวะผู้นำ
+PASS|npc=ทีมยืนเรียงรับเสียงปรบมือจากทั้งแถว {buddy}ยืนตรงกลางอย่างภูมิใจ|fx=skill:leadership+3,skill:speech+2,rel:buddy+4,bond+7
+FAIL|npc=บางคนอยู่ในห้องเครื่องไม่ได้ยินเรียก รูปเลยขาดคน|fx=skill:leadership+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=พยักหน้ารับแล้วเก็บสายต่อ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าคนที่เก็บสายเงียบ ๆ นี่แหละที่ครูไว้ใจ|fx=skill:speech+2,bond+5,hap+2
+
+ROUTE|C|skill=arts
+SUMMARY|1|low|เทอมแรกใน{club} คุณถ่ายภาพชีวิตในโรงเรียนได้ไม่กี่สัปดาห์ แฟ้มครบเทอมมีรูปของคุณอยู่บางใบ และคุณเริ่มมองโรงเรียนช้าลง
+SUMMARY|1|mid|เทอมแรกใน{club} คุณเก็บภาพครบหลายมุมตั้งแต่โรงอาหารถึงสนาม แฟ้มเทอมแรกมีภาพของคุณเป็นส่วนสำคัญ
+SUMMARY|1|high|เทอมแรกใน{club} ภาพของคุณทำให้คนในรูปขอไปเก็บ {captain}ให้คุณเป็นคนคัดแฟ้มเทอมแรก
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยนิทรรศการหน้าห้องสมุดที่มีรูปของคุณหนึ่งสองใบ คุณยืนดูคนอื่นหยุดอยู่หน้ารูปนั้น
+SUMMARY|2|mid|ปีแรกใน{club} คุณช่วยคัด พิมพ์ และแขวนภาพจนนิทรรศการหน้าห้องสมุดเปิดได้ครบทั้งสี่ช่วงของปี
+SUMMARY|2|high|ปีแรกใน{club} นิทรรศการของคุณทำให้คนยืนหน้าห้องสมุดจนครูบรรณารักษ์ขอเก็บถาวรหนึ่งชุด
+FLAG_SUMMARY|c_consent_card|การ์ดขออนุญาตที่คุณทำ ยังอยู่ในกระเป๋ากล้องของชุมนุมทุกใบ
+FLAG_SUMMARY|c_caption_story|คำบรรยายใต้ภาพของคุณทำให้คนอ่านเรื่องของคนที่ไม่เคยสนใจ
+FLAG_SUMMARY|c_backup_files|นิสัยเก็บไฟล์สองที่ของคุณทำให้ไม่มีภาพไหนหายตลอดปี
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|โรงเรียนที่ไม่มีใครมอง
+SCENE|{advisor}วางอัลบั้มรุ่นเก่าให้พลิกดู มีแต่ภาพพิธีและรับรางวัล ไม่มีภาพวันธรรมดาเลยสักใบ
+SPEECH|{advisor}ปิดอัลบั้มเบา ๆ "ครูอยากให้ปีนี้เก็บวันที่ไม่มีอะไรพิเศษไว้บ้าง ใครอยากทำ"
+ABSENT|ระหว่างที่คุณไม่อยู่ ชุมนุมรับโครงการเก็บภาพชีวิตในโรงเรียนทั้งปี
+CHOICE|1|skill=arts|req=10|extra=0|label=ร่างรายการช่วงเวลาที่อยากเก็บพร้อมภาพในหัว|desc=ใช้ศิลปะ
+PASS|npc={advisor}อ่านข้อว่าไอน้ำจากหม้อก๋วยเตี๋ยวตอนเช้า "ครูได้กลิ่นจากตัวหนังสือเลย"|fx=skill:arts+3,rel:advisor+4,bond+3
+FAIL|npc={advisor}ว่ารายการดีแต่ยังเป็นงานพิธีครึ่งหนึ่ง ลองคิดวันธรรมดาจริง ๆ|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=leadership|req=11|extra=0|label=จัดตารางให้แต่ละคนรับผิดชอบคนละช่วงของวัน|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}ดูตารางเช้า เที่ยง เย็น แล้วว่าไม่มีช่วงไหนโดนลืม|fx=skill:leadership+2,skill:arts+1,rel:advisor+3
+FAIL|npc=ช่วงเช้ามีคนเดียว ทุกคนอยากถ่ายตอนเที่ยง|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ช่วยสแกนอัลบั้มเก่าเก็บไว้เทียบ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าภาพเก่าจะช่วยให้เห็นว่าปีนี้ต่างยังไง|fx=skill:arts+2,study+1
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|ลุงยามตอนหกโมง
+SCENE|คุณมาเช้ากว่าปกติ เห็นลุงยามรดน้ำต้นไม้หน้าประตูในแสงอ่อน กล้องอยู่ในกระเป๋า
+SPEECH|{senior}ยืนข้างคุณพลางหาว "ถ้ายกกล้องเลย ลุงจะเกร็ง ถ้ารอถาม แสงอาจหมด เอายังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}แอบถ่ายลุงจากไกล ลุงเห็นแล้วหันหลังให้
+CHOICE|1|skill=speech|req=12|extra=0|label=ทักลุงและบอกว่าอยากเก็บภาพเช้าของโรงเรียน|desc=ใช้วาทศิลป์
+PASS|npc=ลุงยิ้มเขินแล้วบอกให้ถ่ายตอนรดดอกเฟื่องฟ้า ตรงนั้นสวยสุด|fx=skill:speech+3,rel:senior+3,bond+3|flag=c_consent_card
+FAIL|npc=ลุงว่าไม่ต้องหรอก ลุงยังไม่ได้หวีผม|fx=skill:speech+1,rel:senior+1,hap-1
+CHOICE|2|skill=arts|req=14|extra=0|label=ถ่ายละอองน้ำจากสายยางให้เห็นแสงเช้าก่อน|desc=ใช้ศิลปะ
+PASS|npc={senior}ดูรุ้งเล็กในละอองน้ำ "ภาพนี้ไม่มีหน้าใครแต่รู้ว่ามีคนตื่นมาก่อนเรา"|fx=skill:arts+3,rel:senior+4,bond+2
+FAIL|npc=ชัตเตอร์ช้าไป ละอองน้ำกลายเป็นปื้นขาว|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ถ่ายต้นไม้กับประตูโรงเรียนเฉย ๆ|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าได้บรรยากาศเช้า แม้จะยังไม่มีคน|fx=skill:arts+2,bond+1
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|การ์ดขออนุญาตใบแรก
+SCENE|{buddy}ถ่ายเพื่อนเล่นดีดลูกแก้วได้ภาพสวย แต่เพื่อนบอกว่าอย่าเอาไปโชว์ที่ไหน
+SPEECH|{buddy}กอดกล้อง "ภาพดีสุดในชีวิตเราเลยนะ จะลบจริงเหรอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เก็บภาพไว้โดยสัญญาว่าลบ แต่ไม่ได้ลบ
+CHOICE|1|skill=speech|req=13|extra=0|label=ชวนคุยกับเพื่อนว่าถ้าไม่เห็นหน้าใช้ได้ไหม|desc=ใช้วาทศิลป์
+PASS|npc=เพื่อนยอมให้ใช้ภาพมือกับลูกแก้ว {buddy}ครอปแล้วว่าสวยกว่าเดิมอีก|fx=skill:speech+3,rel:buddy+4,bond+2|flag=c_consent_card
+FAIL|npc=เพื่อนยืนยันว่าไม่เอา {buddy}ลบด้วยใบหน้าเศร้า|fx=skill:speech+1,rel:buddy+1,hap-1
+CHOICE|2|skill=cunning|req=14|extra=0|label=ออกแบบการ์ดถามว่าใช้ได้ที่ไหนบ้างก่อนถ่ายทุกครั้ง|desc=ใช้ไหวพริบ
+PASS|npc={buddy}แจกการ์ดสิบใบในวันเดียว คนติ๊กยินยอมแปดคน "แบบนี้ไม่ต้องลุ้นทีหลังแล้ว"|fx=skill:cunning+3,rel:buddy+3,study+1|flag=c_consent_card
+FAIL|npc=การ์ดมีช่องให้ติ๊กเยอะจนเพื่อนติ๊กมั่ว|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ลบภาพต่อหน้าเพื่อนตามที่ขอ|desc=ทางปลอดภัย
+PASS|npc=เพื่อนขอบคุณและบอกว่าคราวหน้าถ้าถามก่อนจะยอม|fx=skill:arts+2,rel:buddy+1
+
+EVENT|4|skippable=0|speaker=captain
+TITLE|โรงอาหารตอนคนแน่น
+SCENE|พักเที่ยงโรงอาหารอัดแน่น ไอร้อนจากหม้อ เสียงช้อน คิวยาวจนมองไม่เห็นหน้าร้าน
+SPEECH|{captain}ตะโกนผ่านเสียงอื่น "หาภาพเดียวที่บอกว่าเที่ยงที่นี่เป็นยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ถ่ายมุมกว้างจากประตู ได้แต่ท้ายทอยเต็มกรอบ
+CHOICE|1|skill=arts|req=14|extra=0|label=จับมือแม่ค้ายื่นชามผ่านไอน้ำใกล้ ๆ|desc=ใช้ศิลปะ
+PASS|npc={captain}ซูมดูรอยยิ้มมุมปากแม่ค้าที่โผล่เหนือชาม "เสียงช้อนดังออกมาจากภาพเลย"|fx=skill:arts+3,rel:captain+4,bond+4
+FAIL|npc=ไอน้ำเกาะเลนส์จนภาพขุ่นทั้งใบ|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=sports|req=15|extra=0|label=ยืนบนเก้าอี้ประคองกล้องเหนือหัวคนอย่างนิ่ง|desc=ใช้ร่างกาย
+PASS|npc={captain}เห็นแถวเรียงสีเสื้อเป็นเส้นโค้งทั้งโรงอาหาร "มุมนี้ไม่มีใครเคยได้"|fx=skill:sports+3,skill:arts+1,rel:captain+3
+FAIL|npc=เก้าอี้โยกจนต้องรีบลง ภาพเบลอหมด|fx=skill:sports+1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=ถ่ายโต๊ะเปล่าตอนคนลุกแล้ว|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าก็เล่าได้อีกแบบ ว่าเที่ยงผ่านไปแล้ว|fx=skill:arts+2,bond+1
+
+EVENT|5|skippable=1|speaker=advisor
+TITLE|ไฟล์ที่หายไปทั้งวัน
+SCENE|คอมพิวเตอร์ชุมนุมเปิดไม่ติด ภาพสามสัปดาห์แรกเก็บไว้ในนั้นที่เดียว
+SPEECH|{advisor}กดปุ่มเปิดซ้ำ ๆ "ถ้าเครื่องไม่กลับมา สามสัปดาห์ของพวกเธอก็หาย ทำไมไม่มีสำรอง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ส่งเครื่องให้ช่างและรอผลอีกสัปดาห์
+CHOICE|1|skill=cunning|req=16|extra=0|label=รวบรวมภาพจากการ์ดและมือถือทุกคนที่ยังไม่ลบ|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ได้กลับมาเกือบแปดสิบเปอร์เซ็นต์ แล้วตั้งกฎสำรองสองที่ตามที่เธอเสนอ|fx=skill:cunning+3,rel:advisor+4,bond+4|flag=c_backup_files
+FAIL|npc=การ์ดส่วนใหญ่ถูกฟอร์แมตใช้ใหม่ไปแล้ว|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=leadership|req=18|extra=0|label=ตั้งเวรสำรองไฟล์ทุกศุกร์ใส่ไดรฟ์ของครู|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}บอกว่าเหตุการณ์แบบนี้จะไม่เกิดอีกถ้ามีคนทำจริง และครูจะคอยดู|fx=skill:leadership+3,rel:advisor+3,bond+3|flag=c_backup_files
+FAIL|npc=ไดรฟ์ครูเต็มตั้งแต่สัปดาห์แรก|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ถ่ายใหม่ในมุมที่ยังจำได้|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าได้บางภาพคืน แม้แสงจะไม่เหมือนเดิม|fx=skill:arts+2,bond+1
+
+EVENT|6|skippable=0|speaker=senior
+TITLE|ภาพครูหลังเลิกเรียน
+SCENE|ครูคณิตนั่งตรวจสมุดกองสูงใต้โคมไฟดวงเดียว หน้าต่างข้างนอกเริ่มมืด
+SPEECH|{senior}กระซิบหลังเสา "ภาพนี้สวยมาก แต่เขาเหนื่อยอยู่ เราควรถ่ายไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ไม่กล้ารบกวน และเดินกลับมามือเปล่า
+CHOICE|1|skill=arts|req=17|extra=0|label=ขออนุญาตแล้วถ่ายจากเงาข้างประตูไม่ให้ครูเกร็ง|desc=ใช้ศิลปะ
+PASS|npc=ครูเงยหน้ายิ้มแล้วกลับไปตรวจต่อ ภาพที่ได้มีแสงโคมอุ่นบนแก้มครู|fx=skill:arts+3,rel:senior+4,bond+4|flag=c_consent_card
+FAIL|npc=ครูหันมาโพสท่าชูนิ้ว บรรยากาศตั้งใจตรวจหายไปหมด|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=speech|req=19|extra=0|label=ถามครูว่าอยากให้คำบรรยายภาพบอกอะไร|desc=ใช้วาทศิลป์
+PASS|npc=ครูตอบว่าสมุดเล่มสุดท้ายของวันเสมอเป็นของเด็กที่ลายมืออ่านยากที่สุด {senior}จดทันที|fx=skill:speech+3,skill:arts+1,rel:senior+3|flag=c_caption_story
+FAIL|npc=ครูว่าอะไรก็ได้ แล้วไล่ให้กลับบ้านก่อนมืด|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ถ่ายกองสมุดกับโคมโดยไม่ให้เห็นหน้าครู|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าภาพสวยและไม่รบกวนใคร|fx=skill:arts+2,bond+2
+
+EVENT|7|skippable=0|speaker=buddy
+TITLE|สนามตอนฝนปรอย
+SCENE|ฝนปรอยลงกลางสนาม เด็กกลุ่มหนึ่งยังเตะบอลต่อ เสื้อแนบตัว โคลนกระเด็น
+SPEECH|{buddy}คลุมกล้องด้วยเสื้อ "ภาพแบบนี้ปีละครั้งนะ แต่กล้องเปียกคือจบเลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ถอยกลับเข้าอาคาร ได้ภาพแต่ราวระเบียง
+CHOICE|1|skill=arts|req=18|extra=1|label=รอจังหวะลูกบอลกระทบน้ำจากใต้ชายคาและยิงต่อเนื่อง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}เจอภาพโคลนระเบิดรอบเท้าค้างกลางอากาศ แล้วร้องลั่นจนนักบอลหันมาดู|fx=skill:arts+3,rel:buddy+4,bond+5,study-1
+FAIL|npc=ยิงรัวจนแบตหมดก่อนจังหวะดีที่สุดสิบวินาที|fx=skill:arts+1,study-1,hap-1
+CHOICE|2|skill=cunning|req=20|extra=0|label=ทำถุงกันฝนให้กล้องจากถุงขนมใส|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ว่าถุงขนมกลายเป็นอุปกรณ์มืออาชีพ กล้องแห้งสนิทและได้ภาพใกล้|fx=skill:cunning+3,skill:arts+1,rel:buddy+3
+FAIL|npc=ถุงยับบังเลนส์ครึ่งหนึ่ง ภาพมีเงาถุงทุกใบ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ถ่ายจากชั้นสองด้วยเลนส์ซูม|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าเล็กหน่อยแต่เห็นทั้งสนามและกล้องปลอดภัย|fx=skill:arts+2,rel:buddy+2
+
+EVENT|8|skippable=0|speaker=captain
+TITLE|แฟ้มภาพครบเทอมแรก
+SCENE|ปลายเทอม ภาพหลายร้อยใบวางในคอมพิวเตอร์ {captain}ให้คัดเหลือสามสิบใบเป็นแฟ้มเทอมแรก
+SPEECH|{captain}เลื่อนภาพเร็ว ๆ "ใบที่สวยกับใบที่จริง บางทีไม่ใช่ใบเดียวกัน เธอจะคัดยังไง"
+SPEECH_IF|c_consent_card|{captain}เปิดกล่องการ์ดยินยอม "ดีที่มีการ์ดของเธอ เรารู้เลยว่าภาพไหนใช้ได้ คัดมา"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}คัดเองสามสิบใบ มีแต่ภาพคมชัดแต่ไม่ค่อยมีเรื่อง
+CHOICE|1|skill=arts|req=20|extra=0|label=เรียงสามสิบใบเป็นหนึ่งวันตั้งแต่เช้าถึงเย็น|desc=ใช้ศิลปะ
+PASS|npc={captain}พลิกจนใบสุดท้ายแล้วว่าเหมือนได้มาโรงเรียนอีกหนึ่งวันเต็ม|fx=skill:arts+3,rel:captain+5,bond+6,hap+2
+FAIL|npc=ช่วงเที่ยงมีสิบห้าใบ ช่วงเช้ามีใบเดียว ลำดับเลยเอียง|fx=skill:arts+1,rel:captain+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=เขียนคำบรรยายสั้นให้ทุกใบรู้ว่าใครกำลังทำอะไร|desc=ใช้วาทศิลป์
+PASS|npc={captain}อ่านใต้ภาพลุงยามแล้วเงียบไป ก่อนพูดว่าแฟ้มนี้มีคนอยู่จริง|fx=skill:speech+3,skill:arts+1,rel:captain+4,bond+5|flag=c_caption_story
+FAIL|npc=คำบรรยายยาวจนบังภาพ ต้องย่อเหลือบรรทัดเดียว|fx=skill:speech+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=คัดภาพชัดสุดตามจำนวน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าครบถ้วนดี เป็นฐานให้เทอมสอง|fx=skill:arts+2,bond+3
+
+EVENT|9|skippable=0|speaker=advisor
+TITLE|นิทรรศการหน้าห้องสมุด
+SCENE|เปิดเทอมสอง ครูบรรณารักษ์ให้ผนังหน้าห้องสมุดทั้งแถบสำหรับนิทรรศการปลายปี
+SPEECH|{advisor}วัดผนังด้วยก้าวเท้า "ยาวสิบสองก้าว จะเล่าปีของโรงเรียนยังไงในระยะนี้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}จองผนังไว้และรอคนเสนอแนวคิด
+CHOICE|1|skill=arts|req=20|extra=0|label=แบ่งผนังตามฤดูของปีด้วยโทนสีต่างกัน|desc=ใช้ศิลปะ
+PASS|npc={advisor}เดินสิบสองก้าวตามผังแล้วว่ารู้สึกเหมือนเดินผ่านทั้งปี|fx=skill:arts+3,rel:advisor+5,bond+4
+FAIL|npc={advisor}ว่าฤดูร้อนกับฤดูฝนสีใกล้กันจนดูเป็นช่วงเดียว|fx=skill:arts+1,rel:advisor+2
+CHOICE|2|skill=leadership|req=22|extra=0|label=ตั้งทีมคัด ทีมพิมพ์ และทีมแขวนพร้อมกำหนดวัน|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}ดูปฏิทินที่ทุกทีมมีวันชัดแล้วว่าไม่ต้องห่วงวิ่งตอนท้าย|fx=skill:leadership+3,skill:arts+1,rel:advisor+4
+FAIL|npc=ทีมพิมพ์ไม่รู้ว่าต้องรอทีมคัด วันชนกัน|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เสนอแขวนภาพเรียงตามเวลาที่ถ่าย|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าเข้าใจง่าย คนดูไม่หลงแน่นอน|fx=skill:arts+2,bond+2
+
+EVENT|10|skippable=0|speaker=senior
+TITLE|งบพิมพ์ภาพ
+SCENE|ใบราคาร้านพิมพ์บอกว่าภาพใหญ่สามสิบใบเกินงบเกือบสองเท่า
+SPEECH|{senior}ขีดฆ่าตัวเลขบนกระดาษ "จะลดจำนวน ลดขนาด หรือหาทางอื่น ต้องเลือก"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ลดเหลือสิบสองใบโดยไม่ถามใคร
+CHOICE|1|skill=arts|req=22|extra=0|label=ผสมภาพใหญ่ห้าใบกับภาพเล็กเรียงเป็นแถบฟิล์ม|desc=ใช้ศิลปะ
+PASS|npc={senior}วางตัวอย่างบนพื้นแล้วว่าดูตั้งใจกว่าภาพเท่ากันหมดอีก|fx=skill:arts+3,rel:senior+4,bond+3
+FAIL|npc=แถบฟิล์มเล็กจนหน้าคนเป็นจุด|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=speech|req=23|extra=0|label=ขอร้านพิมพ์ใกล้โรงเรียนผ่านครูช่วยลดราคา|desc=ใช้วาทศิลป์
+PASS|npc=ครูติดต่อให้ ร้านลดครึ่งแลกกับใส่ชื่อร้านมุมป้าย {senior}เฮ|fx=skill:speech+3,rel:senior+3,pop+1,bond+3
+FAIL|npc=ร้านว่าช่วงนี้กระดาษแพง ลดได้แค่เล็กน้อย|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=พิมพ์ด้วยเครื่องของห้องสมุดบนกระดาษมัน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าสีซีดหน่อยแต่ครบทุกใบ|fx=skill:arts+2,bond+1
+
+EVENT|11|skippable=1|speaker=buddy
+TITLE|คนในภาพย้ายโรงเรียน
+SCENE|เพื่อนที่อยู่ในภาพเด่นที่สุดของเทอมแรกย้ายไปแล้ว {buddy}ถามว่ายังใช้ได้ไหม
+SPEECH|{buddy}ถือภาพใบนั้นไว้ "ใบนี้ดีที่สุดเลยนะ แต่เราติดต่อเขาไม่ได้แล้ว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เอาภาพออกจากรายการด้วยความเสียดาย
+CHOICE|1|skill=cunning|req=24|extra=0|label=เช็กการ์ดยินยอมและหาช่องทางผ่านเพื่อนสนิทเขา|desc=ใช้ไหวพริบ
+PASS|npc=เพื่อนสนิทส่งข้อความกลับมาว่าดีใจมาก ให้ใช้ได้และขอรูปด้วย|fx=skill:cunning+3,rel:buddy+4,bond+4|flag=c_consent_card
+FAIL|npc=เพื่อนสนิทก็ไม่มีเบอร์ใหม่ ต้องรอ|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=speech|req=25|extra=0|label=เขียนคำบรรยายถึงเขาแล้วให้ครูประจำชั้นเก่าส่งให้|desc=ใช้วาทศิลป์
+PASS|npc={buddy}อ่านคำบรรยายของคุณแล้วตาแดง ครูประจำชั้นรับปากส่งต่อ|fx=skill:speech+3,rel:buddy+5,bond+3|flag=c_caption_story
+FAIL|npc=คำบรรยายยาวเกินจนครูว่าเก็บไว้เป็นจดหมายดีกว่า|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เก็บภาพไว้ให้เขาแต่ไม่แขวน|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าปลอดภัยดี อย่างน้อยไม่ละเมิดใคร|fx=skill:arts+2,rel:buddy+2
+
+EVENT|12|skippable=0|speaker=captain
+TITLE|คำบรรยายที่คนอ่านจบ
+SCENE|ลองติดภาพตัวอย่างพร้อมคำบรรยายหน้าห้องชุมนุม คนเดินผ่านดูภาพแต่ไม่อ่านข้อความเลย
+SPEECH|{captain}นับคนที่หยุด "ภาพทำงานแล้ว แต่ตัวหนังสือยังนอนหลับ ปลุกมันหน่อย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เพิ่มขนาดตัวอักษรจนแย่งภาพ
+CHOICE|1|skill=arts|req=24|extra=0|label=วางคำบรรยายเป็นลายมือใต้มุมภาพที่สายตาไปถึง|desc=ใช้ศิลปะ
+PASS|npc={captain}เห็นคนก้มอ่านต่อหลังดูภาพ แล้วว่าตาคนเดินตามมือเธอ|fx=skill:arts+3,rel:captain+5,bond+4|flag=c_caption_story
+FAIL|npc=ลายมือสวยแต่หมึกอ่อน อ่านจากระยะยืนไม่ออก|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=speech|req=26|extra=0|label=เปิดคำบรรยายด้วยคำพูดจริงของคนในภาพ|desc=ใช้วาทศิลป์
+PASS|npc=คนอ่านคำว่าลุงรดมาสิบแปดปีแล้วหยุดดูนานกว่าเดิมสองเท่า|fx=skill:speech+3,skill:arts+1,rel:captain+4,pop+2|flag=c_caption_story
+FAIL|npc=คำพูดที่จดมาคลาดจากที่เขาพูด ต้องกลับไปถามใหม่|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เขียนแค่ชื่อสถานที่กับเดือน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าสั้นและสะอาด ปล่อยให้ภาพพูด|fx=skill:arts+2,bond+1
+
+EVENT|13|skippable=1|speaker=advisor
+TITLE|ครูขอใส่ภาพพิธี
+SCENE|ครูฝ่ายประชาสัมพันธ์อยากให้ใส่ภาพรับรางวัลแทนภาพโรงอาหารบางใบในนิทรรศการ
+SPEECH|{advisor}ถอนหายใจ "เขามีเหตุผลของเขา แต่โครงการเราเริ่มจากวันธรรมดา จะตอบยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ยอมเปลี่ยนห้าใบเป็นภาพรับรางวัล
+CHOICE|1|skill=speech|req=26|extra=0|label=เสนอมุมเล็กสำหรับภาพพิธีแยกจากเส้นเรื่องหลัก|desc=ใช้วาทศิลป์
+PASS|npc=ครูประชาสัมพันธ์พอใจมุมของตัวเอง {advisor}ว่าได้ทั้งสองฝั่ง|fx=skill:speech+3,rel:advisor+5,bond+4
+FAIL|npc=ครูยังอยากให้ภาพรับรางวัลอยู่ตรงกลาง ต้องคุยอีกรอบ|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=arts|req=28|extra=1|label=หาภาพเบื้องหลังพิธีที่เล่าวันธรรมดาของคนเตรียมงาน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=ภาพคนยกเก้าอี้ก่อนพิธีทำให้ครูประชาสัมพันธ์เงียบ แล้วว่าอันนี้ดีกว่าที่ขอ|fx=skill:arts+3,rel:advisor+4,bond+6,study-1
+FAIL|npc=ภาพเบื้องหลังที่มีเบลอหมด ไม่พอใช้|fx=skill:arts+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=เพิ่มภาพพิธีสองใบตามที่ขอ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าไม่เสียเส้นเรื่องมาก และทุกคนพอรับได้|fx=skill:arts+2,rel:advisor+1
+
+EVENT|14|skippable=0|speaker=senior
+TITLE|แขวนภาพบนผนังจริง
+SCENE|ผนังหน้าห้องสมุดเรียบแต่ห้ามตอกตะปู เทปกาวสองหน้าที่ลองเอาไว้หลุดตั้งแต่ยังไม่ข้ามคืน
+SPEECH|{senior}เก็บภาพที่ร่วงขึ้นมา "ครูบรรณารักษ์ไม่ยอมให้เจาะ แล้วเราจะแขวนยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}แปะกาวหนาจนสีผนังลอกติดมือหนึ่งจุด
+CHOICE|1|skill=cunning|req=27|extra=0|label=ขึงเส้นเอ็นจากขอบบนแล้วหนีบภาพด้วยตัวหนีบไม้|desc=ใช้ไหวพริบ
+PASS|npc={senior}ลองดึงแรง ๆ ภาพแกว่งแต่ไม่ร่วง ครูบรรณารักษ์ยิ้มเพราะผนังไม่โดนแตะ|fx=skill:cunning+3,rel:senior+4,bond+4
+FAIL|npc=เส้นหย่อนตรงกลางจนภาพไหลมาชนกัน|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=arts|req=29|extra=0|label=ทำขาตั้งจากลังนมทาสีให้เป็นส่วนของนิทรรศการ|desc=ใช้ศิลปะ
+PASS|npc={senior}ว่าลังนมทาสีเข้ากับธีมวันธรรมดามาก คนจำได้แน่|fx=skill:arts+3,rel:senior+3,bond+5
+FAIL|npc=ขาตั้งโยกตอนคนเดินผ่าน ต้องถ่วงหินที่ฐาน|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้บอร์ดของห้องสมุดแทนผนัง|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าพื้นที่น้อยลงแต่มั่นคง|fx=skill:arts+2,bond+1
+
+EVENT|15|skippable=0|speaker=buddy
+TITLE|ภาพสุดท้ายของชุมนุมเอง
+SCENE|นิทรรศการครบเกือบหมดเหลือช่องสุดท้าย {buddy}บอกว่ายังไม่มีภาพคนถ่ายสักคน
+SPEECH|{buddy}ยกกล้องหันมาทางคุณ "ทั้งปีเราถ่ายคนอื่น ช่องนี้ควรเป็นเราไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ใส่ภาพกล้องวางบนโต๊ะในช่องสุดท้าย
+CHOICE|1|skill=arts|req=29|extra=1|label=จัดภาพเงาทีมถือกล้องสะท้อนบนหน้าต่างห้องสมุด|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ดูภาพสะท้อนที่มีทั้งทีมและเมฆในกระจกเดียว แล้วไม่พูดอะไรอยู่นาน|fx=skill:arts+3,rel:buddy+6,bond+6,study-1
+FAIL|npc=แสงสะท้อนจ้าจนเห็นแต่ดวงไฟ ต้องรอวันครึ้ม|fx=skill:arts+1,study-1
+CHOICE|2|skill=speech|req=31|extra=0|label=ชวนคนในภาพต่าง ๆ มาถ่ายพวกเรากลับ|desc=ใช้วาทศิลป์
+PASS|npc=ลุงยามกับแม่ค้าผลัดกันถือกล้องถ่ายทีมอย่างจริงจัง {buddy}หัวเราะจนภาพสั่น|fx=skill:speech+3,rel:buddy+5,pop+2,bond+4|flag=c_caption_story
+FAIL|npc=ลุงยามกดปุ่มผิดได้แต่ภาพรองเท้า|fx=skill:speech+1,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=ตั้งเวลาถ่ายรวมหน้าผนังเปล่าที่เหลือ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าเรียบดี ทุกคนอยู่ครบ|fx=skill:arts+2,rel:buddy+3
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|เปิดผนังสิบสองก้าว
+SCENE|จันทร์สุดท้ายของปี ภาพแขวนครบตามฤดู นักเรียนเดินออกจากห้องสมุดแล้วหยุดอยู่หน้าผนัง
+SPEECH|{advisor}ยืนข้างคุณตรงก้าวแรก "พาครูเดินดูหน่อย อยากให้ครูหยุดตรงไหนนานที่สุด"
+ABSENT|ระหว่างที่คุณไม่อยู่ นิทรรศการเปิดแล้ว {advisor}ถ่ายภาพคนยืนดูภาพของคุณมาฝาก
+CHOICE|1|skill=arts|req=31|extra=0|label=จัดไฟและเว้นระยะให้ภาพลุงยามเป็นจุดพัก|desc=ใช้ศิลปะ
+PASS|npc=ครูหยุดหน้าภาพลุงยามนานมาก ครูบรรณารักษ์ขอเก็บชุดนี้ติดถาวรในห้องสมุด|fx=skill:arts+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=ไฟส่องแรงจนภาพสะท้อน ต้องเบี่ยงหัวดู ครูยังยืนอยู่นาน|fx=skill:arts+1,rel:advisor+3,bond+3
+CHOICE|2|skill=speech|req=33|extra=0|label=เล่าเรื่องคนในภาพทีละใบขณะเดิน|desc=ใช้วาทศิลป์
+PASS|npc=นักเรียนเดินตามมาฟังเป็นขบวน ลุงยามที่แวะมาหน้าแดงตอนถึงภาพตัวเอง|fx=skill:speech+3,skill:arts+2,pop+3,bond+7
+FAIL|npc=คุณเล่านานตรงใบที่สาม คนข้างหลังเดินแซงไปดูตอนจบ|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=ปล่อยให้ครูเดินดูเองแล้วตอบเมื่อถูกถาม|desc=ทางปลอดภัย
+PASS|npc={advisor}เดินจนครบแล้วกลับมาบอกว่าครูไม่รู้ว่าโรงเรียนเราสวยขนาดนี้|fx=skill:arts+2,bond+5,hap+3

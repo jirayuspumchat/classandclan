@@ -36,6 +36,18 @@
         "C:/Users/watas/Documents/FlashthinkProject/SchoolStateProject/prototype"
       ],
       "port": 8767
+    },
+    {
+      "name": "webgl-build",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8768",
+        "--directory",
+        "C:/Users/watas/Documents/FlashthinkProject/SchoolStateProject/unity/Builds/WebGL"
+      ],
+      "port": 8768
     }
   ]
 }

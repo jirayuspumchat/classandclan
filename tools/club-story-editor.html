@@ -1,0 +1,2107 @@
+<!doctype html>
+<!--
+ตัวแก้ไขเหตุการณ์ชุมนุม (SchoolState) เปิดด้วย Chrome หรือ Edge โดยดับเบิลคลิกไฟล์นี้ ไม่ต้องต่อเน็ต
+
+วิธีใช้
+1. กด "โหลดข้อมูลชุมนุม" เลือก docs/club-stories-writer-clubs.txt (จำไว้ให้ ทำครั้งเดียว)
+2. กด "เปิดโฟลเดอร์" เลือก unity/Assets/Resources/Data/ClubStories/th
+3. เลือกชุมนุม แล้วเลือกเส้น A B C และเหตุการณ์ 1 ถึง 16 พิมพ์แค่เนื้อเรื่อง ตัวเลขใส่ให้เอง
+4. กด "บันทึก" (ร่างเก็บอัตโนมัติในเบราว์เซอร์ระหว่างพิมพ์)
+
+ตัวตรวจในหน้านี้ย้ายมาจาก tools/check_club_story.py ถ้าแก้กติกาที่นั่น ต้องแก้ที่นี่ด้วย
+ข้อความในบล็อก id="spec" คัดมาจาก docs/club-stories-writer-prompt.txt ข้อ 1 ถึง 8 และ 10
+-->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>ตัวแก้ไขเหตุการณ์ชุมนุม</title>
+<style>
+:root{--ink:#0F172A;--sub:#525866;--card:#F4F6F8;--mint:#00DB66;--warn:#D97706;--line:#E3E7EC}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#fff;color:var(--ink);font:15px/1.55 "Leelawadee UI",system-ui,sans-serif;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;border-radius:14px;background:var(--card);min-height:42px;padding:6px 16px;cursor:pointer;line-height:1.35}
+button:hover:not(:disabled){background:#E8ECF0}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--mint);font-weight:700}
+button.primary:hover:not(:disabled){background:#00C95E}
+button.on{background:var(--ink);color:#fff}
+button.on:hover:not(:disabled){background:var(--ink)}
+button.link{background:none;min-height:0;padding:0;border-radius:4px;color:var(--sub);text-decoration:underline;text-align:left}
+button.link:hover:not(:disabled){background:none;color:var(--ink)}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 10px;width:100%}
+textarea{resize:none;overflow:hidden;display:block}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ink);outline-offset:0}
+.bad input,.bad textarea,.bad select{border-color:var(--warn)}
+header{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header label.toggle{display:flex;gap:6px;align-items:center;color:var(--sub);white-space:nowrap}
+label.toggle input{width:auto}
+main{flex:1;display:grid;grid-template-columns:272px minmax(0,1fr) 372px;min-height:0}
+#left{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+#search{padding:10px 12px 6px}
+#clubs{flex:1;overflow:auto;padding:0 12px 10px;min-height:90px}
+#clubs h3{font-size:12px;color:var(--sub);margin:12px 4px 4px}
+.club{display:flex;width:100%;gap:8px;align-items:center;text-align:left;background:none;padding:5px 8px;min-height:40px}
+.club span.name{flex:1;min-width:0;font-size:14px}
+.club small{color:var(--sub);white-space:nowrap}
+.club small.err{color:var(--warn)}
+.club.on small{color:#fff}
+#nav{border-top:1px solid var(--line);padding:10px 12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.events{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.events button,.tabs button{padding:0}
+.events button{display:flex;align-items:center;justify-content:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:#C3CAD3;display:inline-block;flex:none}
+.dot.ok{background:var(--mint)}
+.dot.err{background:var(--warn)}
+#center{overflow:auto;padding:16px 20px 60px}
+#right{overflow:auto;padding:16px;border-left:1px solid var(--line)}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px}
+.field{margin-bottom:10px}
+.field>span{display:block;font-size:13px;color:var(--sub);margin-bottom:3px}
+.msg{font-size:13px;color:var(--warn);margin-top:3px}
+.hint{font-size:13px;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.banner{border:1px solid var(--warn);border-radius:14px;padding:10px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner span{flex:1;min-width:200px}
+.phs{position:sticky;top:-16px;z-index:2;background:#fff;padding:8px 0;margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap}
+.phs button{font-size:13px;padding:2px 12px;min-height:44px;text-align:left}
+.phs button small{display:block;color:var(--sub);font-size:11px;line-height:1.2}
+.nums{font-size:13px;color:var(--sub);margin-top:6px}
+.fxrow{display:grid;grid-template-columns:1fr 90px 44px;gap:6px;margin-bottom:6px}
+details summary{cursor:pointer;color:var(--sub);font-size:13px;margin-bottom:8px}
+dl{margin:0}
+dt{font-size:13px;color:var(--sub)}
+dd{margin:0 0 8px}
+.game{border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:14px}
+.game h4{margin:0 0 6px;font-size:16px}
+.game p{margin:0 0 10px;font-size:14px}
+.bubble{background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.bubble b{display:block;font-size:12px;color:var(--sub)}
+.pick{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:8px;font-size:14px}
+.pick svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pick small{display:block;color:var(--sub)}
+.issues button{display:block;margin:0 0 8px;font-size:13px}
+.issues button.err{color:var(--warn)}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;z-index:10}
+.dialog{background:#fff;border-radius:20px;width:min(720px,94vw);max-height:90vh;overflow:auto;padding:20px}
+.dialog h2{margin:0 0 12px;font-size:18px}
+.dialog .row.end{justify-content:flex-end;margin-top:14px}
+.dialog textarea{overflow:auto;resize:vertical}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 18px;z-index:20;max-width:80vw}
+#toast[hidden]{display:none}
+.skills{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="heading">ตัวแก้ไขเหตุการณ์ชุมนุม</h1>
+  <label class="toggle"><input type="checkbox" id="manual">ปรับตัวเลขเอง</label>
+  <button id="btnClubs">โหลดข้อมูลชุมนุม</button>
+  <button id="btnFolder">เปิดโฟลเดอร์เหตุการณ์</button>
+  <button id="btnNew" disabled>เริ่มเขียนใหม่</button>
+  <button id="btnDownload" disabled>ดาวน์โหลดไฟล์</button>
+  <button id="btnSave" class="primary" disabled>บันทึก</button>
+</header>
+<main>
+  <section id="left">
+    <div id="search"><input id="q" placeholder="ค้นหาชุมนุม" autocomplete="off"></div>
+    <div id="clubs"></div>
+    <div id="nav"></div>
+  </section>
+  <section id="center"></section>
+  <aside id="right"></aside>
+</main>
+<input type="file" id="fileClubs" accept=".txt" hidden>
+<input type="file" id="fileStories" accept=".txt" multiple hidden>
+<div id="toast" hidden></div>
+
+<script type="text/plain" id="spec">
+# บทบาท
+คุณคือนักเขียนเรื่องสำหรับเกมจำลองชีวิตนักเรียนมัธยมไทยชื่อ SchoolState
+และเป็นคนละเอียดเรื่องรูปแบบข้อมูล เพราะไฟล์ที่คุณเขียนจะถูกโปรแกรมอ่านตรง ๆ
+
+==================================================
+1. เกมนี้คืออะไร
+==================================================
+- ผู้เล่นเป็นนักเรียนที่เพิ่งเข้าชุมนุมนี้เป็นปีแรก ทุกวันจันทร์มีคาบชุมนุม
+- ปีหนึ่งมี 2 เทอม เทอมละ 8 เหตุการณ์ (เหตุการณ์ที่ 1 ถึง 8 = เทอม 1 / 9 ถึง 16 = เทอม 2) เป็นเรื่องเดียวต่อเนื่องทั้งปี
+- เหตุการณ์ที่ 8 = จุดพีคของเทอม 1 / เหตุการณ์ที่ 16 = ตอนจบปี
+- ระหว่างสองเหตุการณ์ห่างกันประมาณ 1 ถึง 3 สัปดาห์ เขียนให้เวลาเดินไปข้างหน้าจริง
+- ผู้เล่นจะได้เส้นเรื่องเดียวจาก 3 เส้น (สุ่ม) แต่ละเส้นต้องอ่านจบได้ในตัวเอง ห้ามอ้างเหตุการณ์ของเส้นอื่น
+  A = ฝีมือ (ฝึกจนเก่ง มีผลงาน)
+  B = คน (เพื่อน รุ่นพี่ ประธานชมรม ดราม่าในชุมนุม)
+  C = งานใหญ่ในชุมนุม (โปรเจกต์ที่ทั้งชุมนุมทำร่วมกัน)
+- ชุมนุมมีไว้ให้เช็กชื่อ มีเรื่องให้ตัดสินใจ และเพิ่มทักษะ
+
+==================================================
+2. ตัวละครในเรื่อง (ใช้ตัวแทนในวงเล็บปีกกาเท่านั้น ห้ามตั้งชื่อคนเอง)
+==================================================
+{advisor} = ครูที่ปรึกษาชุมนุม
+{captain} = ประธานชมรม (นักเรียนรุ่นพี่ที่นำชุมนุม)
+{buddy}   = คู่หู เพื่อนร่วมชุมนุมชั้นเดียวกับผู้เล่น อยู่ด้วยกันทั้งปี
+{senior}  = รุ่นพี่ในชุมนุมอีก 1 คน
+{club}    = ชื่อชุมนุม (ชื่อมีคำว่า "ชุมนุม" อยู่แล้ว ห้ามเขียน "ชุมนุม{club}")
+- เกมจะแทนที่ด้วยชื่อเล่นของคนจริงในเกม เช่น {buddy} กลายเป็น "ฟิวส์"
+- ใช้ได้แค่ 5 ตัวนี้ ห้ามคิดตัวแทนใหม่ คนอื่นในฉากให้เรียกตามบทบาท เช่น "เพื่อนคนหนึ่ง" "ลุงภารโรง" "แม่ครัว"
+- ผู้เล่นคือ "คุณ" ทุกบรรทัด ห้ามใช้ "ผู้เล่น" "ตัวละครหลัก" หรือชื่อผู้เล่น
+
+==================================================
+3. รูปแบบไฟล์ (ต้องตรงทุกตัวอักษร)
+==================================================
+- 1 บรรทัด = 1 ข้อมูล ขึ้นต้นด้วยป้ายตัวพิมพ์ใหญ่ แล้วตามด้วย |
+- ห้ามมีเครื่องหมาย | ในตัวเนื้อเรื่อง (ใช้เป็นตัวคั่นเท่านั้น)
+- ห้ามขึ้นบรรทัดใหม่กลางข้อความ
+- บรรทัดที่ขึ้นต้นด้วย // คือหมายเหตุ เกมไม่อ่าน
+- บรรทัดว่างคั่นระหว่างเหตุการณ์ได้
+
+ลำดับในไฟล์:
+
+// {รหัสชุมนุม}|th
+ROUTE|A|skill={ทักษะหลักของเส้น A}
+SUMMARY|1|low|...
+SUMMARY|1|mid|...
+SUMMARY|1|high|...
+SUMMARY|2|low|...
+SUMMARY|2|mid|...
+SUMMARY|2|high|...
+FLAG_SUMMARY|{ชื่อป้าย}|...          (1 บรรทัดต่อ 1 ป้ายรอยเรื่อง)
+EVENT|1|skippable=0|speaker={advisor หรือ captain หรือ buddy หรือ senior}
+TITLE|ชื่อเหตุการณ์สั้น ๆ
+SCENE|ฉาก 2 ถึง 3 ประโยค
+SPEECH|คำพูดของคนที่เป็น speaker
+SPEECH_IF|{ชื่อป้าย}|คำพูดแทน ถ้าผู้เล่นเคยได้ป้ายนี้ (ไม่บังคับ)
+ABSENT|ระหว่างที่คุณไม่อยู่ ...
+CHOICE|1|skill=...|req=...|extra=0|label=...|desc=...
+PASS|npc=...|fx=...|flag=...         (flag ไม่บังคับ)
+FAIL|npc=...|fx=...                  (มีเฉพาะตัวเลือกที่ใช้ทักษะ)
+CHOICE|2|...
+...
+EVENT|2|...
+... จนถึง EVENT|16
+ROUTE|B|skill=...
+... เหมือนเส้น A
+ROUTE|C|skill=...
+... เหมือนเส้น A
+
+ความหมายแต่ละช่อง
+- ROUTE|A|skill=xxx : xxx คือทักษะหลักของเส้นนั้น ใช้ตามข้อมูลชุมนุม
+- SUMMARY|เทอม|ระดับ| : บทสรุปปลายเทอม 2 ถึง 3 ประโยค บอกว่าผู้เล่นเป็นคนแบบไหนในชุมนุม ให้อะไรกับชุมนุม ได้อะไรกลับมา
+    เทอม 1 หรือ 2 / ระดับ low (ผูกพันน้อย ไม่ค่อยมีบทบาท) mid (ปานกลาง) high (เป็นกำลังหลัก)
+    เทอม 2 = บทสรุปตอนจบปี ต้องพูดถึงตอนจบของเส้นนั้น
+- FLAG_SUMMARY|ป้าย| : ประโยคเดียว เติมท้ายบทสรุปเมื่อผู้เล่นมีป้ายนั้น
+- EVENT|เลข|skippable=0 หรือ 1|speaker=บทบาท
+    skippable=1 ใส่ได้เฉพาะเหตุการณ์ที่ 3, 5, 11, 13 เท่านั้น (ทุกเส้นต้องใส่ 4 จุดนี้เป็น 1 และที่เหลือเป็น 0)
+    เหตุการณ์ที่ข้ามได้ต้องเขียนให้ถ้าถูกข้าม เรื่องก็ยังต่อติด
+    speaker ต้องเป็นหนึ่งใน advisor captain buddy senior และควรสลับกันไปให้ครบทุกคน
+- SPEECH : ต้องมีทุกเหตุการณ์ เป็นคำพูดในเครื่องหมาย " " ของคนที่เป็น speaker เช่น {buddy}กระซิบ "..."
+- SPEECH_IF : บทพูดที่เปลี่ยนไปเพราะผู้เล่นเคยเลือกบางอย่างมาก่อน ทุกเส้นควรมีอย่างน้อย 1 ถึง 2 ครั้ง
+- ABSENT : ต้องมีทุกเหตุการณ์ 1 ประโยค ขึ้นต้นด้วย "ระหว่างที่คุณไม่อยู่" เล่าว่าเหตุการณ์นั้นจบลงยังไงเมื่อผู้เล่นขาด
+- CHOICE|เลข|skill=|req=|extra=|label=|desc=
+    skill = ทักษะที่ใช้ตัดสินผล หรือเว้นว่าง (skill=) ถ้าไม่ใช้ทักษะ
+    req   = ระดับทักษะที่ต้องถึง (ดูตารางข้อ 4) ถ้าไม่ใช้ทักษะใส่ req=0
+    extra = 1 ถ้าเป็นตัวเลือก "ทุ่มเต็มที่" ที่ใช้พลังเรียนเพิ่ม ไม่งั้นใส่ 0
+    label = สิ่งที่ผู้เล่นทำ เขียนเป็นการกระทำ ไม่ใช่คำพูด ไม่เกินราว 15 คำ
+    desc  = คำอธิบายสั้นมาก เช่น "ใช้วาทศิลป์" "ทางปลอดภัย" "ทุ่มเต็มที่ ใช้📘เพิ่ม 1"
+- PASS : ผลเมื่อทักษะถึง req (หรือผลเดียวของตัวเลือกที่ไม่ใช้ทักษะ)
+- FAIL : ผลเมื่อทักษะไม่ถึง req (ตัวเลือกที่ใช้ทักษะต้องมีทั้ง PASS และ FAIL / ตัวเลือกที่ไม่ใช้ทักษะมีแค่ PASS)
+    npc = ปฏิกิริยาของคนในฉาก 1 ถึง 2 ประโยค (ฉากก่อน ตัวเลขทีหลัง)
+    fx  = ค่าที่เปลี่ยน คั่นด้วยจุลภาค ไม่มีเว้นวรรค (ดูข้อ 5)
+    flag = ชื่อป้ายรอยเรื่อง (ไม่บังคับ)
+
+==================================================
+4. ตัวเลือก และระดับทักษะที่ต้องใช้
+==================================================
+ทักษะมี 5 อย่าง ใช้ชื่อภาษาอังกฤษในไฟล์เท่านั้น:
+  speech = วาทศิลป์ / leadership = ภาวะผู้นำ / sports = กีฬา / arts = ศิลปะ / cunning = ไหวพริบ
+
+แต่ละเหตุการณ์มีตัวเลือก 3 หรือ 4 ตัว (ส่วนใหญ่ 3) โครงแนะนำ:
+  ตัวเลือก 1 = ใช้ทักษะหลักของเส้น
+  ตัวเลือก 2 = ใช้ทักษะอื่นที่เข้ากับฉาก (หรือทักษะหลักแบบทุ่มเต็มที่ extra=1)
+  ตัวเลือก 3 = ทางปลอดภัย ไม่ใช้ทักษะ ผลน้อยแต่แน่นอน
+  ตัวเลือก 4 (บางเหตุการณ์) = ทางเอาตัวรอด สบายตัวแต่เสียความผูกพันหรือความสัมพันธ์
+ทุกตัวเลือกต้องเลือกได้จริงและมีเหตุผล ห้ามมีตัวเลือกโง่ ๆ ที่ไม่มีใครเลือก
+แต่ละเหตุการณ์มีตัวเลือก extra=1 ได้ไม่เกิน 1 ตัว และทั้งเส้นควรมีประมาณ 3 ถึง 5 ตัว
+
+req ของตัวเลือกที่ใช้ทักษะ (ต้องอยู่ในช่วงนี้):
+  เหตุการณ์ 1        : 10 ถึง 12
+  เหตุการณ์ 2 ถึง 4  : 12 ถึง 16
+  เหตุการณ์ 5 ถึง 8  : 16 ถึง 22
+  เหตุการณ์ 9 ถึง 12 : 20 ถึง 28
+  เหตุการณ์ 13 ถึง 16: 26 ถึง 34
+ไล่ค่าขึ้นเรื่อย ๆ ภายในช่วง ตัวเลือกทักษะหลักของเส้นใช้ค่าต้น ๆ ของช่วง ทักษะอื่นใช้ค่าสูงกว่าได้
+
+==================================================
+5. ค่าที่เปลี่ยน (fx)
+==================================================
+รูปแบบ: ชนิด:เป้าหมาย+เลข หรือ ชนิด+เลข คั่นด้วย , เช่น
+  fx=skill:speech+3,bond+4,rel:advisor+3,hap+2
+
+ชนิดที่ใช้ได้ และช่วงต่อ 1 ผล:
+  skill:ชื่อทักษะ  +1 ถึง +3 (ห้ามติดลบ)
+  study            -2 ถึง +2   การเรียน
+  hap              -3 ถึง +3   ความสุข
+  pop              -3 ถึง +3   ความนิยม
+  health           -3 ถึง +3   สุขภาพ (ส่วนใหญ่ชุมนุมกีฬา)
+  bond             -8 ถึง +8   ความผูกพันกับชุมนุม
+  rel:advisor rel:captain rel:buddy rel:senior   -6 ถึง +8   ความสัมพันธ์กับคนนั้น
+
+กติกาค่า:
+  - ทุก PASS และ FAIL ต้องมี skill อย่างน้อย 1 ตัว
+  - ตัวเลือกที่ใช้ทักษะ: PASS ต้องมี skill ของทักษะที่ใช้ +2 หรือ +3 / FAIL ต้องมี skill ของทักษะที่ใช้ +1
+  - ทางปลอดภัย: skill หลักของเส้น +2 กับค่าอื่นเล็กน้อย
+  - ทางเอาตัวรอด: skill +1 และมีค่าติดลบอย่างน้อย 1 ค่า (เช่น bond-3 หรือ rel:buddy-2)
+  - ใส่ 2 ถึง 4 ค่าต่อผล อย่าใส่ทุกชนิด
+  - ห้ามใส่ค่า 0
+
+==================================================
+6. ป้ายรอยเรื่อง (flag)
+==================================================
+- ตั้งชื่อเป็นภาษาอังกฤษตัวเล็ก ขึ้นต้นด้วยตัวอักษรเส้น เช่น a_honest, b_kept_secret, c_janitor_friend
+- แต่ละเส้นมีป้ายสำคัญ 2 ถึง 3 ป้าย
+- ป้ายที่ถูกอ่าน (ใน SPEECH_IF หรือ FLAG_SUMMARY) ต้องมี PASS ที่ตั้งป้ายนั้นอยู่ในเส้นเดียวกันก่อนหน้าเสมอ
+- ทุกป้ายที่มี FLAG_SUMMARY ต้องถูกตั้งได้จริงในเส้นนั้น
+
+==================================================
+7. กติกาเนื้อหา (สำคัญที่สุด)
+==================================================
+- ทุกเหตุการณ์ต้องเป็นเรื่องเฉพาะของชุมนุมนี้และเส้นนี้ อ่านแล้วรู้ว่าเป็นชุมนุมไหน
+  ห้ามเขียนแบบแม่แบบที่เปลี่ยนแค่ชื่อแล้วใช้ได้ทุกชุมนุม
+  ห้ามใช้ label, TITLE หรือประโยค SCENE ซ้ำกันภายในไฟล์
+- เรื่องเกิดในโรงเรียน: ห้องชุมนุม ห้องเรียน ลานกิจกรรม โรงอาหาร ช่วงพักเที่ยง หลังเลิกเรียน
+  ออกนอกโรงเรียนได้เฉพาะชุมนุมที่ข้อมูลบอกว่า "ออกนอกโรงเรียนได้: ได้" และไปได้แค่ชุมชนรอบโรงเรียน ต้องมีฉากขออนุญาตผู้ปกครองหรือครูก่อน
+- ห้ามให้งานใหญ่ของโรงเรียนเกิดในเหตุการณ์ เพราะจะเป็นระบบแยกในเกม:
+  วันวิชาการ ค่ายลูกเสือ ศิลปหัตถกรรมนักเรียน แข่งระหว่างโรงเรียน แข่งระดับเขต แข่งระดับประเทศ กีฬาสี งานไหว้ครู
+  (พูดถึงได้แค่ว่ากำลังจะมาในอนาคต) จุดพีคและตอนจบให้เป็นงานในชุมนุมเอง เช่น แข่งกันในชุมนุม โชว์ในคาบสุดท้าย เปิดให้เพื่อนดูช่วงพักเที่ยง
+- ทุกเหตุการณ์เป็นฉากที่มีคนพูดจริง ไม่ใช่แบบฟอร์ม
+- เรื่องในแต่ละเส้นต้องเดินไปตามโครงในข้อมูลชุมนุม: เรื่องเริ่มต้น จุดพีคเทอม 1 ที่เหตุการณ์ที่ 8 ตอนจบปีที่เหตุการณ์ที่ 16
+  เหตุการณ์ที่ 9 เปิดเทอม 2 ด้วยเป้าหมายใหม่ที่ต่อจากเทอม 1
+- ผลพลาด (FAIL) ต้องไม่ลงโทษหนักจนท้อ แต่รู้สึกได้ว่าพลาดจริง
+- ไม่มีความรุนแรง เรื่องทางเพศ ยาเสพติด หรือการล้อเลียนศาสนา เชื้อชาติ รูปร่าง (ถ้ามีคนถูกล้อในเรื่อง ต้องเล่าจากมุมของการช่วยเหลือ)
+
+==================================================
+7.1 ห้ามเขียนแบบแม่แบบ (ไฟล์จะถูกตรวจและตีกลับอัตโนมัติ)
+==================================================
+- ห้ามใช้สคริปต์ โปรแกรม ลูป หรือตารางแทนคำ สร้างเนื้อหา ทุกบรรทัดต้องเขียนขึ้นใหม่สำหรับชุมนุมนั้น
+- ห้ามมีประโยคโครงเดิมที่สลับแค่คำนาม เช่น
+  "ตอนใกล้พักเที่ยง {buddy}ขอให้คุณลองอีกวิธีกับ[ลูกสามแต้ม] ..."
+  "ตอนใกล้พักเที่ยง {buddy}ขอให้คุณลองอีกวิธีกับ[รอบรถหุ่นยนต์] ..."
+  ถ้าเอาประโยคของคุณไปใส่ชุมนุมอื่นแล้วเปลี่ยนคำนามคำเดียวก็ใช้ได้ แปลว่ายังเป็นแม่แบบ ให้เขียนใหม่
+- ปฏิกิริยา NPC ต้องตอบสนองต่อสิ่งที่ผู้เล่นทำในฉากนั้นจริง ๆ ห้ามใช้ประโยคกลาง ๆ เช่น "เริ่มจากตรงนี้ดีแล้ว" "ลองทำตามแล้วชวนเพื่อนมาดู"
+- ทักษะของตัวเลือกต้องตรงกับสิ่งที่ทำจริงในฉาก
+  speech = พูด เล่า โน้มน้าว อธิบาย / leadership = จัดคน แบ่งงาน ตัดสินใจแทนกลุ่ม
+  sports = ใช้ร่างกาย ซ้อม แข่ง ยก วิ่ง / arts = วาด ออกแบบ แต่ง ประดิษฐ์ให้สวย ดนตรี
+  cunning = คิดแก้ปัญหา สังเกต วางแผน คำนวณ
+  ห้ามใส่ทักษะที่ไม่เกี่ยว เช่น ตัวเลือกยิงลูกบาสแต่ใช้ arts
+- ตัวเลขผลต้องต่างกันตามสิ่งที่เกิดในฉาก ห้ามใช้ชุดตัวเลขเดียวกันทุกเหตุการณ์
+- เขียนครั้งละ 1 ชุมนุม ให้จบดีกว่าเขียนหลายชุมนุมแบบลวก ๆ
+- ตัวตรวจจะเทียบทุกบรรทัดกับอีก 89 ชุมนุม ถ้าโครงประโยคซ้ำกับชุมนุมอื่นเกิน 15% ไฟล์จะไม่ผ่าน
+
+==================================================
+8. กติกาภาษาไทย
+==================================================
+- น้ำเสียงเหมือนเพื่อนเล่าให้ฟัง ภาษาพูดวัยรุ่นที่สุภาพ เป็นกันเอง อ่านออกเสียงแล้วไม่สะดุด
+- เขียนอย่างที่คนไทยพูด ไม่ใช่แปลจากภาษาอังกฤษ
+- ใช้กริยาแทนคำนามที่ขึ้นต้นด้วย "การ" "ความ" เมื่อทำได้
+- ห้ามคำฟุ่มเฟือย: ทำการ ได้รับการ มีการ ในการ ดำเนินการ กระทำ
+- "ถูก" ใช้กับเรื่องไม่ดีเท่านั้น เรื่องดีให้บอกว่าใครทำ
+- ประโยคสั้น หนึ่งประโยคหนึ่งเรื่อง
+- ห้ามคำราชการ: หมดเขต เร่งรัด ยื่นเงื่อนไข ในนาม
+- ห้ามภาษาระบบในเนื้อเรื่อง: เทิร์น ระบบ ภารกิจ ตัวเลือก ค่าสถานะ เลเวล
+- ห้ามใช้เครื่องหมาย · (จุดกลาง) และห้ามใช้ลูกศร → ในเนื้อเรื่อง
+- คำลงท้าย (นะ เลย แหละ) ใช้พอดี ไม่ใส่ทุกประโยค
+- เขียนชื่อตำแหน่งเต็มเสมอ เช่น "ประธานชมรม" ห้ามเขียนแค่ "ประธาน"
+- ตัวเลขพูดแบบไทย เช่น "อีกสองสัปดาห์"
+
+==================================================
+10. ตรวจก่อนส่ง
+==================================================
+[ ] มี ROUTE A, B, C ครบ แต่ละเส้นมี skill= ตามข้อมูลชุมนุม
+[ ] แต่ละเส้นมี SUMMARY 6 บรรทัด (1 low/mid/high และ 2 low/mid/high)
+[ ] แต่ละเส้นมี EVENT 1 ถึง 16 ครบและเรียงเลข
+[ ] skippable=1 เฉพาะเหตุการณ์ 3, 5, 11, 13
+[ ] ทุกเหตุการณ์มี TITLE SCENE SPEECH ABSENT และตัวเลือก 3 ถึง 4 ตัว
+[ ] ตัวเลือกที่มี skill มีทั้ง PASS และ FAIL / ตัวเลือกที่ skill= ว่าง มีแค่ PASS
+[ ] req อยู่ในช่วงตามข้อ 4 / ค่า fx อยู่ในช่วงตามข้อ 5 / extra=1 ไม่เกิน 1 ตัวต่อเหตุการณ์
+[ ] PASS ของตัวเลือกที่ใช้ทักษะ มีทักษะนั้น +2 หรือ +3
+[ ] ป้ายที่ถูกอ่าน ถูกตั้งไว้ก่อนในเส้นเดียวกัน
+[ ] ใช้ตัวแทนได้แค่ {advisor} {captain} {buddy} {senior} {club}
+[ ] ไม่มี | ในเนื้อเรื่อง ไม่มี · ไม่มี markdown
+[ ] ไม่มีงานใหญ่ของโรงเรียนเกิดในเหตุการณ์ และไม่ออกนอกโรงเรียนถ้าชุมนุมไม่อนุญาต
+[ ] label, TITLE, SCENE ไม่ซ้ำกันทั้งไฟล์
+[ ] ไม่มีประโยคที่สลับคำนามแล้วใช้กับชุมนุมอื่นได้ และทักษะของทุกตัวเลือกตรงกับสิ่งที่ทำ
+</script>
+<script id="core">
+/* ===== ส่วนตรรกะ (ไม่แตะหน้าจอ) ===== */
+const CSE = (() => {
+'use strict';
+
+const SKILLS = ['speech', 'leadership', 'sports', 'arts', 'cunning'];
+const SKILL_TH = { speech: 'วาทศิลป์', leadership: 'ภาวะผู้นำ', sports: 'กีฬา', arts: 'ศิลปะ', cunning: 'ไหวพริบ' };
+const ROLES = ['advisor', 'captain', 'buddy', 'senior'];
+const ROLE_TH = { advisor: 'ครูที่ปรึกษา', captain: 'ประธานชมรม', buddy: 'คู่หู', senior: 'รุ่นพี่' };
+const ROUTE_IDS = ['A', 'B', 'C'];
+const SUM_KEYS = ['1_low', '1_mid', '1_high', '2_low', '2_mid', '2_high'];
+const PLACEHOLDERS = ['{advisor}', '{captain}', '{buddy}', '{senior}', '{club}'];
+const SKIPPABLE = [3, 5, 11, 13];
+const ABSENT_PREFIX = 'ระหว่างที่คุณไม่อยู่';
+const OUTLINE_PREFIX = '// ใจความ|';
+const TYPE_TH = { main: 'ทักษะหลักของเส้น', secondary: 'ทักษะรอง', extra: 'ทุ่มเต็มที่ (ใช้📘เพิ่ม 1)', safe: 'ทางปลอดภัย', escape: 'ทางเอาตัวรอด' };
+
+/* ---------- อ่านและเขียนไฟล์ ---------- */
+function splitN(s, max) {
+  const res = [];
+  let start = 0;
+  for (let n = 0; n < max - 1; n++) {
+    const i = s.indexOf('|', start);
+    if (i < 0) break;
+    res.push(s.slice(start, i));
+    start = i + 1;
+  }
+  res.push(s.slice(start));
+  return res;
+}
+
+function readTokens(tokens, known) {
+  const vals = {}, extraKv = [];
+  for (const t of tokens) {
+    const eq = t.indexOf('=');
+    const key = eq < 0 ? null : t.slice(0, eq).trim();
+    if (key && known.includes(key) && !(key in vals)) vals[key] = t.slice(eq + 1).trim();
+    else extraKv.push(t);
+  }
+  return { vals, extraKv };
+}
+
+function newOutcome(fx) { return { npc: '', fx: fx === undefined ? null : fx, flag: null, extraKv: [], extra: [] }; }
+function newChoice(num) {
+  return { num: String(num), skill: '', req: '0', extraFlag: '0', label: '', desc: '', pass: newOutcome(''), fail: null,
+    type: 'safe', auto: true, followMain: true, extraKv: [], extra: [] };
+}
+function newEvent(i) {
+  return { n: String(i), skippable: SKIPPABLE.includes(i) ? '1' : '0', speaker: ['advisor', 'buddy', 'senior', 'captain'][(i - 1) % 4],
+    title: '', scene: '', speech: '', speechFallback: '', ifs: [], absent: '', outline: '', choices: [], lead: [''], extra: [], extraKv: [] };
+}
+function newRoute(id) { return { id, skill: 'speech', summaries: {}, flagSummaries: [], events: [], lead: [''], extra: [], extraKv: [] }; }
+
+function parseDoc(text, clubId) {
+  let bom = false;
+  if (text.charCodeAt(0) === 0xFEFF) { bom = true; text = text.slice(1); }
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const finalNewline = lines.length > 0 && lines[lines.length - 1] === '';
+  if (finalNewline) lines.pop();
+  const doc = { clubId, bom, eol, finalNewline, header: [], routes: [], tail: [] };
+  let route = null, ev = null, ch = null, slot = doc.header, pending = [];
+
+  const flush = () => { slot.push(...pending); pending = []; };
+  const unknown = (raw) => { flush(); slot.push(raw); };
+  /* ค่าซ้ำ: เกมใช้ค่าหลังสุด เก็บค่าเก่าเป็นหมายเหตุ */
+  const once = (obj, key, val, tag) => { if (obj[key]) slot.push('// ' + tag + '|' + obj[key]); obj[key] = val; };
+
+  for (const raw of lines) {
+    const s = raw.trim();
+    if (!s || s.startsWith('//')) { pending.push(raw); continue; }
+    const bar = s.indexOf('|');
+    if (bar < 0) { unknown(raw); continue; }
+    const tag = s.slice(0, bar), rest = s.slice(bar + 1);
+
+    if (tag === 'ROUTE') {
+      const parts = rest.split('|');
+      const { vals, extraKv } = readTokens(parts.slice(1), ['skill']);
+      route = newRoute(parts[0].trim());
+      route.skill = vals.skill || '';
+      route.extraKv = extraKv;
+      route.lead = pending; pending = [];
+      doc.routes.push(route);
+      ev = ch = null; slot = route.extra;
+    } else if (!route) {
+      unknown(raw);
+    } else if (tag === 'SUMMARY') {
+      const p = splitN(rest, 3);
+      if (p.length < 3) { unknown(raw); continue; }
+      flush();
+      once(route.summaries, p[0].trim() + '_' + p[1].trim(), p[2].trim(), 'SUMMARY|' + p[0] + '|' + p[1]);
+    } else if (tag === 'FLAG_SUMMARY') {
+      const p = splitN(rest, 2);
+      if (p.length < 2) { unknown(raw); continue; }
+      flush();
+      route.flagSummaries.push({ flag: p[0].trim(), text: p[1].trim() });
+    } else if (tag === 'EVENT') {
+      const parts = rest.split('|');
+      const { vals, extraKv } = readTokens(parts.slice(1), ['skippable', 'speaker']);
+      ev = newEvent(0);
+      ev.n = parts[0].trim();
+      ev.skippable = vals.skippable === undefined ? '' : vals.skippable;
+      ev.speaker = vals.speaker || '';
+      ev.extraKv = extraKv;
+      ev.lead = [];
+      for (const l of pending) {
+        if (l.startsWith(OUTLINE_PREFIX)) ev.outline = l.slice(OUTLINE_PREFIX.length);
+        else ev.lead.push(l);
+      }
+      pending = [];
+      route.events.push(ev);
+      ch = null; slot = ev.extra;
+    } else if (!ev) {
+      unknown(raw);
+    } else if (['TITLE', 'SCENE', 'SPEECH', 'SPEECH_FALLBACK', 'ABSENT'].includes(tag)) {
+      flush();
+      const key = { TITLE: 'title', SCENE: 'scene', SPEECH: 'speech', SPEECH_FALLBACK: 'speechFallback', ABSENT: 'absent' }[tag];
+      once(ev, key, rest.trim(), tag);
+    } else if (tag === 'SPEECH_IF' || tag === 'SPEECH_IF_FALLBACK') {
+      const p = splitN(rest, 2);
+      if (p.length < 2) { unknown(raw); continue; }
+      flush();
+      const flag = p[0].trim();
+      let o = ev.ifs.find(x => x.flag === flag);
+      if (!o) { o = { flag, speech: null, fallback: null }; ev.ifs.push(o); }
+      const key = tag === 'SPEECH_IF' ? 'speech' : 'fallback';
+      if (o[key] !== null) slot.push('// ' + tag + '|' + flag + '|' + o[key]);
+      o[key] = p[1].trim();
+    } else if (tag === 'CHOICE') {
+      const lead = pending; pending = [];
+      const parts = rest.split('|');
+      const { vals, extraKv } = readTokens(parts.slice(1), ['skill', 'req', 'extra', 'label', 'desc']);
+      ch = newChoice(0);
+      ch.num = parts[0].trim();
+      ch.skill = vals.skill || '';
+      ch.req = vals.req === undefined ? '' : vals.req;
+      ch.extraFlag = vals.extra === undefined ? '0' : vals.extra;
+      ch.label = vals.label || '';
+      ch.desc = vals.desc || '';
+      ch.pass = null;
+      ch.extraKv = extraKv;
+      ch.lead = lead;
+      ev.choices.push(ch);
+      slot = ch.extra;
+    } else if ((tag === 'PASS' || tag === 'FAIL') && ch) {
+      flush();
+      const { vals, extraKv } = readTokens(rest.split('|'), ['npc', 'fx', 'flag']);
+      const o = newOutcome(vals.fx === undefined ? null : vals.fx);
+      o.npc = vals.npc || '';
+      o.flag = vals.flag === undefined ? null : vals.flag;
+      o.extraKv = extraKv;
+      const key = tag === 'PASS' ? 'pass' : 'fail';
+      if (ch[key]) slot.push('// ' + tag + '|npc=' + ch[key].npc + '|fx=' + (ch[key].fx || ''));
+      ch[key] = o;
+      slot = o.extra;
+    } else {
+      unknown(raw);
+    }
+  }
+  doc.tail = pending;
+  for (const r of doc.routes) classifyRoute(r);
+  return doc;
+}
+
+/* meta[เลขบรรทัด] = ตำแหน่งในฟอร์ม {r, e, c, f} */
+function serialize(doc, meta) {
+  const out = [];
+  const push = (s, m) => { out.push(s); if (meta && m) meta[out.length] = m; };
+  const raws = (list, m) => { for (const l of list) push(l, m); };
+  const tail = (kv) => kv.map(t => '|' + t).join('');
+  raws(doc.header);
+  for (const r of doc.routes) {
+    raws(r.lead);
+    push('ROUTE|' + r.id + '|skill=' + r.skill + tail(r.extraKv), { r: r.id, f: 'routeSkill' });
+    const keys = SUM_KEYS.concat(Object.keys(r.summaries).filter(k => !SUM_KEYS.includes(k)));
+    for (const k of keys) {
+      if (!r.summaries[k]) continue;
+      const i = k.indexOf('_');
+      push('SUMMARY|' + k.slice(0, i) + '|' + k.slice(i + 1) + '|' + r.summaries[k], { r: r.id, e: 'sum', f: 'sum_' + k });
+    }
+    for (const fs of r.flagSummaries) {
+      if (fs.text) push('FLAG_SUMMARY|' + fs.flag + '|' + fs.text, { r: r.id, e: 'sum', f: 'fsum_' + fs.flag });
+    }
+    raws(r.extra, { r: r.id, e: 'sum' });
+    r.events.forEach((ev, ei) => {
+      const at = (f, c) => ({ r: r.id, e: ei, c, f });
+      raws(ev.lead);
+      if (ev.outline) push(OUTLINE_PREFIX + ev.outline, at('outline'));
+      let head = 'EVENT|' + ev.n;
+      if (ev.skippable !== '') head += '|skippable=' + ev.skippable;
+      if (ev.speaker !== '') head += '|speaker=' + ev.speaker;
+      push(head + tail(ev.extraKv), at('speaker'));
+      if (ev.title) push('TITLE|' + ev.title, at('title'));
+      if (ev.scene) push('SCENE|' + ev.scene, at('scene'));
+      if (ev.speech) push('SPEECH|' + ev.speech, at('speech'));
+      if (ev.speechFallback) push('SPEECH_FALLBACK|' + ev.speechFallback, at('speechFallback'));
+      ev.ifs.forEach((o, i) => {
+        if (o.speech !== null) push('SPEECH_IF|' + o.flag + '|' + o.speech, at('if_' + i));
+        if (o.fallback !== null) push('SPEECH_IF_FALLBACK|' + o.flag + '|' + o.fallback, at('iffb_' + i));
+      });
+      if (ev.absent) push('ABSENT|' + ev.absent, at('absent'));
+      raws(ev.extra, at('event'));
+      ev.choices.forEach((c, ci) => {
+        let line = 'CHOICE|' + c.num + '|skill=' + c.skill;
+        if (c.req !== '') line += '|req=' + c.req;
+        line += '|extra=' + c.extraFlag + '|label=' + c.label + '|desc=' + c.desc;
+        raws(c.lead || [], at('event', ci));
+        push(line + tail(c.extraKv), at('label', ci));
+        raws(c.extra, at('event', ci));
+        for (const [tag, key] of [['PASS', 'pass'], ['FAIL', 'fail']]) {
+          const o = c[key];
+          if (!o) continue;
+          let l = tag + '|npc=' + o.npc;
+          if (o.fx !== null) l += '|fx=' + o.fx;
+          if (o.flag !== null) l += '|flag=' + o.flag;
+          push(l + tail(o.extraKv), at(key, ci));
+          raws(o.extra, at(key, ci));
+        }
+      });
+    });
+  }
+  raws(doc.tail);
+  let text = out.join(doc.eol);
+  if (doc.finalNewline && out.length) text += doc.eol;
+  return (doc.bom ? '\ufeff' : '') + text;
+}
+
+/* ---------- ตัวเลขอัตโนมัติ ---------- */
+function reqRange(i) {
+  if (i === 1) return [10, 12];
+  if (i <= 4) return [12, 16];
+  if (i <= 8) return [16, 22];
+  if (i <= 12) return [20, 28];
+  return [26, 34];
+}
+function autoReq(i, secondary) {
+  const [lo, hi] = reqRange(i);
+  const [a, b] = i <= 1 ? [1, 1] : i <= 4 ? [2, 4] : i <= 8 ? [5, 8] : i <= 12 ? [9, 12] : [13, 16];
+  const n = Math.max(a, Math.min(b, i));
+  return secondary ? hi - (b - n) : lo + (n - a);
+}
+function mainSkillOf(route) { return SKILLS.includes(route.skill) ? route.skill : 'speech'; }
+function otherSkill(main) { return ['cunning', 'speech', 'leadership', 'arts', 'sports'].find(s => s !== main); }
+function eventNumber(ev) { const n = parseInt(ev.n, 10); return Number.isFinite(n) ? n : 1; }
+
+function autoNumbers(route, ev, ch) {
+  const M = mainSkillOf(route), i = eventNumber(ev);
+  const rel = ROLES.includes(ev.speaker) ? 'rel:' + ev.speaker + '+3' : 'hap+3';
+  const pop = (fx) => ((i === 8 || i === 16) && fx.length < 4) ? fx.concat('pop+2') : fx;
+  const make = (skill, req, extraFlag, desc, pass, fail) =>
+    ({ skill, req: String(req), extraFlag, desc, passFx: pass.join(','), failFx: fail ? fail.join(',') : null });
+  switch (ch.type) {
+    case 'main':
+      return make(M, autoReq(i, false), '0', 'ใช้' + SKILL_TH[M],
+        pop(['skill:' + M + '+3', 'bond+4', rel]), ['skill:' + M + '+1', 'bond-1']);
+    case 'secondary': {
+      const X = SKILLS.includes(ch.skill) && ch.skill !== M ? ch.skill : otherSkill(M);
+      return make(X, autoReq(i, true), '0', 'ใช้' + SKILL_TH[X],
+        pop(['skill:' + X + '+3', 'skill:' + M + '+1', 'bond+3']), ['skill:' + X + '+1', 'hap-1']);
+    }
+    case 'extra': {
+      const X = !ch.followMain && SKILLS.includes(ch.skill) ? ch.skill : M;
+      return make(X, autoReq(i, X !== M), '1', 'ทุ่มเต็มที่ ใช้📘เพิ่ม 1',
+        pop(['skill:' + X + '+3', 'bond+5', 'study+1']), ['skill:' + X + '+1', 'hap-2']);
+    }
+    case 'escape':
+      return make('', 0, '0', 'ทางเอาตัวรอด', ['skill:' + M + '+1', 'hap+2', 'bond-3'], null);
+    default:
+      return make('', 0, '0', 'ทางปลอดภัย', ['skill:' + M + '+2', 'bond+2'], null);
+  }
+}
+
+function applyAuto(route, ev, ch) {
+  const a = autoNumbers(route, ev, ch);
+  ch.skill = a.skill; ch.req = a.req; ch.extraFlag = a.extraFlag; ch.desc = a.desc;
+  if (!ch.pass) ch.pass = newOutcome('');
+  ch.pass.fx = a.passFx;
+  if (a.failFx === null) {
+    if (ch.fail) { ch.failStash = ch.fail; ch.fail = null; }
+  } else {
+    if (!ch.fail) { ch.fail = ch.failStash || newOutcome(''); delete ch.failStash; }
+    ch.fail.fx = a.failFx;
+  }
+  ch.auto = true;
+}
+
+function setType(route, ev, ch, type, skill) {
+  ch.type = type;
+  ch.followMain = true;
+  if (skill) ch.skill = skill;
+  else if (type === 'secondary') ch.skill = '';
+  applyAuto(route, ev, ch);
+}
+
+function classifyChoice(route, ev, ch) {
+  const fx = parseFx(ch.pass && ch.pass.fx);
+  if (ch.extraFlag === '1') ch.type = 'extra';
+  else if (ch.skill) ch.type = ch.skill === route.skill ? 'main' : 'secondary';
+  else ch.type = fx.some(e => e.delta < 0) ? 'escape' : 'safe';
+  ch.followMain = ch.skill === route.skill;
+  const a = autoNumbers(route, ev, ch);
+  ch.auto = ch.skill === a.skill && ch.req === a.req && ch.extraFlag === a.extraFlag && ch.desc === a.desc &&
+    !!ch.pass && ch.pass.fx === a.passFx && (a.failFx === null ? !ch.fail : !!ch.fail && ch.fail.fx === a.failFx);
+}
+function classifyRoute(route) { for (const ev of route.events) for (const ch of ev.choices) classifyChoice(route, ev, ch); }
+function refreshAuto(route) { for (const ev of route.events) for (const ch of ev.choices) if (ch.auto) applyAuto(route, ev, ch); }
+
+function addChoice(route, ev, type) {
+  const ch = newChoice(ev.choices.length + 1);
+  ev.choices.push(ch);
+  setType(route, ev, ch, type || 'safe');
+  return ch;
+}
+function renumberChoices(ev) { ev.choices.forEach((c, i) => { c.num = String(i + 1); }); }
+
+function blankEvent(route, i) {
+  const ev = newEvent(i);
+  for (const t of ['main', 'secondary', 'safe']) addChoice(route, ev, t);
+  return ev;
+}
+function blankRoute(id, skill) {
+  const r = newRoute(id);
+  r.skill = skill || 'speech';
+  for (let i = 1; i <= 16; i++) r.events.push(blankEvent(r, i));
+  return r;
+}
+function blankDoc(clubId, info) {
+  const doc = { clubId, bom: false, eol: '\n', finalNewline: true, header: [], routes: [], tail: [] };
+  for (const id of ROUTE_IDS) {
+    const rs = info && info.routes[id];
+    doc.routes.push(blankRoute(id, rs ? rs.skill : (info && info.mainSkill)));
+  }
+  doc.routes[0].lead = ['// ' + clubId + '|th'];
+  return doc;
+}
+
+function routeFlags(route, beforeIndex) {
+  const out = [];
+  route.events.forEach((ev, i) => {
+    if (beforeIndex !== undefined && i >= beforeIndex) return;
+    for (const c of ev.choices) for (const o of [c.pass, c.fail]) if (o && o.flag && !out.includes(o.flag)) out.push(o.flag);
+  });
+  return out;
+}
+
+/* ---------- ตัวตรวจ: ย้ายจาก tools/check_club_story.py ---------- */
+const FX_LIMIT = { skill: [1, 3], study: [-2, 2], hap: [-3, 3], pop: [-3, 3], health: [-3, 3], bond: [-8, 8], rel: [-6, 8] };
+const BIG_EVENTS = ['วันวิชาการ', 'ค่ายลูกเสือ', 'ศิลปหัตถกรรม', 'ระหว่างโรงเรียน', 'ระดับเขต', 'ระดับประเทศ', 'กีฬาสี', 'ไหว้ครู'];
+const OFF_CAMPUS_OK = ['so_scout', 'so_volunteer', 'so_guide', 'so_geo', 'sc_env'];
+const OFF_CAMPUS_WORDS = ['ชุมชน', 'นอกโรงเรียน'];
+const SYSTEM_WORDS = ['เทิร์น', 'ภารกิจ', 'ค่าสถานะ', 'เลเวล', 'หมดเขต'];
+const CROSS_N = 12, CROSS_STEP = 2, CROSS_OTHER_CLUBS = 3, CROSS_LINE_RATIO = 0.5, CROSS_ERROR_PCT = 15, CROSS_WARN_PCT = 5;
+
+function pyLines(s) {
+  const a = s.split(/\r\n|[\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029]/);
+  if (a.length && a[a.length - 1] === '') a.pop();
+  return a;
+}
+function normalizeRaw(text) { return text.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n'); }
+function pySlice(s, n) { return Array.from(s).slice(0, n).join(''); }
+function pyList(a) { return '[' + a.map(x => typeof x === 'number' ? String(x) : "'" + x + "'").join(', ') + ']'; }
+function pyRound(x) {
+  const f = Math.floor(x), d = x - f;
+  if (d > 0.5) return f + 1;
+  if (d < 0.5) return f;
+  return f % 2 === 0 ? f : f + 1;
+}
+function pyInt(s) { return /^\s*[+-]?\d+\s*$/.test(s) ? parseInt(s, 10) : null; }
+function kvOf(parts) {
+  const kv = new Map();
+  for (const x of parts) { const i = x.indexOf('='); if (i >= 0) kv.set(x.slice(0, i), x.slice(i + 1)); }
+  return kv;
+}
+
+function hash53(str) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+function textLines(raw) {
+  const out = [];
+  pyLines(raw).forEach((line, idx) => {
+    const p = line.split('|'), n = idx + 1;
+    if (['SCENE', 'SPEECH', 'TITLE', 'SPEECH_IF'].includes(p[0])) out.push([p[0], p[p.length - 1], n]);
+    else if (p[0] === 'ABSENT') out.push(['ABSENT', (p[1] || '').split(ABSENT_PREFIX).join(''), n]);
+    else if (p[0] === 'CHOICE') { const y = p.find(v => v.startsWith('label=')); out.push(['label', y ? y.slice(6) : '', n]); }
+    else if (p[0] === 'PASS' || p[0] === 'FAIL') { const y = p.find(v => v.startsWith('npc=')); out.push(['npc', y ? y.slice(4) : '', n]); }
+  });
+  return out;
+}
+function grams(s) {
+  const a = Array.from(s.replace(/\{[a-z]+\}/g, '@').replace(/ /g, '').replace(/"/g, ''));
+  const set = new Set();
+  for (let i = 0; i < a.length - CROSS_N + 1; i += CROSS_STEP) set.add(hash53(a.slice(i, i + CROSS_N).join('')));
+  return set;
+}
+
+class CrossIndex {
+  constructor() { this.per = new Map(); this.df = new Map(); }
+  set(club, text) {
+    const old = this.per.get(club);
+    if (old) for (const g of old) this.df.set(g, this.df.get(g) - 1);
+    const gs = new Set();
+    for (const [, s] of textLines(normalizeRaw(text))) for (const g of grams(s)) gs.add(g);
+    this.per.set(club, gs);
+    for (const g of gs) this.df.set(g, (this.df.get(g) || 0) + 1);
+  }
+  check(club, raw) {
+    const own = this.per.get(club) || new Set();
+    let total = 0;
+    const hitLines = [], sample = [];
+    for (const [kind, s, n] of textLines(raw)) {
+      const g = grams(s);
+      if (g.size < 4) continue;
+      total++;
+      let shared = 0;
+      for (const x of g) if ((this.df.get(x) || 0) - (own.has(x) ? 1 : 0) >= CROSS_OTHER_CLUBS) shared++;
+      if (shared / g.size >= CROSS_LINE_RATIO) {
+        hitLines.push(n);
+        if (sample.length < 3) sample.push(kind + ': ' + pySlice(s, 60));
+      }
+    }
+    return { pct: total ? 100 * hitLines.length / total : 0, sample, hitLines };
+  }
+}
+
+/* routeSkills = {A:'speech',...} ของชุมนุมนี้ จากข้อมูลชุมนุม (ไม่มีก็ได้) */
+function checkStory(text, club, routeSkills, cross) {
+  const errs = [], warns = [];
+  const E = (msg, at) => errs.push(Object.assign({ msg }, at));
+  const W = (msg, at) => warns.push(Object.assign({ msg }, at));
+  const raw = normalizeRaw(text);
+  if (raw.includes('```')) E('มี ``` (markdown) อยู่ในไฟล์');
+  if (raw.includes('·')) E('มีเครื่องหมาย · ในไฟล์');
+  for (const w of BIG_EVENTS) if (raw.includes(w)) E('มีงานใหญ่ของโรงเรียน: ' + w);
+  if (!OFF_CAMPUS_OK.includes(club))
+    for (const w of OFF_CAMPUS_WORDS) if (raw.includes(w)) W('มีคำว่า "' + w + '" ทั้งที่ชุมนุมนี้ไม่ออกนอกโรงเรียน');
+  for (const w of SYSTEM_WORDS) if (raw.includes(w)) W('มีภาษาระบบ: ' + w);
+  for (const m of new Set(raw.match(/\{[^{}]*\}/g) || [])) if (!PLACEHOLDERS.includes(m)) E('ตัวแทนที่ไม่รู้จัก: ' + m);
+  if (raw.includes('ชุมนุม{club}')) W('เขียน "ชุมนุม{club}" ชื่อจะซ้ำคำว่าชุมนุม');
+
+  const routes = new Map();
+  let route = null, ev = null, ch = null;
+  const labels = new Map(), titles = new Map(), scenes = new Map();
+  const note = (map, k, n) => { if (!map.has(k)) map.set(k, []); map.get(k).push(n); };
+
+  pyLines(raw).forEach((line, idx) => {
+    const n = idx + 1, s = line.trim(), at = { line: n };
+    if (!s || s.startsWith('//')) return;
+    const bar = s.indexOf('|');
+    if (bar < 0) { E('บรรทัด ' + n + ' ไม่มีป้าย: ' + pySlice(s, 40), at); return; }
+    const tag = s.slice(0, bar), rest = s.slice(bar + 1), p = s.split('|');
+    if (tag === 'ROUTE') {
+      const rid = p[1].trim();
+      const kv = kvOf(p.slice(2));
+      if (!routes.has(rid)) routes.set(rid, { skill: kv.get('skill') || '', events: [], sum: new Set(), set: new Set(), read: new Map(), line: n });
+      route = routes.get(rid);
+      ev = ch = null;
+    } else if (!route) {
+      E('บรรทัด ' + n + ' อยู่ก่อน ROUTE', at);
+    } else if (tag === 'SUMMARY') {
+      if (p.length < 4 || !p[3].trim()) E('บรรทัด ' + n + ' SUMMARY ไม่ครบ', at);
+      else route.sum.add(p[1] + '_' + p[2]);
+    } else if (tag === 'FLAG_SUMMARY') {
+      if (!route.read.has(p[1])) route.read.set(p[1], { where: 'FLAG_SUMMARY', line: n });
+    } else if (tag === 'EVENT') {
+      const kv = kvOf(p.slice(2));
+      const i = pyInt(p[1] || '');
+      if (i === null) { E('บรรทัด ' + n + ' เลข EVENT ผิด', at); return; }
+      ev = { i, skip: kv.has('skippable') ? kv.get('skippable') : '0', speaker: kv.get('speaker') || '',
+        title: 0, scene: 0, speech: 0, absent: 0, choices: [], line: n };
+      route.events.push(ev);
+      ch = null;
+    } else if (!ev) {
+      E('บรรทัด ' + n + ' (' + tag + ') อยู่นอก EVENT', at);
+    } else if (tag === 'TITLE') {
+      ev.title = 1; note(titles, rest.trim(), n);
+    } else if (tag === 'SCENE') {
+      ev.scene = 1; note(scenes, rest.trim(), n);
+    } else if (tag === 'SPEECH') {
+      ev.speech = 1;
+      if (!rest.includes('"') && !rest.includes('“')) W('บรรทัด ' + n + ' SPEECH ไม่มีเครื่องหมายคำพูด', at);
+    } else if (tag === 'SPEECH_IF') {
+      if (!route.read.has(p[1])) route.read.set(p[1], { where: 'SPEECH_IF บรรทัด ' + n, line: n });
+    } else if (tag === 'SPEECH_FALLBACK' || tag === 'SPEECH_IF_FALLBACK') {
+      /* ไม่ตรวจ */
+    } else if (tag === 'ABSENT') {
+      ev.absent = 1;
+      if (!rest.trim().startsWith(ABSENT_PREFIX)) W('บรรทัด ' + n + ' ABSENT ไม่ขึ้นต้นด้วย "' + ABSENT_PREFIX + '"', at);
+    } else if (tag === 'CHOICE') {
+      const kv = kvOf(p.slice(2));
+      const get = (k, d) => kv.has(k) ? kv.get(k) : d;
+      ch = { skill: get('skill', ''), req: get('req', ''), extra: get('extra', '0'), label: get('label', ''), pass: null, fail: null, line: n };
+      ev.choices.push(ch);
+      note(labels, ch.label, n);
+    } else if (tag === 'PASS' || tag === 'FAIL') {
+      if (!ch) { E('บรรทัด ' + n + ' ' + tag + ' อยู่ก่อน CHOICE', at); return; }
+      const kv = kvOf(p.slice(1));
+      if (!kv.get('npc')) E('บรรทัด ' + n + ' ' + tag + ' ไม่มี npc=', at);
+      const items = (kv.get('fx') || '').split(',').filter(x => x);
+      const parsed = [];
+      for (const it of items) {
+        const m = /^([a-z]+)(?::([a-z]+))?([+-]\d+)$/.exec(it);
+        if (!m) { E('บรรทัด ' + n + ' fx ผิดรูปแบบ: ' + it, at); continue; }
+        const k = m[1], tg = m[2] === undefined ? 'None' : m[2], d = parseInt(m[3], 10);
+        if (!Object.prototype.hasOwnProperty.call(FX_LIMIT, k)) { E('บรรทัด ' + n + ' fx ชนิดไม่รู้จัก: ' + k, at); continue; }
+        if (k === 'skill' && !SKILLS.includes(tg)) E('บรรทัด ' + n + ' ทักษะไม่รู้จัก: ' + tg, at);
+        if (k === 'rel' && !ROLES.includes(tg)) E('บรรทัด ' + n + ' rel ไม่รู้จัก: ' + tg, at);
+        const [lo, hi] = FX_LIMIT[k];
+        if (d === 0) E('บรรทัด ' + n + ' fx เป็น 0', at);
+        else if (d < lo || d > hi) E('บรรทัด ' + n + ' fx เกินช่วง ' + k + ' (' + lo + ' ถึง ' + hi + '): ' + it, at);
+        parsed.push([k, tg, d]);
+      }
+      if (!parsed.some(x => x[0] === 'skill')) E('บรรทัด ' + n + ' ' + tag + ' ไม่มี skill', at);
+      if (parsed.length < 2 || parsed.length > 4) E('บรรทัด ' + n + ' fx ต้องมี 2 ถึง 4 ค่า (มี ' + parsed.length + ')', at);
+      if (kv.get('flag')) route.set.add(kv.get('flag'));
+      ch[tag === 'PASS' ? 'pass' : 'fail'] = parsed;
+    } else {
+      E('บรรทัด ' + n + ' ป้ายไม่รู้จัก: ' + tag, at);
+    }
+  });
+
+  const ids = [...routes.keys()].sort();
+  if (ids.join(',') !== 'A,B,C') E('ต้องมี ROUTE A, B, C ครบ (มี ' + pyList(ids) + ')');
+  for (const rid of ids) {
+    const r = routes.get(rid), P = '[' + rid + '] ', rat = { line: r.line };
+    if (!SKILLS.includes(r.skill)) E(P + 'ROUTE ไม่มี skill= หรือชื่อทักษะผิด', rat);
+    const want = routeSkills && routeSkills[rid];
+    if (want && r.skill !== want) W(P + 'ทักษะหลักของเส้นเป็น ' + r.skill + ' แต่แผนกำหนด ' + want, rat);
+    if (r.sum.size !== SUM_KEYS.length || !SUM_KEYS.every(k => r.sum.has(k)))
+      E(P + 'SUMMARY ไม่ครบ 6 บรรทัด ขาด ' + pyList(SUM_KEYS.filter(k => !r.sum.has(k)).sort()), { route: rid, sum: true });
+    const idxs = r.events.map(e => e.i);
+    if (idxs.join(',') !== Array.from({ length: 16 }, (_, i) => i + 1).join(','))
+      E(P + 'EVENT ต้องเป็น 1 ถึง 16 เรียงกัน (มี ' + pyList(idxs) + ')', rat);
+    const speakers = new Set();
+    for (const e of r.events) {
+      const Q = P + 'EVENT ' + e.i + ': ', eat = { line: e.line };
+      speakers.add(e.speaker);
+      if (!ROLES.includes(e.speaker)) E(Q + 'speaker ผิด: ' + e.speaker, eat);
+      const should = SKIPPABLE.includes(e.i) ? '1' : '0';
+      if (e.skip !== should) E(Q + 'skippable ต้องเป็น ' + should, eat);
+      for (const f of ['title', 'scene', 'speech', 'absent']) if (!e[f]) E(Q + 'ไม่มี ' + f.toUpperCase(), { line: e.line, field: f });
+      if (e.choices.length < 3 || e.choices.length > 4) E(Q + 'ตัวเลือกต้องมี 3 ถึง 4 ตัว (มี ' + e.choices.length + ')', eat);
+      if (e.choices.filter(c => c.extra === '1').length > 1) E(Q + 'มี extra=1 เกิน 1 ตัว', eat);
+      let hasSafe = false;
+      for (const c of e.choices) {
+        const C = Q + 'ตัวเลือกบรรทัด ' + c.line + ': ', cat = { line: c.line };
+        if (!c.label) E(C + 'ไม่มี label', cat);
+        if (c.extra !== '0' && c.extra !== '1') E(C + 'extra ต้องเป็น 0 หรือ 1', cat);
+        if (c.skill) {
+          if (!SKILLS.includes(c.skill)) E(C + 'ทักษะไม่รู้จัก ' + c.skill, cat);
+          let rq = pyInt(c.req);
+          if (rq === null) { E(C + 'req ไม่ใช่ตัวเลข', cat); rq = 0; }
+          const [lo, hi] = reqRange(e.i);
+          if (rq < lo || rq > hi) E(C + 'req=' + rq + ' ต้องอยู่ ' + lo + ' ถึง ' + hi, cat);
+          if (c.pass === null || c.fail === null) E(C + 'ใช้ทักษะ ต้องมีทั้ง PASS และ FAIL', cat);
+          if (c.pass !== null) {
+            const got = c.pass.filter(x => x[0] === 'skill' && x[1] === c.skill).map(x => x[2]);
+            if (!got.length || Math.max(...got) < 2) E(C + 'PASS ต้องมี skill:' + c.skill + ' +2 หรือ +3', cat);
+          }
+          if (c.fail !== null && !c.fail.some(x => x[0] === 'skill' && x[1] === c.skill))
+            W(C + 'FAIL ควรมี skill:' + c.skill + ' +1', cat);
+        } else {
+          if (c.req !== '' && c.req !== '0') W(C + 'ไม่ใช้ทักษะแต่ req ไม่เป็น 0', cat);
+          if (c.pass === null) E(C + 'ไม่มี PASS', cat);
+          if (c.fail !== null) W(C + 'ไม่ใช้ทักษะ ไม่ควรมี FAIL', cat);
+          if (c.extra === '0') hasSafe = true;
+        }
+      }
+      if (!hasSafe) W(Q + 'ไม่มีทางปลอดภัย (ตัวเลือกที่ไม่ใช้ทักษะและไม่ใช้📘เพิ่ม)', eat);
+    }
+    const present = ROLES.filter(x => speakers.has(x)).sort();
+    if (present.length < 4) W(P + 'speaker ไม่ครบ 4 บทบาท (มี ' + pyList(present) + ')', rat);
+    for (const [flag, info] of r.read)
+      if (!r.set.has(flag)) E(P + 'ป้าย ' + flag + ' ถูกอ่านใน ' + info.where + ' แต่ไม่มี PASS ที่ตั้งป้ายนี้', { line: info.line });
+    if (!r.read.size) W(P + 'ไม่มีบทพูดหรือบทสรุปที่เปลี่ยนตามป้ายรอยเรื่องเลย', rat);
+  }
+
+  let templatePct = null, templateLines = [];
+  if (cross) {
+    const { pct, sample, hitLines } = cross.check(club, raw);
+    templatePct = pct;
+    if (pct > CROSS_ERROR_PCT)
+      E('เนื้อหาเป็นแม่แบบ: ' + pyRound(pct) + '% ของบรรทัดใช้โครงประโยคเดียวกับชุมนุมอื่น (เกณฑ์ไม่เกิน ' + CROSS_ERROR_PCT + '%) เช่น ' + sample.join(' / '), { template: true });
+    else if (pct > CROSS_WARN_PCT)
+      W('มีบรรทัดที่โครงประโยคซ้ำกับชุมนุมอื่น ' + pyRound(pct) + '% เช่น ' + sample.join(' / '));
+    if (pct > CROSS_WARN_PCT) templateLines = hitLines;
+  }
+
+  const dupLines = [];
+  for (const [name, d] of [['label', labels], ['TITLE', titles], ['SCENE', scenes]]) {
+    const dup = [...d].filter(([k, v]) => k && v.length > 1);
+    if (!dup.length) continue;
+    const [k, v] = dup[0];
+    W(name + ' ซ้ำ ' + dup.length + ' รายการ เช่น "' + pySlice(k, 30) + '" (บรรทัด ' + v.join(',') + ')', { line: v[v.length - 1] });
+    for (const [, lines] of dup) dupLines.push(...lines);
+  }
+  return { errs, warns, templatePct, templateLines, dupLines };
+}
+
+/* ---------- ตรวจเพิ่ม (ตัวตรวจ Python ยังไม่มี) และตรวจรายช่อง ---------- */
+const segmenter = new Intl.Segmenter('th', { granularity: 'word' });
+const RUDE = ['นาย', 'แก', 'เอ็ง', 'มึง'];
+const POLITE = ['ครับ', 'ค่ะ', 'คะ'];
+const wordsOf = (s) => Array.from(segmenter.segment(s), x => x.segment);
+
+function playerSpeaksPolite(text, isChoiceText) {
+  if (!/ครับ|ค่ะ|คะ/.test(text)) return null;
+  const parts = isChoiceText ? [text]
+    /* คำพูดในอัญประกาศที่ "คุณ" เป็นคนพูด */
+    : Array.from(text.matchAll(/คุณ[^"“”{}]{0,12}?(?:พูด|บอก|ตอบ|ถาม|กระซิบ|ว่า)[^"“”{}]{0,12}?["“]([^"”]*)["”]/g), m => m[1]);
+  for (const part of parts) {
+    const hit = wordsOf(part).find(w => POLITE.includes(w));
+    if (hit) return hit;
+  }
+  return null;
+}
+
+/* คืนรายการปัญหาของข้อความ 1 ช่อง: kind = 'label' | 'desc' | อื่น ๆ */
+function textIssues(text, kind, club) {
+  const out = [];
+  if (!text) return out;
+  const err = (msg) => out.push({ level: 'err', msg });
+  const warn = (msg) => out.push({ level: 'warn', msg });
+  if (text.includes('|')) err('ห้ามใช้เครื่องหมาย | ในข้อความ');
+  if (text.includes('·')) err('ห้ามใช้เครื่องหมาย ·');
+  if (text.includes('```')) err('มี ``` (markdown)');
+  for (const w of BIG_EVENTS) if (text.includes(w)) err('มีงานใหญ่ของโรงเรียน: ' + w);
+  for (const m of new Set(text.match(/\{[^{}]*\}/g) || [])) if (!PLACEHOLDERS.includes(m)) err('ตัวแทนที่ไม่รู้จัก: ' + m);
+  if (!OFF_CAMPUS_OK.includes(club)) for (const w of OFF_CAMPUS_WORDS) if (text.includes(w)) warn('ชุมนุมนี้ไม่ออกนอกโรงเรียน แต่มีคำว่า "' + w + '"');
+  for (const w of SYSTEM_WORDS) if (text.includes(w)) warn('มีภาษาระบบ: ' + w);
+  if (text.includes('→')) warn('ห้ามใช้ลูกศรในเนื้อเรื่อง');
+  if (text.includes('ชุมนุม{club}')) warn('ไม่ต้องเขียน "ชุมนุม" หน้า {club}');
+  return out.concat(addressIssues(text, kind));
+}
+/* คำรอบข้างที่ทำให้ "นาย" "แก" ไม่ได้หมายถึงผู้เล่น เช่น เจ้านาย นายพราน ลุงแก */
+const NOT_ADDRESS = {
+  'นาย': { before: ['เจ้า', 'ดาว'], after: ['พราน', 'หน้า', 'จ้าง', 'ทุน', 'แบบ', 'ก'] },
+  'แก': { before: ['ลุง', 'ป้า', 'น้า', 'ตา', 'ยาย', 'อา'], after: [] }
+};
+function rudeWords(text) {
+  const quoted = Array.from(text.matchAll(/["“]([^"“”]*)["”]/g), m => m[1]);
+  const hits = new Set();
+  for (const part of quoted.length ? quoted : [text]) {
+    const words = wordsOf(part);
+    words.forEach((w, i) => {
+      if (!RUDE.includes(w)) return;
+      const skip = NOT_ADDRESS[w];
+      if (skip && (skip.before.includes(words[i - 1]) || skip.after.includes(words[i + 1]))) return;
+      hits.add(w);
+    });
+  }
+  return hits;
+}
+function addressIssues(text, kind) {
+  const out = [];
+  if (/นาย|แก|เอ็ง|มึง/.test(text)) {
+    const hits = rudeWords(text);
+    for (const w of hits) out.push({ level: 'warn', extra: true, msg: 'คำว่า "' + w + '" บอกเพศหรือหยาบเกินไป ให้เรียกผู้เล่นว่า "คุณ"' });
+  }
+  const polite = playerSpeaksPolite(text, kind === 'label' || kind === 'desc');
+  if (polite) out.push({ level: 'warn', extra: true, msg: 'ผู้เล่นพูดลงท้าย "' + polite + '" จะบอกเพศ' });
+  return out;
+}
+
+/* ทุกช่องข้อความในเอกสาร พร้อมตำแหน่ง */
+function textFields(doc) {
+  const out = [];
+  const add = (r, e, c, f, text, kind) => { if (text) out.push({ r, e, c, f, text, kind: kind || f }); };
+  for (const r of doc.routes) {
+    for (const [k, v] of Object.entries(r.summaries)) add(r.id, 'sum', undefined, 'sum_' + k, v, 'summary');
+    for (const fs of r.flagSummaries) add(r.id, 'sum', undefined, 'fsum_' + fs.flag, fs.text, 'summary');
+    r.events.forEach((ev, e) => {
+      for (const f of ['title', 'scene', 'speech', 'speechFallback', 'absent']) add(r.id, e, undefined, f, ev[f]);
+      ev.ifs.forEach((o, i) => { add(r.id, e, undefined, 'if_' + i, o.speech, 'speech'); add(r.id, e, undefined, 'iffb_' + i, o.fallback, 'speech'); });
+      ev.choices.forEach((ch, c) => {
+        add(r.id, e, c, 'label', ch.label);
+        add(r.id, e, c, 'desc', ch.desc);
+        if (ch.pass) add(r.id, e, c, 'pass', ch.pass.npc, 'npc');
+        if (ch.fail) add(r.id, e, c, 'fail', ch.fail.npc, 'npc');
+      });
+    });
+  }
+  return out;
+}
+function extraChecks(doc) {
+  const out = [];
+  for (const t of textFields(doc)) {
+    const issues = addressIssues(t.text, t.kind);
+    if (t.text.includes('|')) issues.push({ level: 'err', extra: true, msg: 'ห้ามใช้เครื่องหมาย | ในข้อความ' });
+    for (const i of issues) out.push(Object.assign({ r: t.r, e: t.e, c: t.c, f: t.f }, i));
+  }
+  return out;
+}
+
+/* ---------- ข้อมูลชุมนุม (docs/club-stories-writer-clubs.txt) ---------- */
+function parseClubData(text) {
+  const clubs = new Map();
+  let cur = null, route = null, lines = [];
+  const close = () => { if (cur) cur.block = lines.join('\n').trim(); };
+  for (const line of normalizeRaw(text).split('\n')) {
+    let m = /^=== CLUB (\S+) ===/.exec(line);
+    if (m) {
+      close();
+      cur = { id: m[1], category: '', name: m[1], desc: '', mainSkill: '', offCampus: '', routes: {} };
+      clubs.set(m[1], cur);
+      lines = [line]; route = null;
+      continue;
+    }
+    if (!cur) continue;
+    lines.push(line);
+    if ((m = /^หมวด: (.*)/.exec(line))) cur.category = m[1].trim();
+    else if ((m = /^ชื่อชุมนุม: (.*)/.exec(line))) cur.name = m[1].trim();
+    else if ((m = /^คำอธิบาย: (.*)/.exec(line))) cur.desc = m[1].trim();
+    else if ((m = /^ทักษะหลักของชุมนุม: ([a-z]+)/.exec(line))) cur.mainSkill = m[1];
+    else if ((m = /^ออกนอกโรงเรียนได้: (.*)/.exec(line))) cur.offCampus = m[1].trim();
+    else if ((m = /^เส้น ([ABC]) \((.*?)\) .*ทักษะหลักของเส้น: ([a-z]+)/.exec(line))) {
+      route = cur.routes[m[1]] = { kind: m[2], skill: m[3], story: '', peak: '', end: '' };
+    } else if (route && (m = /^\s+เรื่อง: (.*)/.exec(line))) route.story = m[1].trim();
+    else if (route && (m = /^\s+จุดพีคเทอม 1.*?: (.*)/.exec(line))) route.peak = m[1].trim();
+    else if (route && (m = /^\s+ตอนจบปี.*?: (.*)/.exec(line))) route.end = m[1].trim();
+  }
+  close();
+  return clubs;
+}
+function routeSkillsOf(info) {
+  const out = {};
+  if (info) for (const [k, v] of Object.entries(info.routes)) out[k] = v.skill;
+  return out;
+}
+
+/* ---------- ลองเล่น (กฎเดียวกับ ClubStorySystem) ---------- */
+function parseFx(str) {
+  const out = [];
+  for (const raw of (str || '').split(',')) {
+    const item = raw.trim();
+    const pos = Math.max(item.lastIndexOf('+'), item.lastIndexOf('-'));
+    if (pos <= 0) continue;
+    const delta = pyInt(item.slice(pos));
+    if (!delta) continue;
+    const head = item.slice(0, pos).trim(), colon = head.indexOf(':');
+    out.push(colon > 0 ? { kind: head.slice(0, colon), target: head.slice(colon + 1), delta } : { kind: head, target: '', delta });
+  }
+  return out;
+}
+const clamp = (v) => Math.max(0, Math.min(100, v));
+function newSim(startSkills) {
+  const skills = {};
+  for (const s of SKILLS) skills[s] = startSkills && Number.isFinite(startSkills[s]) ? clamp(startSkills[s]) : 10;
+  return { skills, bond: 30, stats: { study: 0, hap: 0, pop: 0, health: 0 }, rel: { advisor: 0, captain: 0, buddy: 0, senior: 0 }, flags: [] };
+}
+function simSpeech(sim, ev) {
+  for (let i = ev.ifs.length - 1; i >= 0; i--) {
+    const o = ev.ifs[i];
+    if (sim.flags.includes(o.flag) && o.speech) return o.speech;
+  }
+  return ev.speech;
+}
+function simChoose(sim, ch) {
+  const req = pyInt(ch.req) || 0;
+  const passed = !(ch.skill && req > 0) || (sim.skills[ch.skill] || 0) >= req;
+  const outcome = passed ? ch.pass : ch.fail;
+  if (outcome) {
+    if (outcome.flag && !sim.flags.includes(outcome.flag)) sim.flags.push(outcome.flag);
+    for (const f of parseFx(outcome.fx)) {
+      if (f.kind === 'skill' && SKILLS.includes(f.target)) sim.skills[f.target] = clamp(sim.skills[f.target] + f.delta);
+      else if (f.kind === 'bond') sim.bond = clamp(sim.bond + f.delta);
+      else if (f.kind in sim.stats) sim.stats[f.kind] += f.delta;
+      else if (f.kind === 'rel' && f.target in sim.rel) sim.rel[f.target] += f.delta;
+    }
+  }
+  return { passed, outcome };
+}
+function simSummary(sim, route, term) {
+  const tier = sim.bond < 40 ? 'low' : sim.bond < 70 ? 'mid' : 'high';
+  let flagText = '';
+  for (let i = sim.flags.length - 1; i >= 0; i--) {
+    const hit = [...route.flagSummaries].reverse().find(x => x.flag === sim.flags[i]);
+    if (hit) { flagText = hit.text; break; }
+  }
+  return { tier, text: route.summaries[term + '_' + tier] || '', flagText };
+}
+
+/* ---------- ทางผสมกับ AI ---------- */
+function buildAiPrompt(doc, routeId, info, spec) {
+  const route = doc.routes.find(r => r.id === routeId);
+  const out = [spec.trim(), '', '==================================================',
+    'คำสั่งรอบนี้ (ถ้าขัดกับด้านบน ให้ใช้ข้อนี้)', '==================================================',
+    '- เขียนเฉพาะเส้น ' + routeId + ' ของชุมนุม ' + doc.clubId + ' เส้นเดียว ไม่ต้องเขียนเส้นอื่น',
+    '- ตอบเป็นเนื้อไฟล์อย่างเดียว ขึ้นด้วยบรรทัด @@FILE ' + doc.clubId + '.txt ตามด้วย ROUTE|' + routeId + ' และจบด้วย @@END',
+    '- เขียนตามใจความของแต่ละเหตุการณ์ที่ผู้ออกแบบให้ไว้ ห้ามเปลี่ยนใจความ',
+    '- บรรทัด EVENT และ CHOICE ด้านล่างกำหนดคนพูด ประเภทตัวเลือก และตัวเลขไว้แล้ว ให้คงลำดับ ทักษะ req extra desc และ fx ตามนั้น',
+    '- เติมเฉพาะข้อความ: TITLE SCENE SPEECH ABSENT label npc รวมถึง SUMMARY FLAG_SUMMARY SPEECH_IF และ flag ตามข้อ 6',
+    '', '=== ข้อมูลชุมนุม ===', info ? info.block : 'รหัสไฟล์: ' + doc.clubId + '.txt',
+    '', '=== โครงเส้น ' + routeId + ' ที่ต้องเติม ===', 'ROUTE|' + routeId + '|skill=' + route.skill];
+  route.events.forEach(ev => {
+    out.push('');
+    out.push('ใจความเหตุการณ์ ' + ev.n + ': ' + (ev.outline || '(ยังไม่ได้กำหนด ให้คิดต่อจากเหตุการณ์รอบข้างและโครงเรื่อง)'));
+    out.push('EVENT|' + ev.n + '|skippable=' + (SKIPPABLE.includes(eventNumber(ev)) ? '1' : '0') + '|speaker=' + ev.speaker);
+    ev.choices.forEach(c => {
+      out.push('// ประเภทตัวเลือก: ' + TYPE_TH[c.type] + (c.label ? ' (ผู้ออกแบบตั้งชื่อไว้: ' + c.label + ')' : ''));
+      out.push('CHOICE|' + c.num + '|skill=' + c.skill + '|req=' + c.req + '|extra=' + c.extraFlag + '|label=|desc=' + c.desc);
+      out.push('PASS|npc=|fx=' + ((c.pass && c.pass.fx) || ''));
+      if (c.fail) out.push('FAIL|npc=|fx=' + (c.fail.fx || ''));
+    });
+  });
+  return out.join('\n') + '\n';
+}
+
+function parseAiAnswer(text, clubId) {
+  const lines = normalizeRaw(text).split('\n').filter(l => !l.trim().startsWith('```'));
+  const blocks = [];
+  let cur = null;
+  const loose = { file: null, lines: [] };
+  for (const l of lines) {
+    const s = l.trim();
+    let m = /^@@FILE\s+(\S+?)(?:\.txt)?$/.exec(s);
+    if (m) { cur = { file: m[1], lines: [] }; blocks.push(cur); continue; }
+    if (s.startsWith('@@END')) { cur = null; continue; }
+    if (s.startsWith('@@')) continue;
+    (cur || loose).lines.push(l);
+  }
+  /* คำตอบต่อ (@@CONTINUE) อาจไม่มี @@FILE ซ้ำ */
+  if (!blocks.length) blocks.push(loose);
+  const same = blocks.filter(b => !b.file || b.file === clubId);
+  const use = same.length ? same : [blocks[0]];
+  const doc = parseDoc(use.map(b => b.lines.join('\n')).join('\n') + '\n', clubId);
+  return { file: use[0].file, doc };
+}
+
+function mergeAiRoutes(doc, aiDoc, useAuto) {
+  const merged = [];
+  for (const ai of aiDoc.routes) {
+    if (!ROUTE_IDS.includes(ai.id) || !ai.events.length) continue;
+    const i = doc.routes.findIndex(r => r.id === ai.id);
+    const old = i >= 0 ? doc.routes[i] : null;
+    const route = JSON.parse(JSON.stringify(ai));
+    route.lead = old ? old.lead : [''];
+    route.extra = [];
+    if (!SKILLS.includes(route.skill) && old) route.skill = old.skill;
+    for (const ev of route.events) {
+      const prev = old && old.events.find(e => e.n === ev.n);
+      ev.outline = prev ? prev.outline : ev.outline;
+      ev.lead = [''];
+      ev.extra = ev.extra.filter(l => l.trim() && !l.trim().startsWith('//') && !l.startsWith('ใจความ'));
+      ev.skippable = SKIPPABLE.includes(eventNumber(ev)) ? '1' : '0';
+      for (const ch of ev.choices) {
+        for (const slot of [ch, ch.pass, ch.fail]) if (slot) slot.extra = slot.extra.filter(l => l.trim() && !l.trim().startsWith('//') && !l.startsWith('ใจความ'));
+        if (!ch.pass) ch.pass = newOutcome('');
+        if (useAuto) applyAuto(route, ev, ch);
+        else classifyChoice(route, ev, ch);
+      }
+    }
+    if (i >= 0) doc.routes[i] = route;
+    else doc.routes.push(route);
+    merged.push(ai.id);
+  }
+  doc.routes.sort((a, b) => a.id.localeCompare(b.id));
+  return merged;
+}
+
+return { SKILLS, SKILL_TH, ROLES, ROLE_TH, ROUTE_IDS, SUM_KEYS, PLACEHOLDERS, SKIPPABLE, ABSENT_PREFIX, TYPE_TH,
+  parseDoc, serialize, newOutcome, blankDoc, blankRoute, blankEvent, addChoice, renumberChoices, setType, applyAuto,
+  autoNumbers, autoReq, reqRange, refreshAuto, classifyRoute, routeFlags, eventNumber,
+  CrossIndex, checkStory, textIssues, extraChecks, textFields, parseClubData, routeSkillsOf,
+  parseFx, newSim, simSpeech, simChoose, simSummary, buildAiPrompt, parseAiAnswer, mergeAiRoutes };
+})();
+if (typeof module !== 'undefined') module.exports = CSE;
+</script>
+<script>
+/* ===== ส่วนหน้าจอ ===== */
+(() => {
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const PREVIEW_NAMES = { '{advisor}': 'ครูนภา', '{captain}': 'ต้นข้าว', '{buddy}': 'ฟิวส์', '{senior}': 'พี่มายด์' };
+const PREFIX_CATEGORY = { th: 'กลุ่มสาระภาษาไทย', ma: 'กลุ่มสาระคณิตศาสตร์', sc: 'กลุ่มสาระวิทยาศาสตร์และเทคโนโลยี',
+  so: 'กลุ่มสาระสังคมศึกษา ศาสนา และวัฒนธรรม', hl: 'กลุ่มสาระสุขศึกษาและพลศึกษา', ar: 'กลุ่มสาระศิลปะ ดนตรี และนาฏศิลป์',
+  ca: 'กลุ่มสาระการงานอาชีพ', en: 'กลุ่มสาระภาษาต่างประเทศ', hs: 'วิชาเสริมเฉพาะสาย ม.4–6' };
+const ICONS = {
+  speech: 'M4 5h16v11H11l-5 4v-4H4z', leadership: 'M6 21V4M6 4h12l-3 4 3 4H6',
+  sports: 'M12 3a9 9 0 1 0 .01 0M5 6c4 3 4 9 0 12M19 6c-4 3-4 9 0 12',
+  arts: 'M4 20c3 0 5-1 5-4a2 2 0 0 0-4 0M9 14 19 4l1 1-9 11', cunning: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v1h6v-1a6 6 0 0 0-3-11',
+  none: 'M5 12h14M13 6l6 6-6 6'
+};
+const FX_NAMES = { study: 'การเรียน', hap: 'ความสุข', pop: 'ความนิยม', health: 'สุขภาพ', bond: 'ผูกพัน' };
+
+const S = { dir: null, files: new Map(), clubs: new Map(), cross: null, doc: null, clubId: '', routeId: 'A', view: 1,
+  manual: false, dirty: false, restored: false, base: null, draftAt: null, draftStale: false, result: null, loading: '' };
+
+/* ---------- ตัวช่วยสร้างหน้าจอ ---------- */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'value') el.value = v;
+    else if (k === 'checked' || k === 'disabled' || k === 'selected' || k === 'open') el[k] = !!v;
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid);
+  return el;
+}
+let toastTimer;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 3500);
+}
+function modal(title, body, buttons) {
+  const close = () => wrap.remove();
+  const wrap = h('div', { class: 'overlay' },
+    h('div', { class: 'dialog', role: 'dialog', 'aria-label': title }, h('h2', {}, title), body,
+      h('div', { class: 'row end' }, buttons.map(b => h('button', { class: b.primary ? 'primary' : '', onclick: () => { if (!b.run || b.run() !== false) close(); } }, b.label)))));
+  document.body.append(wrap);
+  return close;
+}
+function ask(title, text, yes) {
+  return new Promise(resolve => {
+    modal(title, h('div', {}, text), [
+      { label: 'ยกเลิก', run: () => resolve(false) },
+      { label: yes, primary: true, run: () => resolve(true) }
+    ]);
+  });
+}
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* ไม่มีที่เก็บ */ } }
+};
+const draftKey = (id) => 'cse.draft.' + id;
+
+const info = () => S.clubs.get(S.clubId);
+const clubName = (id) => (S.clubs.get(id) || {}).name || id;
+const route = () => S.doc && S.doc.routes.find(r => r.id === S.routeId);
+const eventIndex = () => route() ? route().events.findIndex(e => C().eventNumber(e) === S.view) : -1;
+function C() { return CSE; }
+
+/* ---------- โหลดข้อมูลและโฟลเดอร์ ---------- */
+const decode = (buffer) => new TextDecoder('utf-8', { ignoreBOM: true }).decode(buffer);
+
+function loadClubData(text, remember) {
+  const clubs = CSE.parseClubData(text);
+  if (!clubs.size) { toast('ไฟล์นี้ไม่มีข้อมูลชุมนุม เลือก docs/club-stories-writer-clubs.txt'); return false; }
+  S.clubs = clubs;
+  if (remember) store.set('cse.clubs', text);
+  for (const f of S.files.values()) f.status = null;
+  computeStatuses();
+  renderAll();
+  return true;
+}
+
+async function openFolder() {
+  if (!window.showDirectoryPicker) { $('fileStories').click(); return; }
+  let dir;
+  try { dir = await window.showDirectoryPicker({ id: 'clubstories', mode: 'readwrite' }); }
+  catch (e) { if (e.name !== 'AbortError') toast('เปิดโฟลเดอร์ไม่ได้: ' + e.message); return; }
+  const entries = [];
+  for await (const [name, handle] of dir.entries()) {
+    if (handle.kind === 'file' && name.endsWith('.txt')) entries.push([name.slice(0, -4), handle]);
+  }
+  if (!entries.length) { toast('โฟลเดอร์นี้ไม่มีไฟล์ .txt เลือกโฟลเดอร์ ClubStories/th'); return; }
+  const files = new Map();
+  for (const [id, handle] of entries) files.set(id, { handle, text: decode(await (await handle.getFile()).arrayBuffer()) });
+  S.dir = dir;
+  useFiles(files);
+}
+
+function useFiles(files) {
+  S.files = new Map([...files].sort((a, b) => a[0].localeCompare(b[0])));
+  S.cross = new CSE.CrossIndex();
+  for (const [id, f] of S.files) S.cross.set(id, f.text);
+  computeStatuses();
+  if (S.clubId && S.files.has(S.clubId)) openClub(S.clubId);
+  else renderAll();
+  toast('เปิดแล้ว ' + S.files.size + ' ไฟล์');
+}
+
+function statusOf(id, text) {
+  const r = CSE.checkStory(text, id, CSE.routeSkillsOf(S.clubs.get(id)), S.cross);
+  if (r.errs.some(e => e.template)) return 'template';
+  return r.errs.length ? 'err' : 'ok';
+}
+let statusRun = 0;
+function computeStatuses() {
+  const run = ++statusRun;
+  const todo = [...S.files].filter(([, f]) => !f.status);
+  const step = () => {
+    if (run !== statusRun) return;
+    for (const [id, f] of todo.splice(0, 6)) f.status = statusOf(id, f.text);
+    renderClubList();
+    if (todo.length) setTimeout(step, 0);
+  };
+  setTimeout(step, 0);
+}
+
+/* ---------- เปิดชุมนุมและร่าง ---------- */
+function readDraft(id) {
+  try { return JSON.parse(store.get(draftKey(id))); } catch (e) { return null; }
+}
+function openClub(id) {
+  flushDraft();
+  if (id !== S.clubId) { S.routeId = 'A'; S.view = 1; }
+  S.clubId = id;
+  S.doc = null; S.dirty = false; S.restored = false; S.draftAt = null; S.draftStale = false;
+  const file = S.files.get(id);
+  S.base = file ? file.text : null;
+  const draft = readDraft(id);
+  if (draft && draft.doc && !(file && CSE.serialize(draft.doc) === file.text)) {
+    S.doc = draft.doc; S.dirty = true; S.restored = true; S.draftAt = draft.at;
+    S.draftStale = !!file && draft.base !== null && draft.base !== file.text;
+  } else if (file) {
+    S.doc = CSE.parseDoc(file.text, id);
+  }
+  if (S.doc && !route() && S.doc.routes.length) S.routeId = S.doc.routes[0].id;
+  validate();
+  renderAll();
+}
+
+let draftTimer = null;
+function touched() {
+  S.dirty = true;
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(flushDraft, 400);
+  scheduleValidate();
+}
+function flushDraft() {
+  clearTimeout(draftTimer); draftTimer = null;
+  if (!S.doc || !S.dirty) return;
+  S.draftAt = Date.now();
+  const first = store.get(draftKey(S.clubId)) === null;
+  if (!store.set(draftKey(S.clubId), JSON.stringify({ doc: S.doc, base: S.base, at: S.draftAt })))
+    toast('เก็บร่างอัตโนมัติไม่ได้ (พื้นที่เบราว์เซอร์เต็ม) กดบันทึกหรือดาวน์โหลดไว้ก่อน');
+  if (first) renderClubList();
+}
+window.addEventListener('beforeunload', flushDraft);
+
+async function discardDraft() {
+  if (!await ask('ทิ้งร่างนี้ไหม', 'สิ่งที่พิมพ์ไว้แต่ยังไม่ได้บันทึกจะหายไป', 'ทิ้งร่าง')) return;
+  store.del(draftKey(S.clubId));
+  S.doc = null; S.dirty = false;
+  openClub(S.clubId);
+}
+
+async function startNew() {
+  const text = S.doc ? 'เนื้อเรื่องเดิมในฟอร์มจะถูกล้างทั้ง 3 เส้น (ไฟล์ในโฟลเดอร์ยังไม่เปลี่ยนจนกว่าจะกดบันทึก)' : 'สร้างโครงเปล่า 3 เส้น เส้นละ 16 เหตุการณ์';
+  if (S.doc && !await ask('เริ่มเขียนใหม่', text, 'เริ่มใหม่')) return;
+  S.doc = CSE.blankDoc(S.clubId, info());
+  S.restored = false;
+  S.routeId = 'A'; S.view = 1;
+  touched(); validate(); renderAll();
+  if (!info()) toast('โหลดข้อมูลชุมนุมก่อน ทักษะหลักของแต่ละเส้นจะถูกต้องตามแผน');
+}
+
+/* ---------- บันทึก ---------- */
+function errorCount() {
+  return S.result ? S.result.errs.length + S.result.extra.filter(x => x.level === 'err').length : 0;
+}
+async function confirmErrors(action) {
+  validate();
+  const n = errorCount();
+  return !n || ask('ยังมีข้อผิดพลาด ' + n + ' ข้อ', 'เกมอาจอ่านไฟล์ได้ไม่ครบ ' + action + 'ทั้งอย่างนี้ไหม', action + 'ต่อ');
+}
+async function save() {
+  if (!S.doc) return;
+  if (!S.dir) { toast('ยังไม่ได้เปิดโฟลเดอร์ ใช้ "ดาวน์โหลดไฟล์" แทน'); return; }
+  const text = CSE.serialize(S.doc), name = S.clubId + '.txt';
+  try {
+    let file = S.files.get(S.clubId), disk = null;
+    if (file) disk = decode(await (await file.handle.getFile()).arrayBuffer());
+    if (!await confirmErrors('บันทึก')) return;
+    if (disk !== null) {
+      const changed = S.base !== null && disk !== S.base ? ' ไฟล์ในโฟลเดอร์ถูกแก้จากที่อื่นหลังคุณเปิด การบันทึกจะทับส่วนนั้นด้วย' : '';
+      if (!await ask('บันทึกทับ ' + name + ' ไหม', 'ไฟล์เดิมจะถูกแทนที่' + changed, 'บันทึกทับ')) return;
+    }
+    const handle = file ? file.handle : await S.dir.getFileHandle(name, { create: true });
+    const w = await handle.createWritable();
+    await w.write(text);
+    await w.close();
+    S.files.set(S.clubId, { handle, text, status: null });
+    S.cross.set(S.clubId, text);
+    S.files.get(S.clubId).status = statusOf(S.clubId, text);
+    store.del(draftKey(S.clubId));
+    clearTimeout(draftTimer);
+    S.base = text; S.dirty = false; S.restored = false; S.draftAt = null; S.draftStale = false;
+    validate(); renderAll();
+    toast('บันทึก ' + name + ' แล้ว');
+  } catch (e) {
+    toast('บันทึกไม่ได้: ' + e.message + ' ลองใช้ "ดาวน์โหลดไฟล์"');
+  }
+}
+async function download() {
+  if (!S.doc || !await confirmErrors('ดาวน์โหลด')) return;
+  const url = URL.createObjectURL(new Blob([CSE.serialize(S.doc)], { type: 'text/plain;charset=utf-8' }));
+  h('a', { href: url, download: S.clubId + '.txt' }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------- ตรวจ ---------- */
+let validateTimer;
+function scheduleValidate() { clearTimeout(validateTimer); validateTimer = setTimeout(validate, 250); }
+
+function validate() {
+  clearTimeout(validateTimer);
+  if (!S.doc) { S.result = null; refreshMarks(); return; }
+  const meta = {};
+  const text = CSE.serialize(S.doc, meta);
+  const r = CSE.checkStory(text, S.clubId, CSE.routeSkillsOf(info()), S.cross);
+  const extra = CSE.extraChecks(S.doc);
+  const events = new Map(); /* 'A:0' -> จำนวนข้อผิดพลาด */
+  const bump = (k) => events.set(k, (events.get(k) || 0) + 1);
+  const place = (item) => {
+    let m = item.line ? meta[item.line] : null;
+    if (!m && item.line) m = meta[item.line - 1];
+    if (m) {
+      let f = item.field || m.f;
+      const msg = item.msg;
+      if (m.c !== undefined) {
+        if (/req/.test(msg)) f = 'req';
+        else if (/PASS ต้องมี| PASS /.test(msg) && m.f !== 'fail') f = 'pass';
+        else if (/FAIL/.test(msg) && m.f !== 'pass') f = 'fail';
+        else if (/label/.test(msg)) f = 'label';
+      } else if (/ตัวเลือก|extra=1|ทางปลอดภัย/.test(msg)) f = 'choices';
+      else if (/skippable/.test(msg)) f = 'skippable';
+      item.at = { r: m.r, e: m.e, c: m.c, f };
+    } else if (item.sum) {
+      item.at = { r: item.route, e: 'sum', f: 'sum' };
+    }
+    return item;
+  };
+  r.errs.forEach(place); r.warns.forEach(place);
+  const words = [];
+  for (const t of CSE.textFields(S.doc))
+    for (const i of CSE.textIssues(t.text, t.kind, S.clubId)) if (!i.extra) words.push({ at: { r: t.r, e: t.e, c: t.c, f: t.f }, msg: i.msg, level: i.level });
+  for (const x of r.errs.concat(r.warns)) {
+    if (x.at) continue;
+    const hit = words.find(w => w.msg === x.msg || (/·/.test(x.msg) && /·/.test(w.msg)) ||
+      (/^มีคำว่า "/.test(x.msg) && w.msg.endsWith('มีคำว่า "' + x.msg.split('"')[1] + '"')));
+    if (hit) x.link = hit.at;
+  }
+  for (const w of words) if (w.level === 'err') bump(w.at.r + ':' + w.at.e);
+  for (const e of r.errs) if (e.at && e.at.e !== undefined) bump(e.at.r + ':' + e.at.e);
+  for (const x of extra) if (x.level === 'err') bump(x.r + ':' + x.e);
+  const lineAt = (n) => meta[n];
+  S.result = { errs: r.errs, warns: r.warns, extra, events, templatePct: r.templatePct,
+    template: r.templateLines.map(lineAt).filter(Boolean), dup: r.dupLines.map(lineAt).filter(Boolean) };
+  refreshMarks();
+}
+
+/* ข้อความที่ต้องแสดงใต้ช่อง */
+function issuesFor(e, c, f) {
+  const R = S.result;
+  if (!R) return [];
+  const same = (a) => a && a.r === S.routeId && a.e === e && a.c === c && a.f === f;
+  const out = [];
+  for (const x of R.errs.concat(R.warns)) if (same(x.at)) out.push(x.msg.replace(/^(\[[ABC]\] )?(EVENT \d+: )?(ตัวเลือกบรรทัด \d+: )?(บรรทัด \d+ )?/, ''));
+  for (const x of R.extra) if (same(x)) out.push(x.msg);
+  if (R.template.some(same)) out.push('ประโยคนี้โครงซ้ำกับชุมนุมอื่น');
+  if (R.dup.some(same)) out.push('ซ้ำกับเหตุการณ์อื่นในไฟล์นี้');
+  return out;
+}
+
+function eventState(r, i) {
+  const ev = r.events[i];
+  if (!ev) return '';
+  const empty = !ev.title || !ev.scene || !ev.speech || !ev.absent || !ev.choices.length ||
+    ev.choices.some(c => !c.label || !c.pass || !c.pass.npc || (c.fail && !c.fail.npc));
+  if (empty) return '';
+  return S.result && S.result.events.get(r.id + ':' + i) ? 'err' : 'ok';
+}
+
+/* อัปเดตเฉพาะข้อความเตือน จุดสี และแผงขวา โดยไม่วาดฟอร์มใหม่ (เคอร์เซอร์ไม่หลุด) */
+function refreshMarks() {
+  for (const box of document.querySelectorAll('#center [data-k]')) {
+    const [e, c, f] = box.dataset.k.split('/');
+    const list = issuesFor(e === 'sum' ? 'sum' : Number(e), c === '' ? undefined : Number(c), f);
+    const unique = [...new Set(list.concat(fieldOnly(box)))];
+    box.classList.toggle('bad', unique.length > 0);
+    box.querySelector(':scope > .msgs').replaceChildren(...unique.map(m => h('div', { class: 'msg' }, m)));
+  }
+  renderNav();
+  renderRight();
+}
+/* คำต้องห้ามในช่องนี้ (ตัวตรวจรายงานรวมทั้งไฟล์ จึงชี้ตำแหน่งแยกที่นี่) */
+function fieldOnly(box) {
+  const input = box.querySelector('textarea, input[type=text]');
+  if (!input || !input.value) return [];
+  return CSE.textIssues(input.value, box.dataset.kind || 'text', S.clubId).filter(i => !i.extra).map(i => i.msg);
+}
+
+/* ---------- แถบบน และรายชื่อชุมนุม ---------- */
+function renderHeader() {
+  $('heading').textContent = S.clubId ? clubName(S.clubId) + (S.dirty ? ' (ยังไม่บันทึก)' : '') : 'ตัวแก้ไขเหตุการณ์ชุมนุม';
+  $('btnNew').disabled = !S.clubId;
+  $('btnDownload').disabled = !S.doc;
+  $('btnSave').disabled = !S.doc || !S.dir;
+}
+function renderClubList() {
+  const q = $('q').value.trim().toLowerCase();
+  const ids = [...new Set([...S.clubs.keys(), ...S.files.keys()])];
+  const groups = new Map();
+  for (const id of ids) {
+    const c = S.clubs.get(id);
+    const cat = (c && c.category) || PREFIX_CATEGORY[id.split('_')[0]] || 'อื่น ๆ';
+    if (q && !(id + ' ' + clubName(id) + ' ' + cat).toLowerCase().includes(q)) continue;
+    if (!groups.has(cat)) groups.set(cat, []);
+    groups.get(cat).push(id);
+  }
+  const label = { ok: 'ผ่าน', err: 'มีข้อผิดพลาด', template: 'แม่แบบ' };
+  const box = $('clubs'), top = box.scrollTop;
+  const kids = [];
+  for (const [cat, list] of groups) {
+    kids.push(h('h3', {}, cat));
+    for (const id of list) {
+      const f = S.files.get(id);
+      const state = f ? (label[f.status] || 'กำลังตรวจ') : (S.dir ? 'ยังไม่มีไฟล์' : '');
+      const draft = store.get(draftKey(id)) !== null;
+      kids.push(h('button', { class: 'club' + (id === S.clubId ? ' on' : ''), 'data-club': id, title: id, onclick: () => openClub(id) },
+        h('span', { class: 'name' }, clubName(id).replace(/^ชุมนุม/, '')),
+        h('small', { class: f && (f.status === 'err' || f.status === 'template') ? 'err' : '' }, draft ? 'มีร่าง' : state)));
+    }
+  }
+  if (!ids.length) kids.push(h('p', { class: 'hint' }, 'กด "โหลดข้อมูลชุมนุม" หรือ "เปิดโฟลเดอร์เหตุการณ์" ที่มุมขวาบน'));
+  box.replaceChildren(...kids);
+  box.scrollTop = top;
+}
+
+function go(view, routeId) {
+  if (routeId) S.routeId = routeId;
+  S.view = view;
+  renderCenter(); refreshMarks();
+  $('center').scrollTop = 0;
+}
+function renderNav() {
+  const nav = $('nav');
+  if (!S.doc) { nav.replaceChildren(); return; }
+  const r = route();
+  const tabs = CSE.ROUTE_IDS.map(id => h('button', { class: id === S.routeId ? 'on' : '', 'data-route': id, onclick: () => go(S.view, id) }, 'เส้น ' + id));
+  const cells = [];
+  for (let n = 1; n <= 16; n++) {
+    const i = r ? r.events.findIndex(e => CSE.eventNumber(e) === n) : -1;
+    const state = i >= 0 ? eventState(r, i) : '';
+    const word = { ok: 'ครบ', err: 'มีข้อผิดพลาด', '': 'ยังว่าง' }[state];
+    cells.push(h('button', { class: S.view === n ? 'on' : '', 'data-event': n, title: 'เหตุการณ์ ' + n + ' ' + word, 'aria-label': 'เหตุการณ์ ' + n + ' ' + word, onclick: () => go(n) },
+      String(n), h('span', { class: 'dot ' + state })));
+  }
+  nav.replaceChildren(h('div', { class: 'tabs' }, tabs), h('div', { class: 'events' }, cells),
+    h('button', { class: S.view === 'sum' ? 'on' : '', style: 'width:100%', 'data-event': 'sum', onclick: () => go('sum') }, 'บทสรุปของเส้น'));
+}
+
+/* ---------- ฟอร์ม ---------- */
+let lastField = null;
+function autosize(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
+
+function wrapField(key, label, control, kind) {
+  return h('div', { class: 'field', 'data-k': key, 'data-kind': kind || 'text' }, label ? h('span', {}, label) : null, control, h('div', { class: 'msgs' }));
+}
+/* ช่องข้อความ 1 บรรทัดข้อมูล: ห้าม | และห้ามขึ้นบรรทัดใหม่ */
+function textBox(value, onInput, placeholder) {
+  const el = h('textarea', { rows: 1, placeholder, value: value || '' });
+  el.addEventListener('input', () => {
+    if (/[|\r\n]/.test(el.value)) {
+      const at = el.selectionStart;
+      if (el.value.includes('|')) toast('ใช้ | ไม่ได้ เปลี่ยนเป็น / ให้แล้ว');
+      el.value = el.value.replace(/\|/g, '/').replace(/[\r\n]+/g, ' ');
+      el.setSelectionRange(at, at);
+    }
+    autosize(el);
+    onInput(el.value.trim());
+    touched(); renderHeader();
+  });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+  el.addEventListener('focus', () => { lastField = el; });
+  return el;
+}
+function select(value, options, onChange) {
+  const opts = options.slice();
+  if (!opts.some(o => o[0] === value)) opts.push([value, value || 'ยังไม่เลือก']);
+  const el = h('select', {}, opts.map(([v, t]) => h('option', { value: v }, t)));
+  el.value = value;
+  el.addEventListener('change', () => onChange(el.value));
+  return el;
+}
+/* เปลี่ยนโครงสร้าง: วาดฟอร์มใหม่ */
+function changed() {
+  touched();
+  const top = $('center').scrollTop;
+  renderCenter(); validate(); renderHeader();
+  $('center').scrollTop = top;
+}
+
+function insertPlaceholder(token) {
+  const el = lastField;
+  if (!el || !el.isConnected) { toast('คลิกช่องข้อความที่จะใส่ก่อน'); return; }
+  el.setRangeText(token, el.selectionStart, el.selectionEnd, 'end');
+  el.focus();
+  el.dispatchEvent(new Event('input'));
+}
+function placeholderBar() {
+  const who = { '{advisor}': 'ครูที่ปรึกษา', '{captain}': 'ประธานชมรม', '{buddy}': 'คู่หูชั้นเดียวกัน', '{senior}': 'รุ่นพี่อีกคน', '{club}': 'ชื่อชุมนุม' };
+  return h('div', { class: 'phs' }, Object.entries(who).map(([t, d]) =>
+    h('button', { onmousedown: e => e.preventDefault(), onclick: () => insertPlaceholder(t) }, t, h('small', {}, d))));
+}
+
+function banners() {
+  const out = [];
+  if (S.restored) {
+    const when = new Date(S.draftAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
+    const file = S.files.get(S.clubId);
+    if (file) out.push(h('div', { class: 'banner', id: 'draftBanner' },
+      h('span', {}, 'กำลังแก้ร่างที่ยังไม่บันทึก (' + when + ')' + (S.draftStale ? ' ไฟล์ในโฟลเดอร์เปลี่ยนไปหลังเริ่มร่างนี้' : '')),
+      h('button', { onclick: discardDraft }, 'ทิ้งร่าง ใช้ไฟล์ในโฟลเดอร์')));
+  }
+  const file = S.files.get(S.clubId);
+  if (file && file.status === 'template' && !S.dirty)
+    out.push(h('div', { class: 'banner' }, h('span', {}, 'ไฟล์นี้เป็นแม่แบบ ยังไม่ใช่เนื้อเรื่องจริง'), h('button', { onclick: startNew }, 'เริ่มเขียนใหม่')));
+  return out;
+}
+
+function renderCenter() {
+  const box = $('center');
+  lastField = null;
+  if (!S.clubId) {
+    box.replaceChildren(h('div', { class: 'card' }, h('h2', {}, 'เริ่มตรงนี้'),
+      h('p', {}, '1. กด "โหลดข้อมูลชุมนุม" แล้วเลือก docs/club-stories-writer-clubs.txt'),
+      h('p', {}, '2. กด "เปิดโฟลเดอร์เหตุการณ์" แล้วเลือก unity/Assets/Resources/Data/ClubStories/th'),
+      h('p', {}, '3. เลือกชุมนุมจากรายชื่อด้านซ้าย')));
+    return;
+  }
+  if (!S.doc) {
+    box.replaceChildren(h('div', { class: 'card' }, h('h2', {}, clubName(S.clubId)),
+      h('p', {}, S.dir ? 'ยังไม่มีไฟล์ของชุมนุมนี้' : 'ยังไม่ได้เปิดโฟลเดอร์ จะเปิดไฟล์เดิมต้องกด "เปิดโฟลเดอร์เหตุการณ์" ก่อน'),
+      h('button', { class: 'primary', onclick: startNew }, 'เริ่มเขียนใหม่')));
+    return;
+  }
+  const r = route();
+  const kids = banners();
+  if (!r) {
+    kids.push(h('div', { class: 'card' }, h('p', {}, 'ไฟล์นี้ยังไม่มีเส้น ' + S.routeId),
+      h('button', { onclick: () => {
+        const plan = info() && info().routes[S.routeId];
+        S.doc.routes.push(CSE.blankRoute(S.routeId, plan && plan.skill));
+        S.doc.routes.sort((a, b) => a.id.localeCompare(b.id));
+        changed();
+      } }, 'สร้างเส้น ' + S.routeId)));
+  } else {
+    kids.push(h('div', { class: 'row', style: 'margin-bottom:6px' },
+      h('button', { onclick: openPlay }, 'ลองเล่นเส้นนี้'),
+      h('button', { onclick: copyPrompt }, 'คัดลอกคำสั่งให้ AI ขยาย'),
+      h('button', { onclick: openPaste }, 'วางผลจาก AI')));
+    kids.push(placeholderBar());
+    if (S.view === 'sum') kids.push(...summaryForm(r));
+    else kids.push(...eventForm(r));
+  }
+  box.replaceChildren(...kids);
+  for (const el of box.querySelectorAll('textarea')) autosize(el);
+}
+
+function summaryForm(r) {
+  const skills = CSE.SKILLS.map(s => [s, CSE.SKILL_TH[s]]);
+  const head = h('div', { class: 'card' }, h('h2', {}, 'บทสรุปของเส้น ' + r.id),
+    wrapField('sum//sum', 'ทักษะหลักของเส้น', select(r.skill, skills, v => { r.skill = v; CSE.refreshAuto(r); changed(); })));
+  const level = { low: 'ผูกพันน้อย', mid: 'ผูกพันปานกลาง', high: 'ผูกพันมาก' };
+  const terms = [1, 2].map(t => h('div', { class: 'card' }, h('h2', {}, t === 1 ? 'ปลายเทอม 1' : 'ตอนจบปี (ปลายเทอม 2)'),
+    ['low', 'mid', 'high'].map(l => {
+      const k = t + '_' + l;
+      return wrapField('sum//sum_' + k, level[l], textBox(r.summaries[k], v => { r.summaries[k] = v; }, '2 ถึง 3 ประโยค'));
+    })));
+  const flags = CSE.routeFlags(r);
+  for (const fs of r.flagSummaries) if (!flags.includes(fs.flag)) flags.push(fs.flag);
+  const extra = h('div', { class: 'card' }, h('h2', {}, 'ประโยคเสริมของแต่ละป้าย'),
+    h('p', { class: 'hint' }, flags.length ? 'ต่อท้ายบทสรุปเมื่อผู้เล่นมีป้ายนั้น ไม่บังคับ' : 'ยังไม่มีป้าย ตั้งป้ายได้ที่ตัวเลือกในแต่ละเหตุการณ์'),
+    flags.map(flag => {
+      const cur = r.flagSummaries.find(x => x.flag === flag);
+      return wrapField('sum//fsum_' + flag, flag, textBox(cur && cur.text, v => {
+        const found = r.flagSummaries.find(x => x.flag === flag);
+        if (found) found.text = v;
+        else r.flagSummaries.push({ flag, text: v });
+      }, 'หนึ่งประโยค'));
+    }));
+  return [head, ...terms, extra];
+}
+
+function eventForm(r) {
+  const ei = eventIndex();
+  if (ei < 0) {
+    return [h('div', { class: 'card' }, h('p', {}, 'เส้นนี้ยังไม่มีเหตุการณ์ ' + S.view),
+      h('button', { onclick: () => {
+        r.events.push(CSE.blankEvent(r, S.view));
+        r.events.sort((a, b) => CSE.eventNumber(a) - CSE.eventNumber(b));
+        changed();
+      } }, 'สร้างเหตุการณ์ ' + S.view))];
+  }
+  const ev = r.events[ei];
+  const k = (f, c) => ei + '/' + (c === undefined ? '' : c) + '/' + f;
+  const bind = (obj, key) => (v) => { obj[key] = v; };
+  const kids = [];
+
+  const outline = wrapField(k('outline'), 'ใจความ 1 บรรทัด (กรอกแค่ช่องนี้ก่อนก็ได้ แล้วให้ AI ขยาย)', textBox(ev.outline, bind(ev, 'outline'), 'เกิดอะไรขึ้นในเหตุการณ์นี้'));
+  const wantSkip = CSE.SKIPPABLE.includes(CSE.eventNumber(ev)) ? '1' : '0';
+
+  /* ABSENT: คำขึ้นต้นใส่ให้ */
+  const prefixed = !ev.absent || ev.absent.startsWith(CSE.ABSENT_PREFIX);
+  const absentRest = prefixed ? ev.absent.slice(CSE.ABSENT_PREFIX.length).trim() : ev.absent;
+  const absent = wrapField(k('absent'), prefixed ? 'ตอนผู้เล่นขาด ขึ้นต้น "' + CSE.ABSENT_PREFIX + '" ให้แล้ว' : 'ตอนผู้เล่นขาด',
+    textBox(absentRest, v => {
+      if (!prefixed) { ev.absent = v; return; }
+      const rest = v.startsWith(CSE.ABSENT_PREFIX) ? v.slice(CSE.ABSENT_PREFIX.length).trim() : v;
+      ev.absent = rest ? CSE.ABSENT_PREFIX + ' ' + rest : '';
+    }, 'เรื่องจบลงยังไง'));
+
+  kids.push(h('div', { class: 'card' },
+    h('h2', {}, 'เหตุการณ์ ' + ev.n + (wantSkip === '1' ? ' (ข้ามได้ เรื่องต้องยังต่อติด)' : CSE.eventNumber(ev) === 8 ? ' (จุดพีคเทอม 1)' : CSE.eventNumber(ev) === 16 ? ' (ตอนจบปี)' : '')),
+    outline,
+    ev.skippable !== wantSkip ? wrapField(k('skippable'), null, h('button', { onclick: () => { ev.skippable = wantSkip; changed(); } }, 'แก้ค่าข้ามได้ให้ถูกต้อง')) : null,
+    wrapField(k('speaker'), 'ใครพูด', select(ev.speaker, CSE.ROLES.map(x => [x, CSE.ROLE_TH[x]]), v => { ev.speaker = v; CSE.refreshAuto(r); changed(); })),
+    wrapField(k('title'), 'ชื่อเหตุการณ์', textBox(ev.title, bind(ev, 'title'), 'สั้น ๆ')),
+    wrapField(k('scene'), 'ฉาก', textBox(ev.scene, bind(ev, 'scene'), '2 ถึง 3 ประโยค')),
+    wrapField(k('speech'), 'คำพูดของคนที่พูด', textBox(ev.speech, bind(ev, 'speech'), '{' + (ev.speaker || 'advisor') + '}ยิ้ม "..."'), 'speech'),
+    absent,
+    ev.speechFallback ? h('details', {}, h('summary', {}, 'บรรทัดสำรอง ใช้เมื่อไม่มีตัวคนพูดในโรงเรียน'),
+      wrapField(k('speechFallback'), null, textBox(ev.speechFallback, bind(ev, 'speechFallback')))) : null));
+
+  /* บทพูดตามป้าย */
+  const earlier = CSE.routeFlags(r, ei);
+  const ifRows = ev.ifs.map((o, i) => h('div', {},
+    wrapField(k('if_' + i), null, h('div', {},
+      h('div', { class: 'row', style: 'margin-bottom:6px;flex-wrap:nowrap' },
+        select(o.flag, earlier.map(f => [f, f]), v => { o.flag = v; changed(); }),
+        h('button', { onclick: () => { ev.ifs.splice(i, 1); changed(); } }, 'ลบ')),
+      textBox(o.speech, v => { o.speech = v; }, 'คำพูดแทน เมื่อผู้เล่นมีป้ายนี้')), 'speech'),
+    o.fallback !== null ? wrapField(k('iffb_' + i), 'บรรทัดสำรองของบทพูดนี้', textBox(o.fallback, v => { o.fallback = v; })) : null));
+  kids.push(h('div', { class: 'card' }, h('h2', {}, 'บทพูดที่เปลี่ยนตามป้าย (ไม่บังคับ)'), ifRows,
+    earlier.length
+      ? h('button', { onclick: () => { ev.ifs.push({ flag: earlier.find(f => !ev.ifs.some(o => o.flag === f)) || earlier[0], speech: '', fallback: null }); changed(); } }, 'เพิ่มบทพูดตามป้าย')
+      : h('div', { class: 'hint' }, 'ใช้ได้เมื่อมีตัวเลือกในเหตุการณ์ก่อนหน้าตั้งป้ายไว้')));
+
+  kids.push(wrapField(k('choices'), null, null));
+  ev.choices.forEach((ch, ci) => kids.push(choiceCard(r, ev, ch, ci, k)));
+  kids.push(h('button', { disabled: ev.choices.length >= 4, onclick: () => { CSE.addChoice(r, ev, 'safe'); changed(); } }, 'เพิ่มตัวเลือก'));
+  kids.push(wrapField(k('event'), null, null));
+  return kids;
+}
+
+function fxText(fx) {
+  return CSE.parseFx(fx).map(f => {
+    const name = f.kind === 'skill' ? CSE.SKILL_TH[f.target] || f.target : f.kind === 'rel' ? 'สัมพันธ์กับ' + (CSE.ROLE_TH[f.target] || f.target) : FX_NAMES[f.kind] || f.kind;
+    return name + ' ' + (f.delta > 0 ? '+' : '') + f.delta;
+  }).join(', ');
+}
+
+function fxEditor(ch, outcome, title) {
+  const kinds = CSE.SKILLS.map(s => ['skill:' + s, CSE.SKILL_TH[s]])
+    .concat(Object.entries(FX_NAMES))
+    .concat(CSE.ROLES.map(x => ['rel:' + x, 'สัมพันธ์กับ' + CSE.ROLE_TH[x]]));
+  const items = (outcome.fx || '').split(',').filter(Boolean).map(it => {
+    const m = /^(.*?)([+-]\d*)$/.exec(it);
+    return m ? { head: m[1], num: m[2] } : { head: it, num: '' };
+  });
+  const write = () => { outcome.fx = items.map(x => x.head + (/^[+-]/.test(x.num) ? x.num : '+' + x.num)).join(','); ch.auto = false; };
+  return h('div', { class: 'field' }, h('span', {}, title),
+    items.map((x, i) => h('div', { class: 'fxrow' },
+      select(x.head, kinds, v => { x.head = v; write(); changed(); }),
+      h('input', { type: 'number', min: -8, max: 8, value: String(parseInt(x.num, 10) || 0), onchange: e => {
+        const n = parseInt(e.target.value, 10) || 0; x.num = (n < 0 ? '' : '+') + n; write(); changed(); } }),
+      h('button', { title: 'ลบค่านี้', onclick: () => { items.splice(i, 1); write(); changed(); } }, 'ลบ'))),
+    h('button', { onclick: () => { items.push({ head: 'hap', num: '+1' }); write(); changed(); } }, 'เพิ่มค่า'));
+}
+
+function setFlag(r, outcome, raw) {
+  let flag = raw.trim().toLowerCase().replace(/[\s-]+/g, '_').replace(/[^a-z0-9_]/g, '');
+  if (raw.trim() && !flag) toast('ชื่อป้ายใช้ตัวภาษาอังกฤษเท่านั้น เช่น honest');
+  const prefix = r.id.toLowerCase() + '_';
+  if (flag && !flag.startsWith(prefix)) flag = prefix + flag;
+  const old = outcome.flag;
+  outcome.flag = flag || null;
+  /* เปลี่ยนชื่อป้าย: บทพูดและบทสรุปที่อ้างถึงตามไปด้วย */
+  if (old && flag && old !== flag && !CSE.routeFlags(r).includes(old)) {
+    for (const ev of r.events) for (const o of ev.ifs) if (o.flag === old) o.flag = flag;
+    for (const fs of r.flagSummaries) if (fs.flag === old) fs.flag = flag;
+  }
+  changed();
+}
+
+function choiceCard(r, ev, ch, ci, k) {
+  if (!ch.pass) ch.pass = CSE.newOutcome('');
+  const types = Object.entries(CSE.TYPE_TH);
+  const main = CSE.SKILLS.includes(r.skill) ? r.skill : 'speech';
+  const pickType = async (type) => {
+    if (!ch.auto && !await ask('คำนวณตัวเลขใหม่ไหม', 'ตัวเลือกนี้ใช้ตัวเลขที่กำหนดเอง เปลี่ยนประเภทแล้วจะใช้ตัวเลขอัตโนมัติ', 'เปลี่ยน')) { renderCenter(); refreshMarks(); return; }
+    CSE.setType(r, ev, ch, type);
+    changed();
+  };
+  const outcomeBox = (key, label) => wrapField(k(key, ci), label, textBox(ch[key].npc, v => { ch[key].npc = v; }, 'ปฏิกิริยาของคนในฉาก 1 ถึง 2 ประโยค'), 'npc');
+  const flagInput = (outcome, label) => {
+    const listId = 'flags-' + ci;
+    return h('div', { class: 'field' }, h('span', {}, label),
+      h('input', { type: 'text', list: listId, value: outcome.flag || '', placeholder: 'ภาษาอังกฤษ เช่น ' + r.id.toLowerCase() + '_honest', onchange: e => setFlag(r, outcome, e.target.value) }),
+      h('datalist', { id: listId }, CSE.routeFlags(r).map(f => h('option', { value: f }))));
+  };
+
+  const numbers = [];
+  if (S.manual) {
+    numbers.push(h('div', { class: 'grid2' },
+      wrapField(k('skillSel', ci), 'ทักษะที่ตัดสินผล', select(ch.skill, [['', 'ไม่ใช้ทักษะ']].concat(CSE.SKILLS.map(s => [s, CSE.SKILL_TH[s]])), v => {
+        ch.skill = v; ch.auto = false; ch.followMain = v === r.skill;
+        if (v && !ch.fail) ch.fail = ch.failStash || CSE.newOutcome('skill:' + v + '+1,hap-1');
+        if (!v) { ch.failStash = ch.fail; ch.fail = null; ch.req = '0'; }
+        changed();
+      })),
+      wrapField(k('req', ci), 'ต้องมีทักษะ (' + CSE.reqRange(CSE.eventNumber(ev)).join(' ถึง ') + ')',
+        h('input', { type: 'number', value: ch.req, disabled: !ch.skill, onchange: e => { ch.req = e.target.value; ch.auto = false; changed(); } }))));
+    numbers.push(wrapField(k('desc', ci), 'คำอธิบายใต้ตัวเลือก', textBox(ch.desc, v => { ch.desc = v; ch.auto = false; }), 'desc'));
+    if (ch.pass) numbers.push(fxEditor(ch, ch.pass, 'ผลตอนสำเร็จ'));
+    if (ch.fail) numbers.push(fxEditor(ch, ch.fail, 'ผลตอนพลาด'));
+  } else {
+    numbers.push(wrapField(k('req', ci), null, h('div', { class: 'nums' },
+      h('div', {}, (ch.skill ? 'ต้องมี' + (CSE.SKILL_TH[ch.skill] || ch.skill) + ' ' + ch.req + '. ' : '') + 'สำเร็จได้ ' + fxText(ch.pass && ch.pass.fx)),
+      ch.fail ? h('div', {}, 'พลาดได้ ' + fxText(ch.fail.fx)) : null)));
+    numbers.push(wrapField(k('desc', ci), null, null));
+  }
+  if (!ch.auto) numbers.push(h('div', { class: 'row', style: 'margin-top:6px' },
+    h('span', { class: 'hint' }, 'ใช้ตัวเลขที่กำหนดเอง (จากไฟล์เดิมหรือที่แก้ไว้)'),
+    h('button', { onclick: () => { CSE.setType(r, ev, ch, ch.type, ch.type === 'secondary' ? ch.skill : ''); changed(); } }, 'ใช้ตัวเลขอัตโนมัติ')));
+
+  return h('div', { class: 'card', 'data-choice': ci },
+    h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', {}, 'ตัวเลือก ' + (ci + 1)),
+      h('button', { disabled: ev.choices.length <= 1, onclick: async () => {
+        if ((ch.label || ch.pass.npc) && !await ask('ลบตัวเลือกนี้ไหม', ch.label || 'ตัวเลือก ' + (ci + 1), 'ลบ')) return;
+        ev.choices.splice(ci, 1); CSE.renumberChoices(ev); changed();
+      } }, 'ลบตัวเลือก')),
+    h('div', { class: ch.type === 'secondary' ? 'grid2' : '' },
+      h('div', { class: 'field' }, h('span', {}, 'ประเภท'), select(ch.type, types.map(([v, t]) => [v, v === 'main' ? t + ' (' + CSE.SKILL_TH[main] + ')' : t]), pickType)),
+      ch.type === 'secondary' ? h('div', { class: 'field' }, h('span', {}, 'ทักษะรอง'),
+        select(ch.skill, CSE.SKILLS.filter(s => s !== main).map(s => [s, CSE.SKILL_TH[s]]), v => { CSE.setType(r, ev, ch, 'secondary', v); changed(); })) : null),
+    wrapField(k('label', ci), 'ชื่อตัวเลือก (เป็นการกระทำ)', textBox(ch.label, v => { ch.label = v; }, 'ผู้เล่นทำอะไร'), 'label'),
+    outcomeBox('pass', ch.fail ? 'ปฏิกิริยาตอนสำเร็จ' : 'ปฏิกิริยา'),
+    ch.fail ? outcomeBox('fail', 'ปฏิกิริยาตอนพลาด') : null,
+    flagInput(ch.pass, 'ตั้งป้ายรอยเรื่องตอนสำเร็จ (ไม่บังคับ)'),
+    ch.fail && ch.fail.flag ? flagInput(ch.fail, 'ป้ายตอนพลาด') : null,
+    numbers);
+}
+
+/* ---------- แผงขวา ---------- */
+function storyCard() {
+  const c = info();
+  if (!c) return h('div', { class: 'card' }, h('h2', {}, 'โครงเรื่อง'), h('div', { class: 'hint' }, 'กด "โหลดข้อมูลชุมนุม" เพื่อดูโครงเรื่องของแต่ละเส้น'));
+  const p = c.routes[S.routeId];
+  if (!p) return null;
+  return h('div', { class: 'card' }, h('h2', {}, 'โครงเส้น ' + S.routeId + ' (' + p.kind + ')'),
+    h('div', { class: 'hint', style: 'margin-bottom:8px' }, c.desc),
+    h('dl', {}, h('dt', {}, 'เรื่อง'), h('dd', {}, p.story), h('dt', {}, 'จุดพีคเทอม 1 (เหตุการณ์ 8)'), h('dd', {}, p.peak),
+      h('dt', {}, 'ตอนจบปี (เหตุการณ์ 16)'), h('dd', {}, p.end), h('dt', {}, 'ทักษะหลัก'), h('dd', {}, CSE.SKILL_TH[p.skill] || p.skill)),
+    h('div', { class: 'hint' }, 'ออกนอกโรงเรียน: ' + c.offCampus));
+}
+function fill(text) {
+  let out = text || '';
+  for (const [k, v] of Object.entries(PREVIEW_NAMES)) out = out.split(k).join(v);
+  return out.split('{club}').join(clubName(S.clubId));
+}
+function icon(skill) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', ICONS[skill] || ICONS.none);
+  svg.append(path);
+  return svg;
+}
+function gameCard(ev, speech, onPick) {
+  return h('div', { class: 'game' },
+    h('h4', {}, fill(ev.title) || 'ชื่อเหตุการณ์'),
+    h('p', {}, fill(ev.scene) || 'ฉาก'),
+    h('div', { class: 'bubble' }, h('b', {}, fill('{' + ev.speaker + '}')), fill(speech) || 'คำพูด'),
+    ev.choices.map((c, i) => h('button', { class: 'pick', 'data-pick': i, onclick: onPick ? () => onPick(c) : null },
+      icon(c.skill), h('span', {}, fill(c.label) || 'ตัวเลือก ' + (i + 1), h('small', {}, fill(c.desc) + (c.skill ? ' (ต้องมี ' + c.req + ')' : ''))))));
+}
+function renderRight() {
+  const box = $('right'), top = box.scrollTop;
+  if (!S.doc) { box.replaceChildren(S.clubId ? storyCard() || '' : ''); return; }
+  const r = route(), kids = [storyCard()];
+  if (r && S.view !== 'sum') {
+    const ev = r.events[eventIndex()];
+    if (ev) kids.push(gameCard(ev, ev.speech));
+  } else if (r) {
+    kids.push(h('div', { class: 'game' }, h('h4', {}, 'ตัวอย่างบทสรุปปลายเทอม 1'), h('p', {}, fill(r.summaries['1_mid']) || 'ยังไม่ได้เขียน')));
+  }
+  kids.push(issueCard());
+  box.replaceChildren(...kids.filter(Boolean));
+  box.scrollTop = top;
+}
+
+function jump(at) {
+  if (!at) return;
+  if (at.e === 'sum') go('sum', at.r);
+  else if (at.e !== undefined) {
+    const r = S.doc.routes.find(x => x.id === at.r);
+    if (r && r.events[at.e]) go(CSE.eventNumber(r.events[at.e]), at.r);
+  } else go(S.view, at.r);
+  const key = (at.e === 'sum' ? 'sum' : at.e) + '/' + (at.c === undefined ? '' : at.c) + '/' + at.f;
+  const el = document.querySelector('#center [data-k="' + CSS.escape(key) + '"]') ||
+    (at.c !== undefined ? document.querySelector('#center [data-choice="' + at.c + '"]') : null);
+  if (el) el.scrollIntoView({ block: 'center' });
+}
+function where(at) {
+  if (!at || !at.r) return '';
+  if (at.e === 'sum') return 'เส้น ' + at.r + ' บทสรุป: ';
+  if (at.e === undefined) return 'เส้น ' + at.r + ': ';
+  const r = S.doc.routes.find(x => x.id === at.r);
+  const ev = r && r.events[at.e];
+  return 'เส้น ' + at.r + ' เหตุการณ์ ' + (ev ? ev.n : '?') + (at.c !== undefined ? ' ตัวเลือก ' + (at.c + 1) : '') + ': ';
+}
+function issueCard() {
+  const R = S.result;
+  if (!R) return null;
+  const clean = (m) => m.replace(/^(\[[ABC]\] )?(EVENT \d+: )?(ตัวเลือกบรรทัด \d+: )?(บรรทัด \d+ )?/, '');
+  const errs = R.errs.map(x => ({ at: x.at || x.link, msg: x.at ? clean(x.msg) : x.msg }))
+    .concat(R.extra.filter(x => x.level === 'err').map(x => ({ at: x, msg: x.msg })));
+  const warns = R.warns.map(x => ({ at: x.at || x.link, msg: x.at ? clean(x.msg) : x.msg }))
+    .concat(R.extra.filter(x => x.level === 'warn').map(x => ({ at: x, msg: x.msg })));
+  const row = (x, cls) => h('button', { class: 'link ' + cls, onclick: () => jump(x.at) }, where(x.at) + x.msg);
+  const some = (list, cls, max) => list.slice(0, max).map(x => row(x, cls)).concat(list.length > max ? [h('div', { class: 'hint' }, 'และอีก ' + (list.length - max) + ' ข้อ')] : []);
+  const cross = R.templatePct === null ? 'ยังไม่ได้เปิดโฟลเดอร์ จึงยังไม่ตรวจแม่แบบข้ามชุมนุม' : 'โครงประโยคซ้ำชุมนุมอื่น ' + Math.round(R.templatePct) + '% (ต้องไม่เกิน 15%)';
+  return h('div', { class: 'card issues', id: 'issues' },
+    h('h2', {}, errs.length ? 'ข้อผิดพลาด ' + errs.length + ' ข้อ' : 'ผ่านตัวตรวจ'),
+    h('div', { class: 'hint', style: 'margin-bottom:8px' }, cross),
+    some(errs, 'err', 40),
+    warns.length ? h('h2', { style: 'margin-top:12px' }, 'ควรดู ' + warns.length + ' ข้อ') : null,
+    some(warns, '', 25));
+}
+
+/* ---------- ลองเล่น ---------- */
+function openPlay() {
+  const r = route();
+  if (!r || !r.events.length) return;
+  const start = {};
+  for (const s of CSE.SKILLS) start[s] = 10;
+  const body = h('div', { id: 'play' });
+  let sim, i, log;
+
+  const statLine = () => h('div', { class: 'hint', style: 'margin-bottom:10px', id: 'simStats' },
+    CSE.SKILLS.map(s => CSE.SKILL_TH[s] + ' ' + sim.skills[s]).join(', ') + ', ผูกพัน ' + sim.bond);
+  const summaryBox = (term) => {
+    const s = CSE.simSummary(sim, r, term);
+    const tier = { low: 'ผูกพันน้อย', mid: 'ผูกพันปานกลาง', high: 'ผูกพันมาก' }[s.tier];
+    return h('div', { class: 'card' }, h('h2', {}, (term === 1 ? 'บทสรุปปลายเทอม 1' : 'บทสรุปตอนจบปี') + ' (' + tier + ' ' + sim.bond + ')'),
+      h('div', {}, fill(s.text) || 'ยังไม่ได้เขียนบทสรุปช่องนี้'), s.flagText ? h('p', {}, fill(s.flagText)) : null);
+  };
+  const setup = () => {
+    body.replaceChildren(h('p', {}, 'ทักษะเริ่มต้น'),
+      h('div', { class: 'skills' }, CSE.SKILLS.map(s => h('label', {}, CSE.SKILL_TH[s],
+        h('input', { type: 'number', min: 0, max: 100, value: String(start[s]), 'data-skill': s, onchange: e => { const n = parseInt(e.target.value, 10); start[s] = Number.isFinite(n) ? n : 10; } })))),
+      h('button', { class: 'primary', id: 'simStart', onclick: () => { sim = CSE.newSim(start); i = 0; log = []; step(); } }, 'เริ่มเล่น'));
+  };
+  const step = () => {
+    if (i >= r.events.length) { end(); return; }
+    const ev = r.events[i];
+    body.replaceChildren(h('div', { class: 'hint' }, 'เหตุการณ์ ' + ev.n + ' จาก ' + r.events.length), statLine(),
+      gameCard(ev, CSE.simSpeech(sim, ev), choose));
+  };
+  const choose = (ch) => {
+    const ev = r.events[i];
+    const { passed, outcome } = CSE.simChoose(sim, ch);
+    const n = CSE.eventNumber(ev);
+    log.push(ev.n + '. ' + (fill(ch.label) || 'ตัวเลือก ' + ch.num) + ' ' + (passed ? 'สำเร็จ' : 'พลาด'));
+    i++;
+    body.replaceChildren(statLine(),
+      h('div', { class: 'card' }, h('h2', {}, passed ? 'สำเร็จ' : 'พลาด'),
+        h('div', {}, fill(outcome && outcome.npc) || 'ยังไม่ได้เขียนปฏิกิริยา'),
+        h('div', { class: 'nums' }, fxText(outcome && outcome.fx)),
+        outcome && outcome.flag ? h('div', { class: 'nums' }, 'ได้ป้าย ' + outcome.flag) : null),
+      n === 8 ? summaryBox(1) : null, n === 16 ? summaryBox(2) : null,
+      h('button', { class: 'primary', id: 'simNext', onclick: step }, i >= r.events.length ? 'ดูค่าสุดท้าย' : 'ต่อไป'));
+  };
+  const end = () => {
+    const others = Object.entries(sim.stats).map(([k, v]) => FX_NAMES[k] + ' ' + (v > 0 ? '+' : '') + v)
+      .concat(Object.entries(sim.rel).map(([k, v]) => 'สัมพันธ์กับ' + CSE.ROLE_TH[k] + ' ' + (v > 0 ? '+' : '') + v));
+    body.replaceChildren(h('div', { class: 'card', id: 'simEnd' }, h('h2', {}, 'ค่าสุดท้าย'),
+      h('div', {}, CSE.SKILLS.map(s => CSE.SKILL_TH[s] + ' ' + sim.skills[s] + ' (เริ่ม ' + start[s] + ')').join(', ')),
+      h('div', {}, 'ความผูกพัน ' + sim.bond + ' (เริ่ม 30)'),
+      h('div', { class: 'nums' }, 'ค่าอื่นที่เปลี่ยน: ' + others.join(', ')),
+      h('div', { class: 'nums' }, 'ป้ายที่ได้: ' + (sim.flags.join(', ') || 'ไม่มี'))),
+      summaryBox(2),
+      h('details', {}, h('summary', {}, 'ที่เลือกไปทั้งหมด'), log.map(x => h('div', { class: 'hint' }, x))),
+      h('button', { onclick: setup }, 'เล่นอีกรอบ'));
+  };
+  setup();
+  modal('ลองเล่นเส้น ' + r.id, body, [{ label: 'ปิด' }]);
+}
+
+/* ---------- AI ---------- */
+function copyPrompt() {
+  const text = CSE.buildAiPrompt(S.doc, S.routeId, info(), $('spec').textContent);
+  const area = h('textarea', { rows: 12, id: 'promptText', value: text, readonly: 'readonly' });
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); toast('คัดลอกแล้ว เอาไปวางให้ AI ได้เลย'); }
+    catch (e) { area.select(); toast(document.execCommand('copy') ? 'คัดลอกแล้ว' : 'คัดลอกอัตโนมัติไม่ได้ กด Ctrl+C'); }
+  };
+  const missing = route().events.filter(e => !e.outline).length;
+  const warn = [];
+  if (!info()) warn.push('ยังไม่ได้โหลดข้อมูลชุมนุม คำสั่งจะไม่มีโครงเรื่อง');
+  if (missing) warn.push('ยังไม่มีใจความ ' + missing + ' เหตุการณ์ AI จะคิดเองในช่องนั้น');
+  modal('คำสั่งสำหรับ AI (เส้น ' + S.routeId + ')', h('div', {}, warn.map(w => h('div', { class: 'msg' }, w)), area), [{ label: 'ปิด' }]);
+  copy();
+}
+
+function openPaste() {
+  const area = h('textarea', { rows: 14, id: 'pasteText', placeholder: 'วางคำตอบจาก AI ทั้งก้อน (มี @@FILE และ @@END ก็ได้)' });
+  const auto = h('input', { type: 'checkbox', checked: true, id: 'pasteAuto' });
+  modal('วางผลจาก AI', h('div', {}, area, h('label', { class: 'toggle row', style: 'margin-top:8px' }, auto, 'ใช้ตัวเลขอัตโนมัติ (แนะนำ)')), [
+    { label: 'ยกเลิก' },
+    { label: 'เติมลงฟอร์ม', primary: true, run: () => { applyPaste(area.value, auto.checked); } }
+  ]);
+}
+async function applyPaste(text, useAuto) {
+  const { file, doc } = CSE.parseAiAnswer(text, S.clubId);
+  const found = doc.routes.filter(r => r.events.length).map(r => r.id);
+  if (!found.length) { toast('ไม่เจอบรรทัด ROUTE และ EVENT ในข้อความที่วาง'); return; }
+  if (file && file !== S.clubId && !await ask('คนละชุมนุม', 'คำตอบนี้เป็นของ ' + file + ' แต่ตอนนี้เปิด ' + S.clubId + ' อยู่ เติมต่อไหม', 'เติม')) return;
+  const filled = found.filter(id => S.doc.routes.some(r => r.id === id && r.events.some(e => e.title || e.scene)));
+  if (filled.length && !await ask('เขียนทับเส้น ' + filled.join(' ') + ' ไหม', 'เนื้อเรื่องในฟอร์มของเส้นนี้จะถูกแทนด้วยของ AI (ใจความยังอยู่)', 'เขียนทับ')) return;
+  const merged = CSE.mergeAiRoutes(S.doc, doc, useAuto);
+  if (!merged.includes(S.routeId)) S.routeId = merged[0];
+  changed();
+  toast('เติมเส้น ' + merged.join(' ') + ' แล้ว');
+}
+
+/* ---------- เริ่มต้น ---------- */
+function renderAll() { renderHeader(); renderClubList(); renderCenter(); refreshMarks(); }
+
+$('btnFolder').addEventListener('click', openFolder);
+$('btnClubs').addEventListener('click', () => $('fileClubs').click());
+$('fileClubs').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (f && loadClubData(await f.text(), true)) toast('โหลดข้อมูลชุมนุมแล้ว ' + S.clubs.size + ' ชุมนุม');
+});
+$('fileStories').addEventListener('change', async (e) => {
+  const files = new Map();
+  for (const f of e.target.files) files.set(f.name.replace(/\.txt$/, ''), { handle: null, text: decode(await f.arrayBuffer()) });
+  e.target.value = '';
+  if (files.size) { S.dir = null; useFiles(files); toast('เบราว์เซอร์นี้บันทึกทับไม่ได้ ใช้ "ดาวน์โหลดไฟล์"'); }
+});
+$('btnSave').addEventListener('click', save);
+$('btnDownload').addEventListener('click', download);
+$('btnNew').addEventListener('click', startNew);
+$('q').addEventListener('input', renderClubList);
+$('manual').addEventListener('change', (e) => { S.manual = e.target.checked; renderCenter(); refreshMarks(); });
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+});
+
+const remembered = store.get('cse.clubs');
+if (!remembered || !loadClubData(remembered, false)) renderAll();
+window.cseApp = { state: S, validate };
+})();
+</script>
+</body>
+</html>

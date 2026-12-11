@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SchoolState">
+<style>html,body{margin:0;min-height:100%;background:#E9ECF0}body{display:flex;min-height:100vh;min-height:100dvh}#dc-root{height:auto !important;flex:0 0 auto;margin:auto}#dc-root>.sc-host{height:auto !important}</style>
+<title>รอบ 13 สร้างตัวละคร</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer;transition:opacity 90ms ease}
+button:active{opacity:.82}
+input,select{font:inherit}
+a{color:#FFFFFF}a:hover{color:#FFFFFF}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#FFFFFF;font-family:'Google Sans',sans-serif;color:#0F172A;overflow:hidden;display:flex;flex-direction:column">
+<div class="scroll" style="flex-grow:1;min-height:0;overflow-y:auto;scrollbar-width:none;box-sizing:border-box;padding:28px 20px 24px;display:flex;flex-direction:column;gap:28px">
+
+<header style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-direction:column;gap:4px">
+<h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.3px">แนะนำตัวหน่อย</h1>
+<p style="margin:0;font-size:15px;color:#525866">เปิดเทอมวันจันทร์นี้แล้ว</p>
+</div>
+<button type="button" onClick="{{randomAll}}" style="align-self:flex-start;height:44px;border:0;border-radius:22px;background:#0F172A;color:#FFFFFF;display:flex;align-items:center;gap:8px;padding:0 18px;font-size:15px;font-weight:600"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect><circle cx="8.5" cy="8.5" r="1" style="fill:currentColor"></circle><circle cx="15.5" cy="15.5" r="1" style="fill:currentColor"></circle><circle cx="12" cy="12" r="1" style="fill:currentColor"></circle></svg>สุ่มสร้างตัวละคร</button>
+</header>
+
+<section aria-label="หน้าตา" style="display:flex;flex-direction:column;align-items:center;gap:14px">
+<div style="width:132px;height:132px;border-radius:66px;background:#F4F6F8;overflow:hidden;box-shadow:0 0 0 2px #FFFFFF, 0 0 0 5px #C3CBD8">
+<svg width="132" height="132" viewBox="0 0 120 120" role="img" aria-label="{{avatarLabel}}" style="display:block;stroke-width:1.6">
+<path d="{{bodyD}}" style="fill:#FFFFFF;stroke:#CBD5E1"></path>
+<path d="M54 86 L60 94 L66 86" style="stroke:#94A3B8"></path>
+<rect x="55" y="74" width="10" height="13" rx="3" style="fill:#EDC29C;stroke:none"></rect>
+<circle cx="60" cy="58" r="21" style="fill:#F2C9A0;stroke:none"></circle>
+<path d="{{hairD}}" style="fill:#1F2937;stroke:none"></path>
+<circle cx="51.5" cy="59" r="1.9" style="fill:#0F172A;stroke:none"></circle>
+<circle cx="68.5" cy="59" r="1.9" style="fill:#0F172A;stroke:none"></circle>
+<path d="M54.5 67.5 Q60 71.5 65.5 67.5" style="stroke:#0F172A"></path>
+<path d="{{glassesD}}" style="stroke:#0F172A;stroke-width:1.8"></path>
+</svg>
+</div>
+<div style="align-self:stretch;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{parts}}" as="p" hint-placeholder-count="3">
+<div style="display:grid;grid-template-columns:72px 44px minmax(0, 1fr) 44px;align-items:center;gap:8px">
+<span style="font-size:13px;font-weight:600;color:#525866">{{p.label}}</span>
+<button type="button" aria-label="{{p.prevLabel}}" onClick="{{p.prev}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#0F172A;display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<span style="text-align:center;font-size:15px;font-weight:700">{{p.value}}</span>
+<button type="button" aria-label="{{p.nextLabel}}" onClick="{{p.next}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#0F172A;display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="ชื่อและบ้านเกิด" style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px 10px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#525866;min-width:0">ชื่อ<input type="text" value="{{first}}" style="height:48px;box-sizing:border-box;border:0;border-radius:14px;background:#F4F6F8;padding:0 14px;font-size:16px;font-weight:600;color:#0F172A;outline-color:#00803C;width:100%"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#525866;min-width:0">นามสกุล<input type="text" value="{{last}}" style="height:48px;box-sizing:border-box;border:0;border-radius:14px;background:#F4F6F8;padding:0 14px;font-size:16px;font-weight:600;color:#0F172A;outline-color:#00803C;width:100%"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#525866;min-width:0">ชื่อเล่น<input type="text" value="{{nick}}" style="height:48px;box-sizing:border-box;border:0;border-radius:14px;background:#F4F6F8;padding:0 14px;font-size:16px;font-weight:600;color:#0F172A;outline-color:#00803C;width:100%"></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#525866;min-width:0">มาจากจังหวัด<select style="height:48px;box-sizing:border-box;border:0;border-radius:14px;background:#F4F6F8;padding:0 14px;font-size:16px;font-weight:600;color:#0F172A;outline-color:#00803C;width:100%;appearance:auto">
+<sc-for list="{{provinces}}" as="v" hint-placeholder-count="77"><option value="{{v.name}}">{{v.name}}</option></sc-for>
+</select></label>
+</section>
+
+<section aria-label="ชั้นและสายการเรียน" style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:17px;font-weight:700">เริ่มที่ชั้น</h2><span style="font-size:15px;font-weight:700;color:#00803C">{{gradeLabel}}</span></div>
+<div role="radiogroup" aria-label="เริ่มที่ชั้น" style="position:relative;height:64px">
+<div style="position:absolute;left:22px;right:22px;top:21px;height:4px;border-radius:2px;background:#E2E6EB"></div>
+<div style="position:absolute;left:22px;top:21px;height:4px;border-radius:2px;background:#00DB66;width:{{fillWidth}}"></div>
+<div style="position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between">
+<sc-for list="{{grades}}" as="g" hint-placeholder-count="6">
+<button type="button" role="radio" aria-checked="{{g.checked}}" aria-label="{{g.label}}" onClick="{{g.pick}}" style="width:44px;height:64px;border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:#0F172A">
+<span style="width:{{g.size}};height:{{g.size}};margin-top:{{g.offset}};border-radius:13px;background:{{g.dot}};color:#0F172A;display:flex;align-items:center;justify-content:center;box-shadow:{{g.ring}}"><sc-if value="{{g.done}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="M5 12l5 5L20 7"></path></svg></sc-if></span>
+<span style="font-size:12px;font-weight:{{g.weight}};color:{{g.text}}">{{g.label}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:13px;font-weight:600;color:#525866">สายการเรียน</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{tracks}}" as="c" hint-placeholder-count="4"><button type="button" aria-pressed="{{c.pressed}}" aria-disabled="{{c.ariaDisabled}}" onClick="{{c.pick}}" style="min-height:44px;border:0;border-radius:22px;padding:0 16px;font-size:14px;font-weight:600;color:#0F172A;background:{{c.bg}};opacity:{{c.opacity}}">{{c.name}}</button></sc-for>
+</div>
+<sc-if value="{{trackLocked}}" hint-placeholder-val="{{true}}"><span style="font-size:12px;color:#525866">ม.ต้นยังไม่แยกสาย เลือกสายได้ตั้งแต่ ม.4</span></sc-if>
+</div>
+</section>
+
+<section aria-label="ความถนัด" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:17px;font-weight:700">ความถนัด</h2><span style="font-size:13px;color:#525866">เลือก 1 อย่าง</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{talents}}" as="c" hint-placeholder-count="8"><button type="button" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="min-height:44px;border:0;border-radius:22px;padding:0 16px;font-size:14px;font-weight:600;color:#0F172A;background:{{c.bg}};opacity:{{c.opacity}}">{{c.name}}</button></sc-for>
+</div>
+</section>
+
+<section aria-label="ฐานะครอบครัว" style="display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:17px;font-weight:700">ฐานะครอบครัว</h2>
+<div role="radiogroup" aria-label="ฐานะครอบครัว" style="display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:4px;background:#E2E6EB;border-radius:16px;padding:4px">
+<sc-for list="{{wealth}}" as="w" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{w.checked}}" onClick="{{w.pick}}" style="height:44px;border:0;border-radius:12px;background:{{w.bg}};box-shadow:{{w.sh}};color:#0F172A;font-size:13px;font-weight:600;padding:0">{{w.name}}</button></sc-for>
+</div>
+<span style="font-size:13px;color:#525866">{{wealthNote}}</span>
+</section>
+
+<section aria-label="ตัวตนของคุณ" style="display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:17px;font-weight:700">ตัวตนของคุณ</h2>
+<div style="margin:0 -20px;padding:2px 20px 6px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none">
+<sc-for list="{{cards}}" as="k" hint-placeholder-count="3">
+<button type="button" onClick="{{k.open}}" style="flex:0 0 200px;min-height:132px;box-sizing:border-box;scroll-snap-align:start;border:0;border-radius:20px;background:#F4F6F8;color:#0F172A;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:left">
+<span style="align-self:stretch;display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:700">{{k.title}}</span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></span>
+<span style="display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{k.lines}}" as="l" hint-placeholder-count="3"><span style="font-size:13px;line-height:1.4;color:{{l.color}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{l.t}}</span></sc-for>
+</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="ภูมิหลัง" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<h2 style="margin:0;font-size:17px;font-weight:700">ภูมิหลัง</h2>
+<button type="button" onClick="{{reroll}}" style="height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#0F172A;display:flex;align-items:center;gap:6px;padding:0 16px;font-size:14px;font-weight:600"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect><circle cx="8.5" cy="8.5" r="1" style="fill:currentColor"></circle><circle cx="15.5" cy="15.5" r="1" style="fill:currentColor"></circle><circle cx="12" cy="12" r="1" style="fill:currentColor"></circle></svg>สุ่มใหม่</button>
+</div>
+<div style="background:#F4F6F8;border-radius:20px;padding:4px 16px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:{{r.line}}">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:13px;color:#525866;flex-shrink:0">{{r.label}}</span><span style="font-size:15px;font-weight:700;text-align:right">{{r.value}}</span></div>
+<sc-if value="{{r.hasNote}}" hint-placeholder-val="{{true}}"><span style="font-size:12px;line-height:1.45;color:#525866;text-align:right">{{r.note}}</span></sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="การแสดงความนิยม" style="background:#F4F6F8;border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px">
+<div style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:15px;font-weight:700">เห็นตัวเลขความนิยม</span>
+<span style="font-size:12px;line-height:1.45;color:#525866">{{showNote}}</span>
+</div>
+<button type="button" role="switch" aria-checked="{{showAria}}" aria-label="เห็นตัวเลขความนิยม" onClick="{{toggleShow}}" style="width:52px;height:32px;flex-shrink:0;border:0;border-radius:16px;background:{{switchBg}};padding:3px;display:flex;justify-content:{{switchSide}};transition:background .2s ease"><span style="width:26px;height:26px;border-radius:13px;background:#FFFFFF;box-shadow:0 1px 3px rgba(15,23,42,0.2)"></span></button>
+</section>
+
+</div>
+
+<div style="flex-shrink:0;padding:12px 16px 24px;background:#FFFFFF;border-top:1px solid #EDEFF2">
+<sc-if value="{{ready}}" hint-placeholder-val="{{false}}">
+<a href="R13-ClassPlan.dc.html" style="min-height:62px;box-sizing:border-box;border-radius:20px;background:#0F172A;display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;padding:8px 18px 8px 22px"><span style="font-size:22px;font-weight:700">เริ่มเลย</span><span style="font-size:13px;font-weight:600;color:#FFFFFF">เปิดเทอมวันจันทร์</span></a>
+</sc-if>
+<sc-if value="{{notReady}}" hint-placeholder-val="{{true}}">
+<button type="button" disabled="disabled" style="width:100%;min-height:62px;border:0;border-radius:20px;background:#E2E6EB;color:#525866;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px 8px 22px;cursor:not-allowed"><span style="font-size:22px;font-weight:700">เริ่มเลย</span><span style="font-size:13px;font-weight:600">{{waitText}}</span></button>
+</sc-if>
+</div>
+
+<sc-if value="{{modalOpen}}" hint-placeholder-val="{{false}}">
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(15,23,42,0.42);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease both">
+<div role="dialog" aria-modal="true" aria-label="{{modalTitle}}" style="width:390px;max-height:760px;box-sizing:border-box;background:#FFFFFF;border-radius:28px 28px 0 0;padding:18px 18px 28px;display:flex;flex-direction:column;gap:14px;animation:rise .25s ease both;box-shadow:0 12px 40px rgba(15,23,42,0.22)">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:20px;font-weight:700">{{modalTitle}}</span><span style="font-size:13px;color:#525866">{{modalSub}}</span></div>
+<button type="button" aria-label="ปิด" onClick="{{closeModal}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#525866;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+</div>
+<div style="overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:14px;min-height:0">
+
+<sc-if value="{{isIdeo}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:18px">
+<sc-for list="{{axes}}" as="a" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700"><span>{{a.left}}</span><span style="color:#00803C">{{a.reading}}</span><span>{{a.right}}</span></div>
+<div role="radiogroup" aria-label="{{a.aria}}" style="display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:4px;background:#E2E6EB;border-radius:16px;padding:4px">
+<sc-for list="{{a.steps}}" as="s" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{s.checked}}" aria-label="{{s.aria}}" onClick="{{s.pick}}" style="height:44px;border:0;border-radius:12px;background:{{s.bg}};box-shadow:{{s.sh}};padding:0;display:flex;align-items:center;justify-content:center"><span style="width:10px;height:10px;border-radius:5px;background:{{s.dot}}"></span></button></sc-for>
+</div>
+<span style="font-size:12px;color:#525866">{{a.example}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isTrait}}" hint-placeholder-val="{{false}}">
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px">
+<sc-for list="{{traits}}" as="t" hint-placeholder-count="8">
+<button type="button" aria-pressed="{{t.pressed}}" onClick="{{t.toggle}}" style="min-height:88px;box-sizing:border-box;border:0;border-radius:20px;background:{{t.bg}};color:#0F172A;padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;opacity:{{t.opacity}}">
+<span style="align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:6px"><span style="font-size:15px;font-weight:700">{{t.name}}</span><sc-if value="{{t.on}}" hint-placeholder-val="{{false}}"><span style="width:22px;height:22px;border-radius:11px;background:#0F172A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="M5 12l5 5L20 7"></path></svg></span></sc-if></span>
+<span style="font-size:12px;line-height:1.45;color:{{t.sub}}">{{t.desc}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isLike}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{swiping}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:16px">
+<span style="font-size:13px;font-weight:600;color:#525866">เรื่องที่ {{swipeNo}} จาก {{swipeTotal}}</span>
+<div style="position:relative;width:286px;height:300px">
+<sc-if value="{{hasNext}}" hint-placeholder-val="{{true}}"><div style="position:absolute;left:12px;right:12px;top:14px;bottom:-10px;border-radius:20px;background:#F4F6F8;display:flex;align-items:flex-end;justify-content:center;padding-bottom:22px;font-size:15px;font-weight:600;color:#525866;background:{{nextTint}}">{{nextName}}</div></sc-if>
+<div onPointerDown="{{dragStart}}" onPointerMove="{{dragMove}}" onPointerUp="{{dragEnd}}" onPointerCancel="{{dragEnd}}" style="position:absolute;left:0;top:0;right:0;bottom:0;box-sizing:border-box;border-radius:20px;background:#FFFFFF;border:1px solid #E2E6EB;box-shadow:0 1px 3px rgba(17,17,19,0.08), 0 4px 14px rgba(17,17,19,0.05);overflow:hidden;touch-action:none;user-select:none;cursor:grab;transform:{{cardTransform}};transition:{{cardTransition}}">
+<span style="position:absolute;top:18px;left:18px;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:#FFFFFF;color:#B3261E;z-index:1;opacity:{{stampNo}}">ไม่ชอบ</span>
+<span style="position:absolute;top:18px;right:18px;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:#FFFFFF;color:#00803C;z-index:1;opacity:{{stampYes}}">ชอบ</span>
+<span style="position:absolute;top:18px;left:50%;transform:translateX(-50%);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:#FFFFFF;color:#525866;z-index:1;opacity:{{stampMeh}}">เฉยๆ</span>
+<div style="position:absolute;left:0;top:0;right:0;height:172px;border-radius:19px 19px 0 0;background:{{swipeTint}};display:flex;align-items:center;justify-content:center;color:{{swipeInk}}">
+<svg width="84" height="84" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:1.5"><path d="{{swipeIcon}}"></path></svg>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:126px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 20px">
+<span style="font-size:26px;font-weight:700;text-align:center;line-height:1.25">{{swipeName}}</span>
+<span style="font-size:14px;color:#525866;text-align:center">{{swipeFlavor}}</span>
+</div>
+</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;gap:20px">
+<button type="button" aria-label="ไม่ชอบ" onClick="{{answerNo}}" style="width:60px;height:60px;border:0;border-radius:30px;background:#F4F6F8;color:#B3261E;display:flex;align-items:center;justify-content:center;padding:0"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+<button type="button" aria-label="เฉยๆ" onClick="{{answerMeh}}" style="width:48px;height:48px;border:0;border-radius:24px;background:#F4F6F8;color:#525866;display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></button>
+<button type="button" aria-label="ชอบ" onClick="{{answerYes}}" style="width:60px;height:60px;border:0;border-radius:30px;background:#99EDBF;color:#0F172A;display:flex;align-items:center;justify-content:center;padding:0"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"></path></svg></button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{swipeDone}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<sc-for list="{{summary}}" as="g" hint-placeholder-count="2">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px"><span style="font-size:13px;font-weight:700;color:#525866">{{g.title}}</span><span style="font-size:13px;color:#525866">{{g.count}}</span></div>
+<div style="background:#F4F6F8;border-radius:20px;overflow:hidden">
+<sc-for list="{{g.items}}" as="x" hint-placeholder-count="3">
+<button type="button" aria-label="{{x.aria}}" onClick="{{x.cycle}}" style="width:100%;min-height:52px;border:0;border-top:{{x.line}};background:transparent;color:#0F172A;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 16px;font-size:15px;text-align:left">
+<span>{{x.name}}</span>
+<span style="width:28px;height:28px;border-radius:14px;background:{{g.iconBg}};color:{{g.iconFg}};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+<sc-if value="{{g.isYes}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"></path></svg></sc-if>
+<sc-if value="{{g.isNo}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="M18 6L6 18M6 6l12 12"></path></svg></sc-if>
+<sc-if value="{{g.isMeh}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="M6 12h12"></path></svg></sc-if>
+</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<button type="button" onClick="{{restartSwipe}}" style="align-self:center;min-height:44px;border:0;background:transparent;color:#525866;padding:0 12px;font-size:14px;font-weight:600">ปัดใหม่ทั้งหมด</button>
+</div>
+</sc-if>
+</sc-if>
+
+</div>
+<button type="button" onClick="{{closeModal}}" style="height:52px;flex-shrink:0;border:0;border-radius:20px;background:#0F172A;color:#FFFFFF;font-size:16px;font-weight:600">ตกลง</button>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const PROVINCES = ['กรุงเทพมหานคร','กระบี่','กาญจนบุรี','กาฬสินธุ์','กำแพงเพชร','ขอนแก่น','จันทบุรี','ฉะเชิงเทรา','ชลบุรี','ชัยนาท','ชัยภูมิ','ชุมพร','เชียงราย','เชียงใหม่','ตรัง','ตราด','ตาก','นครนายก','นครปฐม','นครพนม','นครราชสีมา','นครศรีธรรมราช','นครสวรรค์','นนทบุรี','นราธิวาส','น่าน','บึงกาฬ','บุรีรัมย์','ปทุมธานี','ประจวบคีรีขันธ์','ปราจีนบุรี','ปัตตานี','พระนครศรีอยุธยา','พะเยา','พังงา','พัทลุง','พิจิตร','พิษณุโลก','เพชรบุรี','เพชรบูรณ์','แพร่','ภูเก็ต','มหาสารคาม','มุกดาหาร','แม่ฮ่องสอน','ยโสธร','ยะลา','ร้อยเอ็ด','ระนอง','ระยอง','ราชบุรี','ลพบุรี','ลำปาง','ลำพูน','เลย','ศรีสะเกษ','สกลนคร','สงขลา','สตูล','สมุทรปราการ','สมุทรสงคราม','สมุทรสาคร','สระแก้ว','สระบุรี','สิงห์บุรี','สุโขทัย','สุพรรณบุรี','สุราษฎร์ธานี','สุรินทร์','หนองคาย','หนองบัวลำภู','อ่างทอง','อำนาจเจริญ','อุดรธานี','อุตรดิตถ์','อุทัยธานี','อุบลราชธานี'];
+const HAIR = [
+['สั้นเกรียน', 'M39 55 Q39 35 60 35 Q81 35 81 55 Q77 45 60 45 Q43 45 39 55 Z'],
+['รองทรง', 'M38 60 Q36 33 60 33 Q84 33 82 60 L79 51 Q70 42 52 46 Q44 48 41 56 Z'],
+['ผมบ็อบ', 'M37 70 Q33 31 60 31 Q87 31 83 70 L78 70 Q80 45 60 45 Q40 45 42 70 Z'],
+['ผมยาวมัด', 'M39 58 Q39 33 60 33 Q81 33 81 58 Q77 45 60 45 Q43 45 39 58 Z M79 48 Q96 58 86 82 Q85 64 77 56 Z']
+];
+const GLASSES = [
+['ไม่ใส่', 'M0 0'],
+['กรอบกลม', 'M45 59 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M62 59 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0 M58 59 L62 59'],
+['กรอบเหลี่ยม', 'M44 53.5 h14 v11 h-14 Z M62 53.5 h14 v11 h-14 Z M58 59 h4']
+];
+const BODY = [['ผอม', 32], ['สมส่วน', 39], ['ท้วม', 47]];
+const GRADES = ['ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'];
+const TRACKS = ['วิทย์-คณิต', 'ศิลป์-คำนวณ', 'ศิลป์-ภาษา', 'ศิลป์-สังคม'];
+const TALENTS = ['ศิลปะ', 'ดนตรี', 'กีฬา', 'ภาพยนตร์', 'วิจารณ์', 'การพูด', 'การเขียน', 'วิทยาศาสตร์'];
+const WEALTH = [['จนมาก', 250], ['จน', 400], ['ปานกลาง', 600], ['รวย', 1000], ['รวยมาก', 2500]];
+const AXES = [
+['เสรีภาพ', 'ระเบียบ', 'เช่น ทรงผม ชุดไปรเวท มือถือในห้อง มาสาย'],
+['วิชาการ', 'กิจกรรม', 'เช่น งบชมรมกับห้องสมุด แข่งวิชาการกับแข่งกีฬา'],
+['ประเพณี', 'เท่าเทียม', 'เช่น รับน้อง สิทธิพิเศษ ม.6 ห้องเรียนพิเศษ']
+];
+const TRAITS = [
+['ขี้เซา', 'งีบในห้องแล้วหายเหนื่อยเยอะ แต่พลังงานเต็มน้อยลง 10'],
+['ไฮเปอร์', 'พลังงานเต็มมากขึ้น 10 แต่เหนื่อยสะสมเร็ว'],
+['เนิร์ด', 'เรียนได้ผลดีขึ้น แต่เด็กกีฬากับสายชิลไม่ค่อยปลื้ม'],
+['หน้าตาดี', 'คนรู้จักเร็ว แต่โดนอิจฉาและโดนข่าวลือบ่อย'],
+['ปากไว', 'พูดเก่งขึ้นเร็ว แต่มีโอกาสพูดพลาด'],
+['ขี้อาย', 'คนไว้ใจง่าย แต่ขึ้นพูดทีไรเหนื่อยมาก'],
+['เจ้าเล่ห์', 'หัวไวขึ้นเร็ว แต่ถ้าโดนจับได้ คนจะไม่ให้อภัย'],
+['ซื่อตรง', 'ทุกกลุ่มไว้ใจ แต่ทำเรื่องไม่ดีแล้วจะไม่สบายใจ']
+];
+const LIKE_META = {
+'กีฬาสี': ['M6 21V3 M6 4h11l-2.5 4 2.5 4H6', 'ซ้อมเชียร์ตากแดดกันทั้งเดือน'],
+'รับน้อง': ['M6 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M3 20c.8-3.5 3-5.5 6-5.5s5.2 2 6 5.5 M15 8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16 13.6c2.4.4 4.1 2.2 4.8 4.9', 'รุ่นพี่นัดรวมตัวหลังเลิกเรียน'],
+'ชุดไปรเวท': ['M8 4L4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-.6 1.5-2 2.5-4 2.5S8.6 5.5 8 4z', 'วันศุกร์ใส่ชุดอะไรก็ได้'],
+'เข้าแถวหน้าเสาธง': ['M5 21h8 M9 21V3 M9 4h10v6H9', 'ยืนร้องเพลงชาติตอนแปดโมงเช้า'],
+'การบ้าน': ['M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M9 8h6 M9 12h6 M9 16h3', 'ส่งพรุ่งนี้ ยังไม่ได้เริ่มเลย'],
+'ห้องแอร์': ['M12 3v18 M4.2 7.5l15.6 9 M4.2 16.5l15.6-9 M9.5 4.5L12 7l2.5-2.5 M9.5 19.5L12 17l2.5 2.5', 'เย็นสบาย แต่ต้องแย่งที่นั่ง'],
+'ติวหนังสือ': ['M12 6.5C10.3 5 7.8 4.5 4 4.5v13c3.8 0 6.3.5 8 2 1.7-1.5 4.2-2 8-2v-13c-3.8 0-6.3.5-8 2z M12 6.5v13', 'นั่งติวกับเพื่อนก่อนสอบ'],
+'ไปค่าย': ['M3 20h18 M12 4L4 20 M12 4l8 16 M12 13l-3 7 M12 13l3 7', 'ค้างคืนต่างจังหวัดสามวันสองคืน'],
+'ข้าวโรงอาหาร': ['M4 11h16a8 8 0 0 1-16 0z M8 7.5c0-1.5 1-2 1-3.5 M12 7.5c0-1.5 1-2 1-3.5 M16 7.5c0-1.5 1-2 1-3.5', 'ข้าวมันไก่ร้านป้าเจ้าประจำ'],
+'ดีเบต': ['M4 5h11v8H8l-4 3z M10 16h6l4 3v-8h-2', 'ยืนเถียงกันบนเวทีหน้าห้อง'],
+'ชมรม': ['M5 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M15 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M10 15a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M8.7 9.6l1.8 3.6 M15.3 9.6l-1.8 3.6 M9 8h6', 'เจอเพื่อนที่ชอบอะไรเหมือนกัน'],
+'เพจเมาท์โรงเรียน': ['M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M11 18h2 M12 13.5s-2.5-1.5-2.5-3a1.25 1.25 0 0 1 2.5-.5 1.25 1.25 0 0 1 2.5.5c0 1.5-2.5 3-2.5 3z', 'เพจที่ทุกคนแอบส่องทุกคืน']
+};
+const TINTS = [['#CCF7DF', '#00803C'], ['#CCF5EC', '#007A62'], ['#E6F8C8', '#4A7300']];
+const LIKES = ['กีฬาสี', 'รับน้อง', 'ชุดไปรเวท', 'เข้าแถวหน้าเสาธง', 'การบ้าน', 'ห้องแอร์', 'ติวหนังสือ', 'ไปค่าย', 'ข้าวโรงอาหาร', 'ดีเบต', 'ชมรม', 'เพจเมาท์โรงเรียน'];
+const BACKGROUNDS = [
+[['ทางเข้าโรงเรียน', 'โควตาในเขต', 'มีเพื่อนจากประถมเดียวกันหลายคน'], ['ผู้ปกครอง', 'แม่ค้า เจ้าของร้าน', 'เปิดร้านขายของในโรงเรียนได้ง่าย']],
+[['ทางเข้าโรงเรียน', 'สอบเข้า', 'เริ่มมาก็เรียนดี เด็กเรียนยอมรับ'], ['ผู้ปกครอง', 'นักธุรกิจ', 'เข้าหา ผอ. ได้ และมีเงินบริจาคไว้ต่อรอง']],
+[['ทางเข้าโรงเรียน', 'โควตาความสามารถพิเศษ', 'เก่งกีฬาหรือศิลปะ แต่ต้องแข่งให้โรงเรียน'], ['ผู้ปกครอง', 'เกษตรกร', 'เงินน้อย แต่ได้ใจสายชิล']],
+[['ทางเข้าโรงเรียน', 'ฝากเข้า', 'เส้นสายดี แต่ถ้าความลับนี้หลุด จะโดนแฉหนัก'], ['ผู้ปกครอง', 'นักการเมืองท้องถิ่น', 'ได้เครือข่ายการเมือง แต่เรื่องฉาวของพ่อแม่ลามมาถึงคุณได้']]
+];
+const FIRST = ['ภูมิ', 'ปลายฟ้า', 'ธันวา', 'ใบเตย', 'กันต์', 'พิมพ์ลดา'];
+const LAST = ['ศรีสวัสดิ์', 'วงศ์ไทย', 'แก้วประเสริฐ', 'ทองดี', 'บุญมา', 'จันทร์เพ็ญ'];
+const NICK = ['ภูมิ', 'ฟ้า', 'ธัน', 'เตย', 'กัน', 'พิม'];
+const st = this.state || {};
+const v = (k, d) => (st[k] === undefined ? d : st[k]);
+const hair = v('hair', 1), glasses = v('glasses', 0), body = v('body', 1);
+const grade = v('grade', 0), track = v('track', 0), talent = v('talent', 5), wealthI = v('wealth', 2);
+const prov = v('prov', 23), nameI = v('name', 0), bgI = v('bg', 0), show = v('show', true);
+const ideo = v('ideo', [1, 2, 3]);
+const picked = v('picked', ['ปากไว', 'ซื่อตรง']);
+const likeMap = v('likes', { 'กีฬาสี': 1, 'ห้องแอร์': 1, 'การบ้าน': 2 });
+const modal = v('modal', null);
+const swipeStep = v('swipeStep', 0);
+const drag = v('drag', { x: 0, y: 0, on: false });
+const dx = drag.x, dy = drag.y, dragging = drag.on;
+const answer = (code) => { const m = Object.assign({}, likeMap); m[LIKES[swipeStep]] = code; set({ likes: m, swipeStep: swipeStep + 1, drag: { x: 0, y: 0, on: false } }); };
+const set = (o) => this.setState(o);
+const cyc = (i, n, d) => (i + d + n) % n;
+const ri = (n) => Math.floor(Math.random() * n);
+const w = BODY[body][1];
+const bodyD = 'M' + (60 - w) + ' 121 Q' + (60 - w) + ' 90 60 87 Q' + (60 + w) + ' 90 ' + (60 + w) + ' 121 Z';
+const part = (label, list, cur, key) => ({
+label: label, value: list[cur][0],
+prevLabel: label + 'แบบก่อนหน้า', nextLabel: label + 'แบบถัดไป',
+prev: () => set({ [key]: cyc(cur, list.length, -1) }), next: () => set({ [key]: cyc(cur, list.length, 1) })
+});
+const full = picked.length >= 3;
+const trackOpen = grade >= 3;
+const readIdeo = (i, a) => ['' + a[0] + 'มาก', 'ค่อนไป' + a[0], 'กลางๆ', 'ค่อนไป' + a[1], '' + a[1] + 'มาก'][i];
+const likeNames = (code) => LIKES.filter((n) => likeMap[n] === code);
+const provOrder = [PROVINCES[prov]].concat(PROVINCES.filter((p, i) => i !== prov));
+return {
+randomAll: () => set({
+hair: ri(HAIR.length), glasses: ri(GLASSES.length), body: ri(BODY.length), grade: ri(6), track: ri(TRACKS.length),
+talent: ri(TALENTS.length), wealth: ri(WEALTH.length), prov: ri(PROVINCES.length), name: ri(FIRST.length), bg: ri(BACKGROUNDS.length),
+ideo: [ri(5), ri(5), ri(5)],
+picked: TRAITS.map((t) => t[0]).sort(() => Math.random() - 0.5).slice(0, 3),
+swipeStep: LIKES.length,
+likes: LIKES.reduce((m, n) => { const r = ri(5); if (r === 0) m[n] = 1; else if (r === 1) m[n] = 2; return m; }, {})
+}),
+avatarLabel: 'ตัวละคร ' + HAIR[hair][0] + ' ' + GLASSES[glasses][0] + ' ' + BODY[body][0],
+hairD: HAIR[hair][1], glassesD: GLASSES[glasses][1], bodyD: bodyD,
+parts: [part('ทรงผม', HAIR, hair, 'hair'), part('แว่น', GLASSES, glasses, 'glasses'), part('รูปร่าง', BODY, body, 'body')],
+first: FIRST[nameI], last: LAST[nameI], nick: NICK[nameI],
+provinces: provOrder.map((p) => ({ name: p })),
+gradeLabel: GRADES[grade],
+fillWidth: 'calc((100% - 44px) * ' + (grade / 5).toFixed(3) + ')',
+grades: GRADES.map((g, i) => ({
+label: g, checked: i === grade ? 'true' : 'false', done: i <= grade,
+size: i === grade ? '26px' : (i < grade ? '22px' : '14px'), offset: i === grade ? '10px' : (i < grade ? '12px' : '16px'),
+dot: i <= grade ? '#00DB66' : '#E2E6EB', ring: i === grade ? '0 0 0 4px #CCF7DF' : 'none',
+weight: i === grade ? '700' : '500', text: i === grade ? '#0F172A' : '#525866', pick: () => set({ grade: i })
+})),
+tracks: TRACKS.map((t, i) => ({
+name: t, pressed: trackOpen && i === track ? 'true' : 'false', ariaDisabled: trackOpen ? 'false' : 'true',
+bg: trackOpen && i === track ? '#99EDBF' : '#F4F6F8', opacity: trackOpen ? '1' : '0.45',
+pick: () => { if (trackOpen) set({ track: i }); }
+})),
+trackLocked: !trackOpen,
+talents: TALENTS.map((t, i) => ({ name: t, pressed: i === talent ? 'true' : 'false', bg: i === talent ? '#99EDBF' : '#F4F6F8', opacity: '1', pick: () => set({ talent: i }) })),
+wealth: WEALTH.map((x, i) => ({ name: x[0], checked: i === wealthI ? 'true' : 'false', bg: i === wealthI ? '#FFFFFF' : 'transparent', sh: i === wealthI ? '0 1px 3px rgba(15,23,42,0.12)' : 'none', pick: () => set({ wealth: i }) })),
+wealthNote: 'ค่าขนมสัปดาห์ละ ' + WEALTH[wealthI][1].toLocaleString('en-US') + ' บาท',
+cards: [
+{ title: 'อุดมการณ์', open: () => set({ modal: 'ideo' }), lines: AXES.map((a, i) => ({ t: readIdeo(ideo[i], a), color: '#0F172A' })) },
+{ title: 'นิสัย', open: () => set({ modal: 'trait' }), lines: (picked.length ? picked : ['ยังไม่ได้เลือก']).map((p) => ({ t: p, color: '#0F172A' })).concat(full ? [] : [{ t: 'เลือกอีก ' + (3 - picked.length) + ' อย่าง', color: '#D97706' }]) },
+{ title: 'ชอบ ไม่ชอบ', open: () => set({ modal: 'like' }), lines: swipeStep < LIKES.length && swipeStep === 0 ? [
+{ t: LIKES.length + ' เรื่องรอให้คุณปัด', color: '#525866' }
+] : [
+{ t: 'ชอบ ' + likeNames(1).length + ' เรื่อง', color: '#0F172A' },
+{ t: 'ไม่ชอบ ' + likeNames(2).length + ' เรื่อง', color: '#0F172A' },
+{ t: likeNames(1).slice(0, 2).join(' ') + (likeNames(1).length > 2 ? ' และอื่นๆ' : ''), color: '#525866' }
+] }
+],
+rows: BACKGROUNDS[bgI].map((r) => ({ label: r[0], value: r[1], note: r[2], hasNote: true, line: '1px solid #E2E6EB' })).concat([{ label: 'ห้องเรียน', value: GRADES[grade] + '/7 ห้องทั่วไป', note: '', hasNote: false, line: '0' }]),
+reroll: () => set({ bg: cyc(bgI, BACKGROUNDS.length, 1) }),
+showAria: show ? 'true' : 'false', switchBg: show ? '#00DB66' : '#C3CBD8', switchSide: show ? 'flex-end' : 'flex-start',
+showNote: show ? 'เห็นเป็นตัวเลข เช่น ความนิยม 54' : 'เห็นแค่ระดับคร่าวๆ',
+toggleShow: () => set({ show: !show }),
+modalOpen: !!modal, isIdeo: modal === 'ideo', isTrait: modal === 'trait', isLike: modal === 'like',
+modalTitle: modal === 'ideo' ? 'อุดมการณ์' : (modal === 'trait' ? 'นิสัยของคุณ' : 'ชอบ ไม่ชอบ'),
+modalSub: modal === 'ideo' ? 'คุณเอียงไปทางไหนในแต่ละเรื่อง' : (modal === 'trait' ? (full ? 'ครบ 3 อย่างแล้ว' : 'เลือก 3 อย่าง') : (swipeStep < LIKES.length ? 'ปัดขวาถ้าชอบ ปัดซ้ายถ้าไม่ชอบ ปัดขึ้นถ้าเฉยๆ' : 'แตะเรื่องไหนก็ได้ถ้าเปลี่ยนใจ')),
+closeModal: () => set({ modal: null }),
+axes: AXES.map((a, i) => ({
+left: a[0], right: a[1], reading: readIdeo(ideo[i], a), example: a[2], aria: a[0] + ' หรือ ' + a[1],
+steps: [0, 1, 2, 3, 4].map((s) => ({
+checked: s === ideo[i] ? 'true' : 'false', aria: readIdeo(s, a),
+bg: s === ideo[i] ? '#FFFFFF' : 'transparent', sh: s === ideo[i] ? '0 1px 3px rgba(15,23,42,0.12)' : 'none',
+dot: s === ideo[i] ? '#00DB66' : '#A3ABBA',
+pick: () => { const n = ideo.slice(); n[i] = s; set({ ideo: n }); }
+}))
+})),
+traits: TRAITS.map((t) => {
+const on = picked.indexOf(t[0]) !== -1;
+return {
+name: t[0], desc: t[1], on: on, pressed: on ? 'true' : 'false',
+bg: on ? '#99EDBF' : '#F4F6F8', sub: on ? '#0F172A' : '#525866', opacity: full && !on ? '0.45' : '1',
+toggle: () => { if (on) set({ picked: picked.filter((p) => p !== t[0]) }); else if (!full) set({ picked: picked.concat([t[0]]) }); }
+};
+}),
+swiping: swipeStep < LIKES.length, swipeDone: swipeStep >= LIKES.length,
+swipeNo: Math.min(swipeStep + 1, LIKES.length), swipeTotal: LIKES.length,
+swipeName: LIKES[Math.min(swipeStep, LIKES.length - 1)],
+swipeIcon: LIKE_META[LIKES[Math.min(swipeStep, LIKES.length - 1)]][0],
+swipeFlavor: LIKE_META[LIKES[Math.min(swipeStep, LIKES.length - 1)]][1],
+swipeTint: TINTS[swipeStep % 3][0], swipeInk: TINTS[swipeStep % 3][1],
+nextTint: TINTS[(swipeStep + 1) % 3][0],
+hasNext: swipeStep + 1 < LIKES.length, nextName: LIKES[Math.min(swipeStep + 1, LIKES.length - 1)],
+cardTransform: 'translate(' + dx + 'px, ' + dy + 'px) rotate(' + (dx / 18).toFixed(1) + 'deg)',
+cardTransition: dragging ? 'none' : 'transform .2s ease',
+stampYes: dx > 30 ? Math.min(1, (dx - 30) / 60).toFixed(2) : '0',
+stampNo: dx < -30 ? Math.min(1, (-dx - 30) / 60).toFixed(2) : '0',
+stampMeh: dy < -30 && Math.abs(dx) < 60 ? Math.min(1, (-dy - 30) / 60).toFixed(2) : '0',
+dragStart: (e) => { this._sx = e.clientX; this._sy = e.clientY; if (e.currentTarget && e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); set({ drag: { x: 0, y: 0, on: true } }); },
+dragMove: (e) => { if (!dragging) return; set({ drag: { x: e.clientX - this._sx, y: e.clientY - this._sy, on: true } }); },
+dragEnd: () => {
+if (!dragging) return;
+if (dx > 90) answer(1); else if (dx < -90) answer(2); else if (dy < -90) answer(0);
+else set({ drag: { x: 0, y: 0, on: false } });
+},
+answerYes: () => answer(1), answerNo: () => answer(2), answerMeh: () => answer(0),
+restartSwipe: () => set({ swipeStep: 0 }),
+summary: [
+{ title: 'ชอบ', code: 1, iconBg: '#99EDBF', iconFg: '#00803C', isYes: true, isNo: false, isMeh: false },
+{ title: 'ไม่ชอบ', code: 2, iconBg: '#FFFFFF', iconFg: '#B3261E', isYes: false, isNo: true, isMeh: false },
+{ title: 'เฉยๆ', code: 0, iconBg: '#FFFFFF', iconFg: '#525866', isYes: false, isNo: false, isMeh: true }
+].map((g) => {
+const names = LIKES.filter((n) => (likeMap[n] || 0) === g.code);
+return Object.assign(g, {
+count: names.length + ' เรื่อง',
+items: names.map((n, k) => ({
+name: n, line: k === 0 ? '0' : '1px solid #E2E6EB', aria: n + ' ' + g.title + ' แตะเพื่อเปลี่ยน',
+cycle: () => { const m = Object.assign({}, likeMap); m[n] = g.code === 1 ? 2 : (g.code === 2 ? 0 : 1); set({ likes: m }); }
+}))
+});
+}).filter((g) => g.items.length > 0),
+ready: full, notReady: !full,
+waitText: 'เลือกนิสัยอีก ' + (3 - picked.length) + ' อย่าง'
+};
+}
+}
+</script>
+</body>
+</html>

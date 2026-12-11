@@ -80,7 +80,11 @@ namespace ClassAndClan.UI
             _host.style.display = DisplayStyle.None;
         }
 
-        static void Tap(VisualElement el, Action action) => el.AddManipulator(new Clickable(action));
+        static void Tap(VisualElement el, Action action) => el.AddManipulator(new Clickable(() =>
+        {
+            action?.Invoke();
+            SfxPlayer.PlayTapFeedback();
+        }));
 
         // ---------- เปิด ปิด ----------
 
@@ -92,6 +96,7 @@ namespace ClassAndClan.UI
             ApplyFilter();
             _list.scrollOffset = Vector2.zero;
             _host.style.display = DisplayStyle.Flex;
+            SfxPlayer.Play(SfxId.SheetOpen);
 
             _anim?.Pause();
             _anim = Tween.Run(_host, OpenSeconds, t => t, t =>
@@ -108,6 +113,7 @@ namespace ClassAndClan.UI
             if (!IsOpen) return;
             IsOpen = false;
             _search.Blur();
+            SfxPlayer.Play(SfxId.SheetClose);
 
             _anim?.Pause();
             _anim = Tween.Run(_host, CloseSeconds, Easing.InCubic, t =>
@@ -166,7 +172,7 @@ namespace ClassAndClan.UI
                 row.Add(check);
 
                 var code = lang.code;
-                Tap(row, () => Loc.SetLanguage(code));
+                Tap(row, () => { Loc.SetLanguage(code); SfxPlayer.Play(SfxId.Select); });
 
                 _list.Add(row);
                 _rows.Add(new Row

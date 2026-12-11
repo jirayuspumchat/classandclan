@@ -1,0 +1,722 @@
+// ca_cooking|th
+ROUTE|A|skill=arts
+SUMMARY|1|low|เทอมแรกใน{club} คุณยังหั่นหอมไปร้องไห้ไปและกะน้ำปลาไม่ถูก แกงเขียวหวานหม้อแรกกินได้ด้วยข้าวสองจาน แต่คุณเริ่มรู้ว่ากะทิแตกมันหน้าตาเป็นยังไง
+SUMMARY|1|mid|เทอมแรกใน{club} คุณโขลกพริกแกง ผัดจนหอม และปรุงรสได้ใกล้เคียงตัวอย่าง ครูชิมแกงแล้วพยักหน้าว่าใช้ได้
+SUMMARY|1|high|เทอมแรกใน{club} แกงเขียวหวานของคุณทำให้{advisor}ตักซ้ำ เพื่อนเริ่มขอให้คุณชิมก่อนยกหม้อลงจากเตา
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยสำรับที่คุณทำครบแม้ไม่ติดอันดับ คุณกลับบ้านไปทำแกงให้ที่บ้านกินได้โดยไม่ต้องเปิดสูตร
+SUMMARY|2|mid|ปีแรกใน{club} คุณลงแข่งในชุมนุมด้วยสำรับของตัวเองและได้คำชมเรื่องรสที่กลมกล่อม มีน้องมาถามวิธีคั่วพริกแกง
+SUMMARY|2|high|ปีแรกใน{club} คุณชนะการแข่งทำอาหารของชุมนุมด้วยสำรับสามจาน {advisor}ขอสูตรไปใส่แฟ้มประจำห้องคหกรรม
+FLAG_SUMMARY|a_taste_note|สมุดจดสัดส่วนน้ำตาลปี๊บกับน้ำปลาของคุณ ทำให้รสไม่หลุดแม้ทำหม้อใหญ่
+FLAG_SUMMARY|a_pounded|คุณยังโขลกพริกแกงเองจนครกในห้องคหกรรมจำมือได้
+FLAG_SUMMARY|a_clean_station|โต๊ะทำครัวของคุณสะอาดตั้งแต่ต้นจนจบ ครูเลยยกให้เป็นตัวอย่างคนใหม่
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|จับมีดแบบกรงเล็บ
+SCENE|คาบแรกมีเขียงไม้ มีดทำครัว และหอมแดงกองเล็กวางหน้าทุกคน กลิ่นฉุนยังไม่ทันลอยแต่บางคนเริ่มกะพริบตาถี่
+SPEECH|{advisor}งอนิ้วให้ดู "ปลายนิ้วซ่อนเข้าไป ข้อนิ้วชนใบมีด ช้าได้ แต่ห้ามเอานิ้วเข้าไปเป็นส่วนผสม"
+ABSENT|ระหว่างที่คุณไม่อยู่ คนใหม่ซอยหอมกันครบคนละกอง {advisor}เก็บหอมส่วนของคุณใส่กล่องแช่เย็นไว้
+CHOICE|1|skill=arts|req=10|extra=0|label=ซอยหอมแดงบางเสมอกันตามแนวเส้นของหัว|desc=ใช้ศิลปะ
+PASS|npc={advisor}หยิบแว่นหอมส่องไฟแล้วว่าบางจนอ่านหนังสือทะลุได้|fx=skill:arts+3,rel:advisor+4,bond+3
+FAIL|npc=หอมบางชิ้นหนาเป็นก้อน {advisor}ว่าก้อนใหญ่ใช้ต้มได้ ไม่ต้องทิ้ง|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=11|extra=0|label=แช่หอมในตู้เย็นก่อนซอยเพื่อลดน้ำตา|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ยืมหอมเย็นไปซอยแล้วไม่ร้องสักหยด "เธอเป็นพ่อมดหอมแดงเหรอ"|fx=skill:cunning+2,skill:arts+1,rel:buddy+4
+FAIL|npc=แช่ไม่นานพอ น้ำตายังไหลเป็นทางเหมือนเดิม|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ซอยช้า ๆ ตามจังหวะที่ครูนับ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่านิ้วครบทุกนิ้ว ถือว่าคาบแรกสำเร็จแล้ว|fx=skill:arts+2,bond+2|flag=a_clean_station
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|ข้าวไหม้ก้นหม้อ
+SCENE|หม้อข้าวบนเตาแก๊สส่งกลิ่นไหม้จาง ๆ ใต้ฝามีข้าวด้านบนยังเป็นไตแต่ก้นดำเกรียม
+SPEECH|{senior}ปิดวาล์วแก๊ส "หุงด้วยหม้อธรรมดาต้องฟังเสียง ไม่ใช่จ้องนาฬิกา ใครได้ยินตอนน้ำแห้งบ้าง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}หุงข้าวใหม่ให้ทั้งโต๊ะ และแช่หม้อไหม้ไว้ในอ่าง
+CHOICE|1|skill=arts|req=12|extra=0|label=กะน้ำด้วยข้อนิ้วและลดไฟตอนฟองเริ่มเงียบ|desc=ใช้ศิลปะ
+PASS|npc={senior}เปิดฝาให้ไอพวยออก ข้าวเม็ดเรียงสวยทั้งหม้อ "หูดีมากนะเนี่ย"|fx=skill:arts+3,rel:senior+4,bond+3
+FAIL|npc=ลดไฟช้าไปครู่เดียว ก้นเป็นข้าวตังบาง ๆ|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=cunning|req=14|extra=0|label=จดเวลาและเสียงทุกช่วงไว้เทียบหม้อถัดไป|desc=ใช้ไหวพริบ
+PASS|npc={senior}อ่านบันทึกที่เขียนว่าฟองดังปุด ๆ นาทีที่เจ็ด "ใครอ่านก็หุงตามได้"|fx=skill:cunning+3,skill:arts+1,rel:senior+3|flag=a_taste_note
+FAIL|npc=คุณจดจนลืมดูหม้อ รอบสองไหม้กว่ารอบแรก|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ขัดหม้อไหม้ด้วยน้ำส้มสายชูให้สะอาด|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าคนขัดหม้อคือคนที่ครัวรักที่สุด หม้อกลับมาเงาวับ|fx=skill:arts+1,skill:cunning+1,rel:senior+3
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|ครกหินกับพริกแกง
+SCENE|ครกหินใบใหญ่รอพริกแกงเขียวหวาน {buddy}ตำได้ห้าทีแขนก็เริ่มสั่น พริกยังเป็นชิ้นเกือบครบ
+SPEECH|{buddy}ยื่นสากให้ "ซื้อสำเร็จรูปไม่ได้เหรอ ใครเขาจะรู้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}แอบเทพริกแกงสำเร็จรูปลงครกแล้วตำพอเป็นพิธี
+CHOICE|1|skill=sports|req=13|extra=0|label=โขลกด้วยน้ำหนักข้อมือจนทุกอย่างแหลกเป็นเนื้อเดียว|desc=ใช้แรง
+PASS|npc={buddy}ดมพริกแกงที่เนียนเป็นเนื้อเดียว "โอเค กลิ่นไม่เหมือนซองเลย เรายอม"|fx=skill:sports+3,rel:buddy+4,bond+3,health+1|flag=a_pounded
+FAIL|npc=แรงตกกลางทาง ตะไคร้ยังเป็นเส้นยาว ต้องผลัดกันตำ|fx=skill:sports+1,rel:buddy+2
+CHOICE|2|skill=arts|req=14|extra=1|label=คั่วเครื่องเทศก่อนและโขลกทีละอย่างตามลำดับแข็งอ่อน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}บอกว่ากลิ่นลอยออกไปถึงทางเดินจนคนแวะมาถาม|fx=skill:arts+3,rel:buddy+3,bond+5,study-1|flag=a_pounded
+FAIL|npc=เมล็ดผักชีคั่วนานจนขม พริกแกงทั้งครกติดรสนั้น|fx=skill:arts+1,study-1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=หั่นสมุนไพรให้ละเอียดก่อนลงครก|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าตำง่ายขึ้นเยอะ แขนรอดไปครึ่งทาง|fx=skill:arts+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=advisor
+TITLE|กะทิต้องแตกมัน
+SCENE|กระทะตั้งไฟ ครูให้ผัดพริกแกงกับหัวกะทิจนมีน้ำมันสีเขียวลอยขึ้นมา ถ้าใจร้อนใส่น้ำก่อน แกงจะจืดกลิ่น
+SPEECH|{advisor}ชี้ผิวกะทิที่เริ่มเดือด "รอจนเห็นมันแตกเป็นลาย กลิ่นเปลี่ยนเมื่อไรค่อยเติมหางกะทิ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}สาธิตแตกมันให้ดู และตักตัวอย่างแช่ไว้ให้คุณชิม
+CHOICE|1|skill=arts|req=14|extra=0|label=คนช้า ๆ ด้วยไฟกลางจนสีเขียวมันลอยทั่ว|desc=ใช้ศิลปะ
+PASS|npc={advisor}ดมไอกระทะแล้วพยักหน้า "ตรงนี้แหละ จำกลิ่นนี้ไว้ทั้งชีวิต"|fx=skill:arts+3,rel:advisor+5,bond+3
+FAIL|npc=ไฟแรงเกินจนพริกแกงติดก้นกระทะ ครูให้เติมหัวกะทิช่วย|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=15|extra=0|label=ทดลองสองกระทะด้วยกะทิกล่องกับกะทิคั้นสด|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ชิมสองช้อนแล้วเลือกถูกว่าอันไหนคั้นสด ก่อนชมว่าเปรียบเทียบดี|fx=skill:cunning+3,skill:arts+1,rel:advisor+3|flag=a_taste_note
+FAIL|npc=สองกระทะดูแลไม่ทัน อันหนึ่งไหม้ก่อนได้เทียบ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ตั้งเวลาและใช้ไฟตามที่ครูกำหนด|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าตรงตำรา มันแตกพอใช้ รสแกงไม่หนีไปไหน|fx=skill:arts+2,bond+2
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|ปรุงสามรสไม่ลงตัว
+SCENE|หม้อแกงของคุณเค็มโดด ยิ่งเติมน้ำตาลปี๊บยิ่งหวานแหลม เติมน้ำก็กลายเป็นจืดทุกรส
+SPEECH|{captain}ตักชิมแล้ววางช้อน "อย่าไล่แก้ทีละรสแบบนี้ เดี๋ยวหม้อจะล้น คิดก่อนว่าอะไรขาด"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เติมกะทิและหางน้ำจนรสกลับมา แต่แกงกลายเป็นซุป
+CHOICE|1|skill=arts|req=16|extra=0|label=เติมกะทิกับผักเพื่อซับเค็มแล้วค่อยปรับหวานทีละนิด|desc=ใช้ศิลปะ
+PASS|npc={captain}ชิมอีกรอบแล้วตักซ้ำเอง "กลับมากลมแล้ว ฟักแตงช่วยได้จริง"|fx=skill:arts+3,rel:captain+4,bond+3
+FAIL|npc=ผักเยอะจนกลายเป็นแกงฟักมากกว่าเขียวหวาน|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=cunning|req=18|extra=0|label=ตักแกงถ้วยเล็กมาลองปรุงก่อนทำกับหม้อใหญ่|desc=ใช้ไหวพริบ
+PASS|npc={captain}ดูถ้วยทดลองสามถ้วยที่แปะตัวเลขช้อน "คิดแบบนี้ไม่พังทั้งหม้อ"|fx=skill:cunning+3,skill:arts+1,rel:captain+4|flag=a_taste_note
+FAIL|npc=จำไม่ได้ว่าถ้วยไหนเติมอะไร ต้องเดาใหม่|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ขอให้พี่ชิมและบอกว่าเติมอะไร|desc=ทางปลอดภัย
+PASS|npc={captain}บอกให้ใส่ใบมะกรูดกับกะทิอีกหน่อย รสกลับมาพอรับได้|fx=skill:arts+2,rel:captain+2
+
+EVENT|6|skippable=0|speaker=senior
+TITLE|โหระพาดำคาหม้อ
+SCENE|ใบโหระพาที่ใส่ตั้งแต่ต้นกลายเป็นสีคล้ำเละอยู่ก้นหม้อ กลิ่นหอมที่ควรมีหายไปหมด
+SPEECH|{senior}ตักใบเปื่อยขึ้นมา "ใบสมุนไพรมีจังหวะของมันนะ บางอย่างต้มได้ บางอย่างแค่เฉียดความร้อน"
+SPEECH_IF|a_taste_note|{senior}เปิดสมุดสัดส่วนของเธอ "รสเธอแม่นแล้ว เหลือแค่เพิ่มเวลาใส่ของแต่ละอย่างลงในสมุดด้วย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}สอนลำดับใส่สมุนไพรให้คนอื่น และวางใบมะกรูดสดไว้บนโต๊ะคุณ
+CHOICE|1|skill=arts|req=17|extra=0|label=ฉีกใบมะกรูดใส่ก่อนและโรยโหระพาตอนปิดไฟ|desc=ใช้ศิลปะ
+PASS|npc={senior}เปิดฝาแล้วไอโหระพาพุ่งเข้าจมูก ใบยังเขียวสด|fx=skill:arts+3,rel:senior+5,bond+4
+FAIL|npc=ปิดไฟช้าไปครึ่งนาที ใบยังพอหอมแต่สีคล้ำแล้ว|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=cunning|req=19|extra=0|label=แยกโหระพาไว้ใส่ในถ้วยเสิร์ฟแทนในหม้อ|desc=ใช้ไหวพริบ
+PASS|npc={senior}ว่าคนกินได้ใบสดทุกถ้วย แม้เสิร์ฟช้าไปครึ่งชั่วโมง|fx=skill:cunning+3,skill:arts+1,rel:senior+4
+FAIL|npc=คุณลืมใส่ในสองถ้วยแรก คนได้ถ้วยจืดกลิ่นถามหาใบ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใส่ตามลำดับในตำราทีละขั้น|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าถูกจังหวะ ครั้งหน้าจะลองกะเองได้แล้ว|fx=skill:arts+2,bond+1
+CHOICE|4|skill=|req=0|extra=0|label=โยนทุกอย่างลงพร้อมกันให้เสร็จเร็ว|desc=ประหยัดเวลา
+PASS|npc={senior}ส่ายหน้าช้า ๆ "เสร็จก่อนใครจริง แต่ใครจะอยากตัก"|fx=skill:arts+1,rel:senior-2,bond-2
+
+EVENT|7|skippable=0|speaker=captain
+TITLE|ซ้อมแกงจับเวลา
+SCENE|{captain}บอกว่าคาบหน้าครูจะชิมแกงของทุกคน วันนี้ซ้อมหนึ่งรอบ มีเวลาสี่สิบนาทีรวมล้างจาน
+SPEECH|{captain}กดนาฬิกาตั้งบนชั้นเครื่องปรุง "คนที่เก็บไปทำไปจะไม่ต้องล้างภูเขาตอนจบ เริ่ม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทุกคนซ้อมครบรอบ อ่างล้างของโต๊ะคุณว่างเพราะไม่มีใครใช้
+CHOICE|1|skill=arts|req=18|extra=0|label=เตรียมเครื่องใส่ถ้วยเรียงลำดับก่อนจุดเตา|desc=ใช้ศิลปะ
+PASS|npc={captain}เห็นถ้วยเครื่องเรียงเป็นแถวและแกงเสร็จเหลือแปดนาที "ครัวร้านอาหารเลย"|fx=skill:arts+3,rel:captain+4,bond+4|flag=a_clean_station
+FAIL|npc=ลืมเตรียมใบมะกรูด ต้องวิ่งไปเด็ดกลางคัน|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=sports|req=20|extra=0|label=ล้างเก็บอุปกรณ์ทุกช่วงที่รอเดือดอย่างคล่องมือ|desc=ใช้ความคล่อง
+PASS|npc={captain}มาตรวจตอนจบ โต๊ะแห้งสะอาดทั้งที่หม้อเพิ่งยกลง|fx=skill:sports+3,rel:captain+3,bond+3|flag=a_clean_station
+FAIL|npc=มัวล้างจนแกงเดือดล้นหม้อ ต้องเช็ดเตาแทน|fx=skill:sports+1,hap-1
+CHOICE|3|skill=arts|req=19|extra=1|label=ซ้อมรอบสองหลังเลิกเรียนจนจำจังหวะทุกขั้น|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}ชิมหม้อรอบสองแล้วว่าดีกว่ารอบแรกคนละเรื่อง|fx=skill:arts+3,rel:captain+5,bond+5,study-1|flag=a_pounded
+FAIL|npc=เหนื่อยจนกะเกลือพลาด หม้อรอบสองแย่กว่ารอบแรก|fx=skill:arts+1,study-1,hap-1
+CHOICE|4|skill=|req=0|extra=0|label=ทำตามตารางเวลาที่ครูติดไว้บนผนัง|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าไม่เร็วไม่ช้า ครบทุกขั้นก่อนหมดเวลาพอดี|fx=skill:arts+2,bond+2
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|ช้อนของครูในหม้อของคุณ
+SCENE|ปลายเทอม ครูเดินชิมแกงเขียวหวานทีละหม้อ คนก่อนหน้าได้คำติเรื่องกะทิ ตอนนี้ช้อนครูจุ่มลงหม้อของคุณ
+SPEECH|{advisor}เป่าช้อนเบา ๆ "บอกครูก่อนชิม เธอตั้งใจให้รสไหนเด่น"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ชิมครบทุกหม้อ และบอกว่าจะรอชิมของคุณเทอมหน้า
+CHOICE|1|skill=arts|req=20|extra=0|label=ปรับรสรอบสุดท้ายให้เค็มนำหวานตามก่อนตักถวายครูชิม|desc=ใช้ศิลปะ
+PASS|npc={advisor}ชิมแล้วตักอีกช้อนโดยไม่พูดอะไร ก่อนจะยกหม้อคุณไปวางกลางโต๊ะให้ทุกคนลอง|fx=skill:arts+3,rel:advisor+5,bond+6,hap+3
+FAIL|npc=เค็มโดดไปนิด {advisor}ว่ากลิ่นพริกแกงดีมาก เหลือแค่น้ำปลาครึ่งช้อน|fx=skill:arts+1,rel:advisor+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=เล่าว่าโขลกพริกแกงยังไงและแก้เรื่องอะไรมาบ้าง|desc=ใช้วาทศิลป์
+PASS|npc={advisor}ฟังจบแล้วชิมช้า ๆ "รสชาติของคนที่ลองจริง ครูชอบ"|fx=skill:speech+3,skill:arts+1,rel:advisor+4,pop+2
+FAIL|npc=คุณเล่านานจนแกงเย็นเป็นฝ้า ครูขออุ่นก่อนชิม|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ตักเสิร์ฟพร้อมข้าวสวยร้อน ๆ ตามตัวอย่าง|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าเรียบร้อยและรสไม่หลุด ผ่านด่านแกงหม้อแรกแล้ว|fx=skill:arts+2,bond+3
+
+EVENT|9|skippable=0|speaker=captain
+TITLE|ประกาศศึกสำรับสามจาน
+SCENE|เปิดเทอมสอง {captain}เขียนบนกระดานว่าปลายปีชุมนุมจะแข่งกันเอง คนละสำรับ มีแกง ผัด และขนมไทย
+SPEECH|{captain}ขีดเส้นใต้คำว่าสามจาน "ไม่ใช่แค่ทำเป็น ต้องให้กินด้วยกันแล้วเข้ากัน ใครคิดสำรับได้ก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทุกคนเลือกแกงกันไปแล้ว {captain}จดไว้ว่าของคุณยังเปิดอยู่
+CHOICE|1|skill=arts|req=20|extra=0|label=วางสำรับที่แกงเผ็ดคู่ผัดผักกรอบและบัวลอยปิดท้าย|desc=ใช้ศิลปะ
+PASS|npc={captain}ลองจินตนาการแล้วกลืนน้ำลาย "เผ็ด เค็ม หวาน เรียงกันเหมือนเพลง"|fx=skill:arts+3,rel:captain+4,bond+4
+FAIL|npc={captain}ว่าแกงกะทิกับบัวลอยกะทิซ้อนกันจนเลี่ยน ลองคิดใหม่จานหนึ่ง|fx=skill:arts+1,rel:captain+2
+CHOICE|2|skill=cunning|req=22|extra=0|label=ทำตารางเวลาเตาให้สามจานไม่ชนกัน|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นว่าบัวลอยปั้นตอนรอแกงเดือดพอดี "ไม่มีเตาไหนต้องรอ"|fx=skill:cunning+3,skill:arts+1,rel:captain+3|flag=a_taste_note
+FAIL|npc=ตารางใช้สองเตาพร้อมกันทั้งที่ได้คนละเตา ต้องวางใหม่|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เลือกสามจานที่เคยทำในชุมนุมมาแล้ว|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าคุ้นมือดี เหลือแค่ทำให้ดีกว่าครั้งก่อน|fx=skill:arts+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|บัวลอยก้อนแข็ง
+SCENE|บัวลอยรอบแรกต้มแล้วแข็งกลางเม็ด บางลูกลอยก่อนบางลูกจมอยู่ก้นหม้อ
+SPEECH|{buddy}เคี้ยวไปเคี้ยวมา "เม็ดนี้เราเคี้ยวมาสามนาทีแล้วนะ จะกลืนได้ไหมเนี่ย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ปั้นบัวลอยที่เหลือเป็นลูกใหญ่ ต้มแล้วยิ่งแข็ง
+CHOICE|1|skill=arts|req=22|extra=0|label=นวดแป้งด้วยน้ำอุ่นทีละน้อยและปั้นขนาดเท่ากัน|desc=ใช้ศิลปะ
+PASS|npc={buddy}ชิมเม็ดใหม่แล้วตาปิด "นุ่มเหนียวพอดีเลย อีกถ้วยได้ไหม"|fx=skill:arts+3,rel:buddy+5,bond+3
+FAIL|npc=น้ำเยอะไปแป้งติดมือจนปั้นไม่ได้ ต้องเติมแป้งใหม่|fx=skill:arts+1,rel:buddy+2
+CHOICE|2|skill=cunning|req=23|extra=0|label=ลองต้มสามขนาดแล้วจับเวลาว่าขนาดไหนสุกทั่ว|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ผ่าลูกบัวลอยดูตามเวลา "ขนาดปลายก้อยสี่นาที จำง่ายมาก"|fx=skill:cunning+3,skill:arts+1,rel:buddy+3|flag=a_taste_note
+FAIL|npc=ต้มรวมหม้อเดียวจนหยิบแยกขนาดไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้แป้งตามสูตรบนถุงอย่างเคร่งครัด|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าพอใช้ได้ แค่ไม่นุ่มเท่าที่ฝัน|fx=skill:arts+2,rel:buddy+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|เตาแก๊สหมดกลางผัด
+SCENE|ผัดผักกำลังจะเข้าที่ เปลวไฟหรี่ลงแล้วดับ ถังแก๊สหมดเกลี้ยง เตาข้าง ๆ มีคนใช้อยู่
+SPEECH|{senior}เขย่าถังเปล่า "ผักในกระทะร้อน ๆ ถ้าทิ้งไว้จะเหี่ยวคาหม้อ ตัดสินใจเร็ว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ปล่อยผัดคาไว้จนเย็น แล้วไปตามลุงภารโรงเปลี่ยนถัง
+CHOICE|1|skill=arts|req=23|extra=0|label=ตักผักขึ้นพักบนจานกว้างให้เย็นไวแล้วผัดต่อทีหลัง|desc=ใช้ศิลปะ
+PASS|npc={senior}ตักผัดรอบสองดูแล้วว่ายังกรอบเขียว "รู้จักพักของ ใช้ได้เลย"|fx=skill:arts+3,rel:senior+4,bond+3
+FAIL|npc=กองผักหนาจนนึ่งตัวเอง สีเหลืองไปครึ่งจาน|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=speech|req=25|extra=0|label=ขอแชร์เตาข้าง ๆ โดยบอกว่าใช้แค่สองนาที|desc=ใช้วาทศิลป์
+PASS|npc=เพื่อนยอมยกหม้อแกงออกชั่วครู่ ผัดเสร็จทันและเขาได้ชิมเป็นค่าตอบแทน|fx=skill:speech+3,skill:arts+1,rel:senior+3,pop+2
+FAIL|npc=เพื่อนบอกว่าแกงของเขาก็กำลังแตกมัน ยกไม่ได้เหมือนกัน|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ปิดวาล์วและเรียกครูเปลี่ยนถังตามขั้นตอน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าถูกต้อง เรื่องแก๊สต้องให้ผู้ใหญ่จัดเสมอ ผักเสียกลิ่นนิดหน่อยไม่เป็นไร|fx=skill:arts+2,rel:advisor+2
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|แกะสลักแตงกวาข้างจาน
+SCENE|{advisor}บอกว่าสำรับไทยกินด้วยตาก่อนปาก และเอาแตงกวากับมีดแกะสลักเล่มเล็กออกมาจากลิ้นชัก
+SPEECH|{advisor}หมุนมีดช้า ๆ จนได้ใบไม้เล็ก "ไม่ต้องอลังการ ขอแค่จานดูมีคนใส่ใจ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}สอนแกะสลักใบไม้ง่าย ๆ และห่อมีดเล่มหนึ่งไว้ให้คุณ
+CHOICE|1|skill=arts|req=24|extra=1|label=ฝึกแกะแตงกวาเป็นดอกไม้จนกลีบบางเท่ากัน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}วางดอกแตงกวาข้างจานผัดแล้วถอยไปดูอย่างพอใจ "จานนี้พูดได้แล้ว"|fx=skill:arts+3,rel:advisor+5,bond+5,study-1
+FAIL|npc=กลีบขาดไปครึ่งดอก แตงกวาที่เหลือกลายเป็นของว่าง|fx=skill:arts+1,study-1,hap-1
+CHOICE|2|skill=cunning|req=26|extra=0|label=เลือกสีผักข้างจานให้ตัดกับสีแกง|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ว่าพริกแดงเส้นเดียวบนแกงเขียวทำงานแทนทั้งดอก|fx=skill:cunning+3,skill:arts+1,rel:advisor+4
+FAIL|npc=ใส่แครอทเยอะจนจานดูส้มทั้งแถบ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จัดใบโหระพาช่อเดียวกลางจาน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าเรียบง่ายเสมอไม่เคยพลาด|fx=skill:arts+2,bond+1
+
+EVENT|13|skippable=1|speaker=buddy
+TITLE|คู่หูขอสูตร
+SCENE|{buddy}ก็ลงแข่งเหมือนกัน และเดินมาถามว่าพริกแกงของคุณใส่อะไรที่ของเขาไม่มี
+SPEECH|{buddy}ทำตาแบ๊ว "เราแข่งกันก็จริง แต่แกงเรามันจืดกลิ่นมาก บอกหน่อยได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ลองเดาสูตรเอง ใส่รากผักชีเยอะจนแกงกลิ่นแปลก
+CHOICE|1|skill=speech|req=26|extra=0|label=อธิบายหลักคั่วเครื่องเทศโดยให้เขาปรับสัดส่วนเอง|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ได้กลิ่นกลับมาและยิ้มกว้าง "วันแข่งเราจะสู้เต็มที่ เธอห้ามออมมือนะ"|fx=skill:speech+3,rel:buddy+7,bond+4
+FAIL|npc=คุณอธิบายวกวนจน{buddy}คั่วทุกอย่างพร้อมกัน ลูกผักชีไหม้|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=arts|req=27|extra=0|label=โขลกให้ดูครกหนึ่งแล้วให้เขาโขลกครกของตัวเอง|desc=ใช้ศิลปะ
+PASS|npc={buddy}ดมสองครกแล้วว่าของเรายังไม่เท่า แต่รู้ทางแล้ว|fx=skill:arts+3,rel:buddy+5,bond+3|flag=a_pounded
+FAIL|npc=เสียเวลาตำสองครกจนสำรับของตัวเองยังไม่ได้ซ้อม|fx=skill:arts+1,rel:buddy+2,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกชื่อตำราเล่มที่คุณใช้|desc=ทางปลอดภัย
+PASS|npc={buddy}ยืมหนังสือไปอ่านและขอบใจ แม้ยังดูอยากรู้ความลับ|fx=skill:arts+2,rel:buddy+2
+CHOICE|4|skill=|req=0|extra=0|label=บอกว่าแข่งกันอยู่ ไม่บอกหรอก|desc=เก็บความได้เปรียบ
+PASS|npc={buddy}อึ้งไปแล้วหัวเราะแห้ง "โอเค ไม่ถามแล้ว" ก่อนย้ายไปอีกโต๊ะ|fx=skill:arts+1,rel:buddy-5,hap-1
+
+EVENT|14|skippable=0|speaker=captain
+TITLE|ซ้อมสำรับครบรอบแรก
+SCENE|วันซ้อมใหญ่ สามจานต้องออกมาครบภายในหนึ่งชั่วโมง {captain}นั่งกินจริงเหมือนกรรมการ
+SPEECH|{captain}วางช้อนส้อมเรียบร้อย "พี่จะกินตามลำดับที่เธอเสิร์ฟ เลือกให้ดีว่าอะไรมาก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ซ้อมกินสำรับของคนอื่น และจดว่ายังไม่เห็นของคุณ
+CHOICE|1|skill=arts|req=27|extra=0|label=เสิร์ฟแกงกับผัดพร้อมข้าวแล้วพักบัวลอยให้อุ่นพอดี|desc=ใช้ศิลปะ
+PASS|npc={captain}กินบัวลอยอุ่นท้ายมื้อแล้วถอนหายใจอย่างสุขใจ "จบมื้อได้สวย"|fx=skill:arts+3,rel:captain+5,bond+4
+FAIL|npc=บัวลอยพักนานจนอืดเม็ดติดกัน {captain}ว่ารสยังดีแต่ต้องกะใหม่|fx=skill:arts+1,rel:captain+2
+CHOICE|2|skill=cunning|req=29|extra=0|label=เก็บคำติทุกข้อแล้วจัดลำดับว่าจะแก้อะไรก่อน|desc=ใช้ไหวพริบ
+PASS|npc={captain}ดูรายการแก้ที่มีเวลากำกับ "คนแบบนี้วันจริงไม่ลน"|fx=skill:cunning+3,skill:arts+1,rel:captain+4|flag=a_taste_note
+FAIL|npc=คุณจดทุกคำจนไม่รู้ว่าข้อไหนสำคัญ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เสิร์ฟตามลำดับที่ตำราแนะนำ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าไม่มีอะไรผิด แค่ยังไม่มีอะไรทำให้ตาโต|fx=skill:arts+2,bond+2
+
+EVENT|15|skippable=0|speaker=senior
+TITLE|คืนก่อนวันแข่ง
+SCENE|พรุ่งนี้แข่งแล้ว ของสดเก็บในตู้เย็นของห้องคหกรรม แต่ใบมะกรูดกับพริกยังไม่ได้เตรียม
+SPEECH|{senior}ล็อกตู้เย็นครึ่งหนึ่ง "เตรียมคืนนี้เท่าที่เตรียมได้ อย่าทำเกินจนพรุ่งนี้ของเหี่ยว"
+SPEECH_IF|a_clean_station|{senior}มองโต๊ะของเธอที่เช็ดแห้งแล้ว "พี่ไม่ห่วงความสะอาด ห่วงแค่ว่าเธอจะอยู่จนมืด เตรียมแค่จำเป็นพอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ล้างผักของทุกคนรวมกันในตะกร้า ของคุณปนกับคนอื่น
+CHOICE|1|skill=arts|req=29|extra=0|label=ห่อสมุนไพรในกระดาษชื้นแยกตามจานที่จะใช้|desc=ใช้ศิลปะ
+PASS|npc={senior}เปิดห่อดูใบยังสดตั้ง "พรุ่งนี้เปิดแล้วหยิบใส่ได้เลย"|fx=skill:arts+3,rel:senior+4,bond+4|flag=a_clean_station
+FAIL|npc=กระดาษเปียกไปจนใบช้ำดำที่ขอบ|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=arts|req=30|extra=1|label=โขลกพริกแกงสดไว้คืนนี้และเก็บในกล่องปิดสนิท|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เปิดกล่องแล้วกลิ่นฟุ้งจนต้องรีบปิด "พรุ่งนี้กรรมการจะรู้ตั้งแต่หน้าประตู"|fx=skill:arts+3,rel:senior+5,bond+5,study-1|flag=a_pounded
+FAIL|npc=ง่วงจนใส่เกลือสองรอบ ต้องโขลกเพิ่มเจือรสจนดึก|fx=skill:arts+1,study-1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=จดรายการของพรุ่งนี้แล้วกลับบ้านพักผ่อน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่านอนพอคือส่วนผสมที่คนส่วนใหญ่ลืมใส่|fx=skill:arts+2,health+2
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|กรรมการตักคำแรก
+SCENE|จันทร์สุดท้ายของปี โต๊ะยาวปูผ้าขาวมีสำรับของทุกคนเรียง {advisor}ถือช้อนกลางนั่งหัวโต๊ะพร้อมครูอีกสองคน
+SPEECH|{advisor}ยิ้มตอนมาถึงสำรับของคุณ "ครูจำได้ตั้งแต่วันซอยหอมแล้วนะ มาดูกันว่าปีหนึ่งทำอะไรได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ การแข่งจบแล้ว {advisor}เก็บสูตรสามจานของคุณจากโน้ตที่ฝากไว้ไปติดบอร์ด
+CHOICE|1|skill=arts|req=31|extra=0|label=ปรุงแกงสดตรงหน้าและเสิร์ฟสามจานตามจังหวะ|desc=ใช้ศิลปะ
+PASS|npc=ครูสามคนตักจนแกงเกลี้ยงหม้อ {advisor}ประกาศชื่อคุณเป็นผู้ชนะและขอสูตรไปใส่แฟ้มห้องคหกรรม|fx=skill:arts+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=บัวลอยถ้วยสุดท้ายเย็นไปนิด คุณได้อันดับสอง ครูบอกว่าแกงของเธอดีที่สุดในวันนี้|fx=skill:arts+1,rel:advisor+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=เล่าเรื่องแต่ละจานว่าได้บทเรียนอะไรจากครัวนี้|desc=ใช้วาทศิลป์
+PASS|npc=ครูฟังตอนเตาแก๊สหมดแล้วหัวเราะ ก่อนกินจนหมดและให้คะแนนความตั้งใจเต็ม คุณชนะแบบเฉียดฉิว|fx=skill:speech+3,skill:arts+2,pop+3,bond+7
+FAIL|npc=คุณเล่านานจนแกงเริ่มเย็น กรรมการขออุ่นก่อนตัดสิน|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=เสิร์ฟสำรับที่ซ้อมมาดีที่สุดอย่างใจเย็น|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าครบถ้วนและอร่อยทั้งสามจาน คุณได้อันดับสามพร้อมผ้ากันเปื้อนใหม่|fx=skill:arts+2,bond+5,hap+3
+
+ROUTE|B|skill=leadership
+SUMMARY|1|low|เทอมแรกใน{club} คุณรู้ว่า{buddy}แพ้กุ้งและช่วยกันจานให้บ้าง เมนูของทีมถูกปรับในที่สุด แม้คุณจะไม่ได้เป็นคนนำเรื่องนี้
+SUMMARY|1|mid|เทอมแรกใน{club} คุณคอยเช็กส่วนผสมและช่วยให้ทีมยอมเปลี่ยนเมนู {buddy}เริ่มนั่งร่วมวงชิมได้โดยไม่ต้องแอบเขี่ย
+SUMMARY|1|high|เทอมแรกใน{club} คุณจัดทีมให้ปรับเมนูโดยไม่มีใครรู้สึกว่าโดนบังคับ {buddy}กล้ากินคำแรกในครัวชุมนุมอย่างสบายใจ
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยมื้อรวมที่{buddy}มีจานของตัวเองกิน คุณช่วยแยกอุปกรณ์เท่าที่ทันและจำได้ว่ากะปิซ่อนอยู่ในอะไรบ้าง
+SUMMARY|2|mid|ปีแรกใน{club} คุณตั้งวิธีแยกเขียงและป้ายส่วนผสมจนมื้อปิดปีทุกคนนั่งกินโต๊ะเดียวกันได้
+SUMMARY|2|high|ปีแรกใน{club} มื้อปิดปีไม่มีใครต้องนั่งแยกหรือถามว่ากินได้ไหม กติกาครัวที่คุณตั้งกลายเป็นของประจำชุมนุม และ{buddy}ยืนเสิร์ฟเองอย่างมั่นใจ
+FLAG_SUMMARY|b_kept_safe|คุณอ่านฉลากเครื่องปรุงทุกขวดจน{buddy}บอกว่าครัวที่มีคุณคือครัวที่กล้ากิน
+FLAG_SUMMARY|b_buddy_told|{buddy}กล้าบอกเรื่องแพ้อาหารกับคนใหม่เองแล้ว และเล่าว่าเริ่มกล้าตั้งแต่มีคุณยืนข้าง
+FLAG_SUMMARY|b_label_rule|ป้ายบอกส่วนผสมข้างจานที่คุณตั้งต้น ยังใช้กันทุกครั้งที่ครัวนี้เสิร์ฟอาหาร
+
+EVENT|1|skippable=0|speaker=captain
+TITLE|เมนูแรกของทีมคือต้มยำกุ้ง
+SCENE|{captain}แบ่งทีมครัวและประกาศเมนูแรกว่าต้มยำกุ้ง ทุกคนเฮ ยกเว้น{buddy}ที่ยิ้มค้างแล้วเดินไปล้างมือนานผิดปกติ
+SPEECH|{captain}ส่งรายการของให้คุณ "พี่ให้ทีมเธอแบ่งกันเอง ใครแกะกุ้ง ใครหั่นตะไคร้ ว่ามาได้เลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทีมให้{buddy}เป็นคนแกะกุ้ง และ{buddy}ไม่ปฏิเสธ
+CHOICE|1|skill=leadership|req=10|extra=0|label=แบ่งงานโดยให้{buddy}ดูแลเครื่องสมุนไพรทั้งหมด|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}รับตะไคร้ไปหั่นทันทีอย่างโล่งอก {captain}ว่าแบ่งงานเร็วดี|fx=skill:leadership+3,rel:buddy+3,rel:captain+2,bond+2
+FAIL|npc=คุณลืมคนล้างผัก ทีมวนถามกันจน{buddy}โดนเรียกไปช่วยกุ้งอยู่ดี|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=cunning|req=11|extra=0|label=สังเกตว่า{buddy}หลบถังกุ้งแล้วเดินไปถามเบา ๆ|desc=ใช้ไหวพริบ
+PASS|npc={buddy}กระซิบว่าแพ้กุ้ง แต่ขออย่าเพิ่งบอกทีม คุณเลยสลับหน้าที่ให้ก่อน|fx=skill:cunning+2,skill:leadership+1,rel:buddy+5|flag=b_kept_safe
+FAIL|npc={buddy}บอกว่าเปล่า แค่ไม่ชอบกลิ่น แล้วรีบเดินไปที่อื่น|fx=skill:cunning+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=รับเป็นคนแกะกุ้งเอง|desc=ทางปลอดภัย
+PASS|npc={buddy}มองคุณอย่างขอบใจโดยไม่พูดอะไร กุ้งอยู่ในมือคุณแล้ว|fx=skill:leadership+2,rel:buddy+3
+
+EVENT|2|skippable=0|speaker=buddy
+TITLE|ผื่นที่ข้อมือ
+SCENE|ล้างเขียงเสร็จ {buddy}ดึงแขนเสื้อลงปิดข้อมือที่มีผื่นแดงเป็นจุด เขียงนั้นเพิ่งใช้หั่นกุ้ง
+SPEECH|{buddy}รีบซ่อนแขน "นิดเดียวเอง แค่โดนน้ำล้าง อย่าบอกครูนะ เดี๋ยวครูไม่ให้เราอยู่ครัว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ล้างเขียงต่อจนผื่นลามขึ้นอีกหน่อย แล้วบอกใครว่าโดนมดกัด
+CHOICE|1|skill=leadership|req=12|extra=0|label=ให้หยุดล้าง ล้างแขนด้วยสบู่ และพาไปห้องพยาบาลด้วยกัน|desc=ใช้ภาวะผู้นำ
+PASS|npc=ครูพยาบาลทายาให้และบอกว่ามาเร็วแบบนี้ดีแล้ว {buddy}ยอมรับว่ากลัวเกินเหตุ|fx=skill:leadership+3,rel:buddy+4,bond+2|flag=b_kept_safe
+FAIL|npc={buddy}ยอมล้างแขนแต่ไม่ยอมไปห้องพยาบาล คุณต้องคอยดูผื่นเองจนยุบ|fx=skill:leadership+1,rel:buddy+1,hap-1
+CHOICE|2|skill=speech|req=14|extra=0|label=อธิบายว่าครูรู้แล้วจะช่วยให้อยู่ครัวได้ปลอดภัย ไม่ใช่ไล่ออก|desc=ใช้วาทศิลป์
+PASS|npc={buddy}คิดอยู่นานแล้วบอกว่าถ้าเธอไปด้วยเราจะบอกครู วันนั้น{advisor}ได้รู้เรื่อง|fx=skill:speech+2,skill:leadership+1,rel:buddy+5,rel:advisor+2|flag=b_buddy_told
+FAIL|npc={buddy}บอกว่ายังไม่พร้อม แต่ยอมใส่ถุงมือตั้งแต่นี้|fx=skill:speech+1,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=ยื่นถุงมือยางให้และรับล้างเขียงแทน|desc=ทางปลอดภัย
+PASS|npc={buddy}ใส่ถุงมือแล้วว่าสบายใจขึ้น คุณล้างเขียงจนไม่เหลือกลิ่น|fx=skill:leadership+2,rel:buddy+3
+
+EVENT|3|skippable=1|speaker=senior
+TITLE|กะปิในพริกแกง
+SCENE|{senior}ตักพริกแกงส้มจากกระปุกที่ทำเก็บไว้ให้ทีมใช้ กลิ่นกะปิชัด และกะปิกระปุกนั้นทำจากเคย
+SPEECH|{senior}ยื่นกระปุกให้ "สูตรบ้านพี่เอง ใส่กะปิหอมมาก ทีมเอาไปใช้ได้เลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทีมใช้พริกแกงของ{senior}ทั้งหม้อ {buddy}บอกว่าอิ่มแล้วและไม่ชิมสักช้อน
+CHOICE|1|skill=leadership|req=13|extra=0|label=แยกหม้อเล็กใช้พริกแกงไม่ใส่กะปิให้ทีมลองคู่กัน|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}ชิมสองหม้อแล้วว่าไม่มีกะปิก็ใช้ได้ {buddy}ได้ชิมหม้อของตัวเองเป็นครั้งแรก|fx=skill:leadership+3,rel:buddy+4,rel:senior+2|flag=b_kept_safe
+FAIL|npc=หม้อเล็กใช้ทัพพีร่วมกับหม้อใหญ่ คุณเห็นทันและต้องทิ้งหม้อเล็ก|fx=skill:leadership+1,hap-1
+CHOICE|2|skill=cunning|req=14|extra=0|label=ถามพี่ว่ากะปิทำจากอะไรแล้วเตือนว่าในครัวอาจมีคนแพ้|desc=ใช้ไหวพริบ
+PASS|npc={senior}หน้าเปลี่ยน "พี่ไม่เคยคิดเลย" แล้วติดสติกเกอร์แดงบนฝากระปุกทันที|fx=skill:cunning+2,skill:leadership+1,rel:senior+4|flag=b_label_rule
+FAIL|npc={senior}ตอบว่าทุกบ้านก็ใช้กะปิ ยังไม่เห็นว่าเป็นเรื่องใหญ่|fx=skill:cunning+1,rel:senior+1
+CHOICE|3|skill=|req=0|extra=0|label=ชวน{buddy}ทำข้าวไข่เจียวกินแยก|desc=ทางปลอดภัย
+PASS|npc={buddy}กินไข่เจียวอย่างมีความสุข แต่มองหม้อแกงของทีมตาละห้อย|fx=skill:leadership+2,rel:buddy+3
+
+EVENT|4|skippable=0|speaker=advisor
+TITLE|ครูถามเรื่องใครแพ้อะไร
+SCENE|ครูถือใบสำรวจอาหารแพ้ ให้ทีมกรอกพร้อมกัน {buddy}จับปากกาค้างเหนือช่องว่าง
+SPEECH|{advisor}ยื่นใบให้คนละแผ่น "ครูต้องรู้ก่อนสั่งของรอบหน้า ใครมีอะไรเขียนได้ ครูไม่อ่านออกเสียง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เขียนว่าไม่แพ้อะไร แล้วส่งใบก่อนใคร
+CHOICE|1|skill=leadership|req=14|extra=0|label=เสนอให้ทุกคนพับใบส่งครูเองทีละคนไม่ให้ใครเห็น|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}ชอบวิธีนี้ และ{buddy}เขียนคำว่ากุ้งลงไปก่อนพับกระดาษเงียบ ๆ|fx=skill:leadership+3,rel:buddy+4,rel:advisor+3|flag=b_buddy_told
+FAIL|npc=มีคนชะโงกดูใบของเพื่อนอยู่ดี {buddy}เลยเขียนว่าไม่มี|fx=skill:leadership+1,hap-1
+CHOICE|2|skill=speech|req=15|extra=0|label=เล่าว่าตัวเองก็เคยกลัวบอกเรื่องของตัวเอง แล้วโล่งใจหลังบอก|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ฟังจบแล้วเขียนลงใบอย่างช้า ๆ ก่อนส่งให้ครูด้วยตัวเอง|fx=skill:speech+3,skill:leadership+1,rel:buddy+5,bond+2|flag=b_buddy_told
+FAIL|npc={buddy}บอกว่าเรื่องของเธอไม่เหมือนกับของเรา แล้วคว่ำใบไว้|fx=skill:speech+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=บอกครูตรง ๆ หลังคาบว่ามีเรื่องต้องระวังในทีม|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าดีที่บอก ครูจะคุยกับเขาเองอย่างระวัง|fx=skill:leadership+2,rel:advisor+4,rel:buddy-1
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|ทีมบ่นว่าใครบางคนเรื่องมาก
+SCENE|ระหว่างเก็บครัว มีคนพูดว่าช่วงนี้ทีมต้องเลี่ยงของทะเลบ่อยจนเบื่อ {buddy}ที่ถือจานอยู่หยุดเดิน
+SPEECH|{captain}หันมาหาคุณ "พี่ได้ยินเหมือนกัน เรื่องนี้ในทีมเธอ จะให้พี่พูด หรือเธอจัดการ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}บอกว่าให้ต่างคนต่างทำจานตัวเอง ทีมเลยเงียบกันทั้งคาบ
+CHOICE|1|skill=leadership|req=16|extra=0|label=ชวนทั้งทีมคิดเมนูที่อร่อยโดยไม่ต้องมีของทะเลสักอย่าง|desc=ใช้ภาวะผู้นำ
+PASS|npc=ทีมแย่งกันเสนอพะแนงไก่กับลาบเห็ด คนที่บ่นกลายเป็นคนเสนอเยอะสุด {captain}ยิ้มออก|fx=skill:leadership+3,rel:captain+4,bond+4
+FAIL|npc=คิดได้แต่ไข่เจียวกับผัดผัก คนบ่นถอนหายใจยาว|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=speech|req=18|extra=0|label=บอกว่าอาหารไทยดี ๆ ไม่ได้ขึ้นอยู่กับกุ้งอย่างเดียว|desc=ใช้วาทศิลป์
+PASS|npc=คนที่บ่นยักไหล่ว่าก็จริง แล้วขอเป็นคนเลือกเมนูหมูสัปดาห์หน้า|fx=skill:speech+3,skill:leadership+1,rel:captain+3,rel:buddy+2
+FAIL|npc=คำของคุณฟังเหมือนสั่งสอน คนบ่นเงียบแต่หน้างอ|fx=skill:speech+1,bond-1
+CHOICE|3|skill=|req=0|extra=0|label=ช่วย{buddy}เก็บจานแล้วพาออกไปดื่มน้ำ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าขอบใจที่พาออกมา เรื่องในครัวค่อยคุยกันวันหลัง|fx=skill:leadership+2,rel:buddy+4
+CHOICE|4|skill=|req=0|extra=0|label=ทำเป็นไม่ได้ยินแล้วเก็บของต่อ|desc=ไม่ต้องมีเรื่อง
+PASS|npc={buddy}วางจานแล้วเดินออกไปก่อนเลิกชุมนุม คุณเห็นแต่หลัง|fx=skill:leadership+1,rel:buddy-5,bond-3
+
+EVENT|6|skippable=0|speaker=buddy
+TITLE|แอบกินเพื่อไม่ให้ใครรู้
+SCENE|ทีมชิมน้ำจิ้มซีฟู้ดสูตรใหม่ที่ผสมกุ้งแห้งป่น {buddy}หยิบช้อนขึ้นมาตามจังหวะคนอื่น
+SPEECH|{buddy}กระซิบเสียงสั่น "ถ้าเราไม่ชิม เขาจะรู้ ชิมนิดเดียวคงไม่เป็นไรหรอกมั้ง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}แกล้งทำช้อนตกแล้วเดินไปล้าง จึงไม่ได้ชิมในรอบนั้น
+CHOICE|1|skill=leadership|req=17|extra=0|label=รับช้อนจากมือเขาแล้วประกาศว่ารอบนี้มีคนชิมแค่สองคนพอ|desc=ใช้ภาวะผู้นำ
+PASS|npc=ไม่มีใครสงสัยอะไร {buddy}ยืนหายใจโล่งหลังเคาน์เตอร์ และบอกว่าจะไม่คิดแบบนั้นอีก|fx=skill:leadership+3,rel:buddy+6,bond+3|flag=b_kept_safe
+FAIL|npc=มีคนถามว่าทำไมต้องสองคน คุณตอบไม่ทัน แต่ช้อนอยู่ในมือคุณแล้ว|fx=skill:leadership+1,rel:buddy+3,hap-1
+CHOICE|2|skill=speech|req=19|extra=0|label=พูดข้างหูว่าไม่มีรสไหนคุ้มกับการเข้าโรงพยาบาล|desc=ใช้วาทศิลป์
+PASS|npc={buddy}วางช้อนทันทีแล้วหันไปบอกทีมเองว่าเราแพ้กุ้ง ทุกคนอึ้งแล้วรีบเก็บถ้วยออก|fx=skill:speech+3,rel:buddy+5,rel:advisor+2|flag=b_buddy_told
+FAIL|npc={buddy}วางช้อนแต่ยังไม่บอกใคร หน้าซีดตลอดคาบ|fx=skill:speech+1,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=เรียกครูให้มาดูก่อนใครชิม|desc=ทางปลอดภัย
+PASS|npc={advisor}สั่งหยุดชิมทั้งโต๊ะแล้วตรวจส่วนผสม {buddy}อายนิดหน่อยแต่ปลอดภัย|fx=skill:leadership+2,rel:advisor+3,rel:buddy+1
+
+EVENT|7|skippable=0|speaker=advisor
+TITLE|ประชุมปรับเมนูปลายเทอม
+SCENE|ครูบอกว่าเมนูปลายเทอมของทีมยังมีกุ้งอยู่สองจาน และอยากให้ทีมเสนอทางออกเอง
+SPEECH|{advisor}วางรายการลงกลางโต๊ะ "ครูเปลี่ยนให้ได้ในสองนาที แต่ครูอยากให้พวกเธอคิดกันเอง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ขีดกุ้งออกเอง ทีมยอมรับแต่บ่นว่าเมนูดูธรรมดาลง
+CHOICE|1|skill=leadership|req=18|extra=1|label=ให้ทุกคนทำจานทดแทนมาลองและโหวตจากรส|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=พล่าไก่ตะไคร้ชนะโหวตขาด คนที่ชอบกุ้งยอมรับว่าอร่อยกว่าของเดิม {advisor}จดสูตร|fx=skill:leadership+3,rel:advisor+4,bond+5,study-1|flag=b_label_rule
+FAIL|npc=มีคนทำมาแค่สองจาน โหวตแล้วเสมอกัน ต้องรอรอบหน้า|fx=skill:leadership+1,study-1
+CHOICE|2|skill=cunning|req=20|extra=0|label=เปลี่ยนกุ้งเป็นปลากับเห็ดโดยคงรสต้มยำไว้|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ชิมน้ำซุปแล้วว่ารสยังครบ คนในทีมไม่ทันรู้ว่าอะไรหายไป|fx=skill:cunning+3,skill:leadership+1,rel:advisor+4,rel:buddy+3
+FAIL|npc=ปลาคาวเพราะใส่ตอนน้ำยังไม่เดือด ทีมทำหน้าเบ้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เสนอให้ทำกุ้งแยกเตาและแยกหม้อไว้|desc=ทางปลอดภัย
+PASS|npc={advisor}ยอมให้ แต่ย้ำว่าต้องล้างมือเปลี่ยนผ้าทุกครั้ง|fx=skill:leadership+2,rel:advisor+1
+
+EVENT|8|skippable=0|speaker=captain
+TITLE|มื้อปลายเทอมที่กินได้จริง
+SCENE|โต๊ะปลายเทอมมีพล่า แกง และผัดครบ {captain}ชวนทุกคนนั่ง {buddy}ยังยืนอยู่ปลายโต๊ะถือจานเปล่า
+SPEECH|{captain}ดึงเก้าอี้ออกให้ "มาครบแล้วนี่ แต่ทำไมยังมีคนยืนอยู่ ใครจะจัดการ"
+SPEECH_IF|b_kept_safe|{captain}พยักหน้าให้คุณ "เธอตรวจเครื่องปรุงมาเองทุกขวดแล้วใช่ไหม บอกเขาสิว่านั่งได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ชวนจน{buddy}นั่ง แต่{buddy}กินแค่ข้าวเปล่ากับแตงกวา
+CHOICE|1|skill=leadership|req=20|extra=0|label=เดินชี้ทีละจานว่าตรวจแล้วและตักคำแรกให้|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}เคี้ยวคำแรกช้า ๆ แล้วตักคำที่สองเอง คนทั้งโต๊ะส่งจานมาให้เป็นแถว|fx=skill:leadership+3,rel:buddy+6,bond+6,hap+3
+FAIL|npc=จานหนึ่งไม่มีใครจำได้ว่าใส่อะไร {buddy}เลยกินได้แค่สองจาน แต่ก็นั่งลง|fx=skill:leadership+1,rel:buddy+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=เล่าว่าเมนูวันนี้ทุกคนคิดมาเพื่อให้นั่งด้วยกันได้|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ตาแดงแล้วนั่งลง พูดว่าไม่คิดว่าจะมีใครจำเรื่องเราไว้ขนาดนี้|fx=skill:speech+3,skill:leadership+1,rel:buddy+5,bond+5
+FAIL|npc=คุณพูดถึงอาการแพ้ละเอียดเกินจนเขาหน้าแดง {captain}ช่วยเปลี่ยนเรื่อง|fx=skill:speech+1,rel:buddy-1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=นั่งข้างเขาและตักแค่จานที่แน่ใจที่สุด|desc=ทางปลอดภัย
+PASS|npc={buddy}กินจานเดียวอย่างสบายใจ และว่าเท่านี้ก็ดีกว่ายืนเยอะ|fx=skill:leadership+2,rel:buddy+4,bond+3
+
+EVENT|9|skippable=0|speaker=advisor
+TITLE|มื้อปิดปีของทั้งชุมนุม
+SCENE|เปิดเทอมสอง ครูบอกว่ามื้อปิดปีจะกินด้วยกันทั้งชุมนุม มีคนแจ้งเรื่องอาหารเพิ่มอีกสามคน ทั้งแพ้ถั่ว แพ้นม และไม่กินเนื้อ
+SPEECH|{advisor}เรียงใบแจ้งสามใบ "จะทำยังไงให้ทุกคนกินโต๊ะเดียวกัน ครูให้ทีมเธอเป็นคนวางแผน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}บอกว่าอาจต้องให้คนที่มีข้อจำกัดห่อข้าวมาเอง
+CHOICE|1|skill=leadership|req=20|extra=0|label=ทำตารางจานกับคนว่าใครกินอะไรได้บ้าง|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}เห็นช่องเขียวที่ทุกคนมีอย่างน้อยสามจาน "แบบนี้ไม่ต้องมีใครห่อข้าว"|fx=skill:leadership+3,rel:advisor+5,bond+4|flag=b_label_rule
+FAIL|npc=ตารางสลับช่องแพ้ถั่วกับแพ้นม ครูให้ตรวจใหม่ก่อนใช้|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=22|extra=0|label=คิดเมนูฐานเดียวที่แยกเติมของได้ตามคน|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ว่าข้าวยำที่ใครจะเติมอะไรก็ได้ ตอบโจทย์ทุกใบ|fx=skill:cunning+3,skill:leadership+1,rel:advisor+4
+FAIL|npc=ฐานที่คิดมีน้ำปลาผสมกุ้งอยู่ ครูให้เปลี่ยนก่อน|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดรายการส่วนผสมต้องห้ามติดหน้าตู้|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าดี อย่างน้อยไม่มีใครซื้อผิดตั้งแต่ต้น|fx=skill:leadership+2,study+1
+
+EVENT|10|skippable=0|speaker=senior
+TITLE|เขียงสีกับมีดแยก
+SCENE|{senior}ซื้อเขียงพลาสติกสามสีมาให้ชุมนุม แต่ผ่านไปสัปดาห์เดียวเขียงทุกสีมีคราบปนกันหมด
+SPEECH|{senior}ยกเขียงเขียวที่มีเกล็ดปลาติด "สีไม่ช่วยอะไรถ้าไม่มีใครจำว่าสีไหนทำอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ล้างเขียงทั้งหมดเอง และบ่นว่าปีหน้าคงเป็นแบบนี้อีก
+CHOICE|1|skill=leadership|req=22|extra=0|label=ติดป้ายสีบนผนังและตั้งคนตรวจเขียงทุกคาบ|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}เห็นคนหยิบเขียงตามป้ายโดยไม่ต้องคิด "ไม่ต้องคอยบอกกันแล้ว"|fx=skill:leadership+3,rel:senior+5,bond+4|flag=b_label_rule
+FAIL|npc=คนตรวจลืมในคาบที่สอง เขียงแดงกลับไปหั่นผัก|fx=skill:leadership+1,rel:senior+1
+CHOICE|2|skill=arts|req=23|extra=0|label=วาดรูปปลา ไก่ ผักไว้บนด้ามเขียงแต่ละสี|desc=ใช้ศิลปะ
+PASS|npc={senior}หัวเราะรูปไก่ทำตาโต แต่ยอมรับว่าไม่มีใครหยิบผิดอีก|fx=skill:arts+3,skill:leadership+1,rel:senior+4
+FAIL|npc=สีที่วาดลอกตอนล้าง เหลือแต่ตาไก่ลอยอยู่|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เก็บเขียงเขียวแยกไว้ในถุงให้{buddy}คนเดียว|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าปลอดภัยสำหรับ{buddy} ส่วนคนอื่นค่อยว่ากัน|fx=skill:leadership+2,rel:buddy+3
+
+EVENT|11|skippable=1|speaker=buddy
+TITLE|คู่หูอยากทำเมนูเอง
+SCENE|{buddy}ถือกระดาษสูตรที่เขียนเอง แกงเลียงเห็ดสามอย่างไม่ใส่กุ้งแห้ง และอยากลองเป็นหัวหน้าหม้อ
+SPEECH|{buddy}ยื่นกระดาษมือสั่น "เราอยากเป็นคนที่ทำให้คนอื่นกินได้บ้าง ไม่ใช่คนที่คนอื่นต้องคอยระวัง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เก็บสูตรใส่กระเป๋าเพราะไม่มีใครมาช่วยเป็นลูกมือ
+CHOICE|1|skill=leadership|req=23|extra=0|label=มอบหม้อให้เขาเต็มตัวและจัดคนเป็นลูกมือ|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}สั่งคนหั่นเห็ดด้วยเสียงชัดเป็นครั้งแรก หม้อเลียงหมดเกลี้ยงภายในพัก|fx=skill:leadership+3,rel:buddy+7,bond+4|flag=b_buddy_told
+FAIL|npc=ลูกมือถามหลายอย่างพร้อมกันจน{buddy}ตั้งตัวไม่ทัน ต้องยืนช่วยข้าง ๆ|fx=skill:leadership+1,rel:buddy+3
+CHOICE|2|skill=arts|req=25|extra=1|label=ช่วยคั่วเครื่องให้หอมชดเชยกุ้งแห้งที่หายไป|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ชิมแล้วว่าหอมจนลืมว่าต้องมีกุ้งแห้ง ขอเขียนวิธีคั่วต่อท้ายสูตร|fx=skill:arts+3,skill:leadership+1,rel:buddy+5
+FAIL|npc=คั่วจนพริกไทยขม น้ำแกงติดรสไหม้|fx=skill:arts+1,rel:buddy+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=นั่งอ่านสูตรด้วยกันแล้วบอกว่าลองได้เลย|desc=ทางปลอดภัย
+PASS|npc={buddy}ยิ้มแล้วจุดเตาเอง แม้ยังหันมามองคุณทุกนาที|fx=skill:leadership+2,rel:buddy+3
+
+EVENT|12|skippable=0|speaker=captain
+TITLE|ของสั่งมาผิดยี่ห้อ
+SCENE|ซอสปรุงรสที่สั่งมาเป็นคนละยี่ห้อกับเดิม ตัวหนังสือฉลากเล็กมาก ครัวต้องใช้ในครึ่งชั่วโมง
+SPEECH|{captain}ยกขวดขึ้นส่องไฟ "พี่อ่านไม่ออกเลย ใช้ไปก่อนไหม ซอสมันก็ซอส"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ใช้ซอสใหม่ทั้งหม้อ {buddy}จึงไม่กินจานนั้น
+CHOICE|1|skill=leadership|req=24|extra=0|label=หยุดใช้ซอสจนกว่าจะอ่านฉลากครบ และปรับงานรอ|desc=ใช้ภาวะผู้นำ
+PASS|npc=ฉลากบรรทัดล่างมีคำว่าสารสกัดจากกุ้ง {captain}วางขวดเบา ๆ แล้วบอกว่าเกือบไปแล้ว|fx=skill:leadership+3,rel:captain+5,rel:buddy+4|flag=b_kept_safe
+FAIL|npc=คนอื่นเทซอสลงหม้อก่อนอ่านจบ คุณต้องรีบแยกหม้อใหม่ให้{buddy}|fx=skill:leadership+1,rel:buddy+1,hap-2
+CHOICE|2|skill=cunning|req=26|extra=0|label=ถ่ายรูปฉลากแล้วซูมอ่านบนมือถือ|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นรูปขยายชัดแล้วสั่งเก็บขวดนั้นขึ้นชั้นสูงพร้อมติดป้าย|fx=skill:cunning+3,skill:leadership+1,rel:captain+4|flag=b_label_rule
+FAIL|npc=ภาพสั่นจนอ่านไม่ออก ต้องเปลี่ยนไปปรุงด้วยเกลือแทน|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้เกลือกับน้ำตาลปรุงแทนไปก่อน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่ารสจืดไปนิด แต่ไม่มีอะไรต้องกังวล|fx=skill:leadership+2,bond+1
+
+EVENT|13|skippable=1|speaker=advisor
+TITLE|น้องใหม่ไม่เชื่อว่าแพ้จริง
+SCENE|น้องที่เพิ่งมาเยี่ยมชุมนุมหัวเราะว่าแพ้กุ้งคือไม่ชอบกินเฉย ๆ แล้วจะตักกุ้งใส่จาน{buddy}
+SPEECH|{advisor}กำลังรับโทรศัพท์ หันมาชี้ให้คุณช่วยดูก่อน {advisor}กระซิบว่า "อย่าให้ช้อนนั้นถึงจานนะ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ยกจานหลบเอง แล้วบอกน้องด้วยเสียงสั่น ๆ ว่าห้าม
+CHOICE|1|skill=leadership|req=26|extra=0|label=จับช้อนไว้แล้วบอกกติกาครัวว่าห้ามเติมของใส่จานคนอื่น|desc=ใช้ภาวะผู้นำ
+PASS|npc=น้องวางช้อนทันทีและขอโทษ {advisor}วางสายมาพอดีแล้วพยักหน้าให้คุณ|fx=skill:leadership+3,rel:advisor+4,rel:buddy+5
+FAIL|npc=น้องหัวเราะต่อ แต่{buddy}ยกจานหลบได้ทัน ครูต้องเข้ามาอธิบายเอง|fx=skill:leadership+1,rel:advisor+1,hap-1
+CHOICE|2|skill=speech|req=28|extra=0|label=อธิบายว่าแพ้อาหารอาจทำให้หายใจไม่ออกได้จริง|desc=ใช้วาทศิลป์
+PASS|npc=น้องหน้าซีดแล้วถามว่ามีอะไรที่ควรรู้อีกไหม {buddy}ตอบเองอย่างชัดถ้อยชัดคำ|fx=skill:speech+3,rel:buddy+4,pop+2|flag=b_buddy_told
+FAIL|npc=น้องบอกว่าพี่พูดเว่อร์ แต่ก็ไม่ตักต่อ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ยกจานของ{buddy}ออกมาวางข้างตัว|desc=ทางปลอดภัย
+PASS|npc={buddy}โล่งใจ และ{advisor}เข้ามาคุยกับน้องต่อหลังวางสาย|fx=skill:leadership+2,rel:buddy+3
+
+EVENT|14|skippable=0|speaker=buddy
+TITLE|ท้อจนอยากไม่กินมื้อปิดปี
+SCENE|{buddy}นั่งพับผ้ากันเปื้อนอยู่หลังครัว บอกว่าอาจไม่มาในมื้อปิดปี เพราะไม่อยากให้ทุกคนต้องเปลี่ยนเมนูเพื่อคนเดียว
+SPEECH|{buddy}ผูกเชือกผ้าเป็นปม "คนอื่นอยากกินกุ้งเผากัน เรารู้นะ ไม่มาก็ง่ายกว่า"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}บอกครูว่าวันปิดปีติดธุระ
+CHOICE|1|skill=leadership|req=27|extra=1|label=ชวนทีมเขียนข้อความบอกว่าอยากให้เขานั่งด้วย|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}อ่านกระดาษที่มีลายมือแปดแบบแล้วหัวเราะทั้งน้ำตา "ใครเขียนว่ามาเถอะ เดี๋ยวไม่มีคนหั่นตะไคร้"|fx=skill:leadership+3,rel:buddy+8,bond+5,study-1
+FAIL|npc=มีคนเขียนแค่สามคนก่อนหมดคาบ {buddy}ขอคิดอีกคืน|fx=skill:leadership+1,rel:buddy+3,study-1
+CHOICE|2|skill=speech|req=29|extra=0|label=บอกว่ามื้อที่ขาดเขาไปไม่ใช่มื้อของทั้งชุมนุม|desc=ใช้วาทศิลป์
+PASS|npc={buddy}เงียบไปแล้วพูดเบา ๆ ว่าพูดแบบนี้จะให้ปฏิเสธยังไง ก่อนใส่ผ้ากันเปื้อนใหม่|fx=skill:speech+3,rel:buddy+6,bond+3
+FAIL|npc={buddy}บอกว่าคนพูดดีได้ แต่วันจริงอาจต่างกัน|fx=skill:speech+1,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=บอกว่าจะเก็บที่นั่งไว้ให้ ถ้าพร้อมก็มา|desc=ทางปลอดภัย
+PASS|npc={buddy}พยักหน้า ไม่รับปาก แต่เก็บผ้ากันเปื้อนใส่กระเป๋ากลับบ้าน|fx=skill:leadership+2,rel:buddy+3
+
+EVENT|15|skippable=0|speaker=captain
+TITLE|ซ้อมเสิร์ฟทั้งชุมนุม
+SCENE|ซ้อมใหญ่ก่อนมื้อปิดปี โต๊ะมีจานยี่สิบกว่าใบ ทัพพีเริ่มโดนยืมข้ามหม้อโดยไม่มีใครรู้ตัว
+SPEECH|{captain}ปาดเหงื่อ "ถ้าวันจริงเป็นแบบนี้ ป้ายสวยแค่ไหนก็ไม่ช่วย จัดแนวใหม่ได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ซ้อมแบบเดิม และมีคนใช้ทัพพีหม้อกุ้งตักหม้อไก่
+CHOICE|1|skill=leadership|req=29|extra=0|label=ผูกทัพพีกับหูหม้อและตั้งแถวตักทางเดียว|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}ลองยืมทัพพีแล้วติดเชือก "ฮ่า ยืมไม่ได้จริง ๆ แถวเดินลื่นด้วย"|fx=skill:leadership+3,rel:captain+5,bond+5
+FAIL|npc=เชือกสั้นเกินจนตักไม่ถึงจาน ต้องผูกใหม่ยาวกว่า|fx=skill:leadership+1,rel:captain+2
+CHOICE|2|skill=cunning|req=31|extra=0|label=วางหม้อที่ปลอดภัยไว้ต้นแถวก่อนหม้อของทะเล|desc=ใช้ไหวพริบ
+PASS|npc={captain}ว่าคนแพ้ได้ตักก่อนมีใครทำเปื้อน คิดรอบคอบมาก|fx=skill:cunning+3,skill:leadership+1,rel:captain+4,rel:buddy+3|flag=b_kept_safe
+FAIL|npc=คนมาช้าเดินย้อนแถวจากปลายขึ้นต้น ลำดับเลยเสีย|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ให้คนเดียวยืนตักทุกหม้อตลอดมื้อ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าปลอดภัยดี แต่คนตักคงไม่ได้กินจนจบ|fx=skill:leadership+1,skill:sports+1,health-1
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|โต๊ะเดียวกินได้ทุกคน
+SCENE|จันทร์สุดท้ายของปี โต๊ะยาวต่อกันกลางห้องคหกรรม มีป้ายส่วนผสมหน้าทุกจาน {buddy}ยืนถือทัพพีหม้อแกงเลียง
+SPEECH|{advisor}เลื่อนเก้าอี้หัวโต๊ะให้คุณ "ก่อนเริ่มกิน ครูอยากให้คนที่ทำให้โต๊ะนี้เป็นโต๊ะเดียวได้พูดอะไรสักคำ"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทุกคนกินโต๊ะเดียวกันครบ {buddy}เก็บถ้วยแกงเลียงไว้ให้คุณหนึ่งถ้วย
+CHOICE|1|skill=leadership|req=31|extra=0|label=เชิญ{buddy}เป็นคนตักคำแรกให้ทั้งโต๊ะเริ่ม|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}ตักแจกทีละถ้วยด้วยมือนิ่ง คนแพ้ถั่วกับแพ้นมชูช้อนให้ ทุกคนกินพร้อมกันครั้งแรก|fx=skill:leadership+3,rel:buddy+8,bond+8,hap+3
+FAIL|npc=ทัพพีหลุดมือ{buddy}ลงหม้อ ทุกคนหัวเราะแล้วช่วยกันตกขึ้นมา มื้อเริ่มด้วยเสียงขำ|fx=skill:leadership+1,rel:buddy+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=เล่าว่าโต๊ะนี้เริ่มจากช้อนหนึ่งคันที่เกือบเข้าปาก|desc=ใช้วาทศิลป์
+PASS|npc=ห้องเงียบฟังจนจบ แล้ว{advisor}บอกว่าปีหน้าป้ายส่วนผสมจะเป็นกติกาของห้องคหกรรมทั้งห้อง|fx=skill:speech+3,skill:leadership+2,rel:advisor+6,bond+7
+FAIL|npc=คุณเล่าจนข้าวเริ่มเย็น {captain}สะกิดว่ากินไปเล่าไปก็ได้|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=ตักข้าวแจกให้ครบทุกคนก่อนนั่งลง|desc=ทางปลอดภัย
+PASS|npc={buddy}เว้นที่ข้างตัวไว้ให้คุณ แล้วทั้งโต๊ะก็เริ่มกินพร้อมกัน|fx=skill:leadership+2,rel:buddy+4,bond+5
+
+ROUTE|C|skill=arts
+SUMMARY|1|low|เทอมแรกใน{club} คุณช่วยล้างและหั่นของสำหรับมื้อเลี้ยงครูอยู่บ้าง เมนูครบทุกจานบนกระดาน โดยมีจานหนึ่งที่คุณมีส่วนเลือก
+SUMMARY|1|mid|เทอมแรกใน{club} คุณช่วยถามความชอบ ทดลองสูตร และจัดจาน จนเมนูมื้อเลี้ยงครูครบก่อนปิดเทอม
+SUMMARY|1|high|เทอมแรกใน{club} คุณเป็นคนวางทั้งเมนูและหน้าตาสำรับ {captain}ให้คุณคุมการจัดจานของมื้อใหญ่ปีนี้
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยมื้อเลี้ยงครูที่ครูกินอิ่มกลับไป คุณอยู่หลังครัวเป็นส่วนใหญ่ และจำเสียงชมที่ลอยเข้ามาได้
+SUMMARY|2|mid|ปีแรกใน{club} คุณคุมจานของตัวเองในมื้อเลี้ยงครูจนออกมาสวยและทันเวลา ครูหลายคนถามว่าใครทำ
+SUMMARY|2|high|ปีแรกใน{club} มื้อเลี้ยงครูกลายเป็นเรื่องที่ครูเล่ากันในห้องพักอีกนาน {advisor}เก็บเมนูเขียนมือของคุณไว้ใส่กรอบหน้าห้องคหกรรม
+FLAG_SUMMARY|c_asked_teachers|ครูหลายคนยังจำได้ว่ามีจานที่ตรงกับความทรงจำของเขา เพราะคุณเดินถามก่อนทำ
+FLAG_SUMMARY|c_timeline|ตารางเวลาครัวที่คุณวาดไว้ ยังแปะอยู่บนผนังและมีคนใช้เป็นแบบ
+FLAG_SUMMARY|c_menu_card|เมนูเขียนมือที่เล่าที่มาของแต่ละจาน กลายเป็นของที่ครูพากลับไปเก็บ
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|ปีนี้เราจะเลี้ยงครู
+SCENE|{advisor}เขียนคำว่าคาบสุดท้ายของปีตัวโตบนกระดาน แล้วบอกว่าชุมนุมจะทำอาหารเลี้ยงครูที่สอนพวกเรา
+SPEECH|{advisor}ยิ้มกว้าง "ครูกินของโรงอาหารมาทั้งปีแล้ว อยากให้มีมื้อหนึ่งที่เขารู้ว่าเด็กคิดถึง จะทำอะไรดี"
+ABSENT|ระหว่างที่คุณไม่อยู่ ชุมนุมรับงานเลี้ยงครูและจดไอเดียจานไว้เกือบยี่สิบจาน
+CHOICE|1|skill=arts|req=10|extra=0|label=เสนอสำรับไทยจานเล็กหลายจานจัดบนใบตอง|desc=ใช้ศิลปะ
+PASS|npc={advisor}หลับตานึกภาพแล้วว่าแค่ได้ยินก็หิว ชุมนุมโหวตตาม|fx=skill:arts+3,rel:advisor+4,bond+3
+FAIL|npc={advisor}ว่าจานเล็กหลายอย่างแปลว่าล้างเยอะมาก ใครจะรับ ทุกคนเงียบ|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=speech|req=11|extra=0|label=ชวนทุกคนเล่าจานที่ครูแต่ละคนเคยพูดถึง|desc=ใช้วาทศิลป์
+PASS|npc=ห้องจำได้ว่าครูคณิตบ่นคิดถึงแกงเลียงที่บ้านเกิด {advisor}จดขึ้นกระดานก่อนเลย|fx=skill:speech+3,skill:arts+1,bond+3,pop+1|flag=c_asked_teachers
+FAIL|npc=จำกันได้แต่ว่าครูชอบกาแฟ ซึ่งไม่ใช่อาหารจานหลัก|fx=skill:speech+1,bond+1
+CHOICE|3|skill=|req=0|extra=0|label=จดรายชื่อครูที่จะเชิญทั้งหมด|desc=ทางปลอดภัย
+PASS|npc={advisor}นับได้สิบสองคน แล้วบอกว่ารู้จำนวนแล้วค่อยคิดของ|fx=skill:arts+2,study+1
+
+EVENT|2|skippable=0|speaker=buddy
+TITLE|แอบถามที่ห้องพักครู
+SCENE|{buddy}ชวนคุณไปป้วนเปี้ยนหน้าห้องพักครู เพื่อสืบว่าครูแต่ละคนกินอะไรโดยไม่ให้รู้ว่าจะเลี้ยง
+SPEECH|{buddy}ย่องเสียงเบา "ถ้าเขารู้ก่อน ก็ไม่เซอร์ไพรส์สิ เราต้องถามแบบเนียน ๆ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ถามครูตรง ๆ จนครูรู้ตัวและหัวเราะกันทั้งห้องพัก
+CHOICE|1|skill=speech|req=12|extra=0|label=ชวนคุยเรื่องอาหารบ้านเกิดระหว่างช่วยถือสมุด|desc=ใช้วาทศิลป์
+PASS|npc=ครูเล่ายาวถึงขนมที่ยายทำให้โดยไม่สงสัยอะไร {buddy}จดใต้สมุดแทบไม่ทัน|fx=skill:speech+3,rel:buddy+4,bond+3|flag=c_asked_teachers
+FAIL|npc=ครูถามกลับว่ามาสนใจอาหารครูทำไม {buddy}หน้าแตกก่อน|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=cunning|req=14|extra=0|label=สังเกตกล่องข้าวและถุงขนมบนโต๊ะครู|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ดูรายการที่คุณจดว่าใครกินเผ็ด ใครมีแต่ของนึ่ง แล้วทึ่ง|fx=skill:cunning+3,skill:arts+1,rel:buddy+3|flag=c_asked_teachers
+FAIL|npc=โต๊ะส่วนใหญ่มีแต่แก้วกาแฟกับกระดาษข้อสอบ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ฝากครูที่ปรึกษาถามเพื่อนครูแทน|desc=ทางปลอดภัย
+PASS|npc={advisor}ยอมเป็นสายสืบ และได้รายการคนแพ้อาหารมาด้วย|fx=skill:arts+2,rel:advisor+3
+
+EVENT|3|skippable=1|speaker=senior
+TITLE|แกงเลียงที่ไม่เหมือนบ้าน
+SCENE|แกงเลียงรอบทดลองหม้อแรกหอมใบแมงลัก แต่{senior}บอกว่ายังขาดกลิ่นอะไรสักอย่างของบ้านเกิดครู
+SPEECH|{senior}ตักชิมซ้ำสามช้อน "เขาบอกว่ายายตำพริกไทยเม็ดสด เราใช้ผงใช่ไหมเนี่ย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เติมพริกไทยผงเพิ่มจนแสบคอ
+CHOICE|1|skill=arts|req=13|extra=0|label=โขลกพริกไทยเม็ดกับหอมแดงและกุ้งแห้งใหม่ทั้งหมด|desc=ใช้ศิลปะ
+PASS|npc={senior}ชิมแล้วนิ่ง "กลิ่นนี้แหละ พี่ไม่เคยกินบ้านครูยังรู้ว่าใช่"|fx=skill:arts+3,rel:senior+4,bond+3
+FAIL|npc=โขลกหยาบจนเม็ดพริกไทยติดฟัน แต่กลิ่นดีขึ้นแล้ว|fx=skill:arts+1,rel:senior+2
+CHOICE|2|skill=speech|req=14|extra=1|label=ไปถามครูเรื่องแกงของยายอย่างละเอียดแล้วจดสูตร|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=ครูเล่าว่ายายใส่หัวปลีด้วย {senior}ตาโตเพราะไม่มีตำราไหนบอก|fx=skill:speech+3,skill:arts+1,rel:senior+3,study-1|flag=c_asked_teachers
+FAIL|npc=คุยจนหมดพักเที่ยงได้แค่ว่ายายใส่ของเยอะมาก|fx=skill:speech+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ลองสูตรจากตำราอาหารพื้นบ้านในห้องสมุด|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าได้มาตรฐาน อาจไม่เหมือนของยาย แต่อร่อยแน่|fx=skill:arts+2,study+1
+
+EVENT|4|skippable=0|speaker=captain
+TITLE|เลือกให้เหลือหกจาน
+SCENE|บนกระดานมีเมนูสิบแปดจาน เตามีสี่หัว คนทำมีสิบคน {captain}บอกว่าต้องตัดให้เหลือหก
+SPEECH|{captain}ยื่นแปรงลบกระดาน "ลบสิบสองจานออก ใครกล้าเป็นคนลบ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ลบเอง จานที่คุณอยากทำหายไปด้วย
+CHOICE|1|skill=arts|req=14|extra=0|label=เลือกให้ครบรสและสีต่างกันเมื่อวางรวมบนโต๊ะ|desc=ใช้ศิลปะ
+PASS|npc={captain}วาดโต๊ะจำลองตามหกจานแล้วเห็นสีครบ "สวยเหมือนปกตำรา"|fx=skill:arts+3,rel:captain+4,bond+4
+FAIL|npc=หกจานที่เลือกมีแกงกะทิสามจาน {captain}ให้สลับออกจานหนึ่ง|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=cunning|req=15|extra=0|label=ตัดจานที่ต้องใช้เตาซ้อนกันพร้อมกันออกก่อน|desc=ใช้ไหวพริบ
+PASS|npc={captain}นับชั่วโมงเตาแล้วลงตัวพอดี "ครั้งนี้ไม่มีใครต้องยืนรอหม้อ"|fx=skill:cunning+3,skill:arts+1,rel:captain+3|flag=c_timeline
+FAIL|npc=ลืมว่าขนมต้องนึ่งนาน เตาเลยยังไม่พอ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ให้ทุกคนโหวตคนละสองจาน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าไม่มีใครเถียงผลโหวต หกจานออกมาครบ|fx=skill:arts+2,bond+2
+
+EVENT|5|skippable=1|speaker=advisor
+TITLE|งบเลี้ยงครูสิบสองคน
+SCENE|{advisor}วางซองเงินจากกองกลางชุมนุม คำนวณคร่าว ๆ แล้วพอแค่แปดคน ถ้าใช้ของตามรายการเดิม
+SPEECH|{advisor}เทเหรียญออกมานับ "ครูจะเติมเองก็ได้ แต่ถ้าพวกเธอคิดทางได้ครูจะดีใจกว่า"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}เติมเงินส่วนตัวเพิ่ม และไม่บอกใครว่าเท่าไร
+CHOICE|1|skill=cunning|req=16|extra=0|label=เปลี่ยนมาใช้ผักจากสวนครัวหลังตึกแทนของซื้อ|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ลบค่าผักออกครึ่งบัญชีแล้วพอสิบสองคนพอดี ครูยิ้มโล่ง|fx=skill:cunning+3,rel:advisor+4,bond+3
+FAIL|npc=สวนครัวช่วงนี้มีแต่ตะไคร้กับแมงลัก ช่วยได้ไม่มาก|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=arts|req=18|extra=0|label=จัดจานเล็กลงแต่สวยจนไม่รู้สึกว่าน้อย|desc=ใช้ศิลปะ
+PASS|npc={advisor}เห็นตัวอย่างถ้วยจิ๋วเรียงบนถาดแล้วว่าเหมือนร้านหรู|fx=skill:arts+3,rel:advisor+3,bond+3
+FAIL|npc=จานเล็กเกินจนดูเป็นของชิมในห้างมากกว่ามื้อเลี้ยง|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ทำกล่องรับบริจาคของจากบ้านสมาชิก|desc=ทางปลอดภัย
+PASS|npc=ได้ข้าวสาร มะพร้าว และไข่มาหลายอย่าง {advisor}ว่าบ้านพวกเธอใจดี|fx=skill:arts+2,pop+1
+
+EVENT|6|skippable=0|speaker=buddy
+TITLE|ขนมชั้นไม่เป็นชั้น
+SCENE|ขนมชั้นรอบทดลองออกมาจากซึ้ง สีเขียวกับขาวละลายเข้าหากันเป็นก้อนลายหินอ่อน
+SPEECH|{buddy}ผ่าก้อนดูแล้วหัวเราะ "ขนมชั้นเดียว ชั้นเดียวใหญ่ ๆ ครูจะเรียกว่าอะไรดี"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}นึ่งใหม่โดยเทแป้งเร็วกว่าเดิม ได้ลายหินอ่อนอีกรอบ
+CHOICE|1|skill=arts|req=17|extra=0|label=รอชั้นล่างใสตึงก่อนเทชั้นถัดไปช้า ๆ|desc=ใช้ศิลปะ
+PASS|npc={buddy}ลอกขนมออกได้ทีละชั้นเก้าชั้น "เราจะกินทีละชั้นเอง"|fx=skill:arts+3,rel:buddy+5,bond+4
+FAIL|npc=ชั้นบนสองชั้นยังซึมกัน แต่ชั้นล่างแยกชัดแล้ว|fx=skill:arts+1,rel:buddy+2
+CHOICE|2|skill=cunning|req=19|extra=0|label=จับเวลาแต่ละชั้นและตวงแป้งด้วยถ้วยเดียวกัน|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ว่าชั้นหนาเท่ากันจนเหมือนวัดด้วยไม้บรรทัด|fx=skill:cunning+3,skill:arts+1,rel:buddy+3|flag=c_timeline
+FAIL|npc=จับเวลาผิดชั้นเพราะนาฬิกาค้าง ชั้นกลางยังดิบ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ทำขนมถ้วยแทนเพราะง่ายกว่า|desc=ทางปลอดภัย
+PASS|npc={buddy}กินขนมถ้วยหมดสี่ถ้วย แล้วว่าเปลี่ยนก็ได้เลย|fx=skill:arts+2,rel:buddy+2
+
+EVENT|7|skippable=0|speaker=senior
+TITLE|ครัวชนกันตอนซ้อมครึ่งแรก
+SCENE|ซ้อมสามจานแรกพร้อมกัน คนเดินชนกันตรงอ่างล้าง หม้อกะทิล้นเพราะไม่มีใครเฝ้า
+SPEECH|{senior}ยกทัพพีหยุดทุกคน "อาหารดีแค่ไหน ถ้าครัวเป็นตลาดแบบนี้ก็ออกไม่ทัน"
+SPEECH_IF|c_timeline|{senior}กางตารางเตาของเธอ "ตารางเตาใช้ได้ แต่ยังไม่มีเส้นทางคนเดิน เติมตรงนี้หน่อย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}สั่งหยุดซ้อมและกลับบ้านก่อนเวลา
+CHOICE|1|skill=arts|req=18|extra=0|label=วาดผังครัวเป็นโซนหั่น โซนเตา และโซนจัดจาน|desc=ใช้ศิลปะ
+PASS|npc={senior}ติดผังขึ้นผนัง ทุกคนเดินตามลูกศรจนไม่มีใครชน|fx=skill:arts+3,rel:senior+4,bond+3|flag=c_timeline
+FAIL|npc=ผังวางอ่างล้างห่างเตาเกินจนคนต้องเดินอ้อม|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=leadership|req=20|extra=0|label=ตั้งคนเฝ้าหม้อโดยเฉพาะไม่ทำอย่างอื่น|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}ว่าหม้อไม่ล้นอีกเลย คนเฝ้าก็ได้ชิมก่อนใคร|fx=skill:leadership+3,skill:arts+1,rel:senior+3
+FAIL|npc=คนเฝ้าหม้อเผลอคุยจนล้นรอบสอง|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=sports|req=19|extra=1|label=วิ่งรับส่งของให้ทุกโซนตลอดการซ้อม|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เห็นของไปถึงมือทุกคนก่อนจะถาม แล้วยื่นน้ำเย็นให้|fx=skill:sports+3,rel:senior+4,bond+5,study-1
+FAIL|npc=วิ่งจนถือชามหล่นแตกหนึ่งใบ ต้องหยุดเก็บเศษ|fx=skill:sports+1,health-1,study-1
+CHOICE|4|skill=|req=0|extra=0|label=แบ่งซ้อมทีละจานให้ครบก่อน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าใช้เวลานานหน่อย แต่ไม่มีอะไรล้น|fx=skill:arts+2,bond+1
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|เมนูครบหกจานบนกระดาน
+SCENE|คาบสุดท้ายของเทอม จานทดลองทั้งหกวางเรียง ครูเดินดูทีละจานก่อนจะอนุมัติเมนูจริง
+SPEECH|{advisor}หยุดหน้าถาดแล้วหันมา "ก่อนครูเซ็น อยากรู้ว่าโต๊ะนี้จะหน้าตายังไงวันจริง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}อนุมัติเมนูหกจาน และบอกว่าหน้าตาโต๊ะไว้คิดเทอมหน้า
+CHOICE|1|skill=arts|req=20|extra=0|label=จัดตัวอย่างโต๊ะด้วยใบตอง ดอกไม้ และถ้วยดินเผา|desc=ใช้ศิลปะ
+PASS|npc={advisor}ยืนมองแล้วบอกว่าครูอยากให้ถึงวันนั้นเร็ว ๆ ก่อนเซ็นอนุมัติทุกจาน|fx=skill:arts+3,rel:advisor+5,bond+6,hap+3
+FAIL|npc=ดอกไม้วางเยอะจนบังจาน {advisor}ให้ลดเหลือครึ่งแล้วเซ็นอนุมัติ|fx=skill:arts+1,rel:advisor+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=เล่าว่าแต่ละจานมาจากความทรงจำของครูคนไหน|desc=ใช้วาทศิลป์
+PASS|npc={advisor}ฟังจนจบแล้วบอกว่าเมนูนี้มีแค่ชุมนุมเราที่ทำได้ ก่อนเซ็นด้วยลายมือใหญ่|fx=skill:speech+3,skill:arts+1,rel:advisor+4,bond+5|flag=c_asked_teachers
+FAIL|npc=คุณจำชื่อครูสลับไปสองจาน {advisor}แก้ให้แล้วยิ้ม|fx=skill:speech+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=วางจานตามลำดับที่จะเสิร์ฟ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าลำดับชัดดี เซ็นให้โดยไม่ถามอะไรเพิ่ม|fx=skill:arts+2,bond+3
+
+EVENT|9|skippable=0|speaker=captain
+TITLE|การ์ดเชิญครู
+SCENE|เปิดเทอมสอง เมนูได้ข้อสรุปแล้ว เหลือบอกครูทั้งสิบสองคนให้ว่างวันนั้น {captain}อยากให้เชิญแบบน่าจดจำ
+SPEECH|{captain}ปูกระดาษสาลงบนโต๊ะ "ส่งข้อความในมือถือก็ได้ แต่ใครจะจำได้ ทำอะไรสักอย่างที่เขาอยากเก็บไว้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}พิมพ์ใบเชิญจากคอมพิวเตอร์แจก ครูบางคนลืมไว้บนโต๊ะ
+CHOICE|1|skill=arts|req=20|extra=0|label=ทำการ์ดพับรูปกระทงใบตองจากกระดาษสา|desc=ใช้ศิลปะ
+PASS|npc={captain}เปิดการ์ดแล้วเห็นข้าวต้มมัดกระดาษอยู่ข้างใน "ใครจะทิ้งของแบบนี้ลง"|fx=skill:arts+3,rel:captain+4,bond+4|flag=c_menu_card
+FAIL|npc=พับยากจนทำได้สี่ใบ ที่เหลือต้องใช้แบบพับครึ่ง|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=speech|req=22|extra=0|label=เดินเชิญทีละคนพร้อมเล่าว่ามีจานของเขา|desc=ใช้วาทศิลป์
+PASS|npc=ครูคณิตได้ยินว่ามีแกงเลียงแบบยายแล้วยกเลิกนัดอื่นทันที|fx=skill:speech+3,skill:arts+1,rel:captain+3,pop+2|flag=c_asked_teachers
+FAIL|npc=ครูหลายคนไม่อยู่โต๊ะ ได้เชิญครบแค่ครึ่ง|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เขียนใบเชิญเรียบ ๆ แจกที่ห้องพักครู|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าถึงมือครบทุกคน แค่ต้องเตือนอีกรอบใกล้วันงาน|fx=skill:arts+2,bond+2
+
+EVENT|10|skippable=0|speaker=senior
+TITLE|กระทงใบตองสิบสองใบ
+SCENE|ขนมตะโก้ต้องใส่กระทงใบตองขนาดเท่ากัน ใบที่พับมาลองรั่วน้ำกะทิไหลเต็มถาด
+SPEECH|{senior}ยกกระทงรั่วขึ้นดูหยด "มุมพับต้องแน่น ไม่งั้นครูได้กินตะโก้จากถาดแทน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เปลี่ยนไปใช้ถ้วยพลาสติก และบอกว่าง่ายกว่า
+CHOICE|1|skill=arts|req=22|extra=1|label=พับกระทงสี่มุมกลัดคมครบทุกใบจนไม่รั่ว|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เทน้ำใส่ทีละใบแล้วไม่มีหยดไหนลอด "ใบตองสิบสองใบ ฝีมือคนเดียว นับถือ"|fx=skill:arts+3,rel:senior+5,bond+5,study-1
+FAIL|npc=พับได้เก้าใบก่อนมือเมื่อย สามใบสุดท้ายยังรั่ว|fx=skill:arts+1,study-1,hap-1
+CHOICE|2|skill=cunning|req=23|extra=0|label=ลนใบตองให้อ่อนก่อนพับและรองสองชั้น|desc=ใช้ไหวพริบ
+PASS|npc={senior}พับตามแล้วว่าใบไม่ฉีกอีกเลย แถมหอมกว่าตอนไม่ลน|fx=skill:cunning+3,skill:arts+1,rel:senior+4
+FAIL|npc=ลนใกล้ไฟเกินจนใบไหม้ขอบ ต้องตัดใบใหม่|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=พับกระทงแบบง่ายใช้ไม้กลัดมากขึ้น|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าไม่รั่วแล้ว แค่เตือนครูระวังไม้กลัดตอนกิน|fx=skill:arts+2,bond+1
+
+EVENT|11|skippable=1|speaker=buddy
+TITLE|ครูที่เพิ่งย้ายมาใหม่
+SCENE|มีครูย้ายมาใหม่กลางเทอมและสอนห้องเราด้วย รายชื่อแขกเดิมไม่มีเขา อาหารคำนวณไว้พอดีสิบสองคน
+SPEECH|{buddy}เลื่อนรายชื่อดู "ถ้าไม่เชิญก็ดูแปลก แต่เชิญแล้วของจะพอไหม แล้วเขาชอบอะไรก็ไม่รู้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ไม่ได้เชิญครูใหม่ แล้วมานั่งกังวลว่าเขาจะรู้ไหม
+CHOICE|1|skill=speech|req=23|extra=0|label=ไปแนะนำตัวเชิญครูใหม่แล้วถามเรื่องอาหารบ้านเกิด|desc=ใช้วาทศิลป์
+PASS|npc=ครูใหม่เล่าว่าเป็นคนใต้ คิดถึงข้าวยำ {buddy}เสนอเติมจานเล็กให้ทันที|fx=skill:speech+3,rel:buddy+4,bond+4,pop+1|flag=c_asked_teachers
+FAIL|npc=ครูใหม่ตอบเกรงใจว่าอะไรก็ได้ ยังไม่รู้ว่าชอบอะไรจริง|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=cunning|req=25|extra=0|label=คำนวณสัดส่วนใหม่ให้หกจานแบ่งได้สิบสามคน|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ทวนตัวเลขแล้วว่าแทบไม่ต้องซื้อเพิ่ม แค่ตักให้พอดี|fx=skill:cunning+3,skill:arts+1,rel:buddy+3,study+1
+FAIL|npc=คิดผิดเรื่องจำนวนกระทง ขาดไปสามใบ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ให้ครูที่ปรึกษาเชิญและเพิ่มข้าวอีกถ้วย|desc=ทางปลอดภัย
+PASS|npc={advisor}จัดการให้ {buddy}โล่งใจที่ไม่มีใครโดนลืม|fx=skill:arts+2,rel:advisor+2
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|ครูอยากเข้าครัวช่วย
+SCENE|ครูคณิตแอบได้ข่าวเมนู เลยมายืนหน้าครัวถามว่าให้ช่วยทำแกงเลียงด้วยได้ไหม จะได้สอนสูตรยาย
+SPEECH|{advisor}ยิ้มแห้ง "เซอร์ไพรส์แตกแล้ว แต่เขาอยากช่วยจริง ๆ เธอจะรับมือยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ปฏิเสธครูคณิตอย่างสุภาพ เขาเดินกลับไปแบบเสียดาย
+CHOICE|1|skill=speech|req=24|extra=0|label=ขอให้ครูสอนตอนนี้แต่ห้ามเข้าครัววันจริง|desc=ใช้วาทศิลป์
+PASS|npc=ครูคณิตสอนอย่างมีความสุขหนึ่งคาบ แล้วสัญญาว่าวันจริงจะทำเป็นไม่รู้อะไรเลย|fx=skill:speech+3,rel:advisor+4,bond+4,pop+1
+FAIL|npc=ครูคณิตติดลมจนอยากทำจานอื่นด้วย ต้องให้ครูที่ปรึกษาช่วยกัน|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=arts|req=26|extra=0|label=ให้ครูชิมน้ำแกงแล้วปรับตามทันทีต่อหน้า|desc=ใช้ศิลปะ
+PASS|npc=ครูคณิตชิมช้อนที่สามแล้วเงียบไป ก่อนพูดว่าเหมือนได้กลับบ้าน|fx=skill:arts+3,rel:advisor+3,bond+5
+FAIL|npc=ปรับตามคำครูจนเค็มไป ครูเองก็หัวเราะว่ายายใส่เยอะกว่านี้อีก|fx=skill:arts+1,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=จดคำแนะนำของครูไว้แล้วขอบคุณ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าดีมาก ได้สูตรโดยไม่เสียความลับเรื่องหน้าโต๊ะ|fx=skill:arts+2,study+1
+
+EVENT|13|skippable=1|speaker=senior
+TITLE|ของสดมาช้ากว่านัด
+SCENE|ใกล้วันงาน ร้านแจ้งว่าใบตองกับมะพร้าวจะมาสายหนึ่งวัน ซึ่งชนกับวันที่ต้องเตรียมกระทง
+SPEECH|{senior}ขีดปฏิทินแรง ๆ "ถ้าใบตองมาวันงาน เราไม่มีเวลาพับแน่ คิดทางอื่นด่วน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}สั่งร้านอื่นราคาแพงกว่าสองเท่า
+CHOICE|1|skill=cunning|req=26|extra=0|label=สลับงานให้ขนมที่ไม่ใช้ใบตองทำก่อน|desc=ใช้ไหวพริบ
+PASS|npc={senior}เลื่อนแผ่นตารางตามแล้วพอดีเป๊ะ "ช้าหนึ่งวันก็ไม่เป็นปัญหาเลย"|fx=skill:cunning+3,rel:senior+4,bond+4|flag=c_timeline
+FAIL|npc=ตารางใหม่ทำให้เตานึ่งชนกันสองจาน ต้องขยับอีกรอบ|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=sports|req=28|extra=0|label=ขอลุงภารโรงตัดใบตองหลังตึกแล้วขนมาเอง|desc=ใช้แรง
+PASS|npc={senior}เห็นใบตองสดก้านใหญ่สามก้านบนบ่าคุณ "ได้ของดีกว่าร้านอีก"|fx=skill:sports+3,health+1,rel:senior+4,bond+3
+FAIL|npc=ใบที่ตัดมาแก่และฉีกง่าย ใช้ได้แค่รองจาน|fx=skill:sports+1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=เตรียมถ้วยดินเผาสำรองไว้ใช้แทน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่ามีแผนสองก็สบายใจ แม้จะอยากได้กลิ่นใบตองมากกว่า|fx=skill:arts+2,bond+1
+
+EVENT|14|skippable=0|speaker=captain
+TITLE|เมนูเขียนมือ
+SCENE|ทุกที่นั่งจะมีการ์ดเมนูหนึ่งใบ {captain}บอกว่าพิมพ์ก็ได้ แต่ถ้ามีคนเขียนมือจะต่างกันมาก
+SPEECH|{captain}ยื่นปากกาหมึกซึมให้ "สิบสามใบ มีเวลาสามคาบ อยากให้ครูอ่านแล้วรู้สึกอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}พิมพ์เมนูเรียงรายชื่อจานอย่างเดียว
+CHOICE|1|skill=arts|req=27|extra=0|label=เขียนตัวบรรจงพร้อมวาดสมุนไพรประจำจาน|desc=ใช้ศิลปะ
+PASS|npc={captain}ลูบเส้นใบแมงลักที่วาดข้างแกงเลียง "ครูจะไม่กินจนกว่าจะอ่านจบ"|fx=skill:arts+3,rel:captain+5,bond+4|flag=c_menu_card
+FAIL|npc=หมึกเปื้อนมือไปทับสองใบ ต้องเขียนใหม่ตอนใกล้หมดเวลา|fx=skill:arts+1,rel:captain+2
+CHOICE|2|skill=speech|req=29|extra=0|label=เขียนบรรทัดสั้นบอกว่าจานนี้เด็กคิดถึงเรื่องอะไรของครู|desc=ใช้วาทศิลป์
+PASS|npc={captain}อ่านใบของครูคณิตแล้วเงียบ ก่อนพูดว่าพี่ร้องแน่ถ้าเป็นเขา|fx=skill:speech+3,skill:arts+1,rel:captain+4,bond+5|flag=c_menu_card
+FAIL|npc=บรรทัดยาวเกินการ์ดจนต้องพับสองทบ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=คัดชื่อจานด้วยลายมือเรียบร้อยอย่างเดียว|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าลายมือสะอาดอ่านง่าย ดูตั้งใจแม้ไม่มีรูป|fx=skill:arts+2,bond+2
+
+EVENT|15|skippable=0|speaker=buddy
+TITLE|เช้ามืดก่อนวันงาน
+SCENE|พรุ่งนี้คือมื้อเลี้ยงครู {buddy}ส่งข้อความว่านอนไม่หลับ แล้วมาเจอกันหน้าห้องคหกรรมตั้งแต่ยังไม่เปิด
+SPEECH|{buddy}กอดถุงมะพร้าวขูด "ตื่นเต้นจนกลัวใส่เกลือแทนน้ำตาล เธอช่วยดูเราหน่อย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เตรียมกะทิคนเดียวจนใส่เกลือสองรอบ
+CHOICE|1|skill=arts|req=29|extra=1|label=จัดถาดเครื่องปรุงติดป้ายของทุกจานให้ครบก่อนเริ่ม|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ไล่หยิบตามป้ายได้ไม่พลาดสักถาด "หายตื่นเต้นเลย เหมือนแค่ทำตาม"|fx=skill:arts+3,rel:buddy+5,bond+5,study-1|flag=c_timeline
+FAIL|npc=ป้ายสองถาดสลับกัน {buddy}จับได้ทันก่อนเทลงหม้อ|fx=skill:arts+1,rel:buddy+2,study-1
+CHOICE|2|skill=leadership|req=31|extra=0|label=ชวนทุกคนมาช้อนชิมกลางร่วมกันก่อนเสิร์ฟ|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}ว่ามีสามลิ้นช่วยกันชิมแล้ว เกลือไม่มีทางหลุดรอด|fx=skill:leadership+3,skill:arts+1,rel:buddy+4
+FAIL|npc=สามคนชิมออกมาสามความเห็น ต้องเรียกครูตัดสิน|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกให้เขาล้างหน้าแล้วอ่านสูตรด้วยกันหนึ่งรอบ|desc=ทางปลอดภัย
+PASS|npc={buddy}ใจเย็นลง จำจานได้ครบก่อนจุดเตา|fx=skill:arts+2,rel:buddy+3
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|มื้อที่ครูจำได้
+SCENE|คาบสุดท้ายของปี ครูสิบสามคนเดินเข้าห้องคหกรรม โต๊ะยาวปูใบตอง การ์ดเมนูวางประจำที่ กลิ่นกะทิลอยทั่วห้อง
+SPEECH|{advisor}กระซิบที่ประตูครัว "เขานั่งกันครบแล้ว จานแรกอยู่ในมือเธอ จะพาออกไปยังไง"
+SPEECH_IF|c_menu_card|{advisor}กระซิบ "ครูคณิตอ่านการ์ดของเธอสองรอบแล้ว ยังไม่ยอมแตะช้อน พาจานแรกออกไปเถอะ"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูกินมื้อเลี้ยงจนเกลี้ยง {advisor}เก็บการ์ดเมนูใบหนึ่งไว้ให้คุณพร้อมลายเซ็นครูทุกคน
+CHOICE|1|skill=arts|req=31|extra=0|label=จัดจานทีละคนให้สวยพร้อมดอกไม้เล็กก่อนยกออก|desc=ใช้ศิลปะ
+PASS|npc=ครูหยุดคุยกันเมื่อจานวางลง บางคนถ่ายรูปก่อนกิน ครูคณิตตักแกงเลียงแล้วบอกว่าจะจำมื้อนี้ไปจนเกษียณ|fx=skill:arts+3,rel:advisor+6,bond+8,hap+3
+FAIL|npc=จัดสวยจนจานหลังออกช้า ครูยังยิ้มรอและกินหมดทุกคำ|fx=skill:arts+1,rel:advisor+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=ออกไปเล่าที่มาของแต่ละจานพร้อมวางลง|desc=ใช้วาทศิลป์
+PASS|npc=ครูใหม่ได้ยินเรื่องข้าวยำแล้วตาแดง ครูทั้งโต๊ะปรบมือให้ก่อนเริ่มกิน|fx=skill:speech+3,skill:arts+2,pop+3,bond+7
+FAIL|npc=คุณเล่าจนตะโก้เริ่มคลายตัว ครูบอกว่ากินก่อนแล้วฟังต่อก็ได้|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=อยู่หลังครัวคอยตักเติมให้ไม่ขาด|desc=ทางปลอดภัย
+PASS|npc={buddy}วิ่งเข้ามาบอกว่าครูขอเติมแกงรอบสาม แล้วถามหาคนอยู่หลังครัว|fx=skill:arts+2,rel:buddy+4,bond+5

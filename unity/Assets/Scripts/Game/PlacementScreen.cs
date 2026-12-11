@@ -66,23 +66,57 @@ namespace ClassAndClan.Game
             backdrop.Add(Text(_state.world.schoolName, "gm-loading-school", "bold"));
             Root.Add(backdrop);
             var scrim = Box("pl-scrim");
+            var stack = Box("pl-paper-stack");
+            stack.Add(Box("pl-paper-back"));
             var card = Box("pl-card");
             card.name = "placement-welcome";
+            card.Add(DocBadge(LineIconKind.ExamPaper));
+            card.Add(Text(_state.world.schoolName, "pl-doc-school", "medium"));
             card.Add(Text(Txt("welcome.title"), "pl-card-title", "bold"));
-            card.Add(Text(Loc.Format("game.placement.welcome.body", _state.world.schoolName), "pl-card-body"));
-            card.Add(Text(Txt("welcome.note"), "pl-card-note"));
+            card.Add(Box("pl-rule"));
+
+            var explain = Box("pl-explain-box");
+            explain.Add(Text(Loc.Format("game.placement.welcome.body", _state.world.schoolName), "pl-card-body"));
+            explain.Add(Text(Txt("welcome.note"), "pl-card-note"));
+            card.Add(explain);
+
+            card.Add(Text(Txt("welcome.prompt"), "pl-method-prompt", "bold"));
             // ทั้งสองทางน้ำหนักเท่ากัน (#237) ไม่ทำให้ทางใดเด่นกว่า
-            var row = Box("pl-card-buttons");
-            row.Add(Button(Txt("quiz"), "placement-quiz", StartQuiz, "pl-equal"));
-            row.Add(Button(Txt("random"), "placement-random", StartRandom, "pl-equal"));
-            card.Add(row);
-            scrim.Add(card);
+            var list = Box("pl-card-buttons");
+            list.Add(MethodCard(LineIconKind.Pencil, Txt("quiz"), Txt("quiz.desc"), "placement-quiz", StartQuiz));
+            list.Add(MethodCard(LineIconKind.Dice, Txt("random"), Txt("random.desc"), "placement-random", StartRandom));
+            card.Add(list);
+            stack.Add(card);
+            scrim.Add(stack);
             Root.Add(scrim);
-            Tween.Run(card, 0.35f, t => 1 - (1 - t) * (1 - t), t =>
+            Tween.Run(stack, 0.35f, t => 1 - (1 - t) * (1 - t), t =>
             {
-                card.style.opacity = t;
-                card.style.translate = new Translate(0, 24 * (1 - t));
+                stack.style.opacity = t;
+                stack.style.translate = new Translate(0, 24 * (1 - t));
             });
+        }
+
+        static VisualElement DocBadge(LineIconKind icon)
+        {
+            var badge = Box("pl-doc-badge");
+            badge.Add(Icon(icon, "pl-doc-icon"));
+            return badge;
+        }
+
+        static VisualElement MethodCard(LineIconKind icon, string title, string desc, string name, Action action)
+        {
+            var button = Box("pl-method-card");
+            button.name = name;
+            var iconBox = Box("pl-method-icon-wrap");
+            iconBox.Add(Icon(icon, "pl-method-icon"));
+            button.Add(iconBox);
+            var copy = Box("pl-method-copy");
+            copy.Add(Text(title, "pl-button-label", "bold"));
+            copy.Add(Text(desc, "pl-method-desc"));
+            button.Add(copy);
+            button.Add(Icon(LineIconKind.ChevronRight, "pl-method-arrow"));
+            Tap(button, action);
+            return button;
         }
 
         static VisualElement Button(string label, string name, Action action, params string[] classes)
@@ -111,9 +145,15 @@ namespace ClassAndClan.Game
             int room = _state.placement.room;
             _chosen = room;
             var page = Box("pl-page", "pl-center");
-            page.Add(Text(Txt("roll_title"), "pl-title", "bold"));
+            var sheet = Box("pl-sheet", "pl-sheet-center");
+            sheet.Add(DocBadge(LineIconKind.Dice));
+            sheet.Add(Text(_state.world.schoolName, "pl-doc-school", "medium"));
+            sheet.Add(Text(Txt("roll_title"), "pl-title", "bold"));
+            sheet.Add(Box("pl-rule"));
+            var stamp = Box("pl-roll-stamp");
             var big = Text(GameText.RoomLabel(1, room), "pl-roll", "bold");
-            page.Add(big);
+            stamp.Add(big);
+            sheet.Add(stamp);
             var detail = Box("pl-roll-detail");
             detail.Add(Text(Loc.Format("game.placement.chance", _state.placement.chance), "pl-chance"));
             detail.Add(Text(Txt("kind." + GameCatalog.RoomKind(room)), "pl-kind"));
@@ -121,7 +161,8 @@ namespace ClassAndClan.Game
             if (cut > 0)
                 detail.Add(Text(Loc.Format("game.placement.allowance_cut",
                     GameText.Number(ClassPlacement.AllowanceAfterCut(Creation.CreationRules.Allowance(_state.character), cut))), "pl-kind"));
-            page.Add(detail);
+            sheet.Add(detail);
+            page.Add(sheet);
             Root.Add(page);
             var ok = Footer(Txt("ok"), () => Confirm(_chosen));
             if (!animate) return;
@@ -146,7 +187,9 @@ namespace ClassAndClan.Game
                     Tween.Run(detail, 0.3f, t => t, t => { detail.style.opacity = t; ok.style.opacity = t; }, () => ok.SetEnabled(true));
                     return;
                 }
-                big.text = GameText.RoomLabel(1, 1 + rng.Next(GameCatalog.RegularRooms));
+                int pool = Creation.CreationRules.Wealth(_state.character) >= GameCatalog.SpecialRandomMinWealth
+                    ? GameCatalog.RoomsPerGrade : GameCatalog.RegularRooms;
+                big.text = GameText.RoomLabel(1, 1 + rng.Next(pool));
                 delay *= 1.12f;
                 next = Time.realtimeSinceStartup + delay;
             }).Every(16);
@@ -156,7 +199,8 @@ namespace ClassAndClan.Game
 
         void StartQuiz()
         {
-            var asset = Resources.Load<TextAsset>("Data/placement_th");
+            var asset = Resources.Load<TextAsset>("Data/placement_" + Loc.Current)
+                ?? Resources.Load<TextAsset>("Data/placement_th");
             var bank = QuestionBank.Parse(asset != null ? asset.text : "");
             var used = QuestionBank.ParseUsed(PlayerPrefs.GetString(UsedSetsPref, ""));
             _items = bank.Draw(GameCatalog.QuizSubjects, used, new System.Random());
@@ -174,15 +218,20 @@ namespace ClassAndClan.Game
             Root.Clear();
             var item = _items[_index];
             var page = Box("pl-page");
+            var sheet = Box("pl-sheet", "pl-sheet-stretch");
             var head = Box("pl-quiz-head");
-            head.Add(Text(Loc.Get("game.subject." + item.Subject), "pl-subject", "bold"));
-            head.Add(Text(Loc.Format("game.placement.progress", _index + 1, _items.Count), "pl-progress"));
-            page.Add(head);
+            var headLeft = Box("pl-quiz-subject-row");
+            headLeft.Add(Icon(LineIconKind.ExamPaper, "pl-quiz-icon"));
+            headLeft.Add(Text(Loc.Get("game.subject." + item.Subject), "pl-subject", "bold"));
+            head.Add(headLeft);
+            head.Add(Text(Loc.Format("game.placement.progress", _index + 1, _items.Count), "pl-progress", "medium"));
+            sheet.Add(head);
             var track = Box("gm-loading-track");
             var fill = Box("gm-loading-fill");
             fill.style.width = Length.Percent(100f * _index / _items.Count);
             track.Add(fill);
-            page.Add(track);
+            sheet.Add(track);
+            sheet.Add(Box("pl-rule"));
 
             var scroll = new ScrollView(ScrollViewMode.Vertical);
             scroll.AddToClassList("pl-scroll");
@@ -201,7 +250,8 @@ namespace ClassAndClan.Game
                 choices.Add(row);
                 scroll.Add(row);
             }
-            page.Add(scroll);
+            sheet.Add(scroll);
+            page.Add(sheet);
             Root.Add(page);
 
             bool last = _index == _items.Count - 1;
@@ -226,6 +276,7 @@ namespace ClassAndClan.Game
 
         void SubmitQuiz()
         {
+            SfxPlayer.Play(SfxId.Positive);
             var subjects = GameCatalog.QuizSubjects
                 .Select(s => _items.Select((item, i) => item.Subject == s && _answers[i] == item.Answer ? 1 : 0).Sum())
                 .ToArray();
@@ -240,13 +291,18 @@ namespace ClassAndClan.Game
             var p = _state.placement;
             int total = GameCatalog.QuizSubjects.Length * GameCatalog.QuizPerSubject;
             var page = Box("pl-page");
+            var sheet = Box("pl-sheet", "pl-sheet-stretch");
             var scroll = new ScrollView(ScrollViewMode.Vertical);
             scroll.AddToClassList("pl-scroll");
             scroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             Creation.ScrollGestures.Attach(scroll);
-            scroll.Add(Text(Txt("result"), "pl-title", "bold"));
-            scroll.Add(Text(Loc.Format("game.placement.score", p.score, total), "pl-score"));
+            var head = Box("pl-result-head");
+            head.Add(DocBadge(LineIconKind.ExamPaper));
+            head.Add(Text(Txt("result"), "pl-title", "bold"));
+            head.Add(Text(Loc.Format("game.placement.score", p.score, total), "pl-score", "medium"));
+            scroll.Add(head);
+            scroll.Add(Box("pl-rule"));
 
             var box = Box("pl-subjects");
             for (int i = 0; i < GameCatalog.QuizSubjects.Length; i++)
@@ -288,7 +344,8 @@ namespace ClassAndClan.Game
                 cards.Add((card, option));
                 scroll.Add(card);
             }
-            page.Add(scroll);
+            sheet.Add(scroll);
+            page.Add(sheet);
             Root.Add(page);
             ok = Footer(Txt("ok"), () => { if (_chosen > 0) Confirm(_chosen); });
             ok.SetEnabled(_chosen > 0);
@@ -332,6 +389,7 @@ namespace ClassAndClan.Game
         public void Exit()
         {
             if (_closed) return;
+            SfxPlayer.Play(SfxId.SheetClose);
             _closed = true;
             Root.RemoveFromHierarchy();
             _onExit();

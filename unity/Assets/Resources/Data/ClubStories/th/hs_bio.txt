@@ -1,0 +1,715 @@
+// hs_bio|th
+ROUTE|A|skill=cunning
+SUMMARY|1|low|เทอมแรกใน{club} คุณยังโฟกัสกล้องจุลทรรศน์ไม่ค่อยเจอและเลี่ยงการจับมีดผ่า สุดท้ายคุณผ่าศึกษาได้ครั้งหนึ่งโดยมีคนช่วยถือถาด
+SUMMARY|1|mid|เทอมแรกใน{club} คุณเตรียมสไลด์ได้เองและผ่าศึกษาหัวใจหมูจนจบโดยมือสั่นน้อยลงเรื่อย ๆ
+SUMMARY|1|high|เทอมแรกใน{club} คุณผ่าศึกษาได้นิ่งและชี้ห้องหัวใจครบสี่ห้อง {captain}ให้คุณช่วยดูมือคนใหม่
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยแล็บใหญ่ที่คุณทำเสร็จครบแต่คะแนนกลาง ๆ คุณรู้แล้วว่าตัวเองพลาดตรงการจดบันทึก
+SUMMARY|2|mid|ปีแรกใน{club} คุณทำแล็บใหญ่ได้เรียบร้อยและตอบคำถามครูได้เกือบหมด เพื่อนเริ่มชวนติวด้วยกัน
+SUMMARY|2|high|ปีแรกใน{club} คุณได้คะแนนแล็บใหญ่สูงสุด {advisor}ขอสมุดบันทึกแล็บของคุณไว้เป็นตัวอย่างให้รุ่นต่อไป
+FLAG_SUMMARY|a_steady_hand|มือที่นิ่งของคุณตอนกรีดทำให้เพื่อนขอให้คุณเป็นคนจับมีดในแล็บกลุ่ม
+FLAG_SUMMARY|a_lab_notes|สมุดแล็บที่มีรูปวาดและเส้นชี้ครบของคุณกลายเป็นแบบที่หลายคนทำตาม
+FLAG_SUMMARY|a_careful_bench|คุณเก็บโต๊ะแล็บและฆ่าเชื้อครบทุกครั้งจนครูเลิกตรวจโต๊ะคุณ
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|เยื่อหอมใต้กล้อง
+SCENE|บนโต๊ะแล็บมีกล้องจุลทรรศน์คลุมถุง หัวหอมผ่าครึ่ง แผ่นสไลด์ และขวดไอโอดีนสีน้ำตาลเข้ม
+SPEECH|{advisor}ลอกเยื่อหอมบางใสด้วยปากคีบ "ถ้าเยื่อพับซ้อนกัน เธอจะเห็นเซลล์ทับกันจนงง ลอกให้ได้ชั้นเดียว"
+ABSENT|ระหว่างที่คุณไม่อยู่ คนใหม่หัดเตรียมสไลด์กันครบ {advisor}เก็บกล้องตัวหนึ่งไว้ให้คุณเทอมนี้
+CHOICE|1|skill=cunning|req=10|extra=0|label=วางฝากระจกเอียงลงช้า ๆ ให้ไม่มีฟองอากาศ|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ส่องแล้วเห็นผนังเซลล์เรียงเป็นอิฐชัดทั้งวง "ไม่มีฟองสักฟอง ใจเย็นดี"|fx=skill:cunning+3,rel:advisor+4,bond+3|flag=a_careful_bench
+FAIL|npc=ฟองกลมใหญ่ลอยกลางภาพ {advisor}ให้ลองวางเอียงมุมต่ำกว่านี้|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=arts|req=11|extra=0|label=วาดเซลล์ที่เห็นพร้อมเส้นชี้และกำลังขยาย|desc=ใช้ศิลปะ
+PASS|npc={buddy}ยื่นหน้ามาดูรูปแล้วขอลอก "นิวเคลียสของเธอสวยกว่าในหนังสือ"|fx=skill:arts+2,skill:cunning+1,rel:buddy+4|flag=a_lab_notes
+FAIL|npc=รูปใหญ่ล้นวงกลมจนไม่มีที่เขียนชื่อส่วน|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เช็ดเลนส์ด้วยกระดาษเช็ดเลนส์ตามขั้นตอน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าเลนส์ใสแล้วทุกคนจะขอบคุณ ไม่มีใครเห็นคราบนิ้วอีก|fx=skill:cunning+2,bond+2
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|หาจุดโฟกัสไม่เจอ
+SCENE|กล้องของคุณเห็นแต่หมอกขาว หมุนปุ่มหยาบไปมาจนเลนส์เกือบชนสไลด์
+SPEECH|{senior}จับข้อมือคุณให้หยุด "ถอยเลนส์ลงมามองจากข้าง ๆ ก่อน แล้วค่อยหมุนขึ้น ไม่ใช่กดลง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}สอนคนอื่นหาโฟกัส สไลด์แตกไปหนึ่งแผ่น
+CHOICE|1|skill=cunning|req=12|extra=0|label=เริ่มกำลังขยายต่ำและจัดตัวอย่างไว้กลางวงก่อน|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นภาพคมขึ้นทีละขั้นถึงกำลังขยายสูง "ถูกลำดับแล้ว ครั้งหน้าไม่ต้องให้พี่ช่วย"|fx=skill:cunning+3,rel:senior+4,bond+2
+FAIL|npc=ลืมเลื่อนตัวอย่างมากลาง พอเปลี่ยนเลนส์ภาพหายหมด|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=speech|req=14|extra=0|label=ขอให้พี่อธิบายว่าไดอะแฟรมช่วยอะไรตอนภาพจาง|desc=ใช้วาทศิลป์
+PASS|npc={senior}หรี่แสงให้ดู ขอบเซลล์ชัดขึ้นทันที "คำถามดี คนส่วนใหญ่เร่งแสงอย่างเดียว"|fx=skill:speech+2,skill:cunning+1,rel:senior+3|flag=a_lab_notes
+FAIL|npc=ฟังจบแล้วคุณหมุนผิดปุ่ม แสงดับมืดทั้งวง|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ให้พี่หาโฟกัสให้แล้วดูตาม|desc=ทางปลอดภัย
+PASS|npc={senior}จัดให้แล้วบอกให้จำตำแหน่งปุ่มไว้|fx=skill:cunning+2,rel:senior+2
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|เซลล์จากกระพุ้งแก้ม
+SCENE|แล็บวันนี้ใช้ไม้จิ้มฟันขูดกระพุ้งแก้มตัวเอง {buddy}ทำหน้าลังเลถือไม้ค้างกลางอากาศ
+SPEECH|{buddy}กระซิบ "เราจะขูดแรงจนเลือดออกไหมเนี่ย เบาแค่ไหนถึงได้เซลล์"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ขูดเบามากจนสไลด์ว่างเปล่า
+CHOICE|1|skill=speech|req=13|extra=0|label=บอกให้ลากเบา ๆ สองทีแล้วป้ายลงหยดน้ำ|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ทำตามแล้วเจอเซลล์ลอยเป็นแผ่น "เฮ้ย นี่ตัวเราจริง ๆ เหรอ"|fx=skill:speech+3,rel:buddy+4,bond+2
+FAIL|npc={buddy}ฟังว่าป้ายเป็นแปะ เลยติดไม้จิ้มฟันบนสไลด์ทั้งอัน|fx=skill:speech+1,hap+1
+CHOICE|2|skill=cunning|req=14|extra=1|label=ย้อมเมทิลีนบลูหลายความเข้มเพื่อหาภาพชัดสุด|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}เห็นนิวเคลียสน้ำเงินเข้มเด่นกลางเซลล์แล้วร้องว้าว|fx=skill:cunning+3,rel:buddy+3,bond+4,study-1|flag=a_careful_bench
+FAIL|npc=ย้อมเข้มจนเซลล์เป็นก้อนน้ำเงินทึบแยกส่วนไม่ออก|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้สไลด์ถาวรของแล็บแทน|desc=ทางปลอดภัย
+PASS|npc={buddy}โล่งใจที่ไม่ต้องขูดปาก ดูของเก่าก็เห็นชัด|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=advisor
+TITLE|กติกาก่อนจับมีดผ่า
+SCENE|ครูวางถาดผ่าสีดำ มีดผ่าตัด กรรไกร และปากคีบ พร้อมกล่องใบมีดที่มีฝาล็อก
+SPEECH|{advisor}หันด้ามมีดให้ "ส่งให้กันหันด้ามเสมอ คมลงถาด ใครล้อเล่นด้วยมีดครูให้ออกจากแล็บ"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูสอนกติกามีดและให้ทุกคนเซ็นรับ ใบของคุณยังว่าง
+CHOICE|1|skill=cunning|req=14|extra=0|label=จัดเครื่องมือเรียงตามลำดับที่จะใช้ฝั่งมือถนัด|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ว่าโต๊ะที่จัดแบบนี้ลดอุบัติเหตุไปครึ่ง ครูให้คนอื่นดูตาม|fx=skill:cunning+3,rel:advisor+5,bond+3|flag=a_careful_bench
+FAIL|npc=วางมีดใกล้ขอบโต๊ะ ครูเลื่อนเข้ามาให้พร้อมสายตาเตือน|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=sports|req=15|extra=0|label=ฝึกจับมีดแบบปากกาบนยางลบจนข้อมือนิ่ง|desc=ใช้มือที่ควบคุมได้
+PASS|npc={advisor}เห็นรอยกรีดบนยางลบตรงและตื้นเท่ากัน "พร้อมแล้ว"|fx=skill:sports+3,rel:advisor+3,bond+3|flag=a_steady_hand
+FAIL|npc=กดแรงจนยางลบขาดครึ่ง ครูให้ลดน้ำหนักมือ|fx=skill:sports+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=อ่านคู่มือความปลอดภัยแล็บให้จบ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าคนอ่านจบมีน้อยนัก ครูเซ็นให้|fx=skill:cunning+2,study+1
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|ดอกชบาก่อนหัวใจ
+SCENE|{captain}ว่าก่อนผ่าอวัยวะ ลองผ่าดอกชบาดูเกสรและรังไข่ก่อน ใบมีดเดียวกัน แรงเดียวกัน
+SPEECH|{captain}ยื่นดอกแดงสด "ผ่าดอกไม้ให้เห็นออวุลได้ ค่อยไปเจอของยาก"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ผ่าดอกชบาให้ดู และเก็บดอกหนึ่งแช่น้ำไว้
+CHOICE|1|skill=cunning|req=16|extra=0|label=กรีดตามแนวยาวรังไข่ให้เห็นออวุลเรียงแถว|desc=ใช้ไหวพริบ
+PASS|npc={captain}ใช้แว่นขยายนับออวุลได้สิบกว่าเม็ด "ผ่าไม่โดนสักเม็ด สวย"|fx=skill:cunning+3,rel:captain+4,bond+3
+FAIL|npc=กรีดขวางแทนแนวยาว เห็นแค่วงกลมตัดขวาง|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=arts|req=18|extra=0|label=จัดชิ้นส่วนที่แยกบนกระดาษพร้อมป้ายชื่อครบ|desc=ใช้ศิลปะ
+PASS|npc={captain}ถ่ายรูปแผ่นของคุณไว้ใช้สอน "เห็นทั้งดอกในแผ่นเดียว"|fx=skill:arts+3,rel:captain+3,bond+4|flag=a_lab_notes
+FAIL|npc=ป้ายสลับระหว่างเกสรผู้กับเกสรเมีย ต้องแปะใหม่|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ผ่าตามภาพในหนังสือทีละขั้น|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าได้ครบทุกส่วน แม้ขอบจะไม่เรียบนัก|fx=skill:cunning+2,bond+1
+
+EVENT|6|skippable=0|speaker=advisor
+TITLE|ปลาหมึกจากตลาด
+SCENE|ปลาหมึกกล้วยสดวางบนถาด กลิ่นทะเลลอยทั่วแล็บ ครูให้หาถุงหมึกโดยไม่ทำแตก
+SPEECH|{advisor}ยกปากคีบ "ถุงหมึกอยู่ข้างใต้ บางมาก แตะแรงเมื่อไรถาดจะดำทั้งถาด"
+ABSENT|ระหว่างที่คุณไม่อยู่ เพื่อนในกลุ่มทำถุงหมึกแตก ถาดดำปี๋ทั้งโต๊ะ
+CHOICE|1|skill=cunning|req=17|extra=0|label=เปิดแผ่นลำตัวจากกลางแล้วดันอวัยวะรอบถุงออกก่อน|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เห็นถุงสีเงินครบสมบูรณ์บนปากคีบ "ชั้นนี้มีคนเดียวที่ทำได้"|fx=skill:cunning+3,rel:advisor+4,bond+4|flag=a_steady_hand
+FAIL|npc=ปลายกรรไกรแตะถุง หมึกซึมเป็นเส้นบาง ๆ แต่ยังเก็บได้|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=speech|req=19|extra=0|label=อธิบายให้กลุ่มฟังว่าอวัยวะไหนทำอะไรระหว่างผ่า|desc=ใช้วาทศิลป์
+PASS|npc=เพื่อนในกลุ่มจดตามคำคุณโดยไม่ต้องเปิดหนังสือ {advisor}ยืนฟังอยู่ข้างหลัง|fx=skill:speech+3,rel:advisor+3,pop+2|flag=a_lab_notes
+FAIL|npc=คุณเรียกเหงือกว่าปอด เพื่อนแย้งกลางโต๊ะ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=รับหน้าที่ถ่ายภาพและจดผลให้กลุ่ม|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าภาพครบทุกขั้น กลุ่มนี้รายงานง่ายที่สุด|fx=skill:cunning+2,bond+2
+CHOICE|4|skill=|req=0|extra=0|label=ขอนั่งดูห่าง ๆ เพราะทนกลิ่นไม่ไหว|desc=ไม่ต้องจับของจริง
+PASS|npc={advisor}อนุญาตโดยไม่ว่า แต่เตือนว่าสอบจริงจะถามส่วนที่ต้องเห็นเอง|fx=skill:cunning+1,study-1,bond-2
+
+EVENT|7|skippable=0|speaker=senior
+TITLE|ซ้อมก่อนหัวใจจริง
+SCENE|{senior}เอาแบบจำลองหัวใจพลาสติกมาถอดชิ้น บอกว่าคาบหน้าเป็นของจริงจากตลาด
+SPEECH|{senior}ประกบชิ้นส่วนช้า ๆ "ถ้าจำของพลาสติกไม่ได้ พอเจอของจริงที่เป็นสีเดียวกันหมดจะหลงแน่"
+SPEECH_IF|a_lab_notes|{senior}เปิดสมุดแล็บของเธอ "มีรูปเส้นชี้ครบแบบนี้ ลองปิดชื่อแล้วทายดูได้เลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ติวชื่อห้องหัวใจให้คนอื่นสามรอบ
+CHOICE|1|skill=cunning|req=18|extra=0|label=ไล่ทางเดินเลือดตั้งแต่เข้าหัวใจจนออกโดยไม่ดูหนังสือ|desc=ใช้ไหวพริบ
+PASS|npc={senior}นับว่าถูกครบทุกจุดรวมลิ้นหัวใจ "พรุ่งนี้พี่ไม่ห่วงแล้ว"|fx=skill:cunning+3,rel:senior+4,bond+3
+FAIL|npc=คุณสลับเอเทรียมซ้ายกับขวาตอนครึ่งทาง|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=cunning|req=19|extra=1|label=ทำบัตรคำพร้อมรูปแล้วสุ่มทายจนครบสามรอบ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}สุ่มใบยากที่สุดคุณตอบได้ทันที ก่อนขอยืมบัตรไปใช้|fx=skill:cunning+3,rel:senior+5,bond+4,study-1|flag=a_lab_notes
+FAIL|npc=บัตรเยอะจนจำปนกันระหว่างเส้นเลือดสองเส้น|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ถอดประกอบแบบจำลองตามพี่หนึ่งรอบ|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าได้จับก็ดีแล้ว ของจริงจะเทียบได้|fx=skill:cunning+2,rel:senior+2
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|หัวใจหมูในมือ
+SCENE|ปลายเทอม หัวใจหมูจากตลาดวางตรงหน้า อุ่นกว่าที่คิดเพราะวางนอกตู้นานแล้ว มีดอยู่ในมือคุณ
+SPEECH|{advisor}วางมือบนโต๊ะ "ขอบคุณเขาก่อน แล้วกรีดทีเดียวตามแนวที่คิดไว้"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูผ่าหัวใจให้กลุ่มดู และเก็บภาพไว้ให้คุณ
+CHOICE|1|skill=cunning|req=20|extra=0|label=คลำหาผนังหนาของห้องล่างซ้ายก่อนวางแนวกรีด|desc=ใช้ไหวพริบ
+PASS|npc=รอยกรีดเปิดห้องล่างเห็นเอ็นลิ้นหัวใจเป็นเส้นขาว {advisor}ว่ามือเธอไม่สั่นเลยสักครั้ง|fx=skill:cunning+3,rel:advisor+5,bond+6,hap+3|flag=a_steady_hand
+FAIL|npc=กรีดตื้นไปจนต้องซ้ำสองรอบ แต่คุณไม่ได้วางมีดลงจนจบ|fx=skill:cunning+1,rel:advisor+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=บอกกลุ่มว่าจะกรีดตรงไหนและทำไมก่อนลงมือ|desc=ใช้วาทศิลป์
+PASS|npc=พอพูดออกมามือก็นิ่งตาม กลุ่มเงียบดูจนรอยกรีดจบพอดี {advisor}พยักหน้าช้า ๆ|fx=skill:speech+3,skill:cunning+1,rel:advisor+4,bond+5
+FAIL|npc=พูดยาวจนมือเมื่อยตอนถึงเวลากรีด|fx=skill:speech+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=จับถ่างให้เพื่อนกรีดแล้วชี้ส่วนที่เห็น|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าผู้ช่วยดีสำคัญไม่แพ้คนกรีด ครั้งหน้าลองสลับกัน|fx=skill:cunning+2,bond+3
+
+EVENT|9|skippable=0|speaker=captain
+TITLE|ประกาศแล็บใหญ่ปลายปี
+SCENE|เปิดเทอมสอง {captain}บอกว่าปลายปีจะมีแล็บใหญ่ในชุมนุม ครูให้คะแนนจากการทดลอง บันทึก และตอบคำถาม
+SPEECH|{captain}ขีดสามช่องบนกระดาน "ผ่าเก่งอย่างเดียวไม่พอแล้ว ต้องออกแบบการทดลองได้ด้วย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}แจกหัวข้อแล็บใหญ่ และเหลือหัวข้อเอนไซม์ไว้ให้คุณ
+CHOICE|1|skill=cunning|req=20|extra=0|label=วางแผนทดลองเอนไซม์อะไมเลสโดยกำหนดตัวแปรให้ชัด|desc=ใช้ไหวพริบ
+PASS|npc={captain}อ่านตัวแปรต้น ตาม และควบคุมครบ "นี่ระดับมหาวิทยาลัยเลย"|fx=skill:cunning+3,rel:captain+5,bond+4
+FAIL|npc=อุณหภูมิกับเวลาเปลี่ยนพร้อมกัน {captain}ถามว่าแล้วจะรู้ได้ยังไงว่าอะไรมีผล|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=leadership|req=22|extra=0|label=จับกลุ่มติวสามคนแบ่งกันอ่านคนละระบบอวัยวะ|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}เห็นกลุ่มสอนกันเองทุกสัปดาห์ "ครูจะชอบแบบนี้มาก"|fx=skill:leadership+3,rel:captain+3,pop+2,bond+3
+FAIL|npc=นัดติวสองครั้งแรกไม่ครบคน|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ทบทวนบทเดิมของเทอมหนึ่งก่อน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าฐานแน่นก็ดี ค่อยออกแบบทีหลัง|fx=skill:cunning+2,study+1
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|น้ำลายกับแป้ง
+SCENE|หลอดทดลองห้าหลอดมีน้ำแป้งและน้ำลาย หยดไอโอดีนแล้วบางหลอดไม่เปลี่ยนสีตามคาด
+SPEECH|{buddy}ยกหลอดสามส่องแสง "ทำไมหลอดนี้ยังน้ำเงินอยู่ เราใส่น้ำลายครบแล้วนะ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เทหลอดที่ผลไม่ตรงทิ้งแล้วเขียนผลตามทฤษฎี
+CHOICE|1|skill=cunning|req=22|extra=0|label=ตรวจอุณหภูมิอ่างน้ำและเวลาแต่ละหลอดย้อนหลัง|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นว่าหลอดสามแช่น้ำร้อนเกินจนเอนไซม์เสีย "ผลเราถูก แค่อ่านผิด"|fx=skill:cunning+3,rel:buddy+4,bond+3|flag=a_lab_notes
+FAIL|npc=ไม่ได้จดเวลาหลอดนั้นไว้ ย้อนตรวจไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=speech|req=23|extra=0|label=บอกคู่หูว่าผลแปลกคือข้อมูล ห้ามลบ|desc=ใช้วาทศิลป์
+PASS|npc={buddy}พยักหน้าและเขียนผลจริงลงตาราง ครูชมว่าซื่อตรง|fx=skill:speech+3,rel:buddy+3,bond+3
+FAIL|npc={buddy}ว่าแล้วถ้าครูหักคะแนนใครรับ ยังลังเลอยู่|fx=skill:speech+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=ทำซ้ำหลอดที่ผิดอีกรอบ|desc=ทางปลอดภัย
+PASS|npc={buddy}ได้ผลตามคาดรอบสอง จดทั้งสองรอบไว้|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|แบคทีเรียบนลูกบิด
+SCENE|จานวุ้นเพาะเชื้อที่ป้ายจากลูกบิดประตูขึ้นเป็นจุดสีเต็มจานในสามวัน ทุกคนกลั้นหายใจดู
+SPEECH|{senior}ติดเทปรอบฝาแน่น "ดูผ่านฝาได้ ห้ามเปิดเด็ดขาด เสร็จแล้วส่งครูทำลายเชื้อ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ส่งจานเพาะให้ครูนึ่งฆ่าเชื้อครบทุกใบ
+CHOICE|1|skill=cunning|req=23|extra=0|label=เทียบจำนวนโคโลนีกับจุดป้ายต่างกันอย่างมีจานควบคุม|desc=ใช้ไหวพริบ
+PASS|npc={senior}ว่าจานควบคุมว่างสนิทแปลว่าผลของเราเชื่อได้ ดีมาก|fx=skill:cunning+3,rel:senior+4,bond+4|flag=a_careful_bench
+FAIL|npc=ลืมทำจานควบคุม เลยไม่รู้ว่าเชื้อมาจากลูกบิดหรือจากวุ้น|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=speech|req=25|extra=0|label=ทำป้ายเตือนล้างมือจากผลที่ได้ติดหน้าห้องน้ำ|desc=ใช้วาทศิลป์
+PASS|npc=ครูพยาบาลขอรูปจานไปใช้สอน ป้ายของคุณอยู่ทั้งเทอม|fx=skill:speech+3,rel:senior+3,pop+3
+FAIL|npc=ข้อความป้ายน่ากลัวเกินจนคนไม่กล้าจับอะไรเลย|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดผลและส่งจานให้ครูทำลายเชื้อ|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าทำถูกขั้นตอน ความปลอดภัยมาก่อนเสมอ|fx=skill:cunning+2,bond+1
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|กระดูกกับคำถามเร็ว
+SCENE|ครูวางกระดูกจำลองสิบชิ้นเรียง จับเวลาทายชิ้นละห้าวินาที
+SPEECH|{advisor}กดนาฬิกา "หมอไม่มีเวลาเปิดตำราตอนคนไข้นอนอยู่ ตอบ"
+ABSENT|ระหว่างที่คุณไม่อยู่ เพื่อน ๆ แข่งทายกระดูก คุณได้แผ่นเฉลยกลับไปอ่าน
+CHOICE|1|skill=cunning|req=24|extra=1|label=ท่องด้วยการจับกระดูกตัวเองตำแหน่งเดียวกัน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}จับเวลาว่าตอบครบสิบชิ้นในสามสิบวินาที ครูยังต้องดูเฉลย|fx=skill:cunning+3,rel:advisor+5,bond+4,study+1
+FAIL|npc=สับสนกระดูกแขนท่อนล่างสองชิ้นทั้งสองครั้ง|fx=skill:cunning+1,study-1
+CHOICE|2|skill=sports|req=26|extra=0|label=วิ่งแปะป้ายชื่อบนโครงกระดูกแข่งกับเวลา|desc=ใช้ความไว
+PASS|npc=ป้ายครบถูกตำแหน่งก่อนเสียงนาฬิกา ครูหัวเราะที่มีคนวิ่งในแล็บอย่างระมัดระวัง|fx=skill:sports+3,rel:advisor+3,health+1,bond+3
+FAIL|npc=ป้ายสะบ้าไปแปะที่ข้อศอก ครูส่ายหน้ายิ้ม|fx=skill:sports+1,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=ตอบชิ้นที่มั่นใจและข้ามชิ้นที่ไม่รู้|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่ารู้ว่าตัวเองไม่รู้ก็สำคัญ จดชิ้นที่ข้ามไปอ่าน|fx=skill:cunning+2,bond+1
+
+EVENT|13|skippable=1|speaker=buddy
+TITLE|สไลด์ถาวรแตก
+SCENE|สไลด์เนื้อเยื่อปอดชุดเดียวของแล็บหลุดมือ{buddy} แตกเป็นสามเสี่ยงบนพื้นกระเบื้อง
+SPEECH|{buddy}หน้าซีด "ครูบอกว่าชุดนี้เก่ากว่าสิบปี ถ้าเก็บเงียบ ๆ จะรู้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ใส่เศษสไลด์กลับกล่องและปิดฝา
+CHOICE|1|skill=speech|req=26|extra=0|label=ชวนไปบอกครูด้วยกันพร้อมเศษที่เก็บครบ|desc=ใช้วาทศิลป์
+PASS|npc=ครูรับเศษแล้วบอกว่าดีที่ไม่ปล่อยให้คนอื่นโดนบาด {buddy}โล่งทั้งตัว|fx=skill:speech+3,rel:buddy+5,rel:advisor+2
+FAIL|npc={buddy}ยอมไปแต่พูดไม่ออก คุณต้องเล่าแทนทั้งหมด|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=cunning|req=28|extra=0|label=เก็บเศษด้วยเทปแล้วถ่ายภาพก่อนส่งครู|desc=ใช้ไหวพริบ
+PASS|npc=ไม่มีเศษหลงเหลือบนพื้นสักชิ้น ครูใช้ภาพเก่าในเศษใหญ่สอนต่อได้|fx=skill:cunning+3,rel:buddy+3,bond+3|flag=a_careful_bench
+FAIL|npc=เศษเล็กกระเด็นใต้ตู้ ครูต้องกวาดซ้ำ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=กั้นที่ไว้แล้วเรียกครูมาดู|desc=ทางปลอดภัย
+PASS|npc={advisor}มาเก็บเองและบอกว่าปลอดภัยไว้ก่อนถูกต้อง|fx=skill:cunning+2,rel:advisor+2
+
+EVENT|14|skippable=0|speaker=captain
+TITLE|ซ้อมแล็บใหญ่
+SCENE|ซ้อมเต็มรูปแบบ ผ่าศึกษาปลานิลและหาเหงือก กระเพาะลม ตับ ในเวลาสี่สิบนาที
+SPEECH|{captain}วางนาฬิกาทราย "ทำให้เสร็จทั้งผ่าและเขียน ใครผ่าเสร็จแต่ไม่เขียน เท่ากับไม่ได้ทำ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ซ้อมกับคนอื่น และจดเวลาแต่ละขั้นไว้
+CHOICE|1|skill=cunning|req=27|extra=0|label=เปิดช่องท้องจากรูทวารขึ้นหน้าอย่างตื้นตามแบบ|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นอวัยวะครบไม่ขาดสักชิ้น และคุณเหลือเวลาเขียนสิบห้านาที|fx=skill:cunning+3,rel:captain+4,bond+4|flag=a_steady_hand
+FAIL|npc=กรีดลึกจนถุงน้ำดีแตก สีเขียวเลอะตับ|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=arts|req=29|extra=0|label=วาดรูปตำแหน่งอวัยวะพร้อมกันไประหว่างผ่า|desc=ใช้ศิลปะ
+PASS|npc={captain}ดูบันทึกที่เสร็จพร้อมถาดผ่า "ไม่ต้องนึกย้อนเลย ฉลาด"|fx=skill:arts+3,rel:captain+3,bond+4|flag=a_lab_notes
+FAIL|npc=มือเปื้อนแตะกระดาษจนครึ่งหน้าอ่านไม่ออก|fx=skill:arts+1,hap-1
+CHOICE|3|skill=cunning|req=28|extra=1|label=ซ้อมซ้ำหลังเลิกเรียนกับครูจนแม่นทุกขั้น|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}จับเวลารอบสองได้ยี่สิบหกนาที ครูว่าวันจริงไม่ต้องรีบเลย|fx=skill:cunning+3,rel:advisor+4,bond+5,study-1
+FAIL|npc=เหนื่อยจนรอบสองลืมขั้นแรก ครูให้กลับบ้านพัก|fx=skill:cunning+1,study-1,health-1
+CHOICE|4|skill=|req=0|extra=0|label=ทำตามลำดับในใบงานอย่างช้า ๆ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าครบแต่เกินเวลาไปห้านาที วันจริงต้องเร็วขึ้น|fx=skill:cunning+2,bond+1
+
+EVENT|15|skippable=0|speaker=senior
+TITLE|คำถามปากเปล่า
+SCENE|{senior}นั่งอีกฝั่งโต๊ะพร้อมรายการคำถามที่ครูถามปีก่อน หลายข้อไม่มีในหนังสือ
+SPEECH|{senior}พลิกหน้า "ถ้าอุณหภูมิในหลอดสูงถึงเจ็ดสิบองศา แป้งจะเหลือไหม เพราะอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ถามคนอื่นจนครบ และฝากรายการคำถามไว้
+CHOICE|1|skill=cunning|req=29|extra=0|label=ตอบจากหลักเอนไซม์เสียสภาพแล้วยกผลหลอดสาม|desc=ใช้ไหวพริบ
+PASS|npc={senior}วางรายการลง "ตอบแล้วยกผลของตัวเองด้วย ครูชอบที่สุด"|fx=skill:cunning+3,rel:senior+5,bond+4
+FAIL|npc=ตอบว่าเอนไซม์ตายแล้วไม่อธิบายต่อ {senior}ถามว่าตายคืออะไร|fx=skill:cunning+1,rel:senior+2
+CHOICE|2|skill=speech|req=31|extra=0|label=ฝึกพูดคำตอบเป็นสามประโยคเรียงเหตุไปผล|desc=ใช้วาทศิลป์
+PASS|npc={senior}ว่าฟังแล้วไม่ต้องถามต่อ เหมือนหมออธิบายคนไข้|fx=skill:speech+3,rel:senior+4,bond+3
+FAIL|npc=พูดวนเรื่องแป้งจนลืมตอบเรื่องอุณหภูมิ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดคำถามทั้งหมดกลับไปทบทวน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าอ่านครบก็ไม่หลุดข้อไหนแน่|fx=skill:cunning+2,study+1
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|แล็บใหญ่ประจำปี
+SCENE|จันทร์สุดท้ายของปี โต๊ะแล็บแต่ละตัวมีถาด กล้อง หลอดทดลอง และใบคำถาม ครูเดินถือกระดานคะแนน
+SPEECH|{advisor}หยุดข้างโต๊ะคุณ "หนึ่งชั่วโมง ทุกอย่างที่เรียนมาทั้งปี เริ่มได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ แล็บใหญ่จบแล้ว {advisor}ให้คุณทำชุดสำรองภายหลังตามกติกา
+CHOICE|1|skill=cunning|req=31|extra=0|label=ตั้งหลอดเอนไซม์รอผลแล้วผ่าและบันทึกซ้อนกัน|desc=ใช้ไหวพริบ
+PASS|npc=ผลหลอดออกตรงตอนคุณวางมีดพอดี ครูให้คะแนนเต็มสองส่วน คุณได้ที่หนึ่ง|fx=skill:cunning+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=ลืมจับเวลาหลอดหนึ่ง ต้องอ่านผลช้า แต่บันทึกอธิบายตรงไปตรงมา|fx=skill:cunning+1,rel:advisor+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=ตอบคำถามปากเปล่าโดยยกหลักฐานจากถาดตรงหน้า|desc=ใช้วาทศิลป์
+PASS|npc=ครูถามต่ออีกสามข้อคุณตอบได้หมด ครูปิดกระดานคะแนนด้วยรอยยิ้ม|fx=skill:speech+3,skill:cunning+2,pop+2,bond+7
+FAIL|npc=ข้อสุดท้ายคุณตอบว่าไม่แน่ใจพร้อมบอกว่าจะหายังไง ครูพยักหน้า|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=ทำทีละส่วนตามลำดับอย่างรอบคอบ|desc=ทางปลอดภัย
+PASS|npc=ครบทุกส่วนทันเวลา คะแนนอยู่กลุ่มบน {buddy}ชูนิ้วจากโต๊ะข้าง|fx=skill:cunning+2,bond+5,hap+2
+
+ROUTE|B|skill=speech
+SUMMARY|1|low|เทอมแรกใน{club} คุณรู้ว่า{buddy}เรียนสายหมอเพราะที่บ้านหวัง และฟังอยู่บ้าง สิ่งที่{buddy}ชอบจริงค่อย ๆ โผล่ออกมาในรูปวาด
+SUMMARY|1|mid|เทอมแรกใน{club} คุณคอยถามและฟังโดยไม่ตัดสิน จน{buddy}ยอมรับว่าตัวเองชอบวาดอวัยวะมากกว่าท่องจำโรค
+SUMMARY|1|high|เทอมแรกใน{club} คุณเป็นคนแรกที่เห็นว่ารูปวาดของ{buddy}ไม่ใช่เรื่องเล่น และช่วยหาว่ามันเป็นอาชีพได้
+SUMMARY|2|low|ปีแรกใน{club} จบโดย{buddy}ยังไม่แน่ใจทั้งหมด แต่เริ่มพูดเรื่องอนาคตด้วยคำของตัวเอง
+SUMMARY|2|mid|ปีแรกใน{club} {buddy}เปิดแฟ้มรูปให้ที่บ้านดูและขอเวลาลองทั้งสองทาง คุณอยู่ข้างตั้งแต่วันที่ยังไม่กล้า
+SUMMARY|2|high|ปีแรกใน{club} {buddy}บอกที่บ้านเองว่าอยากเรียนอะไรและเพราะอะไร แล้วเลือกทางของตัวเอง คุณคือคนที่เขาส่งข้อความหาคนแรก
+FLAG_SUMMARY|b_listened|{buddy}บอกว่าคุณไม่เคยบอกให้เลือกอะไร แค่ฟังจนเขาได้ยินตัวเอง
+FLAG_SUMMARY|b_tried_other|การพาไปลองวาดภาพประกอบทางการแพทย์ของคุณ เปลี่ยนคำว่างานอดิเรกให้เป็นทางเลือกจริง
+FLAG_SUMMARY|b_family_ready|คุณช่วย{buddy}ซ้อมคุยกับที่บ้านจนเขากล้าพูดโดยไม่ต้องเถียง
+
+EVENT|1|skippable=0|speaker=buddy
+TITLE|ตารางอ่านของคนอื่น
+SCENE|{buddy}กางตารางอ่านหนังสือสีเต็มแผ่น หัวกระดาษเขียนด้วยลายมือไม่เหมือนของเจ้าตัว
+SPEECH|{buddy}ยิ้มเจื่อน "แม่ทำให้อะ ว่าถ้าอ่านตามนี้จะติดแพทย์แน่ เธอทำตารางแบบนี้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}อ่านตามตารางจนหลับคาโต๊ะแล็บ
+CHOICE|1|skill=speech|req=10|extra=0|label=ถามว่าช่องไหนในตารางที่เขาอยากอ่านจริง|desc=ใช้วาทศิลป์
+PASS|npc={buddy}คิดอยู่นานแล้วชี้ช่องกายวิภาค "อันนี้ เพราะได้วาด" แล้วก็รีบหัวเราะกลบ|fx=skill:speech+3,rel:buddy+5,bond+2|flag=b_listened
+FAIL|npc={buddy}ว่าอยากอ่านหมดแหละ แล้วพับตารางเก็บ|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=cunning|req=11|extra=0|label=สังเกตว่าหน้าสมุดของเขาเต็มด้วยรูปวาดมากกว่าโน้ต|desc=ใช้ไหวพริบ
+PASS|npc=คุณเห็นรูปปอดแรเงาละเอียดข้างตารางสอบ {buddy}รีบปิดแต่ยิ้มที่คุณชม|fx=skill:cunning+2,skill:speech+1,rel:buddy+4
+FAIL|npc=คุณพูดว่าวาดเล่นเยอะเดี๋ยวสอบไม่ทัน {buddy}หน้าตึง|fx=skill:cunning+1,rel:buddy-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกว่าตารางละเอียดดีแล้วชวนอ่านด้วยกัน|desc=ทางปลอดภัย
+PASS|npc={buddy}นั่งอ่านข้าง ๆ อย่างตั้งใจครึ่งชั่วโมง ก่อนเริ่มวาดมุมกระดาษ|fx=skill:speech+2,rel:buddy+3
+
+EVENT|2|skippable=0|speaker=advisor
+TITLE|ครูถามเป้าหมาย
+SCENE|ครูให้เขียนคณะที่อยากเข้าลงกระดาษส่ง {buddy}จับปากกาแน่นแล้วเขียนคำเดียวอย่างรวดเร็ว
+SPEECH|{advisor}อ่านกระดาษของ{buddy}แล้วหันมาถามคุณเบา ๆ "เขาดูอยากเป็นหมอจริงไหมในสายตาเธอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}เก็บกระดาษเป้าหมาย ของ{buddy}เขียนว่าแพทย์ตัวใหญ่
+CHOICE|1|skill=speech|req=12|extra=0|label=ตอบครูว่าควรถามเจ้าตัว ไม่ใช่ถามคุณ|desc=ใช้วาทศิลป์
+PASS|npc={advisor}ยิ้ม "ครูชอบคำตอบนี้" แล้วนัดคุยกับ{buddy}แบบสบาย ๆ|fx=skill:speech+3,rel:advisor+3,rel:buddy+3|flag=b_listened
+FAIL|npc={advisor}ว่าครูแค่อยากรู้จากเพื่อน คุณเลยตอบอ้อม ๆ จนฟังเหมือนเขาไม่ตั้งใจเรียน|fx=skill:speech+1,rel:buddy-2
+CHOICE|2|skill=leadership|req=14|extra=0|label=เสนอครูให้มีคาบคุยเรื่องอาชีพสายสุขภาพหลายแบบ|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}จัดคาบนั้นจริง มีทั้งนักกายภาพ เภสัช และนักวาดภาพการแพทย์ในรายการ|fx=skill:leadership+2,skill:speech+1,rel:advisor+4,bond+3|flag=b_tried_other
+FAIL|npc=ครูว่าหาคนมาเล่าไม่ได้ในเทอมนี้|fx=skill:leadership+1,rel:advisor+1
+CHOICE|3|skill=|req=0|extra=0|label=บอกครูว่าไม่รู้เหมือนกัน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าไม่เป็นไร ครูจะค่อย ๆ ดูเอง|fx=skill:speech+2,rel:advisor+2
+
+EVENT|3|skippable=1|speaker=senior
+TITLE|พี่ที่เปลี่ยนใจจากแพทย์
+SCENE|{senior}เล่าว่าปีก่อนก็จะสอบแพทย์ แต่ตอนนี้เตรียมสายเทคนิคการแพทย์แทน
+SPEECH|{senior}หมุนปากกา "ตอนบอกที่บ้านคือยากสุด หลังจากนั้นเบาไปครึ่ง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เล่าเรื่องนี้ให้ฟังแค่คนเดียวที่ว่างตอนนั้น
+CHOICE|1|skill=speech|req=13|extra=0|label=ชวน{buddy}มานั่งฟังเรื่องของพี่ด้วยกัน|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ฟังไม่กะพริบตา แล้วถามว่าตอนนั้นแม่พี่ร้องไห้ไหม|fx=skill:speech+3,rel:senior+3,rel:buddy+4
+FAIL|npc={buddy}บอกว่าต้องรีบไปติว ฟังได้แค่ต้นเรื่อง|fx=skill:speech+1,rel:senior+1
+CHOICE|2|skill=cunning|req=14|extra=1|label=ถามพี่ว่ารู้ได้ยังไงว่าชอบทางใหม่จริง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}ว่าลองไปดูงานจริงสองวัน คุณจดวิธีนั้นไว้ใช้กับคนข้างตัว|fx=skill:cunning+3,rel:senior+4,bond+3,study-1|flag=b_tried_other
+FAIL|npc={senior}ตอบว่ามันรู้เอง คุณยังจับวิธีไม่ได้|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ฟังเงียบ ๆ แล้วขอบคุณที่เล่า|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าคนฟังโดยไม่แนะนำอะไรนี่หายากนะ|fx=skill:speech+2,rel:senior+3
+
+EVENT|4|skippable=0|speaker=buddy
+TITLE|คะแนนกลางภาค
+SCENE|ผลสอบกลางภาคออก {buddy}ได้ชีววิทยาดีแต่เคมีต่ำกว่าที่บ้านตั้งไว้ กระดาษอยู่ในมือยับ
+SPEECH|{buddy}พูดเสียงแห้ง "คืนนี้ต้องส่งรูปคะแนนให้พ่อ เราจะบอกว่ายังไม่ออกได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ส่งข้อความบอกพ่อว่าครูยังไม่คืนข้อสอบ
+CHOICE|1|skill=speech|req=14|extra=0|label=บอกว่าส่งคะแนนจริงพร้อมแผนว่าจะแก้ยังไง|desc=ใช้วาทศิลป์
+PASS|npc={buddy}พิมพ์ตามที่คิดด้วยกัน พ่อตอบว่าพยายามต่อ ไม่ได้ดุอย่างที่กลัว|fx=skill:speech+3,rel:buddy+5,bond+2|flag=b_family_ready
+FAIL|npc={buddy}ส่งแต่รูปคะแนนไม่มีข้อความ แล้วปิดเครื่อง|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=cunning|req=15|extra=0|label=ดูข้อที่เสียคะแนนแล้วแยกว่าไม่เข้าใจหรือไม่สนใจ|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นเองว่าข้อที่ผิดคือข้อที่อ่านผ่าน ๆ เพราะเบื่อ "เราไม่ได้โง่ใช่ไหม"|fx=skill:cunning+3,rel:buddy+4|flag=b_listened
+FAIL|npc=คุณแยกให้ว่าไม่เข้าใจหมด {buddy}ยิ่งหมดแรง|fx=skill:cunning+1,rel:buddy-1
+CHOICE|3|skill=|req=0|extra=0|label=ซื้อน้ำให้และนั่งเงียบเป็นเพื่อน|desc=ทางปลอดภัย
+PASS|npc={buddy}ดูดน้ำจนหมดแล้วว่าไม่ต้องพูดอะไรก็ดี|fx=skill:speech+2,rel:buddy+3
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|ขอให้ช่วยวาดโปสเตอร์แล็บ
+SCENE|{captain}ต้องการโปสเตอร์ระบบหายใจติดแล็บ และถามว่าในชุมนุมมีใครวาดได้
+SPEECH|{captain}มองรอบห้อง "ต้องถูกต้องทางวิชาการด้วย ไม่ใช่สวยอย่างเดียว ใครไหว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}พิมพ์ภาพจากเน็ตมาติด ตัวอักษรเบลอ
+CHOICE|1|skill=speech|req=16|extra=0|label=ถาม{buddy}ก่อนว่าอยากรับไหม ไม่เสนอชื่อแทน|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ลังเลสามวินาทีแล้วยกมือเอง โปสเตอร์เสร็จมีคนมาถามว่าซื้อจากไหน|fx=skill:speech+3,rel:buddy+5,bond+3|flag=b_tried_other
+FAIL|npc={buddy}ส่ายหน้าว่าไม่มีเวลา ที่บ้านให้ติวเย็นนี้|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=arts|req=18|extra=0|label=รับร่างโครงเองแล้วชวนเขาแก้ความถูกต้อง|desc=ใช้ศิลปะ
+PASS|npc={buddy}แย่งดินสอไปแรเงาปอดเอง แล้วทำต่อจนเสร็จโดยไม่รู้ตัว|fx=skill:arts+3,rel:buddy+4,rel:captain+2
+FAIL|npc=โครงของคุณเพี้ยนจน{buddy}บอกว่าเริ่มใหม่ดีกว่าแล้วก็ไม่ได้เริ่ม|fx=skill:arts+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=ช่วย{captain}หาภาพที่คมกว่าจากหนังสือ|desc=ทางปลอดภัย
+PASS|npc={captain}สแกนภาพจากตำราได้คมดี {buddy}มองแล้วพึมพำว่าวาดเองคงสวยกว่า|fx=skill:speech+2,rel:captain+2
+CHOICE|4|skill=|req=0|extra=0|label=บอกว่า{buddy}วาดเก่งมาก ให้เขาทำเลย|desc=ได้โปสเตอร์เร็ว
+PASS|npc={buddy}หน้าแดงจัดต่อหน้าทุกคน รับงานแบบจำใจและไม่คุยกับคุณทั้งคาบ|fx=skill:speech+1,rel:buddy-5,bond+1
+
+EVENT|6|skippable=0|speaker=buddy
+TITLE|สมุดที่ซ่อนไว้
+SCENE|หลังเลิกเรียน {buddy}ดึงสมุดปกดำจากก้นกระเป๋า ทุกหน้าเป็นภาพอวัยวะ กล้ามเนื้อ และเส้นประสาท
+SPEECH|{buddy}เปิดให้ดูทีละหน้า "ที่บ้านไม่รู้เรื่องสมุดนี้ ถ้ารู้คงถามว่าเอาเวลาอ่านไปวาดเหรอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}วาดคนเดียวจนเย็น แล้วซ่อนสมุดกลับที่เดิม
+CHOICE|1|skill=speech|req=17|extra=0|label=ถามว่าตอนวาดรู้สึกต่างจากตอนท่องยังไง|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ตอบว่าตอนวาดเวลาหาย ตอนท่องเวลาไม่ยอมเดิน แล้วเงียบฟังคำตัวเอง|fx=skill:speech+3,rel:buddy+7,bond+3|flag=b_listened
+FAIL|npc={buddy}ว่ามันก็แค่ของเล่น แล้วปิดสมุด|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=cunning|req=19|extra=0|label=บอกว่ามีอาชีพวาดภาพประกอบทางการแพทย์อยู่จริง|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ค้นในมือถือทันที ตาโตกับตัวอย่างงาน "มีคนทำสิ่งนี้เป็นงานจริงด้วย"|fx=skill:cunning+3,rel:buddy+5,bond+3|flag=b_tried_other
+FAIL|npc=คุณบอกชื่ออาชีพผิด ค้นแล้วไม่เจออะไร|fx=skill:cunning+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=ชมหน้าที่ชอบที่สุดอย่างจริงใจ|desc=ทางปลอดภัย
+PASS|npc={buddy}ฉีกหน้านั้นให้คุณเก็บ บอกว่าอย่างน้อยมีคนเห็น|fx=skill:speech+2,rel:buddy+4
+
+EVENT|7|skippable=0|speaker=advisor
+TITLE|ครูอยากส่งรูปเข้าแฟ้ม
+SCENE|ครูเห็นโปสเตอร์และภาพในสมุดแล้ว อยากเก็บเข้าแฟ้มผลงานของชุมนุม
+SPEECH|{advisor}พลิกภาพกระดูกสันหลัง "ครูอยากเก็บ แต่ถ้าเจ้าตัวไม่อยากให้ใครรู้ ครูจะไม่แตะ ช่วยถามหน่อย"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูถ่ายรูปภาพเข้าแฟ้มโดยยังไม่ได้ถาม
+CHOICE|1|skill=speech|req=18|extra=1|label=คุยกับคู่หูถึงข้อดีข้อกังวลก่อนให้ตัดสินเอง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}เลือกให้เก็บสามภาพโดยไม่ใส่ชื่อก่อน "เริ่มจากแค่นี้" ครูเคารพคำตอบ|fx=skill:speech+3,rel:buddy+5,rel:advisor+3,study-1|flag=b_listened
+FAIL|npc={buddy}ขอคิดนานเกินจนปิดเทอม ครูรอต่อ|fx=skill:speech+1,study-1
+CHOICE|2|skill=leadership|req=20|extra=0|label=เสนอแฟ้มรวมของทุกคนจะได้ไม่เด่นคนเดียว|desc=ใช้ภาวะผู้นำ
+PASS|npc=ทุกคนส่งงานเข้าแฟ้มหมด {buddy}ใส่ภาพโดยไม่ลังเลเมื่อไม่ได้เป็นเป้า|fx=skill:leadership+3,rel:buddy+4,bond+4
+FAIL|npc=คนอื่นไม่มีงานจะส่ง แฟ้มรวมเลยมีของเขาคนเดียว|fx=skill:leadership+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=ตอบครูว่าให้ถามเจ้าตัวเองดีกว่า|desc=ทางปลอดภัย
+PASS|npc={advisor}ถามเอง {buddy}ตอบว่าขอคิดก่อน|fx=skill:speech+2,rel:advisor+2
+
+EVENT|8|skippable=0|speaker=buddy
+TITLE|ถ้าไม่ใช่หมอ
+SCENE|คาบสุดท้ายของเทอม {buddy}นั่งบนบันไดหลังแล็บ ถือกระดาษเป้าหมายใบเดิมที่ครูคืนมา
+SPEECH|{buddy}ลูบคำว่าแพทย์ "ถ้าเราไม่เขียนคำนี้ เราจะเป็นลูกที่ทำให้เสียใจไหม"
+SPEECH_IF|b_tried_other|{buddy}พับกระดาษแล้วเปิดตัวอย่างงานภาพประกอบในมือถือ "เรารู้แล้วว่ามีทางอื่น แต่จะกล้าเลือกไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ฉีกกระดาษเป้าหมายแล้วเขียนคำเดิมใหม่
+CHOICE|1|skill=speech|req=20|extra=0|label=บอกว่าไม่ต้องตัดสินวันนี้ แค่รู้ว่าอยากลองอะไร|desc=ใช้วาทศิลป์
+PASS|npc={buddy}เขียนเพิ่มใต้คำเดิมว่าลองภาพประกอบการแพทย์ แล้วยิ้มเป็นครั้งแรกของวัน|fx=skill:speech+3,rel:buddy+7,bond+5,hap+2|flag=b_listened
+FAIL|npc={buddy}ว่าลองไปก็เสียเวลาอ่าน แต่ยังไม่ทิ้งกระดาษ|fx=skill:speech+1,rel:buddy+3,bond+2
+CHOICE|2|skill=cunning|req=21|extra=0|label=ช่วยทำตารางเปรียบสองทางด้วยข้อเท็จจริง|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นว่าสองทางใช้ชีวะเหมือนกัน ไม่ต้องทิ้งอะไรเลยตอนนี้|fx=skill:cunning+3,rel:buddy+5,bond+4|flag=b_tried_other
+FAIL|npc=ตารางมีช่องรายได้ใหญ่สุด {buddy}มองแต่ช่องนั้น|fx=skill:cunning+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=บอกว่าจะอยู่ข้างไม่ว่าเลือกอะไร|desc=ทางปลอดภัย
+PASS|npc={buddy}พยักหน้าแล้วพิงไหล่ครู่หนึ่ง|fx=skill:speech+2,rel:buddy+4,bond+3
+
+EVENT|9|skippable=0|speaker=advisor
+TITLE|ลองงานภาพประกอบจริง
+SCENE|เปิดเทอมสอง ครูพยาบาลอยากได้ภาพขั้นตอนล้างมือและปฐมพยาบาลติดห้องพยาบาล
+SPEECH|{advisor}ส่งรายการภาพให้ "งานจริง มีคนใช้จริง มีใครอยากลองไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูพยาบาลใช้ภาพพิมพ์จากกระทรวงแทน
+CHOICE|1|skill=speech|req=20|extra=0|label=ชวนคู่หูรับงานโดยบอกว่าคุณช่วยเช็กความถูกต้อง|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ตอบตกลงเร็วกว่าที่คิด ภาพชุดแรกครูพยาบาลชมว่าเข้าใจง่ายกว่าของพิมพ์|fx=skill:speech+3,rel:buddy+5,rel:advisor+3,bond+3|flag=b_tried_other
+FAIL|npc={buddy}บอกว่ากลัวทำผิดแล้วเด็กทำตาม|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=leadership|req=22|extra=0|label=ตั้งทีมสองคน คนวาดกับคนตรวจข้อมูล|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}ว่าแบ่งงานเหมือนสำนักพิมพ์จริง งานเดินเร็วมาก|fx=skill:leadership+3,rel:advisor+4,bond+4
+FAIL|npc=คนตรวจข้อมูลหาแหล่งอ้างอิงไม่ได้ งานค้าง|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกครูว่ารอให้เจ้าตัวพร้อมก่อน|desc=ทางปลอดภัย
+PASS|npc={advisor}เก็บรายการไว้และว่ารอได้อีกสองสัปดาห์|fx=skill:speech+2,bond+2
+
+EVENT|10|skippable=0|speaker=senior
+TITLE|เรียนพิเศษทับกันแล้ว
+SCENE|ที่บ้านลงคอร์สติวแพทย์ให้{buddy}เพิ่มทุกจันทร์เย็น ซึ่งทับกับคาบชุมนุมช่วงท้าย
+SPEECH|{senior}ถามคุณตรง ๆ "เขาจะขาดชุมนุมแน่ เธอจะปล่อยหรือจะช่วยคิด"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ออกจากชุมนุมก่อนเวลาทุกจันทร์
+CHOICE|1|skill=speech|req=22|extra=0|label=ช่วยคู่หูคิดคำขอที่บ้านเลื่อนคอร์สหนึ่งวัน|desc=ใช้วาทศิลป์
+PASS|npc={buddy}โทรคุยต่อหน้าคุณ แม่ยอมเลื่อนเป็นวันพุธ {senior}ยกนิ้ว|fx=skill:speech+3,rel:buddy+5,rel:senior+2|flag=b_family_ready
+FAIL|npc=แม่ตอบว่าจ่ายเงินไปแล้ว {buddy}วางสายเงียบ ๆ|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=leadership|req=23|extra=0|label=ปรับตารางชุมนุมให้งานวาดทำนอกคาบได้|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}เห็นชอบ {buddy}ส่งภาพตอนพักเที่ยงแทนและไม่หลุดงาน|fx=skill:leadership+3,rel:senior+4,bond+3
+FAIL|npc=พักเที่ยง{buddy}ต้องกินข้าวเร็วจนปวดท้อง|fx=skill:leadership+1,rel:buddy-1
+CHOICE|3|skill=|req=0|extra=0|label=จดสิ่งที่ทำในชุมนุมส่งให้เขาอ่าน|desc=ทางปลอดภัย
+PASS|npc={buddy}ตอบกลับพร้อมรูปวาดมุมกระดาษคอร์สติว|fx=skill:speech+2,rel:buddy+3
+
+EVENT|11|skippable=1|speaker=buddy
+TITLE|ภาพโดนเอาไปใช้ไม่ใส่ชื่อ
+SCENE|ภาพปฐมพยาบาลของ{buddy}ปรากฏบนเพจโรงเรียนโดยไม่มีเครดิต คนกดชอบหลายร้อย
+SPEECH|{buddy}เลื่อนดูซ้ำ ๆ "ไม่มีใครรู้ว่าเราวาด แต่ถ้ารู้ ที่บ้านก็จะรู้ด้วย เอายังไงดี"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}กดรายงานโพสต์จนภาพโดนลบ
+CHOICE|1|skill=speech|req=23|extra=0|label=ถามว่าอยากได้ชื่อไหม แล้วค่อยติดต่อเพจตามนั้น|desc=ใช้วาทศิลป์
+PASS|npc={buddy}เลือกให้ใส่ชื่อ แม่เห็นโพสต์แล้วส่งสติกเกอร์ตกใจตามด้วยรูปหัวใจ|fx=skill:speech+3,rel:buddy+6,bond+3,pop+2|flag=b_family_ready
+FAIL|npc={buddy}บอกว่ายังไม่พร้อมให้ใครรู้ แต่ก็เสียใจอยู่ดี|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=cunning|req=25|extra=0|label=เก็บไฟล์ต้นฉบับพร้อมวันที่ไว้เป็นหลักฐาน|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ว่าอย่างน้อยพิสูจน์ได้ว่าเป็นของเรา วันไหนพร้อมค่อยเปิด|fx=skill:cunning+3,rel:buddy+4,study+1
+FAIL|npc=ไฟล์ต้นฉบับถูกเขียนทับไปแล้ว|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกครูให้ช่วยดูเรื่องเครดิต|desc=ทางปลอดภัย
+PASS|npc={advisor}คุยกับแอดมินให้ใส่คำว่าชุมนุมชีววิทยาไว้ก่อน|fx=skill:speech+2,rel:advisor+2
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|คนทำงานจริงมาเล่า
+SCENE|ครูเชิญนักวาดภาพประกอบทางการแพทย์มาเล่างานผ่านจอ มีเวลาถามห้านาทีท้ายคาบ
+SPEECH|{advisor}กระซิบ "ถ้าเขาไม่กล้าถาม เธอจะช่วยเปิดทางยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ฟังจนจบแต่ไม่ได้ถามอะไร
+CHOICE|1|skill=speech|req=24|extra=1|label=ถามคำถามแรกเรื่องการเรียนเพื่อเปิดให้เขาถามต่อ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ถามต่อเองสามข้อรวมว่าที่บ้านรับได้ยังไง ผู้บรรยายตอบยาวอย่างเข้าใจ|fx=skill:speech+3,rel:advisor+4,rel:buddy+5,study-1|flag=b_tried_other
+FAIL|npc=คำถามของคุณกินเวลาหมด ไม่เหลือให้เขาถาม|fx=skill:speech+1,study-1
+CHOICE|2|skill=cunning|req=26|extra=0|label=จดข้อมูลคณะและทางเข้าเรียนไว้ให้เขา|desc=ใช้ไหวพริบ
+PASS|npc={buddy}รับกระดาษแล้วเห็นว่ามีทางจากสายวิทย์สุขภาพไปได้ด้วย ไม่ต้องเลือกขาดตอนนี้|fx=skill:cunning+3,rel:buddy+4,bond+4|flag=b_tried_other
+FAIL|npc=จดชื่อคณะผิด ต้องเช็กใหม่ก่อนส่งให้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ส่งข้อความบอกเขาว่าถามได้นะ|desc=ทางปลอดภัย
+PASS|npc={buddy}พิมพ์คำถามลงแชตของห้องแทนการพูด ผู้บรรยายตอบ|fx=skill:speech+2,rel:buddy+3
+
+EVENT|13|skippable=1|speaker=captain
+TITLE|เพื่อนแซวว่าวาดการ์ตูน
+SCENE|มีคนในชุมนุมหัวเราะว่าเรียนสายหมอแต่มานั่งระบายสี {buddy}วางดินสอ
+SPEECH|{captain}มองมาทางคุณ "พี่จะพูดได้ แต่เสียงจากเพื่อนน่าจะดังกว่าในหูเขา"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ดุคนแซว {buddy}เก็บของกลับก่อน
+CHOICE|1|skill=speech|req=26|extra=0|label=ถามคนแซวว่าเคยเรียนจากรูปในตำราไหม ใครวาด|desc=ใช้วาทศิลป์
+PASS|npc=คนแซวนิ่งแล้วยอมรับว่าไม่เคยคิด {buddy}หยิบดินสอขึ้นใหม่|fx=skill:speech+3,rel:buddy+6,rel:captain+3
+FAIL|npc=คนแซวว่าตำราใช้ภาพถ่ายก็ได้ เถียงกันไปมา|fx=skill:speech+1,hap-1
+CHOICE|2|skill=cunning|req=28|extra=0|label=ให้คนแซวลองวาดหัวใจจากความจำเทียบ|desc=ใช้ไหวพริบ
+PASS|npc=รูปคนแซวเหมือนมันฝรั่ง เขาหัวเราะตัวเองและขอให้{buddy}สอน|fx=skill:cunning+3,rel:buddy+5,pop+2
+FAIL|npc=คนแซววาดได้ดีเกินคาด แผนพังกลางโต๊ะ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ย้ายเก้าอี้มานั่งข้าง{buddy}|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าไม่เป็นไรแล้ว มีคนนั่งข้างก็พอ|fx=skill:speech+2,rel:buddy+4
+
+EVENT|14|skippable=0|speaker=buddy
+TITLE|ซ้อมคุยกับพ่อ
+SCENE|{buddy}วางเก้าอี้สองตัวหันเข้าหากันในห้องแล็บว่าง ตัวหนึ่งสมมติว่าพ่อนั่งอยู่
+SPEECH|{buddy}กอดสมุดแน่น "เธอเป็นพ่อเราได้ไหม พ่อจะถามว่าแล้วจะเอาอะไรกิน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ซ้อมกับเก้าอี้ว่างแล้วร้องไห้
+CHOICE|1|skill=speech|req=27|extra=1|label=เล่นบทพ่อทั้งแบบดุและแบบห่วงจนเขาตอบได้|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ตอบประโยคสุดท้ายนิ่งกว่าทุกรอบ "ถ้าพ่อห่วง หนูมีแผนให้ดู" แล้วยิ้มเอง|fx=skill:speech+3,rel:buddy+7,bond+4,study-1|flag=b_family_ready
+FAIL|npc=บทดุของคุณจริงเกินจน{buddy}หยุดกลางคัน|fx=skill:speech+1,rel:buddy+1,study-1
+CHOICE|2|skill=cunning|req=29|extra=0|label=ช่วยทำแผนสองทางพร้อมเกรดที่ต้องรักษา|desc=ใช้ไหวพริบ
+PASS|npc={buddy}พิมพ์แผนหน้าเดียวติดแฟ้มภาพ "มีของให้พ่อดู ไม่ใช่แค่คำว่าชอบ"|fx=skill:cunning+3,rel:buddy+5,bond+3|flag=b_family_ready
+FAIL|npc=แผนมีเกรดที่สูงเกินจริง {buddy}ท้อทันที|fx=skill:cunning+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=ฟังเขาซ้อมโดยไม่เล่นบท|desc=ทางปลอดภัย
+PASS|npc={buddy}พูดจนจบสองรอบ แล้วว่าขอบใจที่นั่งอยู่|fx=skill:speech+2,rel:buddy+4
+
+EVENT|15|skippable=0|speaker=advisor
+TITLE|ครูถามอีกครั้ง
+SCENE|ครูแจกกระดาษเป้าหมายใบใหม่ก่อนปิดปี {buddy}มองช่องว่างแล้วหันมาทางคุณ
+SPEECH|{advisor}เดินผ่านอย่างจงใจไม่มอง "ปีนี้เขียนอะไรก็ได้ ครูขอแค่เป็นคำของเจ้าของ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ส่งกระดาษเปล่า
+CHOICE|1|skill=speech|req=29|extra=0|label=บอกว่าไม่ต้องดูของคุณ เขียนของเขาก่อน|desc=ใช้วาทศิลป์
+PASS|npc={buddy}เขียนประโยคยาวหนึ่งบรรทัดแล้วพับส่งโดยไม่ให้ใครดู หน้านิ่งอย่างคนตัดสินใจแล้ว|fx=skill:speech+3,rel:buddy+6,rel:advisor+3,bond+3|flag=b_listened
+FAIL|npc={buddy}เขียนแล้วขีดทิ้งสามรอบจนหมดคาบ|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=cunning|req=31|extra=0|label=ชวนดูแฟ้มภาพและคะแนนชีวะของเขาก่อนเขียน|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นว่าตัวเองมีของจริงทั้งสองอย่าง แล้วเขียนอย่างไม่กลัว|fx=skill:cunning+3,rel:buddy+5,bond+4
+FAIL|npc={buddy}มองคะแนนเคมีแล้วลังเลอีกครั้ง|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เขียนของตัวเองเงียบ ๆ ข้างกัน|desc=ทางปลอดภัย
+PASS|npc={buddy}เริ่มเขียนหลังเห็นคุณเขียน|fx=skill:speech+2,rel:buddy+3
+
+EVENT|16|skippable=0|speaker=buddy
+TITLE|ข้อความหลังคุยกับที่บ้าน
+SCENE|จันทร์สุดท้ายของปี {buddy}มาถึงแล็บด้วยตาบวมแต่เดินตัวตรง ในมือมีแฟ้มภาพที่มุมยับ
+SPEECH|{buddy}นั่งลงตรงข้าม "เมื่อคืนเราคุยแล้ว จะเล่าให้ฟังคนแรก อยากรู้ไหมว่าเราเลือกอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เล่าให้ครูฟัง และฝากภาพหัวใจไว้บนโต๊ะคุณ
+CHOICE|1|skill=speech|req=31|extra=0|label=บอกว่าอยากรู้ว่าเขารู้สึกยังไงตอนพูดมากกว่า|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ยิ้มกว้าง "กลัวมาก แต่เป็นเสียงของเราเอง" แล้วเล่าว่าพ่อขอดูแฟ้มทั้งเล่ม|fx=skill:speech+3,rel:buddy+8,bond+8,hap+3
+FAIL|npc={buddy}ตอบไม่ถูกแต่หัวเราะ แล้วเปิดแฟ้มให้ดูแทนคำตอบ|fx=skill:speech+1,rel:buddy+4,bond+4
+CHOICE|2|skill=cunning|req=33|extra=0|label=ถามแผนปีหน้าและเสนอช่วยติววิชาที่ต้องใช้|desc=ใช้ไหวพริบ
+PASS|npc={buddy}กางตารางอ่านใหม่ หัวกระดาษเป็นลายมือของตัวเอง "ช่องว่างตรงนี้ให้เธอติวเคมี"|fx=skill:cunning+3,rel:buddy+7,bond+7,study+2
+FAIL|npc=คุณถามเรื่องตารางก่อนเรื่องใจ เขาตอบสั้น ๆ แล้วค่อยเล่าเอง|fx=skill:cunning+1,rel:buddy+3,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=กอดคอแล้วฟังทั้งหมดโดยไม่ถาม|desc=ทางปลอดภัย
+PASS|npc={buddy}เล่าจนหมดคาบ ปิดท้ายว่าขอบใจที่อยู่ตั้งแต่ตารางใบแรก|fx=skill:speech+2,rel:buddy+6,bond+5
+
+ROUTE|C|skill=leadership
+SUMMARY|1|low|เทอมแรกใน{club} คุณช่วยจดค่าและยกเก้าอี้ตอนซ้อมวัดความดัน ทีมซ้อมวัดได้ครบทุกสถานีโดยมีคุณอยู่บางรอบ
+SUMMARY|1|mid|เทอมแรกใน{club} คุณวัดความดันและชั่งน้ำหนักได้ถูกขั้นตอน และช่วยจัดคิวจนการซ้อมไม่สะดุด
+SUMMARY|1|high|เทอมแรกใน{club} คุณคุมการซ้อมครบทุกสถานีอย่างเรียบร้อย ครูพยาบาลบอกว่าพร้อมให้วัดคนจริงในเทอมหน้า
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยวันตรวจในห้องพยาบาลที่คุณช่วยจดข้อมูล คุณรู้แล้วว่าห้ามบอกค่าของคนอื่นให้ใครฟัง
+SUMMARY|2|mid|ปีแรกใน{club} คุณประจำสถานีของตัวเองในวันตรวจได้ครบ ครูหลายคนขอบคุณที่อธิบายใจเย็น
+SUMMARY|2|high|ปีแรกใน{club} วันตรวจที่คุณคุมเดินลื่นจนครูพยาบาลขอให้จัดทุกเทอม {captain}ยกแผนผังของคุณเป็นแบบปีหน้า
+FLAG_SUMMARY|c_privacy_first|ฉากกั้นและใบพับค่าที่คุณเสนอ ทำให้คนกล้าเดินมาตรวจมากกว่าที่คาด
+FLAG_SUMMARY|c_rest_chairs|เก้าอี้พักก่อนวัดที่คุณจัดไว้ ทำให้ค่าความดันของครูหลายคนไม่หลอกตา
+FLAG_SUMMARY|c_refer_nurse|คุณส่งเคสที่ค่าสูงให้ครูพยาบาลโดยไม่เดาเอง จนครูพยาบาลไว้ใจให้ทีมคุณ
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|เครื่องวัดความดันในกล่อง
+SCENE|ครูเปิดกล่องเครื่องวัดความดันอัตโนมัติสามเครื่อง สายรัดแขนม้วนอยู่ และเครื่องชั่งเก่าหนึ่งเครื่อง
+SPEECH|{advisor}วางกล่องลง "ปลายปีครูพยาบาลอยากให้เราช่วยตรวจครูกับเพื่อน ใครจะเป็นคนจัดทีมตั้งแต่วันนี้"
+ABSENT|ระหว่างที่คุณไม่อยู่ ชุมนุมรับงานช่วยครูพยาบาล และแบ่งสถานีคร่าว ๆ
+CHOICE|1|skill=leadership|req=10|extra=0|label=แบ่งสถานีชั่งน้ำหนัก วัดส่วนสูง วัดความดัน และจดค่า|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}เห็นคนครบทุกสถานีในสามนาที "แบบนี้ครูพยาบาลจะโล่งใจ"|fx=skill:leadership+3,rel:advisor+4,bond+3
+FAIL|npc=ทุกคนอยากอยู่สถานีความดัน เครื่องชั่งไม่มีคนเฝ้า|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=11|extra=0|label=ลองชั่งตุ้มน้ำหนักรู้ค่าเพื่อเช็กเครื่องชั่ง|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นเครื่องชั่งเพี้ยนไปกิโลกว่า รีบตั้งศูนย์ใหม่ "ดีที่เช็กก่อนชั่งคนจริง"|fx=skill:cunning+2,skill:leadership+1,rel:buddy+3
+FAIL|npc=ใช้กระเป๋าที่ไม่รู้น้ำหนักจริงมาเทียบ เลยบอกอะไรไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จัดกล่องและเช็กถ่านเครื่องวัด|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าถ่านใกล้หมดหนึ่งเครื่อง ดีที่เจอก่อน|fx=skill:leadership+2,bond+2
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|สายรัดแขนวางตรงไหน
+SCENE|{senior}ให้ลองรัดสายกับเพื่อน ครั้งแรกเครื่องขึ้นข้อความผิดพลาดสามรอบติด
+SPEECH|{senior}เลื่อนสายให้เหนือข้อพับ "สองนิ้วเหนือข้อศอก หลอดลมอยู่ด้านใน แขนวางระดับหัวใจ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}สอนรัดสายจนครบคน และแปะภาพไว้ข้างเครื่อง
+CHOICE|1|skill=leadership|req=12|extra=0|label=ให้คนในทีมผลัดกันรัดและตรวจกันก่อนกดปุ่ม|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}เห็นคู่ตรวจจับผิดกันได้เอง "ไม่ต้องยืนคุมทุกคนแล้ว"|fx=skill:leadership+3,rel:senior+4,bond+2
+FAIL|npc=คู่หนึ่งตรวจกันผิดทั้งคู่ เครื่องยังฟ้อง|fx=skill:leadership+1,rel:senior+1
+CHOICE|2|skill=speech|req=14|extra=0|label=ฝึกบอกคนวัดว่านั่งยังไงด้วยคำสั้น ๆ|desc=ใช้วาทศิลป์
+PASS|npc=คนวัดนั่งถูกท่าทันทีโดยไม่ต้องจับ {senior}ว่าเสียงเธอใจเย็นดี|fx=skill:speech+2,skill:leadership+1,rel:senior+3
+FAIL|npc=คุณสั่งหลายข้อพร้อมกันจนคนวัดยกแขนผิดข้าง|fx=skill:speech+1,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=ถือภาพขั้นตอนให้คนอื่นดูตาม|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าภาพช่วยได้ คนใหม่ทำตามไม่ผิด|fx=skill:leadership+2,rel:senior+2
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|ค่าพุ่งหลังวิ่งขึ้นบันได
+SCENE|เพื่อนคนหนึ่งวิ่งมาจากสนามแล้ววัดได้ค่าสูงจนตกใจ เจ้าตัวหน้าเสีย
+SPEECH|{buddy}ชี้จอ "ร้อยห้าสิบกว่า เขาเป็นอะไรหรือเปล่า เราควรบอกเลยไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}บอกเพื่อนว่าความดันสูง เพื่อนกังวลทั้งวัน
+CHOICE|1|skill=leadership|req=13|extra=0|label=ให้นั่งพักห้านาทีแล้ววัดใหม่ก่อนพูดอะไร|desc=ใช้ภาวะผู้นำ
+PASS|npc=รอบสองลงมาปกติ {buddy}ถอนหายใจ "ต่อไปต้องให้นั่งก่อนทุกคน"|fx=skill:leadership+3,rel:buddy+4,bond+2|flag=c_rest_chairs
+FAIL|npc=พักแค่นาทีเดียว ค่ายังสูง ต้องส่งครูพยาบาลดู|fx=skill:leadership+1,rel:buddy+1
+CHOICE|2|skill=speech|req=14|extra=1|label=อธิบายว่าวิ่งมาค่าสูงชั่วคราวและถามอาการอย่างใจเย็น|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=เพื่อนใจชื้นและนั่งรอเอง ครูพยาบาลที่ผ่านมาชมว่าพูดได้ถูก|fx=skill:speech+3,rel:buddy+3,bond+4,study-1|flag=c_refer_nurse
+FAIL|npc=คุณพูดศัพท์เยอะจนเพื่อนคิดว่าเป็นโรค|fx=skill:speech+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ตามครูพยาบาลมาดูทันที|desc=ทางปลอดภัย
+PASS|npc=ครูพยาบาลให้พักและวัดใหม่ ทุกอย่างปกติ|fx=skill:leadership+2,rel:buddy+2|flag=c_refer_nurse
+
+EVENT|4|skippable=0|speaker=advisor
+TITLE|ครูพยาบาลสอนกติกา
+SCENE|ครูพยาบาลมานั่งกับชุมนุม วางแผ่นกติกาว่าเราวัดและจด ไม่วินิจฉัยและไม่แนะนำยา
+SPEECH|{advisor}ย้ำตามครูพยาบาล "ถ้าใครถามว่าเป็นโรคไหม คำตอบเดียวคือให้ครูพยาบาลดู จำได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูพยาบาลสอนกติกาและให้เซ็นรับทุกคน
+CHOICE|1|skill=leadership|req=14|extra=0|label=ทวนกติกาให้ทีมฟังและยกตัวอย่างคำถามที่ต้องส่งต่อ|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}ฟังทีมตอบตัวอย่างได้ถูกหมด ครูพยาบาลยิ้ม|fx=skill:leadership+3,rel:advisor+5,bond+3|flag=c_refer_nurse
+FAIL|npc=ตัวอย่างของคุณมีคำตอบที่เดาโรคปนอยู่ ครูพยาบาลแก้ทันที|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=15|extra=0|label=ทำแผ่นช่วงค่าที่ต้องส่งต่อติดทุกสถานี|desc=ใช้ไหวพริบ
+PASS|npc=ครูพยาบาลตรวจตัวเลขแล้วให้ใช้ได้ทั้งหมด|fx=skill:cunning+3,rel:advisor+4,study+1|flag=c_refer_nurse
+FAIL|npc=ตัวเลขช่วงหนึ่งสลับตัวบนตัวล่าง ครูพยาบาลให้พิมพ์ใหม่|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=อ่านกติกาและเซ็นให้ครบ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าอ่านครบก็ถือว่าเริ่มถูกแล้ว|fx=skill:leadership+2,study+1
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|ใครก็เห็นน้ำหนักใครได้
+SCENE|ซ้อมรอบแรก คนจดอ่านน้ำหนักดังจนคนในแถวได้ยิน คนที่ชั่งหน้าแดง
+SPEECH|{captain}ดึงคุณมาข้าง ๆ "ถ้าวันจริงเป็นแบบนี้ ครูครึ่งโรงเรียนจะไม่มาแน่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}สั่งว่าห้ามพูดตัวเลข แต่แถวยังยืนชิดจอ
+CHOICE|1|skill=leadership|req=16|extra=0|label=จัดฉากกั้น เว้นระยะแถว และยื่นใบพับให้เจ้าตัว|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}เดินลองเป็นคนชั่ง ไม่มีใครข้างหลังเห็นอะไร "นี่แหละที่ต้องการ"|fx=skill:leadership+3,rel:captain+4,bond+4|flag=c_privacy_first
+FAIL|npc=ฉากกั้นเตี้ยเกินจนคนตัวสูงชะโงกเห็น|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=speech|req=18|extra=0|label=ตั้งคำพูดมาตรฐานที่ไม่ออกเสียงตัวเลข|desc=ใช้วาทศิลป์
+PASS|npc=ทีมใช้คำว่าจดแล้วนะ ดูในใบได้ คนชั่งยิ้มออก|fx=skill:speech+3,rel:captain+3,bond+3|flag=c_privacy_first
+FAIL|npc=คนจดเผลออ่านตัวเลขตามนิสัยอยู่ดี|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ให้เจ้าตัวอ่านค่าและจดเอง|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าก็ได้ผล แค่บางคนจดผิดช่อง|fx=skill:leadership+2,bond+1
+
+EVENT|6|skippable=0|speaker=senior
+TITLE|คิวติดที่เครื่องความดัน
+SCENE|ชั่งน้ำหนักใช้สิบวินาที วัดความดันใช้หลายนาที แถวหน้าสถานีความดันยาวถึงประตู
+SPEECH|{senior}จับเวลาให้ดู "คนที่รอนานจะหงุดหงิด แล้วความดันก็จะสูงตามความหงุดหงิด"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ให้คนข้ามความดันไปเลยถ้ารีบ
+CHOICE|1|skill=leadership|req=17|extra=0|label=จัดเก้าอี้พักพร้อมเลขคิวให้นั่งรอแทนยืน|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}เห็นคนนั่งคุยกันสบาย ค่าวัดนิ่งขึ้นด้วย "แก้ได้สองเรื่องพร้อมกัน"|fx=skill:leadership+3,rel:senior+4,bond+4|flag=c_rest_chairs
+FAIL|npc=เลขคิวสลับกันจนคนมาก่อนโดนข้าม|fx=skill:leadership+1,rel:senior+1
+CHOICE|2|skill=cunning|req=19|extra=0|label=ใช้เครื่องที่สองและแบ่งคนวัดตามเวลาที่ใช้|desc=ใช้ไหวพริบ
+PASS|npc={senior}จับเวลาได้สั้นลงครึ่ง แถวไม่เกินสี่คนตลอด|fx=skill:cunning+3,skill:leadership+1,rel:senior+3
+FAIL|npc=เครื่องที่สองค่าเพี้ยน ต้องหยุดใช้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกคนรอว่าอีกนานเท่าไรอย่างตรง|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าคนรู้เวลาจะรอได้ใจเย็นกว่า|fx=skill:leadership+2,bond+1
+
+EVENT|7|skippable=0|speaker=captain
+TITLE|ดัชนีมวลกายและคำพูด
+SCENE|ใบบันทึกมีช่องดัชนีมวลกาย คนในทีมคนหนึ่งพูดเล่นว่าใครได้เลขเยอะต้องไปวิ่ง
+SPEECH|{captain}เสียงเข้ม "ประโยคเดียวแบบนั้นทำให้คนเลิกมาตรวจทั้งชีวิตได้ คุมทีมหน่อย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ดุคนพูดต่อหน้าทุกคน บรรยากาศตึงทั้งคาบ
+CHOICE|1|skill=leadership|req=18|extra=1|label=ประชุมตั้งกติกาไม่ออกความเห็นเรื่องรูปร่างและซ้อมตอบ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=คนที่พูดยอมรับว่าไม่ทันคิด แล้วเสนอประโยคกลาง ๆ ที่ดีกว่า {captain}พยักหน้า|fx=skill:leadership+3,rel:captain+5,bond+5,study-1|flag=c_privacy_first
+FAIL|npc=บางคนว่าแค่พูดเล่นเอง ยังไม่ยอมรับ|fx=skill:leadership+1,study-1
+CHOICE|2|skill=speech|req=20|extra=0|label=อธิบายว่าดัชนีมวลกายบอกได้จำกัดและไม่ตัดสินคน|desc=ใช้วาทศิลป์
+PASS|npc=ทีมเงียบฟัง คนหนึ่งเล่าว่าเคยโดนแบบนั้นแล้วไม่กล้าชั่งอีกเลย|fx=skill:speech+3,rel:captain+3,bond+4
+FAIL|npc=คุณอธิบายยาวจนคนเริ่มกดมือถือ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เอาช่องดัชนีออกจากใบที่คนอื่นเห็นได้|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าปลอดภัยไว้ก่อน ครูพยาบาลคำนวณเองทีหลัง|fx=skill:leadership+2,rel:captain+2
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|ซ้อมเต็มรูปแบบ
+SCENE|ปลายเทอม ซ้อมจริงทั้งสี่สถานี ครูหกคนอาสาเป็นคนตรวจ ครูพยาบาลยืนจดข้อสังเกต
+SPEECH|{advisor}ปรบมือเริ่ม "ครูทุกคนจะทำตัวเหมือนคนมาครั้งแรก พาเขาผ่านให้ได้"
+SPEECH_IF|c_rest_chairs|{advisor}มองแถวเก้าอี้พักของเธอ "เริ่มจากตรงนี้เลยใช่ไหม พาครูเข้ามานั่งก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทีมซ้อมครบรอบ ครูพยาบาลจดข้อแก้ยาวสองหน้า
+CHOICE|1|skill=leadership|req=20|extra=0|label=ยืนคุมภาพรวมและย้ายคนช่วยสถานีที่ติด|desc=ใช้ภาวะผู้นำ
+PASS|npc=ครูหกคนผ่านครบในยี่สิบนาที ครูพยาบาลฉีกกระดาษข้อแก้ครึ่งหนึ่งทิ้ง|fx=skill:leadership+3,rel:advisor+5,bond+6,hap+3
+FAIL|npc=มีช่วงหนึ่งสองสถานีรอกัน คุณแก้ได้หลังครูคนที่สาม|fx=skill:leadership+1,rel:advisor+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=ต้อนรับคนตรวจและอธิบายว่าจะเจออะไรบ้าง|desc=ใช้วาทศิลป์
+PASS|npc=ครูที่กลัวเครื่องวัดยอมนั่งหลังฟังคุณ ครูพยาบาลจดว่าต้องมีคนต้อนรับแบบนี้|fx=skill:speech+3,skill:leadership+1,rel:advisor+4,bond+5
+FAIL|npc=คุณอธิบายซ้ำทุกคนจนแถวต้อนรับยาว|fx=skill:speech+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ประจำสถานีจดค่าอย่างแม่นยำ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าใบบันทึกของคุณไม่มีช่องว่างสักช่อง|fx=skill:leadership+2,bond+3
+
+EVENT|9|skippable=0|speaker=advisor
+TITLE|กำหนดวันตรวจจริง
+SCENE|เปิดเทอมสอง ครูพยาบาลให้เลือกวันตรวจและบอกว่าต้องมีคนมาอย่างน้อยหกสิบคนถึงคุ้ม
+SPEECH|{advisor}กางปฏิทิน "เลือกวันที่ครูว่างและนักเรียนไม่สอบ แล้วคิดว่าจะชวนคนยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูเลือกวันที่ตรงกับสัปดาห์สอบย่อย
+CHOICE|1|skill=leadership|req=20|extra=0|label=แบ่งช่วงเวลานัดตามสายชั้นและกลุ่มครู|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}เห็นตารางที่ไม่มีช่วงแน่นหรือว่างเกิน ครูพยาบาลเซ็นอนุมัติ|fx=skill:leadership+3,rel:advisor+5,bond+4
+FAIL|npc=สายชั้น ม.6 ได้เวลาตรงกับติวพิเศษ|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=speech|req=22|extra=0|label=ประกาศชวนว่าใช้เวลาห้านาทีและผลเป็นความลับ|desc=ใช้วาทศิลป์
+PASS|npc=คนลงชื่อล่วงหน้าเกินเป้าภายในสองวัน ครูพยาบาลตกใจ|fx=skill:speech+3,rel:advisor+4,pop+3|flag=c_privacy_first
+FAIL|npc=ประกาศตอนเสียงรบกวนจนคนได้ยินแค่คำว่าชั่งน้ำหนัก|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ติดใบลงชื่อหน้าห้องพยาบาล|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าได้ลงชื่อพอประมาณ ค่อยชวนเพิ่ม|fx=skill:leadership+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|เครื่องชั่งพังก่อนวันงาน
+SCENE|เครื่องชั่งตัวเดียวกระพริบเลขมั่วหลังมีคนกระโดดขึ้นเล่น
+SPEECH|{buddy}เคาะจอ "แปดร้อยกิโลเลย ใครกระโดดใส่ เราจะหาเครื่องใหม่ทันไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ยืมเครื่องชั่งที่บ้านมาซึ่งเป็นแบบเข็ม
+CHOICE|1|skill=leadership|req=22|extra=0|label=แจ้งครูพยาบาลทันทีและจัดคนยืมจากห้องพละ|desc=ใช้ภาวะผู้นำ
+PASS|npc=ได้เครื่องดิจิทัลจากห้องพละภายในบ่าย {buddy}ว่าแก้ไวมาก|fx=skill:leadership+3,rel:buddy+4,bond+3
+FAIL|npc=ห้องพละใช้เครื่องอยู่ ต้องรอถึงเช้าวันงาน|fx=skill:leadership+1,rel:buddy+1
+CHOICE|2|skill=cunning|req=23|extra=0|label=ถอดถ่านและตั้งค่าใหม่แล้วเทียบตุ้มน้ำหนัก|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นเลขกลับมาตรงตุ้มสิบกิโล "เครื่องแค่งง"|fx=skill:cunning+3,rel:buddy+3,study+1
+FAIL|npc=ค่าตรงแค่ตอนว่าง พอคนขึ้นเพี้ยนอีก|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้เครื่องแบบเข็มแล้วตั้งศูนย์ทุกครั้ง|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าอ่านช้ากว่าแต่ใช้ได้|fx=skill:leadership+2,rel:buddy+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|ค่าสูงของครูที่ไม่ยอมรับ
+SCENE|ซ้อมกับครู ครูท่านหนึ่งได้ค่าสูงสองรอบแต่บอกว่าเครื่องเสียและจะไม่ไปห้องพยาบาล
+SPEECH|{senior}กระซิบ "ห้ามบังคับและห้ามวินิจฉัย แต่ก็ปล่อยไปเฉย ๆ ไม่ได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}จดค่าแล้วปล่อยครูเดินไป
+CHOICE|1|skill=speech|req=23|extra=0|label=เสนอวัดใหม่หลังพักและชวนให้ครูพยาบาลดูด้วย|desc=ใช้วาทศิลป์
+PASS|npc=ครูยอมนั่งพัก และเมื่อค่ายังสูงก็ยอมคุยกับครูพยาบาลเอง|fx=skill:speech+3,rel:senior+4,bond+4|flag=c_refer_nurse
+FAIL|npc=ครูว่ามีคาบสอนแล้วรีบออกไป|fx=skill:speech+1,rel:senior+1
+CHOICE|2|skill=leadership|req=25|extra=0|label=ตั้งขั้นตอนส่งใบค่าสูงถึงครูพยาบาลแบบปิดผนึก|desc=ใช้ภาวะผู้นำ
+PASS|npc=ครูพยาบาลตามครูท่านนั้นอย่างส่วนตัวในวันเดียวกัน {senior}โล่งใจ|fx=skill:leadership+3,rel:senior+3,bond+4|flag=c_refer_nurse
+FAIL|npc=ใบปิดผนึกวางค้างบนโต๊ะจนเย็น|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดค่าและแจ้งครูพยาบาลหลังซ้อม|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าทำถูกแล้ว ที่เหลือเป็นหน้าที่ครูพยาบาล|fx=skill:leadership+2,rel:senior+2|flag=c_refer_nurse
+
+EVENT|12|skippable=0|speaker=captain
+TITLE|อาสาน้อยกว่าสถานี
+SCENE|สามคนในทีมติดแข่งวิชาการในวันตรวจ เหลือคนไม่พอครบทุกสถานี
+SPEECH|{captain}นับนิ้ว "สี่สถานี คนเหลือห้า คนพักไม่มี จะทำยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ยุบสถานีส่วนสูงทิ้ง
+CHOICE|1|skill=leadership|req=24|extra=1|label=รวมชั่งกับส่วนสูงและฝึกคนสำรองจากอีกชุมนุม|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=ได้อาสาใหม่สองคนที่ฝึกผ่านกติกาครบ {captain}ว่ามีคนพักได้แล้ว|fx=skill:leadership+3,rel:captain+5,bond+5,study-1
+FAIL|npc=อาสาใหม่มาฝึกครั้งเดียวและจำกติกาไม่ครบ|fx=skill:leadership+1,study-1
+CHOICE|2|skill=speech|req=26|extra=0|label=ชวนครูพละและครูสุขศึกษาช่วยคนละช่วง|desc=ใช้วาทศิลป์
+PASS|npc=ครูสองคนรับด้วยความยินดี บอกว่าอยากลองตรวจของตัวเองอยู่แล้ว|fx=skill:speech+3,rel:captain+4,pop+2
+FAIL|npc=ครูทั้งสองมีคาบสอน มาได้แค่สิบนาที|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ลดจำนวนคนนัดต่อช่วง|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าตรวจน้อยลงแต่ไม่พลาด รับได้|fx=skill:leadership+2,bond+1
+
+EVENT|13|skippable=1|speaker=advisor
+TITLE|ข้อมูลสุขภาพบนโต๊ะ
+SCENE|หลังซ้อมรอบสาม ใบบันทึกที่มีชื่อและค่าของครูวางกองอยู่บนโต๊ะแล็บเปิดโล่ง
+SPEECH|{advisor}คว่ำกองกระดาษทันที "ใครเดินผ่านก็อ่านได้ ของพวกนี้ครูเอาความเชื่อใจมาแลก"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}เก็บใบทั้งหมดใส่ตู้ล็อกด้วยตัวเอง
+CHOICE|1|skill=leadership|req=26|extra=0|label=ตั้งกล่องปิดมีคนรับผิดชอบและส่งครูพยาบาลทุกรอบ|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}เห็นกล่องล็อกและชื่อคนถือกุญแจ "ครูกล้าให้ทีมนี้ทำต่อแล้ว"|fx=skill:leadership+3,rel:advisor+5,bond+4|flag=c_privacy_first
+FAIL|npc=กล่องไม่มีฝาปิดมิด ครูให้เปลี่ยน|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=28|extra=0|label=ใช้รหัสแทนชื่อบนใบและเก็บตารางรหัสแยก|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ว่าแม้ใบหลุดก็ไม่รู้ว่าของใคร คิดได้ดีมาก|fx=skill:cunning+3,rel:advisor+4,study+1|flag=c_privacy_first
+FAIL|npc=ตารางรหัสวางคู่กับใบ เหมือนไม่ได้ใช้รหัส|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=คว่ำใบและส่งครูพยาบาลทันที|desc=ทางปลอดภัย
+PASS|npc={advisor}พยักหน้า ครั้งหน้าอย่าให้ถึงขั้นกองบนโต๊ะอีก|fx=skill:leadership+2,rel:advisor+2
+
+EVENT|14|skippable=0|speaker=senior
+TITLE|จัดผังห้องพยาบาล
+SCENE|ห้องพยาบาลจริงแคบกว่าแล็บครึ่งหนึ่ง มีเตียงสองเตียงที่ย้ายไม่ได้
+SPEECH|{senior}ยืนกางแขนวัด "สี่สถานีกับคนรอ จะยัดยังไงโดยไม่ทับเตียงคนป่วย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}วางโต๊ะชิดเตียงจนเข้าออกลำบาก
+CHOICE|1|skill=leadership|req=27|extra=1|label=ซ้อมเดินผังจริงและตั้งจุดรอนอกประตูใต้ชายคา|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=ครูพยาบาลเดินผังแล้วเตียงยังว่างใช้ได้ {senior}วาดผังติดประตูเก็บไว้ทุกเทอม|fx=skill:leadership+3,rel:senior+5,bond+6,study-1|flag=c_rest_chairs
+FAIL|npc=ชายคาโดนแดดบ่ายจนคนรอเหงื่อท่วม|fx=skill:leadership+1,study-1
+CHOICE|2|skill=cunning|req=29|extra=0|label=วาดผังมาตราส่วนและจัดทิศคนเดินทางเดียว|desc=ใช้ไหวพริบ
+PASS|npc={senior}ว่าคนเข้าประตูหนึ่งออกอีกประตู ไม่สวนกันเลย|fx=skill:cunning+3,rel:senior+4,bond+4
+FAIL|npc=ผังไม่ได้วัดตู้ยา โต๊ะสุดท้ายวางไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ย้ายสถานีชั่งไปไว้หน้าห้อง|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าข้างในโล่งขึ้นพอให้เดินได้|fx=skill:leadership+2,bond+2
+
+EVENT|15|skippable=0|speaker=buddy
+TITLE|คืนก่อนวันตรวจ
+SCENE|ใบนัดครบ เครื่องชาร์จเต็ม {buddy}นั่งลองรัดสายแขนตัวเองซ้ำไปมาไม่หยุด
+SPEECH|{buddy}มองตัวเลขของตัวเอง "ตื่นเต้นจนความดันขึ้นเอง พรุ่งนี้ถ้าเราทำพลาดต่อหน้าครูล่ะ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ซ้อมคนเดียวจนดึก
+CHOICE|1|skill=leadership|req=29|extra=0|label=จับคู่เขากับคนนิ่งและบอกจุดที่สลับได้ถ้าไม่ไหว|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}เห็นชื่อคู่และจุดพักบนผังแล้วหายใจออก "มีทางถอยก็ไม่กลัว"|fx=skill:leadership+3,rel:buddy+5,bond+4
+FAIL|npc=คนนิ่งที่จับคู่ก็ตื่นเต้นไม่แพ้กัน|fx=skill:leadership+1,rel:buddy+2
+CHOICE|2|skill=speech|req=31|extra=0|label=เล่าตอนซ้อมที่เขาทำได้ดีทีละเรื่อง|desc=ใช้วาทศิลป์
+PASS|npc={buddy}จำได้ว่าตัวเองเคยปลอบครูกลัวเครื่องสำเร็จ แล้วยิ้มออก|fx=skill:speech+3,rel:buddy+5,bond+3
+FAIL|npc={buddy}ว่าซ้อมกับวันจริงไม่เหมือนกัน|fx=skill:speech+1,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=เก็บเครื่องแล้วชวนกลับบ้านนอน|desc=ทางปลอดภัย
+PASS|npc={buddy}ยอมวางสายรัดแขน แล้วว่าพรุ่งนี้เจอกันแต่เช้า|fx=skill:leadership+2,rel:buddy+3,health+1
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|วันตรวจในห้องพยาบาล
+SCENE|จันทร์สุดท้ายของปี คนรอเต็มชายคา ครูอาวุโส เด็กใหม่ และแม่ครัวถือบัตรคิวเรียงกัน
+SPEECH|{advisor}ยื่นป้ายหัวหน้าทีมให้ "ครูพยาบาลฝากว่าวันนี้ให้เธอคุม ครูจะรับแค่เคสที่เธอส่งมา"
+ABSENT|ระหว่างที่คุณไม่อยู่ วันตรวจผ่านไปด้วยดี {advisor}บอกว่าทีมใช้ผังของคุณตลอดวัน
+CHOICE|1|skill=leadership|req=31|extra=0|label=คุมจังหวะคิวและส่งเคสค่าสูงให้ครูพยาบาลทันที|desc=ใช้ภาวะผู้นำ
+PASS|npc=ตรวจครบแปดสิบคนไม่มีคิวตกหล่น แม่ครัวได้คำแนะนำจากครูพยาบาลทันเวลา ครูขอให้จัดทุกเทอม|fx=skill:leadership+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=คิวช่วงเที่ยงล้นไปพักหนึ่ง คุณปรับทันและไม่มีใครกลับก่อน|fx=skill:leadership+1,rel:advisor+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=ต้อนรับคนที่กลัวและอธิบายจนเขาอยากตรวจ|desc=ใช้วาทศิลป์
+PASS|npc=ลุงภารโรงที่ไม่เคยตรวจมาก่อนยอมนั่งจนจบ แล้วกลับมาพร้อมเพื่อนอีกสองคน|fx=skill:speech+3,skill:leadership+2,pop+3,bond+7
+FAIL|npc=คุณคุยกับคนเดียวนานจนแถวถัดไปรอ ครูช่วยพาคิวต่อ|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=ประจำโต๊ะเก็บใบใส่กล่องปิดอย่างเคร่งครัด|desc=ทางปลอดภัย
+PASS|npc=ใบครบทุกคนไม่มีใครเห็นของใคร ครูพยาบาลขอบคุณก่อนใคร|fx=skill:leadership+2,bond+5,hap+2

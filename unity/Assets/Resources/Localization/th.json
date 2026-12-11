@@ -8,9 +8,16 @@
   "menu.language": "ภาษา",
   "menu.achievements": "ความสำเร็จ",
   "menu.settings": "ตั้งค่า",
+  "settings.music": "เพลง",
+  "settings.sfx": "เสียงเอฟเฟกต์",
   "menu.version": "เวอร์ชัน {0}",
 
   "role.student": "นักเรียนทั่วไป",
+  "load.empty": "ยังไม่มีเกมที่บันทึกไว้",
+  "load.auto": "บันทึกอัตโนมัติ",
+  "role.room_head": "หัวหน้าห้อง",
+  "role.party_leader": "หัวหน้าพรรค",
+  "role.acting_president": "ประธานนักเรียนรักษาการ",
 
   "slogan.01": "หนึ่งเสียงของคุณ เปลี่ยนทั้งห้องได้",
   "slogan.02": "ห้องเรียนที่ดี เริ่มจากคนที่กล้าลุกขึ้นพูด",

@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -6,8 +7,8 @@ using C = ClassAndClan.Creation.CreationCatalog;
 namespace ClassAndClan.Creation
 {
     /// <summary>
-    /// ตัวละครชิบิครึ่งตัว วาดด้วยเวกเตอร์ (Painter2D) แยกชั้น บนตาราง 200 x 200
-    /// เป็นภาพชั่วคราวจนกว่าจะมีภาพวาดจริง (#222) · HeadOnly = ครอปเฉพาะหัว ใช้ในวงกลมรูปตัวละคร
+    /// ตัวละครนักเรียนสไตล์ Cozy Flat Vector (ไร้เส้นขอบ + แสงเงาซ้อนชั้น) วาดด้วย Painter2D บนตาราง 200 x 200
+    /// รองรับทุกแถบปรับใบหน้า ทรงผม 20 ทรง เสื้อนักเรียน เสื้อคลุม เครื่องประดับ สี Custom Hex และกรอบครอปทุกหน้าจอ
     /// </summary>
     public class ChibiView : VisualElement
     {
@@ -15,24 +16,45 @@ namespace ClassAndClan.Creation
         bool _blink;
         float _nextBlink;
         float _breathStart;
+        bool _headOnly;
+        bool _animate = true;
+        IVisualElementScheduledItem _anim;
 
-        public bool HeadOnly { get; set; }
+        public bool HeadOnly
+        {
+            get => _headOnly;
+            set
+            {
+                if (_headOnly == value) return;
+                _headOnly = value;
+                RestartTimerIfRunning();
+            }
+        }
+
         /// <summary>ภาพตัวอย่างทรงผมในช่องเลือก: ครอปกว้างพอเห็นทั้งทรง (จุกเหนือหัว เปียข้างหัว) ไม่ขยับ ไม่กะพริบ</summary>
         public bool HairTile { get; set; }
+
         /// <summary>ภาพตัวอย่างส่วนใบหน้าในช่องเลือก: ซูมเข้าพื้นที่นี้ในตาราง 200 x 200 (ไม่ย่อตามส่วนสูง) · null = ไม่ซูม</summary>
         public Rect? Crop { get; set; }
-        public bool Animate { get; set; } = true;
 
-        // เส้นขอบบางเท่ากันทุกชิ้น สีมาจากสีของชิ้นนั้นเอง (ไม่ใช้เส้นดำ)
-        const float LineW = 1.1f;
-
-        static Color LineOf(Color fill)
+        public bool Animate
         {
-            Color.RGBToHSV(fill, out float h, out float s, out float v);
-            // ขาวและเทา: เส้นเทาอมฟ้าอ่อน
-            if (s < 0.08f) return Color.HSVToRGB(0.6f, 0.14f, Mathf.Max(0.22f, v * 0.74f));
-            return Color.HSVToRGB(Mathf.Repeat(h - 0.015f, 1f), Mathf.Clamp01(s + 0.18f), v * 0.62f);
+            get => _animate;
+            set
+            {
+                if (_animate == value) return;
+                _animate = value;
+                SyncAnimation();
+            }
         }
+
+        /// <summary>ปรับความจางตัวละครแบบชั้นผ้าคลุมสีทึบ (0..1) แทน CSS opacity เพื่อไม่ให้เลเยอร์ผม/หู/คอทะลุซ้อนกัน</summary>
+        public float DimFade
+        {
+            get => _dimFade;
+            set { if (Mathf.Approximately(_dimFade, value)) return; _dimFade = value; MarkDirtyRepaint(); }
+        }
+        float _dimFade;
 
         public ChibiView()
         {
@@ -40,7 +62,29 @@ namespace ClassAndClan.Creation
             generateVisualContent += Draw;
             _nextBlink = Time.realtimeSinceStartup + 4f;
             _breathStart = Time.realtimeSinceStartup;
-            schedule.Execute(Tick).Every(33);
+            RegisterCallback<AttachToPanelEvent>(_ => SyncAnimation());
+            RegisterCallback<DetachFromPanelEvent>(_ => _anim?.Pause());
+        }
+
+        void SyncAnimation()
+        {
+            if (!_animate || panel == null)
+            {
+                _anim?.Pause();
+                return;
+            }
+            if (_anim == null)
+                _anim = schedule.Execute(Tick).Every(_headOnly ? 120 : 33);
+            else
+                _anim.Resume();
+        }
+
+        void RestartTimerIfRunning()
+        {
+            if (_anim == null) return;
+            _anim.Pause();
+            _anim = null;
+            SyncAnimation();
         }
 
         public CharacterData Data
@@ -58,35 +102,251 @@ namespace ClassAndClan.Creation
         // กะพริบตาทุก 3–5 วินาที และหายใจเบา ๆ
         void Tick()
         {
-            if (!Animate || panel == null) return;
+            if (!_animate || panel == null || resolvedStyle.display == DisplayStyle.None || resolvedStyle.visibility == Visibility.Hidden) return;
             float now = Time.realtimeSinceStartup;
             if (!_blink && now >= _nextBlink)
             {
                 _blink = true;
                 MarkDirtyRepaint();
             }
-            else if (_blink && now >= _nextBlink + 0.12f)
+            else if (_blink && now >= _nextBlink + 0.13f)
             {
                 _blink = false;
-                _nextBlink = now + Random.Range(3f, 5f);
+                _nextBlink = now + UnityEngine.Random.Range(3f, 5f);
                 MarkDirtyRepaint();
             }
-            if (!HeadOnly)
+            if (!_headOnly)
             {
-                float y = Mathf.Sin((now - _breathStart) * 1.6f) * 1.2f;
+                float y = Mathf.Sin((now - _breathStart) * 1.6f) * 1.15f;
                 style.translate = new Translate(0, y);
             }
         }
 
-        // ---------- วาด ----------
+        // =====================================================================
+        // Palette & Color Harmony System (Cozy Flat Vector — Lineless)
+        // =====================================================================
+
+        struct SkinPal
+        {
+            public Color Base, Shadow, Deep, Nose, EarInner, Blush, DefaultLip;
+        }
+
+        struct HairPal
+        {
+            public Color Base, Back, Highlight, Strand;
+        }
+
+        struct FabricPal
+        {
+            public Color Base, Shade, Deep, Light;
+            public bool IsLight;
+        }
+
+        static readonly Color[] SkinRamp =
+        {
+            Hex("#FFE4D2"), Hex("#F6CEB0"), Hex("#E5AE87"),
+            Hex("#CC8E66"), Hex("#A66A46"), Hex("#7B4B32"),
+        };
+
+        static Color ShiftHSV(Color c, float dH, float dS, float dV)
+        {
+            Color.RGBToHSV(c, out float h, out float s, out float v);
+            Color outC = Color.HSVToRGB(Mathf.Repeat(h + dH, 1f), Mathf.Clamp01(s + dS), Mathf.Clamp01(v + dV));
+            outC.a = c.a;
+            return outC;
+        }
+
+        static Color Alpha(Color c, float a) => new Color(c.r, c.g, c.b, a);
+
+        static Color SkinColor(float tone, float warm)
+        {
+            float t = Mathf.Clamp01(tone) * (SkinRamp.Length - 1);
+            int i = Mathf.Min(SkinRamp.Length - 2, (int)t);
+            Color c = Color.Lerp(SkinRamp[i], SkinRamp[i + 1], t - i);
+            float w = (warm - 0.5f) * 0.28f;
+            return w >= 0f ? Color.Lerp(c, Hex("#F2C46B"), w) : Color.Lerp(c, Hex("#F2A0A8"), -w);
+        }
+
+        static SkinPal MakeSkinPal(float tone, float warm)
+        {
+            Color b = SkinColor(tone, warm);
+            return new SkinPal
+            {
+                Base = b,
+                // Warm terracotta-rose shadow shift so skin never looks muddy/gray
+                Shadow = ShiftHSV(b, -0.018f, 0.13f, -0.14f),
+                Deep = ShiftHSV(b, -0.025f, 0.18f, -0.24f),
+                Nose = ShiftHSV(b, -0.015f, 0.12f, -0.12f),
+                EarInner = ShiftHSV(b, -0.022f, 0.16f, -0.18f),
+                Blush = Color.Lerp(b, Hex("#EF6F78"), 0.56f),
+                DefaultLip = ShiftHSV(b, -0.032f, 0.23f, -0.27f),
+            };
+        }
+
+        static Color HairColor(string id)
+        {
+            if (id == "black") return Hex("#23242E");
+            if (!string.IsNullOrEmpty(id) && id[0] == '#' && ColorUtility.TryParseHtmlString(id, out var custom))
+                return custom;
+            var h = C.HairColors.FirstOrDefault(x => x.id == id);
+            return Hex(h.hex ?? "#23242E");
+        }
+
+        static HairPal MakeHairPal(Color baseCol)
+        {
+            Color.RGBToHSV(baseCol, out _, out _, out float v);
+            bool veryDark = v < 0.22f;
+            Color hi = veryDark
+                ? Color.Lerp(baseCol, Hex("#687694"), 0.35f)
+                : ShiftHSV(baseCol, 0.01f, -0.07f, Mathf.Min(0.22f, 0.16f + (1f - v) * 0.08f));
+            Color back = veryDark
+                ? ShiftHSV(baseCol, 0.02f, 0.05f, -0.05f)
+                : ShiftHSV(baseCol, 0.015f, 0.06f, -0.11f);
+            Color strand = ShiftHSV(baseCol, 0.01f, 0.04f, -0.07f);
+            return new HairPal { Base = baseCol, Back = back, Highlight = hi, Strand = strand };
+        }
+
+        static FabricPal MakeFabricPal(Color baseCol)
+        {
+            Color.RGBToHSV(baseCol, out _, out float s, out float v);
+            if (s < 0.08f && v > 0.85f)
+            {
+                return new FabricPal
+                {
+                    Base = baseCol,
+                    Shade = Color.Lerp(baseCol, Hex("#DAE5F4"), 0.70f),
+                    Deep = Color.Lerp(baseCol, Hex("#B4C6DF"), 0.78f),
+                    Light = Color.white,
+                    IsLight = true,
+                };
+            }
+            return new FabricPal
+            {
+                Base = baseCol,
+                Shade = ShiftHSV(baseCol, 0.012f, 0.06f, -0.11f),
+                Deep = ShiftHSV(baseCol, 0.018f, 0.09f, -0.20f),
+                Light = ShiftHSV(baseCol, -0.005f, -0.05f, 0.12f),
+                IsLight = false,
+            };
+        }
+
+        Color ItemCol(string slot, string id) => Hex(C.ItemHex(_data.ItemColor(slot, id)));
+        float ItemK(string slot, string id) => 0.7f + _data.ItemSize(slot, id) * 0.6f;
+
+        static Color PaletteColor((string id, string hex, bool breaksRule)[] items, string id, string fallback)
+        {
+            var c = items.FirstOrDefault(x => x.id == id);
+            return Hex(c.hex ?? fallback);
+        }
+
+        // =====================================================================
+        // RigMetrics — Single Source of Truth for Proportions & Anchor Snapping
+        // =====================================================================
+
+        struct RigMetrics
+        {
+            public float cx;
+            public float hw;
+            public float headTop;
+            public float chinY;
+            public float chinHalfW;
+            public float cheekFactor;
+            public float earX, earY, earRx, earRy;
+            public float earLobeX, earLobeY;
+            public float eyeY, eyeGap, eyeW, eyeH, eyeTilt;
+            public float browY;
+            public float noseY;
+            public float mouthY;
+            public float neckW;
+            public float collarTopY;
+            public float bodyW;       // Half ribcage/torso width (strictly separated from arms!)
+            public float armW;        // Natural upper-arm width (scales with chubby & shoulders)
+            public float shoulderW;   // Total half width across shoulders + outer arms
+            public float torsoBottomY;
+            public float domeW;
+            public float frontTopY;
+        }
+
+        RigMetrics ComputeRig(CharacterData d)
+        {
+            var L = d.looks;
+            float fw = L.Get("faceWidth");
+            float chin = L.Get("chin");
+            float cheek = L.Get("cheek");
+            float chubby = L.Get("chubby");
+            float shoulders = L.Get("shoulders");
+
+            float hw = 38.5f + fw * 7.5f + chubby * 3.0f;
+            float headTop = 37f;
+            float chinY = 132.5f + chin * 7.0f;
+            float chinHalfW = Mathf.Lerp(15.5f, 8.5f, chin) + chubby * 2.2f;
+            float cheekFactor = Mathf.Lerp(0.94f, 1.04f, cheek) + chubby * 0.03f;
+
+            float earX = hw + 1.0f;
+            float earY = 98.5f;
+            float earRx = 5.4f;
+            float earRy = 8.4f;
+
+            float eyeSize = L.Get("eyeSize");
+            float eyeOpen = L.Get("eyeOpen");
+            float eyeW = 6.6f + eyeSize * 3.0f;
+            float eyeH = Mathf.Lerp(3.7f, eyeW * 0.96f, Mathf.Lerp(0.28f, 1.0f, eyeOpen));
+            float eyeGap = 15.2f + L.Get("eyeGap") * 5.8f;
+
+            float neckW = 10.2f + chubby * 3.6f + fw * 1.4f;
+            float collarTopY = 148.0f + chin * 4.5f;
+
+            // Anatomical torso + upper-arm separation: slim builds stay slender with realistic arm thickness,
+            // broader/chubbier builds expand both ribcage and upper arms proportionally.
+            float bodyW = 29.0f + shoulders * 9.5f + chubby * 10.0f;
+            float armW = 13.0f + chubby * 5.5f + shoulders * 2.2f;
+            float shoulderW = bodyW + armW;
+
+            float frontTopY = Mathf.Max(18f, 32f - VolY * 0.72f);
+
+            return new RigMetrics
+            {
+                cx = 100f,
+                hw = hw,
+                headTop = headTop,
+                chinY = chinY,
+                chinHalfW = chinHalfW,
+                cheekFactor = cheekFactor,
+                earX = earX,
+                earY = earY,
+                earRx = earRx,
+                earRy = earRy,
+                earLobeX = earX + 0.9f,
+                earLobeY = earY + earRy - 1.4f,
+                eyeY = 93.5f,
+                eyeGap = eyeGap,
+                eyeW = eyeW,
+                eyeH = eyeH,
+                eyeTilt = (L.Get("eyeTilt") - 0.5f) * 3.0f,
+                browY = 80.5f - (L.Get("browHeight") - 0.5f) * 6.0f,
+                noseY = 104.5f + (L.Get("noseHeight") - 0.5f) * 4.5f,
+                mouthY = 117.8f,
+                neckW = neckW,
+                collarTopY = collarTopY,
+                bodyW = bodyW,
+                armW = armW,
+                shoulderW = shoulderW,
+                torsoBottomY = 268.0f,
+                domeW = hw * 0.94f,
+                frontTopY = frontTopY,
+            };
+        }
+
+        // =====================================================================
+        // Core Draw Pipeline (Strict 14-Layer Z-Order Stack)
+        // =====================================================================
 
         Painter2D _p;
         Vector2 _o;
+        Vector2 _cur; // Track current pen point for exact cubic elevation (bypasses Unity 6 QuadraticCurveTo bug!)
         float _k;
         float _heightScale = 1f;
 
-        // Keep one camera and a fixed lower anchor: shorter characters no longer auto-fit
-        // back to the same apparent height. Portraits retain their own framing.
         Vector2 P(float x, float y) => _o + new Vector2(100f + (x - 100f) * _heightScale,
             206f + (y - 206f) * _heightScale) * _k;
         float S(float v) => v * _k * _heightScale;
@@ -96,18 +356,21 @@ namespace ClassAndClan.Creation
             if (_data == null) return;
             var r = contentRect;
             if (r.width <= 0 || r.height <= 0) return;
+
             _heightScale = HeadOnly || Crop.HasValue ? 1f : _data.HeightCm / (float)C.HeightMaxCm;
 
-            // พื้นที่ที่จะแสดงในตาราง 200 x 200
+            bool tallTop = _data.head == "patka" || _data.head == "kopiah" || _data.hair == "bun" || _data.hair == "ponytail";
             Rect view = Crop.HasValue
                 ? Crop.Value
                 : HairTile
                 ? new Rect(22, 0, 156, 156)
                 : HeadOnly
-                    ? (C.ShortStudentHair.Contains(_data.hair) ? new Rect(26, 0, 148, 148) : new Rect(34, 14, 132, 132))
+                    ? (tallTop ? new Rect(22, 0, 156, 156) : new Rect(26, 4, 148, 148))
                     : new Rect(0, 0, 200, 200);
+
             _k = Mathf.Min(r.width / view.width, r.height / view.height);
             _o = new Vector2(r.x + (r.width - view.width * _k) / 2f, r.y + (r.height - view.height * _k) / 2f) - view.position * _k;
+
             _p = ctx.painter2D;
             _p.lineJoin = LineJoin.Round;
             _p.lineCap = LineCap.Round;
@@ -118,571 +381,110 @@ namespace ClassAndClan.Creation
             bool patka = d.head == "patka";
             bool hideHair = hijab || patka;
 
-            float cx = 100f, cy = 84f;
-            float hw = 50f + L.Get("faceWidth") * 12f;
-            float top = cy - 64f;
-            float chinY = cy + 50f + L.Get("chin") * 8f;
-
-            Color skin = SkinColor(L.Get("skinTone"), L.Get("skinWarm"));
-            Color hair = HairColor(d.hairColor);
-            Color browBase = hideHair ? Hex("#3B2A20") : hair;
-            // เปลือกตาโทนเดียวกับผม
-            Color lid = Color.Lerp(browBase, Hex("#3A2620"), 0.5f);
-            // ครึ่งความกว้างคอ ตามรูปหน้าและรูปร่าง ปกเสื้อกับสร้อยยึดตามนี้
-            float nw = 9f + L.Get("chubby") * 5.5f + L.Get("faceWidth") * 1.5f;
-
             ReadHairTune(d);
-            if (!hideHair) HairBack(d.hair, hair, cx, cy, hw, top);
+            RigMetrics rig = ComputeRig(d);
 
-            // คอ
-            Fill(skin, () => RoundRect(cx - nw, chinY - 12, nw * 2, 170 - chinY + 12, 6));
-            Body(d, skin, cx, nw);
-            Necklace(d.neck, cx, nw, FitUniform(d, cx, nw).top);
-            if (hijab) HijabDrape(cx, cy, hw, top);
+            SkinPal skin = MakeSkinPal(L.Get("skinTone"), L.Get("skinWarm"));
+            HairPal hair = MakeHairPal(HairColor(d.hairColor));
+            Color browCol = hideHair ? Hex("#3B2A20") : ShiftHSV(hair.Base, 0f, -0.05f, 0.05f);
+            Color eyeHex = Hex(C.EyeHex(d.eyeColor));
+            Color lipCol = PaletteColor(C.LipColors, d.lipColor, "#D9777F");
 
-            // หู
+            // Layer 1: Back Hair
+            if (!hideHair) DrawBackHair(d.hair, hair, rig);
+
+            // Layer 2: Hijab Back Drape
+            if (hijab) DrawHijabBack(rig);
+
+            // Layer 3: Torso, Short/Long Sleeves, Thai School Shirt & Outerwear Base
+            DrawTorsoAndUniform(d, skin, rig);
+
+            // Layer 4: Slender Tapered Neck + Cast Chin Shadow
+            DrawNeck(skin, rig);
+
+            // Layer 5: Collar & Outerwear Neckline Overlay
+            DrawCollarOverlay(d, rig);
+
+            // Layer 6: Necklace (hidden cleanly under hijab)
+            if (!hijab && d.neck != "none") DrawNecklace(d.neck, rig);
+
+            // Layer 7: Ears + Earrings (hidden cleanly under hijab)
             if (!hijab)
             {
-                foreach (int side in new[] { -1, 1 })
-                    Fill(skin, () => Ellipse(cx + side * (hw - 1), cy + 12, 8, 10, 0));
-                Earrings(d.ears, cx, cy, hw);
+                DrawEars(skin, rig);
+                if (d.ears != "none") DrawEarrings(d.ears, rig);
             }
 
-            // หน้า
-            Fill(skin, () => FacePath(cx, cy, hw, top, chinY, L.Get("chin"), L.Get("cheek")));
-            if (hijab) HijabFrame(cx, cy, hw, top, chinY);
+            // Layer 8: Face Contour + Soft Marks
+            DrawFaceBase(skin, rig);
+            DrawMarks(L, skin, rig);
 
-            Marks(L, cx, cy, hw);
-            Eyes(L, skin, lid, Hex(C.EyeHex(d.eyeColor)), cx, cy);
-            Brows(L, hideHair ? browBase : Darken(hair, 0.15f), cx, cy);
-            Nose(L, skin, cx, cy);
-            Mouth(L, skin, PaletteColor(C.LipColors, d.lipColor, "#D9777F"), cx, cy);
-            Glasses(d.glasses, L, cx, cy);
+            // Layer 9: Facial Features (Eyes, Brows, Lineless Shaded Nose, Mouth)
+            DrawEyes(L, skin, eyeHex, rig);
+            DrawBrows(L, browCol, rig);
+            DrawNose(L, skin, rig);
+            DrawMouth(L, skin, lipCol, rig);
 
-            if (!hideHair) HairFront(d.hair, hair, cx, cy, hw, top);
-            Headwear(d.head, cx, cy, hw, top);
-        }
-
-        // ---------- ผิวและผม ----------
-
-        static readonly Color[] SkinRamp =
-            { Hex("#FFE4D3"), Hex("#F7CBAA"), Hex("#E5AA83"), Hex("#C98B62"), Hex("#9A6443"), Hex("#6E452E") };
-
-        static Color SkinColor(float tone, float warm)
-        {
-            float t = tone * (SkinRamp.Length - 1);
-            int i = Mathf.Min(SkinRamp.Length - 2, (int)t);
-            Color c = Color.Lerp(SkinRamp[i], SkinRamp[i + 1], t - i);
-            float w = (warm - 0.5f) * 0.3f;
-            return w >= 0 ? Color.Lerp(c, Hex("#F2C46B"), w) : Color.Lerp(c, Hex("#F4A3A8"), -w);
-        }
-
-        // id ในตารางสีผม หรือรหัสสี "#RRGGBB" ที่ผู้เล่นกำหนดเอง
-        static Color HairColor(string id)
-        {
-            if (!string.IsNullOrEmpty(id) && id[0] == '#' && ColorUtility.TryParseHtmlString(id, out var custom)) return custom;
-            var h = C.HairColors.FirstOrDefault(x => x.id == id);
-            return Hex(h.hex ?? "#1F1A17");
-        }
-
-        // สีกับขนาดของเครื่องประดับและเสื้อกันหนาวที่ผู้เล่นปรับ (#257) · ขนาด 0.5 = เท่าเดิม ช่วง 0.7–1.3 เท่า
-        Color ItemCol(string slot, string id) => Hex(C.ItemHex(_data.ItemColor(slot, id)));
-        float ItemK(string slot, string id) => 0.7f + _data.ItemSize(slot, id) * 0.6f;
-
-        // สีจากรายการสีใน CreationCatalog (สีตา สีริมฝีปาก) · ไม่เจอ id ใช้สีสำรอง
-        static Color PaletteColor((string id, string hex, bool breaksRule)[] items, string id, string fallback)
-        {
-            var c = items.FirstOrDefault(x => x.id == id);
-            return Hex(c.hex ?? fallback);
-        }
-
-        // ---------- ตัว ----------
-
-        // All garment pieces share these anchors: changing the build cannot detach cuffs or arms.
-        struct UniformFit
-        {
-            public float cx, neck, chest, shoulder, hem, top, bottom, arm, puff;
-        }
-
-        UniformFit FitUniform(CharacterData d, float cx, float nw)
-        {
-            bool blouse = d.shirt.StartsWith("sailor");
-            float weight = d.looks.Get("chubby"), shoulders = d.looks.Get("shoulders");
-            float chest = 24f + shoulders * 14f + weight * 24f + (blouse ? 1.5f : 0);
-            float top = 152f + d.looks.Get("chin") * 8f;
-            return new UniformFit
+            // Layer 10 & 11: Forehead Cast Shadow + Front Hair + Highlight Ribbon (or Hijab Front)
+            if (!hideHair)
             {
-                cx = cx, neck = nw, chest = chest, shoulder = chest + 8f,
-                hem = chest - 3f + weight * 11f, top = top,
-                bottom = top + 53f + d.looks.Get("height") * 5f,
-                // Enough upper-arm volume at preview scale; muscular shoulders also
-                // contribute independently of body fat. Cuffs use this same width.
-                arm = 11f + weight * 10f + shoulders * 3f, puff = blouse ? 3.5f : 0.5f,
-            };
-        }
-
-        void Body(CharacterData d, Color skin, float cx, float nw)
-        {
-            UniformFit f = FitUniform(d, cx, nw);
-            bool blouse = d.shirt.StartsWith("sailor");
-            bool longSleeve = d.shirt.EndsWith("_long");
-            bool outerwear = d.sweater != "none";
-            Color cloth = Hex("#FEFEFF"), seam = Hex("#9DAABC"), navy = Hex("#243958");
-
-            // Arms begin inside the final cuff. The torso never covers the whole arm width.
-            float cuff = f.top + (longSleeve || outerwear ? 48f : 29f);
-            foreach (int side in new[] { -1, 1 })
-            {
-                int s = side;
-                Fill(skin, () => ArmPath(f, s, cuff));
-            }
-            Fill(cloth, () => UniformTorso(f, longSleeve));
-
-            // Only the folded cuff is outlined; the shoulder and sleeve share one silhouette.
-            foreach (int side in new[] { -1, 1 })
-            {
-                int s = side;
-                SleeveCuff(f, s, longSleeve, seam, 0);
-            }
-
-            if (blouse)
-            {
-                // Loose school blouse: broad sailor collar, rounded sleeves and a navy neck ribbon.
-                foreach (int side in new[] { -1, 1 })
-                {
-                    int s = side;
-                    float edge = Mathf.Min(f.shoulder - 6, nw + 18);
-                    Fill(cloth, () =>
-                    {
-                        _p.BeginPath();
-                        _p.MoveTo(P(cx + s * nw, f.top - 3));
-                        _p.QuadraticCurveTo(P(cx + s * (nw + 9), f.top - 1), P(cx + s * edge, f.top + 7));
-                        _p.LineTo(P(cx + s * (edge - 3), f.top + 18));
-                        _p.LineTo(P(cx + s * 3, f.top + 24));
-                        _p.QuadraticCurveTo(P(cx + s * 7, f.top + 10), P(cx + s * nw, f.top - 3));
-                    });
-                    Line(navy, 0.9f, P(cx + s * (edge - 4), f.top + 9), P(cx + s * (edge - 6), f.top + 15));
-                    Line(navy, 0.9f, P(cx + s * (edge - 6), f.top + 15), P(cx + s * 6, f.top + 21));
-                    Fill(navy, () =>
-                    {
-                        _p.BeginPath();
-                        _p.MoveTo(P(cx, f.top + 24));
-                        _p.QuadraticCurveTo(P(cx + s * 7, f.top + 18), P(cx + s * 12, f.top + 22));
-                        _p.QuadraticCurveTo(P(cx + s * 13, f.top + 28), P(cx + s * 10, f.top + 30));
-                        _p.QuadraticCurveTo(P(cx + s * 4, f.top + 29), P(cx, f.top + 24));
-                    });
-                }
-                Fill(navy, () => RoundRect(cx - 2.5f, f.top + 22, 5, 6, 2));
-                Line(navy, 2f, P(cx - 1, f.top + 28), P(cx - 4, f.top + 36));
-                Line(navy, 2f, P(cx + 1, f.top + 28), P(cx + 4, f.top + 36));
-            }
-            else
-            {
-                // Straight school shirt: pointed collar, button placket and a separate chest pocket.
-                Line(seam, 0.8f, P(cx - 1.6f, f.top + 16), P(cx - 1.6f, f.bottom));
-                Line(seam, 0.55f, P(cx + 2.2f, f.top + 16), P(cx + 2.2f, f.bottom));
-                for (int i = 0; i < 3; i++)
-                    Fill(seam, () => Ellipse(cx + 0.3f, f.top + 23 + i * 11, 0.85f, 0.85f, 0), false);
-                foreach (int side in new[] { -1, 1 })
-                {
-                    int s = side;
-                    Fill(cloth, () =>
-                    {
-                        _p.BeginPath();
-                        _p.MoveTo(P(cx + s * nw, f.top - 3));
-                        _p.LineTo(P(cx + s * (nw + 8), f.top + 5));
-                        _p.LineTo(P(cx + s * 7, f.top + 17));
-                        _p.LineTo(P(cx + s * 2, f.top + 9));
-                        _p.LineTo(P(cx + s * nw, f.top - 3));
-                    });
-                }
-                float pocketX = cx + Mathf.Lerp(nw + 10, f.chest - 9, 0.5f);
-                _p.strokeColor = seam;
-                _p.lineWidth = S(0.7f);
-                _p.BeginPath();
-                _p.MoveTo(P(pocketX - 6, f.top + 24));
-                _p.LineTo(P(pocketX - 5, f.top + 35));
-                _p.QuadraticCurveTo(P(pocketX, f.top + 39), P(pocketX + 5, f.top + 35));
-                _p.LineTo(P(pocketX + 6, f.top + 24));
-                _p.Stroke();
-                Line(seam, 0.8f, P(pocketX - 6, f.top + 24), P(pocketX + 6, f.top + 24));
-                Line(Hex("#3E63DD"), 1.2f, P(pocketX - 4, f.top + 20), P(pocketX - 1, f.top + 20));
-                Line(Hex("#3E63DD"), 1.2f, P(pocketX + 1, f.top + 20), P(pocketX + 4, f.top + 20));
-            }
-            Sweater(d.sweater, f);
-        }
-
-        void ArmPath(UniformFit f, int side, float cuff)
-        {
-            Vector2 A(float x, float y) => P(f.cx + side * x, y);
-            float center = f.chest + 3.5f + f.arm * 0.5f, half = f.arm * 0.5f;
-            _p.BeginPath();
-            _p.MoveTo(A(center - half, cuff - 4));
-            _p.LineTo(A(center + half, cuff - 4));
-            // Relaxed arms descend slightly inward, rather than flaring out past the sleeves.
-            _p.BezierCurveTo(A(center + half, cuff + 8), A(center + half - 1, f.bottom + 4), A(center + half - 2, f.bottom + 12));
-            _p.QuadraticCurveTo(A(center - 1, f.bottom + 17), A(center - half - 1, f.bottom + 12));
-            _p.BezierCurveTo(A(center - half - 2, f.bottom + 4), A(center - half, cuff + 8), A(center - half, cuff - 4));
-        }
-
-        void SleeveCuff(UniformFit f, int side, bool longSleeve, Color seam, float ease)
-        {
-            float y = f.top + (longSleeve ? 48 : 29);
-            _p.strokeColor = seam;
-            _p.lineWidth = S(0.6f);
-            _p.BeginPath();
-            float outer = f.chest + f.arm + 6 + ease;
-            _p.MoveTo(P(f.cx + side * (f.chest + 1 + ease), y + 0.5f));
-            _p.QuadraticCurveTo(P(f.cx + side * ((f.chest + 1 + ease + outer) * 0.5f), y - 0.5f), P(f.cx + side * outer, y - 2.5f));
-            _p.Stroke();
-        }
-
-        // Walk from the underarm around the cuff and shoulder to the neckline.
-        // Reversing this exact path gives the other half without layering closed sleeve shapes.
-        void UniformSide(UniformFit f, int side, bool longSleeve, bool toNeck)
-        {
-            Vector2 A(float x, float y) => P(f.cx + side * x, y);
-            float cuff = f.top + (longSleeve ? 48 : 29);
-            float outer = f.chest + f.arm + 6;
-            if (toNeck)
-            {
-                _p.QuadraticCurveTo(A(f.chest, cuff - 6), A(f.chest + 1, cuff + 3));
-                _p.QuadraticCurveTo(A((f.chest + 1 + outer) * 0.5f, cuff + 2), A(outer, cuff));
-                _p.BezierCurveTo(A(outer + f.puff * 0.35f, f.top + 16), A(f.shoulder + f.puff, f.top + 9), A(f.shoulder, f.top + 7));
-                _p.QuadraticCurveTo(A(f.neck + 10, f.top), A(f.neck, f.top - 3));
-            }
-            else
-            {
-                _p.QuadraticCurveTo(A(f.neck + 10, f.top), A(f.shoulder, f.top + 7));
-                _p.BezierCurveTo(A(f.shoulder + f.puff, f.top + 9), A(outer + f.puff * 0.35f, f.top + 16), A(outer, cuff));
-                _p.QuadraticCurveTo(A((f.chest + 1 + outer) * 0.5f, cuff + 2), A(f.chest + 1, cuff + 3));
-                _p.QuadraticCurveTo(A(f.chest, cuff - 6), A(f.chest - 1, f.top + 27));
-            }
-        }
-
-        void UniformTorso(UniformFit f, bool longSleeve)
-        {
-            _p.BeginPath();
-            _p.MoveTo(P(f.cx - f.hem, f.bottom));
-            _p.BezierCurveTo(P(f.cx - f.chest - 1, f.top + 42), P(f.cx - f.chest + 1, f.top + 35), P(f.cx - f.chest + 1, f.top + 27));
-            UniformSide(f, -1, longSleeve, true);
-            _p.QuadraticCurveTo(P(f.cx, f.top + 11), P(f.cx + f.neck, f.top - 3));
-            UniformSide(f, 1, longSleeve, false);
-            _p.BezierCurveTo(P(f.cx + f.chest - 1, f.top + 35), P(f.cx + f.chest + 1, f.top + 42), P(f.cx + f.hem, f.bottom));
-            _p.QuadraticCurveTo(P(f.cx, f.bottom + 3), P(f.cx - f.hem, f.bottom));
-        }
-
-        void Sweater(string id, UniformFit fit)
-        {
-            if (id == "none") return;
-            Color c = ItemCol("sweater", id);
-            // ขนาด = ความหลวมของเสื้อ: ค่ากลางห่างจากเสื้อนักเรียน 2.5 เท่าเดิม
-            float loose = 2.5f + (_data.ItemSize("sweater", id) - 0.5f) * 6f;
-            UniformFit f = fit;
-            f.chest += loose; f.shoulder += loose; f.hem += loose; f.puff = 1;
-            if (id == "hoodie") Fill(c, () => Ellipse(f.cx, f.top + 1, f.neck + 17, 13, 0));
-            if (id == "cardigan" || id == "track_jacket")
-            {
-                foreach (int side in new[] { -1, 1 })
-                {
-                    int s = side;
-                    Vector2 A(float x, float y) => P(f.cx + s * x, y);
-                    Fill(c, () =>
-                    {
-                        _p.BeginPath();
-                        _p.MoveTo(A(f.neck, f.top - 3));
-                        UniformSide(f, s, true, false);
-                        _p.BezierCurveTo(A(f.chest - 1, f.top + 35), A(f.chest + 1, f.top + 42), A(f.hem, f.bottom));
-                        _p.LineTo(A(3, f.bottom));
-                        _p.LineTo(A(3, f.top + (id == "cardigan" ? 32 : 22)));
-                        _p.LineTo(A(f.neck, f.top - 3));
-                    });
-                }
-                if (id == "cardigan")
-                    for (int i = 0; i < 3; i++) Fill(Hex("#C9CED6"), () => Ellipse(f.cx + 5, f.top + 36 + i * 9, 1.2f, 1.2f, 0), false);
+                if (C.ShortStudentHair.Contains(d.hair))
+                    DrawStudentHair(d.hair, hair, skin, rig);
                 else
-                    foreach (int side in new[] { -1, 1 })
-                        Line(Color.white, 1.8f, P(f.cx + side * (f.chest + 8), f.top + 15), P(f.cx + side * (f.chest + 10), f.top + 43));
+                    DrawFrontHair(d.hair, hair, skin, rig);
             }
-            else
+            else if (hijab)
             {
-                Fill(c, () => UniformTorso(f, true));
-                _p.strokeColor = Darken(c, 0.16f);
-                _p.lineWidth = S(3);
+                DrawHijabFront(rig);
+            }
+
+            // Layer 12: Front-Draped Hair (Woven Braids / Long Collarbone Strands)
+            if (!hideHair && d.hair == "braids")
+                DrawFrontBraids(hair, rig);
+
+            // Layer 13: Headwear (kopiah, patka, headband, hairclip)
+            if (d.head != "none" && !hijab)
+                DrawHeadwear(d.head, rig);
+
+            // Layer 14: Glasses
+            if (d.glasses != "none")
+                DrawGlasses(d.glasses, rig);
+
+            // Layer 15: Clean Surface Veil Fade (prevents UI Toolkit per-layer alpha X-ray bleed-through)
+            float dim = ComputeDimFade();
+            if (dim > 0.001f)
+            {
+                var veil = parent != null && parent.resolvedStyle.backgroundColor.a > 0.5f
+                    ? parent.resolvedStyle.backgroundColor
+                    : Color.white;
+                veil.a = Mathf.Clamp01(dim);
+                _p.fillColor = veil;
                 _p.BeginPath();
-                _p.MoveTo(P(f.cx - f.neck, f.top - 1));
-                _p.QuadraticCurveTo(P(f.cx, f.top + 12), P(f.cx + f.neck, f.top - 1));
-                _p.Stroke();
-                if (id == "hoodie")
-                {
-                    foreach (int side in new[] { -1, 1 })
-                        Line(Hex("#E5E7EB"), 1.2f, P(f.cx + side * (f.neck - 2), f.top + 8), P(f.cx + side * (f.neck - 1), f.top + 25));
-                    Fill(Darken(c, 0.1f), () => RoundRect(f.cx - f.chest * 0.52f, f.top + 34, f.chest * 1.04f, 17, 6));
-                }
+                _p.MoveTo(new Vector2(r.x, r.y));
+                _p.LineTo(new Vector2(r.xMax, r.y));
+                _p.LineTo(new Vector2(r.xMax, r.yMax));
+                _p.LineTo(new Vector2(r.x, r.yMax));
+                _p.ClosePath();
+                _p.Fill();
             }
-            foreach (int side in new[] { -1, 1 }) SleeveCuff(f, side, true, LineOf(c), 0);
         }
 
-        void Necklace(string id, float cx, float nw, float shirtTop)
+        float ComputeDimFade()
         {
-            if (id == "none") return;
-            float dy = shirtTop - 156f;
-            Color chain = ItemCol("neck", id);
-            float k = ItemK("neck", id);   // ขนาดจี้ (ลูกประคำ: ขนาดเม็ด)
-            if (id == "mala")
+            if (_dimFade > 0.001f) return _dimFade;
+            var cur = (VisualElement)this;
+            for (int depth = 0; depth < 4 && cur != null; depth++, cur = cur.parent)
             {
-                for (int i = 0; i <= 8; i++)
-                {
-                    float t = i / 8f;
-                    float x = Mathf.Lerp(cx - nw - 3, cx + nw + 3, t);
-                    float y = 156 + dy + Mathf.Sin(t * Mathf.PI) * 18;
-                    Fill(chain, () => Ellipse(x, y, 2.2f * k, 2.2f * k, 0), false);
-                }
-                return;
+                if (cur.ClassListContains("disabled") || cur.ClassListContains("refused") || cur.ClassListContains("off"))
+                    return 0.52f;
             }
-            _p.strokeColor = chain;
-            _p.lineWidth = S(1.2f);
-            _p.BeginPath();
-            _p.MoveTo(P(cx - nw - 2, 154 + dy));
-            _p.QuadraticCurveTo(P(cx, 180 + dy), P(cx + nw + 2, 154 + dy));
-            _p.Stroke();
-            if (id == "amulet")
-                Fill(Color.Lerp(chain, Color.white, 0.15f), () => RoundRect(cx - 4 * k, 168 + dy, 8 * k, 11 * k, 2));
-            else
-            {
-                Line(chain, 2.4f * k, P(cx, 167 + dy), P(cx, 167 + 14 * k + dy));
-                Line(chain, 2.4f * k, P(cx - 4.5f * k, 167 + 4 * k + dy), P(cx + 4.5f * k, 167 + 4 * k + dy));
-            }
+            return 0f;
         }
 
-        void Earrings(string id, float cx, float cy, float hw)
-        {
-            if (id == "none") return;
-            Color col = ItemCol("ears", id);
-            float k = ItemK("ears", id);
-            foreach (int s in new[] { -1, 1 })
-            {
-                float x = cx + s * (hw - 1), y = cy + 21;
-                if (id == "studs") Fill(col, () => Ellipse(x, y, 2.2f * k, 2.2f * k, 0));
-                else
-                {
-                    _p.strokeColor = col;
-                    _p.lineWidth = S(1.8f);
-                    _p.BeginPath();
-                    _p.Arc(P(x, y + 5 * k), S(5f * k), 0f, 360f);
-                    _p.Stroke();
-                }
-            }
-        }
+        // =====================================================================
+        // Hair Tune Parameters (All 15 Sliders in CreationCatalog.HairSliders)
+        // =====================================================================
 
-        // ---------- หน้า ----------
-
-        void FacePath(float cx, float cy, float hw, float top, float chinY, float chin, float cheek)
-        {
-            float jawX = hw * (0.84f + 0.1f * cheek);
-            _p.BeginPath();
-            _p.MoveTo(P(cx, top));
-            foreach (int s in new[] { 1 })
-            {
-                _p.BezierCurveTo(P(cx + hw * 0.62f, top), P(cx + hw, top + 24), P(cx + hw, cy + 2));
-                _p.BezierCurveTo(P(cx + hw * 1.01f, cy + 16), P(cx + jawX + 2, cy + 26), P(cx + jawX, cy + 32));
-                _p.BezierCurveTo(P(cx + Mathf.Lerp(hw * 0.68f, hw * 0.5f, chin), Mathf.Lerp(chinY + 2, cy + 46, chin)),
-                    P(cx + Mathf.Lerp(hw * 0.34f, hw * 0.14f, chin), chinY), P(cx, chinY));
-            }
-            _p.BezierCurveTo(P(cx - Mathf.Lerp(hw * 0.34f, hw * 0.14f, chin), chinY),
-                P(cx - Mathf.Lerp(hw * 0.68f, hw * 0.5f, chin), Mathf.Lerp(chinY + 2, cy + 46, chin)), P(cx - jawX, cy + 32));
-            _p.BezierCurveTo(P(cx - jawX - 2, cy + 26), P(cx - hw * 1.01f, cy + 16), P(cx - hw, cy + 2));
-            _p.BezierCurveTo(P(cx - hw, top + 24), P(cx - hw * 0.62f, top), P(cx, top));
-            _p.ClosePath();
-        }
-
-        float EyeGap(Looks L) => 19f + L.Get("eyeGap") * 9f;
-
-        void Marks(Looks L, float cx, float cy, float hw)
-        {
-            float gap = EyeGap(L);
-            float blush = L.Get("blush");
-            if (blush > 0.02f)
-                foreach (int s in new[] { -1, 1 })
-                {
-                    var c = Hex("#FF7F96");
-                    c.a = blush * 0.55f;
-                    Fill(c, () => Ellipse(cx + s * (gap + 7), cy + 29, 9, 5, 0), false);
-                }
-
-            float fr = L.Get("freckles");
-            if (fr > 0.05f)
-            {
-                var c = Hex("#9C5B3B");
-                c.a = Mathf.Clamp01(fr) * 0.8f;
-                foreach (int s in new[] { -1, 1 })
-                    for (int i = 0; i < 4; i++)
-                    {
-                        float x = cx + s * (gap + 1 + i * 4), y = cy + 25 + (i % 2) * 3;
-                        Fill(c, () => Ellipse(x, y, 1.1f, 1.1f, 0), false);
-                    }
-            }
-
-            float mole = L.Get("mole");
-            if (mole > 0.04f)
-            {
-                float t = (mole - 0.04f) / 0.96f;
-                Vector2 a = new Vector2(cx + 13, cy + 42), b = new Vector2(cx + hw * 0.62f, cy + 18);
-                Vector2 m = Vector2.Lerp(a, b, t);
-                Fill(Hex("#3B2A20"), () => Ellipse(m.x, m.y, 1.6f, 1.6f, 0), false);
-            }
-        }
-
-        void Eyes(Looks L, Color skin, Color lid, Color iris, float cx, float cy)
-        {
-            float gap = EyeGap(L);
-            float rx = 7.5f + L.Get("eyeSize") * 4f;
-            float ry = rx * (0.55f + L.Get("eyeOpen") * 0.6f);
-            float tilt = (L.Get("eyeTilt") - 0.5f) * 0.5f;
-            float ey = cy + 13f;
-
-            foreach (int s in new[] { -1, 1 })
-            {
-                float x = cx + s * gap;
-                float a = -s * tilt;
-                if (_blink)
-                {
-                    _p.strokeColor = lid;
-                    _p.lineWidth = S(2.2f);
-                    _p.BeginPath();
-                    _p.MoveTo(P(x - rx, ey + 1));
-                    _p.QuadraticCurveTo(P(x, ey + ry * 0.5f), P(x + rx, ey + 1));
-                    _p.Stroke();
-                    continue;
-                }
-                Fill(Color.white, () => Ellipse(x, ey, rx, ry, a), true, LineW, LineOf(skin));
-                Fill(iris, () => Ellipse(x, ey + ry * 0.12f, rx * 0.72f, ry * 0.86f, a), false);
-                Fill(Darken(iris, 0.45f), () => Ellipse(x, ey + ry * 0.16f, rx * 0.36f, ry * 0.44f, a), false);
-                Fill(Color.white, () => Ellipse(x - rx * 0.25f, ey - ry * 0.25f, rx * 0.22f, rx * 0.22f, 0), false);
-                Fill(Color.white, () => Ellipse(x + rx * 0.28f, ey + ry * 0.3f, rx * 0.1f, rx * 0.1f, 0), false);
-                // เปลือกตาบน
-                _p.strokeColor = lid;
-                _p.lineWidth = S(2.4f);
-                _p.BeginPath();
-                Vector2 l = Rot(new Vector2(-rx - 1, 0), a), r = Rot(new Vector2(rx + 1, 0), a), t = Rot(new Vector2(0, -ry * 1.5f), a);
-                _p.MoveTo(P(x + l.x, ey + l.y));
-                _p.QuadraticCurveTo(P(x + t.x, ey + t.y), P(x + r.x, ey + r.y));
-                _p.Stroke();
-            }
-        }
-
-        void Brows(Looks L, Color c, float cx, float cy)
-        {
-            float gap = EyeGap(L);
-            float y = cy - 4f - (L.Get("browHeight") - 0.5f) * 8f;
-            float arch = 1.5f + L.Get("browArch") * 6f;
-            _p.strokeColor = c;
-            _p.lineWidth = S(1.8f + L.Get("browThick") * 3.4f);
-            foreach (int s in new[] { -1, 1 })
-            {
-                float x = cx + s * gap;
-                _p.BeginPath();
-                _p.MoveTo(P(x - s * 9, y + 2));
-                _p.QuadraticCurveTo(P(x, y - arch), P(x + s * 9, y + 1));
-                _p.Stroke();
-            }
-        }
-
-        void Nose(Looks L, Color skin, float cx, float cy)
-        {
-            float k = 0.7f + L.Get("noseSize") * 0.7f;
-            float y = cy + 24f + (L.Get("noseHeight") - 0.5f) * 8f;
-            float shape = L.Get("noseShape");
-            Color c = Darken(skin, 0.28f);
-            if (shape < 0.33f)
-                Fill(c, () => Ellipse(cx, y, 1.6f * k, 1.2f * k, 0), false);
-            else if (shape < 0.66f)
-            {
-                _p.strokeColor = c;
-                _p.lineWidth = S(1.6f);
-                _p.BeginPath();
-                _p.MoveTo(P(cx + 1 * k, y - 6 * k));
-                _p.LineTo(P(cx + 3 * k, y));
-                _p.LineTo(P(cx - 1 * k, y + 1 * k));
-                _p.Stroke();
-            }
-            else
-            {
-                _p.strokeColor = c;
-                _p.lineWidth = S(1.6f);
-                _p.BeginPath();
-                _p.MoveTo(P(cx - 3.5f * k, y));
-                _p.QuadraticCurveTo(P(cx, y + 3.5f * k), P(cx + 3.5f * k, y));
-                _p.Stroke();
-            }
-        }
-
-        // lipColor = สีริมฝีปากที่เลือก · แถบ "lips" = สีชัดแค่ไหน (0 = ไม่มีสี)
-        void Mouth(Looks L, Color skin, Color lipColor, float cx, float cy)
-        {
-            float w = 6f + L.Get("mouthWidth") * 8f;
-            float smile = L.Get("smile");
-            float y = cy + 34f;
-            float lips = L.Get("lips");
-            Color lineBase = Color.Lerp(LineOf(skin), Hex("#8E2C33"), 0.35f);
-            Color line = Color.Lerp(lineBase, LineOf(lipColor), lips * 0.6f);
-
-            if (smile > 0.8f)
-            {
-                // ยิ้มกว้าง: ขอบปากรับสีริมฝีปาก
-                Color mouthEdge = Color.Lerp(LineOf(Hex("#8E2C33")), lipColor, lips * 0.8f);
-                Fill(Hex("#8E2C33"), () =>
-                {
-                    _p.BeginPath();
-                    _p.MoveTo(P(cx - w, y - 1));
-                    _p.QuadraticCurveTo(P(cx, y + 2), P(cx + w, y - 1));
-                    // ไม่ปิดเส้นทางซ้ำที่จุดเดิม: เส้นปิดยาวศูนย์ทำให้มุมรอยต่อพุ่งออกนอกภาพ
-                    _p.BezierCurveTo(P(cx + w * 0.6f, y + 13), P(cx - w * 0.6f, y + 13), P(cx - w + 0.01f, y - 1.01f));
-                }, true, LineW, mouthEdge);
-                Fill(Hex("#F2788A"), () => Ellipse(cx, y + 7, w * 0.45f, 2.4f, 0), false);
-                return;
-            }
-
-            float depth = (smile - 0.35f) * 12f;
-            if (lips > 0.02f)
-            {
-                var c = lipColor;
-                c.a = Mathf.Clamp01(lips) * 0.85f;
-                Fill(c, () => Ellipse(cx, y + 1 + depth * 0.3f, w * 0.75f, 3.4f, 0), false);
-            }
-            // เส้นปากโทนผิวอมแดง ผสมสีริมฝีปากตามความชัด
-            _p.strokeColor = line;
-            _p.lineWidth = S(1.7f);
-            _p.BeginPath();
-            _p.MoveTo(P(cx - w, y));
-            _p.QuadraticCurveTo(P(cx, y + depth), P(cx + w, y));
-            _p.Stroke();
-        }
-
-        void Glasses(string id, Looks L, float cx, float cy)
-        {
-            if (id == "none") return;
-            float gap = EyeGap(L);
-            float rx = 7.5f + L.Get("eyeSize") * 4f;
-            float ey = cy + 13f;
-            var lens = new Color(1f, 1f, 1f, 0.18f);
-            Color frame = ItemCol("glasses", id);
-            float k = ItemK("glasses", id);   // ขนาดกรอบรอบดวงตา
-            float half = (rx + 5) * k;
-            _p.lineWidth = S(2.2f);
-            foreach (int s in new[] { -1, 1 })
-            {
-                float x = cx + s * gap;
-                if (id == "round") Fill(lens, () => Ellipse(x, ey, half, half, 0), true, 2.2f, frame);
-                else Fill(lens, () => RoundRect(x - (rx + 6) * k, ey - (rx + 2) * k, (rx + 6) * k * 2, (rx + 2) * k * 2, 4), true, 2.2f, frame);
-            }
-            Line(frame, 2.2f, P(cx - gap + half, ey - 1), P(cx + gap - half, ey - 1));
-        }
-
-        // ---------- ผม ----------
-
-        // ---------- ค่าปรับทรงผม (แถบใต้แถวทรงผม) ----------
-        // ทุกค่า 0–1 กลาง 0.5 = ทรงตั้งต้น ตั้งใหม่ทุกครั้งที่วาด
         float _hLen, _hVol, _hBack, _hBang, _hPart, _hTie, _hBun, _hBraid, _hCurl;
 
         void ReadHairTune(CharacterData d)
@@ -698,649 +500,1707 @@ namespace ClassAndClan.Creation
             _hCurl = d.HairTune("curl");
         }
 
-        // ฟูรอบหัว (แถบ volume): ยอดหัวกับข้างศีรษะระดับหูขึ้นไป ไม่ดันส่วนล่าง
-        float VolX => (_hVol - 0.5f) * 8f;    // ผมฟูออกด้านข้าง ±4
-        float VolY => (_hVol - 0.5f) * 10f;   // ผมฟูขึ้นด้านบน ±5
-        // ฟูด้านหลัง (แถบ backVolume): ผมข้างล่างระดับกรามถึงหลังคอ ไม่ดันยอดหัว
-        float BackX => (_hBack - 0.5f) * 18f; // ผมด้านหลังฟูออกด้านข้างส่วนล่าง ±9
-        float BackY => (_hBack - 0.5f) * 22f; // ผมด้านหลังยาวลงใต้คาง ±11
+        float Tune(string key) => _data.HairTune(key);
+        float VolX => (_hVol - 0.5f) * 8f;
+        float VolY => (_hVol - 0.5f) * 9f;
+        float BackX => (_hBack - 0.5f) * 14f;
+        float BangY => (_hBang - 0.5f) * 12f;
+        float PartOffset => (_hPart - 0.5f) * 28f;
 
-        float BangY => (_hBang - 0.5f) * 16f; // หน้าม้าและไรผมเลื่อนลง ±8
-        float PartX => (_hPart - 0.5f) * 36f; // แสกเลื่อนซ้ายขวา ±18
+        // =====================================================================
+        // LAYER 3–5: Torso, Thai School Uniforms (4) & Outerwear (4) + Neck
+        // =====================================================================
 
-        // ขอบบนผมด้านหน้าต้องอยู่เหนือยอดหน้าเสมอ ไม่อย่างนั้นผิวกลางหัวโผล่
-        float TopPad(float baseline) => Mathf.Max(2f, baseline + VolY);
-
-        // หางม้ามัดไว้ด้านหลังศีรษะตรงกลาง มองจากด้านหน้าเห็นสองอย่าง: จุกผมโผล่เหนือหัวพร้อมยางรัดสีแดง
-        // กับปลายหางห้อยหลังคอสองข้าง · ฐานจุกอยู่เหนือยอดผมด้านหน้าเล็กน้อย
-        float BackTop(float cy) => cy - 6f - (66f + VolY);
-        // ความสูงของจุกเหนือขอบบนผมหลัง: แถบไปทางขวา = มัดสูงขึ้น จุกโผล่มากขึ้น
-        // ≤ 2 = มัดต่ำ จุกซ่อนหลังหัว ไม่วาดจุกกับยางรัด · ยอดจุกไม่เลยขอบบนภาพ
-        float TieRise(float cy) => Mathf.Min(Mathf.Lerp(-6f, 20f, _hTie), BackTop(cy) - 1f);
-
-        void HairBack(string id, Color c, float cx, float cy, float hw, float top)
+        void DrawTorsoAndUniform(CharacterData d, SkinPal skin, RigMetrics r)
         {
-            // vx vy = ฟูรอบหัว (ยอดหัว ข้างศีรษะ) · bx = ฟูด้านหลัง (ส่วนล่างด้านข้าง)
-            float vx = VolX, vy = VolY, bx = BackX;
+            bool sailor = d.shirt.StartsWith("sailor");
+            bool longSleeve = d.shirt.EndsWith("_long");
+            bool hasOuter = d.sweater != "none";
+
+            float loose = hasOuter ? 2.0f + (_data.ItemSize("sweater", d.sweater) - 0.5f) * 5.0f : 0f;
+            float bodyW = r.bodyW + loose * 0.55f;
+            float armW = r.armW + loose * 0.45f;
+            float shW = bodyW + armW;
+            float topY = r.collarTopY;
+            float botY = r.torsoBottomY;
+            float cx = r.cx;
+            float nw = r.neckW;
+
+            FabricPal shirtPal = MakeFabricPal(Hex("#FFFFFF"));
+            FabricPal swPal = hasOuter ? MakeFabricPal(ItemCol("sweater", d.sweater)) : shirtPal;
+
+            // Natural angled upper arms continuing directly from shoulder cap for short-sleeve shirts
+            float sleeveOutY = topY + 34f;
+            float sleeveInY = topY + 36.5f;
+            float sleeveFlare = sailor ? 2.6f : 1.8f;
+
+            if (!longSleeve && !hasOuter)
+            {
+                foreach (int s in new[] { -1, 1 })
+                {
+                    // Arm inner edge starts neatly at ribcage side (bodyW), outer edge follows natural arm slope
+                    float armInTop = cx + s * (bodyW - 1.5f);
+                    float armOutTop = cx + s * (shW - 0.5f);
+                    float armInBot = cx + s * (bodyW + 3.0f);
+                    float armOutBot = cx + s * (shW + 5.5f);
+
+                    // Main arm limb (continuous angled drape, proportional armW — never a skinny vertical stick!)
+                    FillPath(skin.Base, () =>
+                    {
+                        Begin(P(armInTop, sleeveInY - 6f));
+                        LineTo(P(armOutTop, sleeveOutY - 6f));
+                        CubicTo(P(armOutTop + s * 2.2f, sleeveOutY + 26f), P(armOutBot - s * 1.2f, botY - 30f), P(armOutBot, botY));
+                        LineTo(P(armInBot, botY));
+                        CubicTo(P(armInBot - s * 1.0f, botY - 30f), P(armInTop + s * 1.2f, sleeveInY + 26f), P(armInTop, sleeveInY - 6f));
+                        Close();
+                    });
+
+                    // Soft cast shadow on upper arm directly under the short-sleeve opening
+                    FillPath(skin.Shadow, () =>
+                    {
+                        Begin(P(armInTop, sleeveInY - 2f));
+                        LineTo(P(armOutTop + s * 0.4f, sleeveOutY - 2f));
+                        LineTo(P(armOutTop + s * 1.0f, sleeveOutY + 6.0f));
+                        QuadTo(P((armInTop + armOutTop) * 0.5f, sleeveInY + 5.2f), P(armInTop + s * 0.5f, sleeveInY + 4.5f));
+                        Close();
+                    });
+
+                    // Subtle inner-arm shadow separating arm cleanly from white torso side
+                    StrokeCurve(Alpha(skin.Shadow, 0.50f), 1.6f,
+                        P(armInTop + s * 1.4f, sleeveInY + 1f),
+                        P(armInTop + s * 2.4f, sleeveInY + 32f),
+                        P(armInBot + s * 0.6f, botY));
+                }
+            }
+
+            // Main torso + continuous shoulder-to-sleeve silhouette
+            Color bodyFill = hasOuter ? swPal.Base : shirtPal.Base;
+            FillPath(bodyFill, () =>
+            {
+                if (!longSleeve && !hasOuter)
+                {
+                    float slOutX = shW + sleeveFlare;
+                    float slInX = bodyW + 0.8f;
+                    float hemW = bodyW + 1.5f;
+                    Begin(P(cx - nw - 5f, topY));
+                    // Left shoulder cap flowing smoothly into angled short sleeve
+                    CubicTo(P(cx - bodyW * 0.82f, topY + 2.5f), P(cx - shW + 2f, topY + 9f), P(cx - slOutX, sleeveOutY));
+                    // Curved sleeve hem wrapping organically around upper arm
+                    QuadTo(P(cx - (slOutX + slInX) * 0.5f, sleeveInY + 1.8f), P(cx - slInX, sleeveInY));
+                    // Natural torso side descending smoothly past ribcage
+                    CubicTo(P(cx - bodyW - 0.5f, sleeveInY + 22f), P(cx - hemW, botY - 26f), P(cx - hemW, botY));
+                    LineTo(P(cx + hemW, botY));
+                    CubicTo(P(cx + hemW, botY - 26f), P(cx + bodyW + 0.5f, sleeveInY + 22f), P(cx + slInX, sleeveInY));
+                    // Right curved sleeve hem
+                    QuadTo(P(cx + (slOutX + slInX) * 0.5f, sleeveInY + 1.8f), P(cx + slOutX, sleeveOutY));
+                    // Right shoulder cap back to collar
+                    CubicTo(P(cx + shW - 2f, topY + 9f), P(cx + bodyW * 0.82f, topY + 2.5f), P(cx + nw + 5f, topY));
+                    Close();
+                }
+                else
+                {
+                    float slBotX = shW + 5.5f;
+                    Begin(P(cx - nw - 5f, topY));
+                    CubicTo(P(cx - bodyW * 0.82f, topY + 2.5f), P(cx - shW + 1f, topY + 11f), P(cx - slBotX, botY));
+                    LineTo(P(cx + slBotX, botY));
+                    CubicTo(P(cx + shW - 1f, topY + 11f), P(cx + bodyW * 0.82f, topY + 2.5f), P(cx + nw + 5f, topY));
+                    Close();
+                }
+            });
+
+            // Armpit crease + sleeve hem / sleeve separation shading (strictly INSIDE silhouette!)
+            if (!longSleeve && !hasOuter)
+            {
+                float slOutX = shW + sleeveFlare;
+                float slInX = bodyW + 0.8f;
+                foreach (int s in new[] { -1, 1 })
+                {
+                    // Soft folded sleeve cuff rim
+                    StrokeCurve(shirtPal.Shade, 2.2f,
+                        P(cx + s * (slOutX - 0.6f), sleeveOutY - 1.2f),
+                        P(cx + s * ((slOutX + slInX) * 0.5f), sleeveInY + 0.4f),
+                        P(cx + s * slInX, sleeveInY - 0.8f));
+                    // Subtle armpit fold crease separating sleeve cap from chest
+                    StrokeCurve(Alpha(shirtPal.Deep, 0.72f), 1.8f,
+                        P(cx + s * (bodyW - 1.5f), topY + 24f),
+                        P(cx + s * (bodyW + 0.6f), topY + 31f),
+                        P(cx + s * slInX, sleeveInY));
+                }
+            }
+            else
+            {
+                Color creaseCol = hasOuter ? swPal.Shade : shirtPal.Shade;
+                foreach (int s in new[] { -1, 1 })
+                {
+                    // Natural ribcage-to-sleeve separation seam (same bodyW anchor as short sleeve!)
+                    StrokeCurve(creaseCol, 2.6f,
+                        P(cx + s * (bodyW - 0.5f), topY + 26f),
+                        P(cx + s * (bodyW + 1.2f), topY + 52f),
+                        P(cx + s * (bodyW + 2.5f), botY));
+                }
+            }
+
+            // Outerwear details
+            if (d.sweater == "cardigan")
+            {
+                FillPath(shirtPal.Base, () =>
+                {
+                    Begin(P(cx - nw - 6f, topY));
+                    LineTo(P(cx, topY + 41f));
+                    LineTo(P(cx + nw + 6f, topY));
+                    Close();
+                });
+                _p.strokeColor = swPal.Shade;
+                _p.lineWidth = S(4.0f);
+                Begin(P(cx - nw - 5f, topY + 1f));
+                LineTo(P(cx, topY + 41f));
+                LineTo(P(cx + nw + 5f, topY + 1f));
+                _p.Stroke();
+                FillRect(swPal.Shade, cx - 1.3f, topY + 40f, 2.6f, botY - (topY + 40f));
+                foreach (float dy in new[] { 46f, 56f, 66f })
+                    FillEllipse(swPal.Light, cx, topY + dy, 1.7f, 1.7f);
+            }
+            else if (d.sweater == "track_jacket")
+            {
+                FillPath(shirtPal.Base, () =>
+                {
+                    Begin(P(cx - nw - 4f, topY));
+                    LineTo(P(cx, topY + 26f));
+                    LineTo(P(cx + nw + 4f, topY));
+                    Close();
+                });
+                FillRect(swPal.Deep, cx - 1.1f, topY + 25f, 2.2f, botY - (topY + 25f));
+                FillRoundRect(Hex("#D8DFE8"), cx - 1.5f, topY + 25f, 3.0f, 5.2f, 1.2f);
+                foreach (int s in new[] { -1, 1 })
+                {
+                    StrokeCurve(Alpha(Color.white, 0.88f), 2.3f,
+                        P(cx + s * (nw + 12f), topY + 4f),
+                        P(cx + s * (shW - 7f), topY + 16f),
+                        P(cx + s * (shW - 4f), botY - 4f));
+                }
+            }
+            else if (d.sweater == "hoodie")
+            {
+                // Cozy sculpted hood sitting smoothly behind the neck/collar
+                FillPath(swPal.Shade, () =>
+                {
+                    Begin(P(cx - nw - 15f, topY + 7f));
+                    CubicTo(P(cx - nw - 15f, topY - 4f), P(cx - nw - 2f, topY - 7f), P(cx, topY - 3f));
+                    CubicTo(P(cx + nw + 2f, topY - 7f), P(cx + nw + 15f, topY - 4f), P(cx + nw + 15f, topY + 7f));
+                    QuadTo(P(cx, topY + 24f), P(cx - nw - 15f, topY + 7f));
+                    Close();
+                });
+                FillPath(shirtPal.Base, () =>
+                {
+                    Begin(P(cx - nw - 4f, topY));
+                    LineTo(P(cx, topY + 24f));
+                    LineTo(P(cx + nw + 4f, topY));
+                    Close();
+                });
+                StrokeCurve(swPal.Light, 3.0f,
+                    P(cx - nw - 12f, topY + 5f),
+                    P(cx, topY + 25f),
+                    P(cx + nw + 12f, topY + 5f));
+                foreach (int s in new[] { -1, 1 })
+                {
+                    float dx = cx + s * 10.8f;
+                    StrokeCurve(Hex("#E8ECF4"), 2.0f,
+                        P(dx, topY + 16f),
+                        P(dx + s * 1.0f, topY + 30f),
+                        P(dx + s * 0.4f, topY + 43f));
+                    StrokeLine(Hex("#9BA5B8"), 2.2f, P(dx + s * 0.5f, topY + 40f), P(dx + s * 0.4f, topY + 45f));
+                }
+                FillPath(swPal.Shade, () =>
+                {
+                    Begin(P(cx - shW * 0.42f, topY + 74f));
+                    LineTo(P(cx - shW * 0.34f, topY + 48f));
+                    LineTo(P(cx + shW * 0.34f, topY + 48f));
+                    LineTo(P(cx + shW * 0.42f, topY + 74f));
+                    Close();
+                });
+            }
+
+            // Plain Thai Student Shirt details (placket, buttons, pocket scaled smoothly to shoulderW)
+            if (!hasOuter && !sailor)
+            {
+                FillRect(shirtPal.Shade, cx - 3.0f, topY + 12f, 6.0f, botY - (topY + 12f));
+                foreach (float dy in new[] { 27f, 44f, 61f })
+                    FillEllipse(shirtPal.Deep, cx, topY + dy, 1.55f, 1.55f);
+
+                float pw = 14.8f, ph = 16.0f;
+                float px = cx + Mathf.Clamp(bodyW * 0.34f, 10.5f, bodyW - pw - 3.0f);
+                float py = topY + 26f;
+                FillPath(shirtPal.Shade, () =>
+                {
+                    Begin(P(px, py));
+                    LineTo(P(px + pw, py));
+                    LineTo(P(px + pw, py + ph - 4f));
+                    QuadTo(P(px + pw * 0.5f, py + ph + 3f), P(px, py + ph - 4f));
+                    Close();
+                });
+                FillRect(shirtPal.Deep, px, py, pw, 2.0f);
+                Color emb = Hex("#2A59B8");
+                for (int i = 0; i < 3; i++)
+                    FillEllipse(emb, px + 4.4f + i * 3.0f, py - 3.6f, 1.0f, 1.0f);
+                FillRect(emb, px + 3.4f, py + 5.4f, 8.0f, 1.8f);
+            }
+
+            // Thai Sailor School Blouse details (all curves cubic-elevated = 0 spikes!)
+            if (!hasOuter && sailor)
+            {
+                float edgeW = Mathf.Min(bodyW + 2f, nw + 19f);
+                FillPath(shirtPal.Deep, () =>
+                {
+                    Begin(P(cx - edgeW, topY + 6f));
+                    QuadTo(P(cx - edgeW + 4f, topY + 29f), P(cx, topY + 34f));
+                    QuadTo(P(cx + edgeW - 4f, topY + 29f), P(cx + edgeW, topY + 6f));
+                    Close();
+                });
+                FillPath(shirtPal.Base, () =>
+                {
+                    Begin(P(cx - edgeW + 1f, topY + 4f));
+                    QuadTo(P(cx - edgeW + 6f, topY + 26f), P(cx, topY + 31f));
+                    QuadTo(P(cx + edgeW - 6f, topY + 26f), P(cx + edgeW - 1f, topY + 4f));
+                    Close();
+                });
+                Color navy = Hex("#1F3263");
+                _p.strokeColor = navy;
+                _p.lineWidth = S(2.0f);
+                Begin(P(cx - edgeW + 4f, topY + 8f));
+                QuadTo(P(cx - edgeW + 8f, topY + 23f), P(cx, topY + 27.5f));
+                QuadTo(P(cx + edgeW - 8f, topY + 23f), P(cx + edgeW - 4f, topY + 8f));
+                _p.Stroke();
+
+                float bowY = topY + 27f;
+                FillPath(Hex("#1A2A54"), () =>
+                {
+                    Begin(P(cx - 2f, bowY));
+                    LineTo(P(cx - 9f, bowY + 18f));
+                    LineTo(P(cx - 3f, bowY + 16f));
+                    Close();
+                });
+                FillPath(Hex("#1A2A54"), () =>
+                {
+                    Begin(P(cx + 2f, bowY));
+                    LineTo(P(cx + 9f, bowY + 18f));
+                    LineTo(P(cx + 3f, bowY + 16f));
+                    Close();
+                });
+                foreach (int s in new[] { -1, 1 })
+                {
+                    FillPath(Hex("#283F7A"), () =>
+                    {
+                        Begin(P(cx, bowY - 1f));
+                        CubicTo(P(cx + s * 12f, bowY - 9f), P(cx + s * 14f, bowY + 7f), P(cx, bowY + 2f));
+                        Close();
+                    });
+                }
+                FillEllipse(Hex("#162347"), cx, bowY + 0.5f, 3.1f, 2.7f);
+            }
+        }
+
+        void DrawNeck(SkinPal skin, RigMetrics r)
+        {
+            float cx = r.cx, nw = r.neckW, topY = r.collarTopY;
+            float neckTop = r.chinY - 14f;
+
+            // Neck base stays strictly tucked behind white collar flaps (0px skin peeking outside collar!)
+            FillPath(skin.Base, () =>
+            {
+                Begin(P(cx - nw, neckTop));
+                CubicTo(P(cx - nw, topY - 8f), P(cx - nw - 2.5f, topY), P(cx - nw - 5.5f, topY + 7f));
+                QuadTo(P(cx, topY + 19f), P(cx + nw + 5.5f, topY + 7f));
+                CubicTo(P(cx + nw + 2.5f, topY), P(cx + nw, topY - 8f), P(cx + nw, neckTop));
+                Close();
+            });
+
+            // Crisp curved cast chin shadow across upper neck
+            FillPath(skin.Shadow, () =>
+            {
+                Begin(P(cx - nw - 0.4f, r.chinY - 7f));
+                CubicTo(P(cx - nw * 0.65f, r.chinY + 9.5f), P(cx + nw * 0.65f, r.chinY + 9.5f), P(cx + nw + 0.4f, r.chinY - 7f));
+                LineTo(P(cx + nw + 0.4f, neckTop));
+                LineTo(P(cx - nw - 0.4f, neckTop));
+                Close();
+            });
+        }
+
+        void DrawCollarOverlay(CharacterData d, RigMetrics r)
+        {
+            bool sailor = d.shirt.StartsWith("sailor");
+            bool hasOuter = d.sweater != "none";
+            if (sailor && !hasOuter) return;
+
+            float cx = r.cx, nw = r.neckW, topY = r.collarTopY;
+            FabricPal shirtPal = MakeFabricPal(Hex("#FFFFFF"));
+
+            if (d.sweater == "sweater")
+            {
+                FabricPal swPal = MakeFabricPal(ItemCol("sweater", "sweater"));
+                StrokeCurve(swPal.Shade, 5.2f,
+                    P(cx - nw - 8f, topY + 4f),
+                    P(cx, topY + 21f),
+                    P(cx + nw + 8f, topY + 4f));
+            }
+
+            Color flapShadow = hasOuter ? Alpha(Hex("#0D1628"), 0.24f) : shirtPal.Deep;
+            foreach (int s in new[] { -1, 1 })
+            {
+                FillPath(flapShadow, () =>
+                {
+                    Begin(P(cx + s * (nw + 2f), topY));
+                    LineTo(P(cx + s * (nw + 11f), topY + 15f));
+                    LineTo(P(cx + s * 2f, topY + 15f));
+                    Close();
+                });
+                FillPath(shirtPal.Base, () =>
+                {
+                    Begin(P(cx + s * (nw + 1f), topY - 3f));
+                    CubicTo(P(cx + s * (nw + 9f), topY + 1f), P(cx + s * (nw + 10f), topY + 9f), P(cx + s * (nw + 8f), topY + 13f));
+                    LineTo(P(cx + s * 1.8f, topY + 11f));
+                    Close();
+                });
+            }
+        }
+
+        // =====================================================================
+        // LAYER 6–7: Necklace, Ears & Earrings
+        // =====================================================================
+
+        void DrawNecklace(string id, RigMetrics r)
+        {
+            Color col = ItemCol("neck", id);
+            float k = ItemK("neck", id);
+            float cx = r.cx, nw = r.neckW, topY = r.collarTopY;
+
+            switch (id)
+            {
+                case "amulet":
+                {
+                    float drop = 16f + 6f * k;
+                    StrokeCurve(col, 1.7f,
+                        P(cx - nw - 1.5f, topY - 1f),
+                        P(cx, topY + drop + 4f),
+                        P(cx + nw + 1.5f, topY - 1f));
+                    float pw = 7.4f * k, ph = 9.8f * k;
+                    float py = topY + drop - 2.5f;
+                    FillRoundRect(col, cx - pw * 0.5f, py, pw, ph, 3.0f * k);
+                    FillRoundRect(ShiftHSV(col, -0.015f, 0.1f, -0.32f),
+                        cx - pw * 0.34f, py + ph * 0.15f, pw * 0.68f, ph * 0.70f, 1.8f * k);
+                    FillEllipse(Color.Lerp(col, Color.white, 0.65f),
+                        cx - pw * 0.14f, py + ph * 0.30f, 1.0f * k, 1.0f * k);
+                    break;
+                }
+                case "cross":
+                {
+                    float drop = 15f + 5f * k;
+                    StrokeCurve(col, 1.5f,
+                        P(cx - nw - 1.5f, topY - 1f),
+                        P(cx, topY + drop + 2f),
+                        P(cx + nw + 1.5f, topY - 1f));
+                    float py = topY + drop - 1.5f;
+                    StrokeLine(col, 2.3f * k, P(cx, py), P(cx, py + 12f * k));
+                    StrokeLine(col, 2.3f * k, P(cx - 4.2f * k, py + 4.2f * k), P(cx + 4.2f * k, py + 4.2f * k));
+                    break;
+                }
+                case "mala":
+                {
+                    int n = 9;
+                    float beadR = 2.9f * k;
+                    Color hi = Color.Lerp(col, Color.white, 0.36f);
+                    for (int i = 0; i < n; i++)
+                    {
+                        float t = i / (float)(n - 1);
+                        float bx = Mathf.Lerp(cx - nw - 1.5f, cx + nw + 1.5f, t);
+                        float by = topY + Mathf.Sin(t * Mathf.PI) * (15.5f + 2f * k);
+                        FillEllipse(col, bx, by, beadR, beadR);
+                        FillEllipse(hi, bx - beadR * 0.3f, by - beadR * 0.3f, beadR * 0.32f, beadR * 0.32f);
+                    }
+                    break;
+                }
+            }
+        }
+
+        void DrawEars(SkinPal skin, RigMetrics r)
+        {
+            foreach (int s in new[] { -1, 1 })
+            {
+                float ex = r.cx + s * r.earX;
+                FillEllipse(skin.Base, ex, r.earY, r.earRx, r.earRy, s * 0.09f);
+                FillEllipse(skin.EarInner, ex - s * 0.9f, r.earY + 0.6f, r.earRx * 0.56f, r.earRy * 0.58f, s * 0.09f);
+                FillEllipse(skin.Base, ex - s * 1.9f, r.earY + 1.0f, r.earRx * 0.30f, r.earRy * 0.36f, s * 0.09f);
+            }
+        }
+
+        void DrawEarrings(string id, RigMetrics r)
+        {
+            Color col = ItemCol("ears", id);
+            float k = ItemK("ears", id);
+            Color hi = Color.Lerp(col, Color.white, 0.6f);
+
+            foreach (int s in new[] { -1, 1 })
+            {
+                float ex = r.cx + s * r.earLobeX;
+                float ey = r.earLobeY;
+                if (id == "studs")
+                {
+                    FillEllipse(col, ex, ey, 2.5f * k, 2.5f * k);
+                    FillEllipse(hi, ex - 0.7f * k, ey - 0.7f * k, 0.85f * k, 0.85f * k);
+                }
+                else if (id == "hoops")
+                {
+                    float rad = 4.6f * k;
+                    StrokeEllipse(col, 2.0f * Mathf.Clamp(k, 0.8f, 1.25f), ex + s * 0.4f, ey + rad - 0.5f, rad, rad);
+                }
+            }
+        }
+
+        // =====================================================================
+        // LAYER 8–9: Face Contour, Marks, Eyes, Brows, Lineless Nose, Mouth
+        // =====================================================================
+
+        void DrawFaceBase(SkinPal skin, RigMetrics r)
+        {
+            float cx = r.cx, hw = r.hw, top = r.headTop, chinY = r.chinY;
+            float cw = r.chinHalfW + 10.5f;
+            float cf = r.cheekFactor;
+
+            FillPath(skin.Base, () =>
+            {
+                Begin(P(cx, top));
+                CubicTo(P(cx + hw * 0.74f, top), P(cx + hw * 1.03f, top + 20f), P(cx + hw, 92f));
+                CubicTo(P(cx + hw * cf, 115f), P(cx + cw, chinY - 2f), P(cx, chinY));
+                CubicTo(P(cx - cw, chinY - 2f), P(cx - hw * cf, 115f), P(cx - hw, 92f));
+                CubicTo(P(cx - hw * 1.03f, top + 20f), P(cx - hw * 0.74f, top), P(cx, top));
+                Close();
+            });
+        }
+
+        void DrawMarks(Looks L, SkinPal skin, RigMetrics r)
+        {
+            float blush = L.Get("blush");
+            if (blush > 0.02f)
+            {
+                float a = Mathf.Lerp(0.05f, 0.34f, blush);
+                foreach (int s in new[] { -1, 1 })
+                {
+                    float bx = r.cx + s * (r.hw * 0.56f);
+                    float by = 105.0f;
+                    FillEllipse(Alpha(skin.Blush, a * 0.52f), bx, by, 8.0f, 4.7f);
+                    FillEllipse(Alpha(skin.Blush, a * 0.78f), bx, by, 5.5f, 3.1f);
+                }
+            }
+
+            float freckles = L.Get("freckles");
+            if (freckles > 0.05f)
+            {
+                Color fc = Alpha(skin.Deep, Mathf.Lerp(0.12f, 0.54f, freckles));
+                float scale = r.hw / 40f;
+                float[,] pts =
+                {
+                    { -21f, 102.5f }, { -17f, 105.0f }, { -19.5f, 107.6f }, { -13.5f, 103.0f },
+                    {  21f, 102.5f }, {  17f, 105.0f }, {  19.5f, 107.6f }, {  13.5f, 103.0f },
+                    {  -3.5f, 103.2f }, { 3.5f, 103.6f },
+                };
+                for (int i = 0; i < pts.GetLength(0); i++)
+                    FillEllipse(fc, r.cx + pts[i, 0] * scale, pts[i, 1], 0.9f, 0.9f);
+            }
+
+            float mole = L.Get("mole");
+            if (mole > 0.3f)
+            {
+                float mx = r.cx + r.hw * 0.44f;
+                float my = mole < 0.65f ? 109.5f : 115.5f;
+                FillEllipse(ShiftHSV(skin.Deep, 0f, 0.05f, -0.22f), mx, my, 1.15f, 1.15f);
+            }
+        }
+
+        void DrawEyes(Looks L, SkinPal skin, Color irisCol, RigMetrics r)
+        {
+            Color lashCol = Hex("#261C1E");
+            Color irisTopShade = Alpha(Hex("#14101B"), 0.25f);
+            Color irisGlow = Alpha(ShiftHSV(irisCol, 0.01f, 0.08f, 0.22f), 0.55f);
+            Color scleraShade = Alpha(Hex("#B4C5E0"), 0.26f);
+
+            float ew = r.eyeW, eh = r.eyeH, ey = r.eyeY, tilt = r.eyeTilt;
+            float irisR = Mathf.Min(ew * 0.64f, Mathf.Max(3.2f, eh * 0.88f));
+
+            foreach (int s in new[] { -1, 1 })
+            {
+                float ex = r.cx + s * r.eyeGap;
+
+                if (_blink)
+                {
+                    StrokeCurve(lashCol, 2.4f,
+                        P(ex - ew * 0.85f, ey + 0.4f),
+                        P(ex, ey + 4.4f),
+                        P(ex + ew * 0.85f, ey + 0.4f));
+                    continue;
+                }
+
+                // Subtle eyelid crease above eye
+                StrokeCurve(Alpha(skin.Shadow, 0.60f), 1.15f,
+                    P(ex - s * ew * 0.66f, ey - eh - 1.5f + tilt * 0.25f),
+                    P(ex, ey - eh - 3.3f),
+                    P(ex + s * ew * 0.66f, ey - eh - 1.3f - tilt * 0.35f));
+
+                // Clean white sclera oval
+                FillEllipse(Color.white, ex, ey, ew, eh, -s * tilt * 0.03f);
+
+                // Upper sclera shadow crescent (cubic-elevated = 0 spikes!)
+                FillPath(scleraShade, () =>
+                {
+                    Begin(P(ex - ew * 0.86f, ey - eh * 0.28f));
+                    QuadTo(P(ex, ey - eh * 1.05f), P(ex + ew * 0.86f, ey - eh * 0.28f));
+                    QuadTo(P(ex, ey - eh * 0.52f), P(ex - ew * 0.86f, ey - eh * 0.28f));
+                    Close();
+                });
+
+                // 2-Layer Iris + Pupil + Crisp Catchlight
+                float ix = ex - s * 0.25f;
+                float iy = ey + Mathf.Min(0.45f, eh * 0.08f);
+                float irY = Mathf.Min(irisR * 1.02f, eh * 0.90f);
+                FillEllipse(irisCol, ix, iy, irisR, irY);
+
+                // Upper depth crescent inside iris
+                FillPath(irisTopShade, () =>
+                {
+                    Begin(P(ix - irisR * 0.86f, iy - irY * 0.12f));
+                    QuadTo(P(ix, iy - irY * 1.04f), P(ix + irisR * 0.86f, iy - irY * 0.12f));
+                    QuadTo(P(ix, iy - irY * 0.36f), P(ix - irisR * 0.86f, iy - irY * 0.12f));
+                    Close();
+                });
+
+                // Lower bright iris bounce crescent
+                FillEllipse(irisGlow, ix, iy + irY * 0.45f, irisR * 0.56f, irY * 0.26f);
+
+                // Pupil
+                FillEllipse(Hex("#1A141E"), ix, iy + 0.05f, irisR * 0.45f, irY * 0.46f);
+
+                // Single crisp glossy catchlight (10:30 position)
+                FillEllipse(Color.white, ix - irisR * 0.32f, iy - irY * 0.32f,
+                    Mathf.Max(1.0f, irisR * 0.27f), Mathf.Max(1.0f, irY * 0.27f));
+
+                // Smooth tapered upper lash arc with subtle outer flick
+                _p.strokeColor = lashCol;
+                _p.lineWidth = S(2.35f);
+                Begin(P(ex - s * ew * 0.92f, ey - eh * 0.05f + tilt * 0.35f));
+                CubicTo(
+                    P(ex - s * ew * 0.50f, ey - eh * 1.12f + tilt * 0.15f),
+                    P(ex + s * ew * 0.55f, ey - eh * 1.14f - tilt * 0.25f),
+                    P(ex + s * ew * 1.03f, ey - eh * 0.22f - tilt * 0.55f));
+                _p.Stroke();
+            }
+        }
+
+        void DrawBrows(Looks L, Color browCol, RigMetrics r)
+        {
+            float thick = Mathf.Lerp(1.9f, 4.0f, L.Get("browThick"));
+            float arch = Mathf.Lerp(0.8f, 4.2f, L.Get("browArch"));
+            float by = r.browY;
+
+            foreach (int s in new[] { -1, 1 })
+            {
+                float bx = r.cx + s * r.eyeGap;
+                StrokeCurve(browCol, thick,
+                    P(bx - s * 7.2f, by + 0.9f),
+                    P(bx + s * 0.6f, by - arch),
+                    P(bx + s * 7.8f, by + 1.2f));
+            }
+        }
+
+        void DrawNose(Looks L, SkinPal skin, RigMetrics r)
+        {
+            float sz = Mathf.Lerp(0.75f, 1.32f, L.Get("noseSize"));
+            float shape = L.Get("noseShape");
+            float cx = r.cx, ny = r.noseY;
+
+            if (shape < 0.35f)
+            {
+                FillEllipse(skin.Nose, cx, ny + 1.2f, 2.3f * sz, 1.7f * sz);
+            }
+            else if (shape < 0.7f)
+            {
+                FillPath(skin.Nose, () =>
+                {
+                    Begin(P(cx - 0.3f, ny - 3.6f * sz));
+                    CubicTo(P(cx + 2.4f * sz, ny + 0.2f), P(cx + 2.9f * sz, ny + 2.4f * sz), P(cx + 0.2f, ny + 3.0f * sz));
+                    CubicTo(P(cx - 2.1f * sz, ny + 3.0f * sz), P(cx - 2.3f * sz, ny + 1.1f * sz), P(cx - 0.3f, ny - 3.6f * sz));
+                    Close();
+                });
+            }
+            else
+            {
+                FillEllipse(skin.Nose, cx, ny + 1.0f, 3.1f * sz, 2.2f * sz);
+                FillEllipse(Alpha(skin.Shadow, 0.55f), cx - 2.3f * sz, ny + 1.6f, 0.9f * sz, 0.7f * sz);
+                FillEllipse(Alpha(skin.Shadow, 0.55f), cx + 2.3f * sz, ny + 1.6f, 0.9f * sz, 0.7f * sz);
+            }
+        }
+
+        void DrawMouth(Looks L, SkinPal skin, Color lipColor, RigMetrics r)
+        {
+            float cx = r.cx, my = r.mouthY;
+            float mw = Mathf.Lerp(6.2f, 12.2f, L.Get("mouthWidth"));
+            float smile = L.Get("smile");
+            float lipStrength = L.Get("lips");
+            Color lineCol = Color.Lerp(skin.DefaultLip, ShiftHSV(lipColor, 0f, 0.05f, -0.15f), lipStrength * 0.85f);
+
+            if (smile > 0.72f)
+            {
+                float openH = Mathf.Lerp(4.8f, 8.2f, (smile - 0.72f) / 0.28f);
+                if (lipStrength > 0.15f)
+                    FillEllipse(Alpha(lipColor, lipStrength * 0.48f), cx, my + openH * 0.45f, mw * 1.02f, openH * 0.65f);
+
+                FillPath(Hex("#9A3D4B"), () =>
+                {
+                    Begin(P(cx - mw, my - 1.0f));
+                    QuadTo(P(cx, my + 0.4f), P(cx + mw, my - 1.0f));
+                    CubicTo(P(cx + mw * 0.84f, my + openH + 1.0f), P(cx - mw * 0.84f, my + openH + 1.0f), P(cx - mw, my - 1.0f));
+                    Close();
+                });
+
+                float tw = mw * 0.82f;
+                FillPath(Color.white, () =>
+                {
+                    Begin(P(cx - tw, my - 0.5f));
+                    QuadTo(P(cx, my + 0.3f), P(cx + tw, my - 0.5f));
+                    LineTo(P(cx + tw * 0.92f, my + 2.0f));
+                    QuadTo(P(cx, my + 2.5f), P(cx - tw * 0.92f, my + 2.0f));
+                    Close();
+                });
+
+                FillEllipse(Hex("#E97280"), cx, my + openH * 0.72f, mw * 0.44f, openH * 0.26f);
+            }
+            else
+            {
+                float curveDip = Mathf.Lerp(-1.4f, 4.8f, smile / 0.72f);
+                if (lipStrength > 0.12f)
+                    FillEllipse(Alpha(lipColor, lipStrength * 0.55f), cx, my + curveDip * 0.45f + 0.6f, mw * 0.76f, 2.3f + lipStrength * 1.1f);
+
+                StrokeCurve(lineCol, 2.15f,
+                    P(cx - mw * 0.84f, my),
+                    P(cx, my + curveDip),
+                    P(cx + mw * 0.84f, my));
+                FillEllipse(Alpha(skin.Shadow, 0.48f), cx, my + curveDip * 0.5f + 3.0f, mw * 0.30f, 1.0f);
+            }
+        }
+
+        // =====================================================================
+        // LAYER 1, 10–12: Hairstyles (All 20 Styles + 15 Hair Sliders)
+        // =====================================================================
+
+        void DrawBackHair(string id, HairPal hair, RigMetrics r)
+        {
+            float cx = r.cx, hw = r.hw, domeW = r.domeW;
+            float crownY = r.frontTopY + 2.5f;
+            float vx = VolX * 0.7f;
+            float bx = BackX * 0.75f;
+
             switch (id)
             {
                 case "earbob":
                 case "bangs_bob":
                 {
                     bool ear = id == "earbob";
-                    float bottom = ear ? cy + 24 + (_hLen - 0.5f) * 24f : cy + 45 + (_hLen - 0.5f) * 40f;
-                    float sp = 6f + vx;
-                    // ใช้ยอดหัวเดียวกับผมหน้า ขยายเฉพาะปลายผมตาม backVolume
-                    Fill(c, () =>
+                    float bot = ear
+                        ? 131f + (_hLen - 0.5f) * 20f
+                        : 148f + (_hLen - 0.5f) * 26f;
+                    float sideOut = hw + (ear ? 9.5f : 11.8f) + vx + Mathf.Max(0f, bx * 0.35f);
+                    float lowerOut = sideOut + (ear ? 0.5f : 2.5f) + bx * 0.45f;
+
+                    FillPath(hair.Back, () =>
                     {
-                        _p.BeginPath();
-                        _p.MoveTo(P(cx - hw - sp, cy - 4));
-                        HeadArc(cx, hw, top, sp, TopPad(5), cy - 4);
-                        _p.BezierCurveTo(P(cx + hw + sp, bottom - 8), P(cx + hw + sp + bx, bottom), P(cx + hw + sp - 8, bottom + 2));
-                        _p.QuadraticCurveTo(P(cx, bottom + 7), P(cx - hw - sp + 8, bottom + 2));
-                        _p.BezierCurveTo(P(cx - hw - sp - bx, bottom), P(cx - hw - sp, bottom - 8), P(cx - hw - sp, cy - 4));
+                        Begin(P(cx, crownY));
+                        CubicTo(P(cx + domeW, crownY), P(cx + sideOut + 2f, 56f), P(cx + sideOut, 96f));
+                        CubicTo(P(cx + lowerOut + 2f, bot - 16f), P(cx + hw + (ear ? 4f : 7f) + bx * 0.3f, bot), P(cx + hw - 7f, bot + 3f));
+                        QuadTo(P(cx, bot + 7f), P(cx - hw + 7f, bot + 3f));
+                        CubicTo(P(cx - hw - (ear ? 4f : 7f) - bx * 0.3f, bot), P(cx - lowerOut - 2f, bot - 16f), P(cx - sideOut, 96f));
+                        CubicTo(P(cx - sideOut - 2f, 56f), P(cx - domeW, crownY), P(cx, crownY));
+                        Close();
                     });
                     break;
                 }
                 case "long_loose":
                 {
-                    // ยาวตั้งแต่ระดับคางจนเลยขอบล่างภาพ · ความกว้างระดับหูตามฟูรอบหัว ปลายผมด้านล่างตามฟูด้านหลัง
-                    float b = Mathf.Lerp(cy + 30, 206, Mathf.Clamp01(_hLen / 0.6f));
-                    float x0 = hw + 8 + vx, x1 = hw + 12 + bx;
-                    Fill(c, () =>
+                    float bot = 188f + (_hLen - 0.5f) * 24f;
+                    float sideOut = hw + 11.5f + vx;
+                    float lowerOut = sideOut + 5f + bx * 0.55f;
+
+                    FillPath(hair.Back, () =>
                     {
-                        _p.BeginPath();
-                        _p.MoveTo(P(cx - x0, cy));
-                        _p.BezierCurveTo(P(cx - x1, top - 6 - vy), P(cx + x1, top - 6 - vy), P(cx + x0, cy));
-                        _p.BezierCurveTo(P(cx + x0 + 6 + bx * 0.4f, cy + (b - cy) * 0.43f), P(cx + x0 + 10 + bx * 0.8f, cy + (b - cy) * 0.74f), P(cx + x1, b));
-                        _p.LineTo(P(cx - x1, b));
-                        // จบที่จุดเริ่มพอดี ไม่เรียก ClosePath (เส้นปิดยาวศูนย์ทำให้มุมพุ่ง)
-                        _p.BezierCurveTo(P(cx - x0 - 10 - bx * 0.8f, cy + (b - cy) * 0.74f), P(cx - x0 - 6 - bx * 0.4f, cy + (b - cy) * 0.43f), P(cx - x0, cy));
+                        Begin(P(cx, crownY));
+                        CubicTo(P(cx + domeW + 1f, crownY), P(cx + sideOut + 3f, 58f), P(cx + sideOut + 2f, 112f));
+                        CubicTo(P(cx + lowerOut + 4f, 152f), P(cx + lowerOut + 1f, bot), P(cx + hw - 2f, bot + 7f));
+                        QuadTo(P(cx, bot + 10f), P(cx - hw + 2f, bot + 7f));
+                        CubicTo(P(cx - lowerOut - 1f, bot), P(cx - lowerOut - 4f, 152f), P(cx - sideOut - 2f, 112f));
+                        CubicTo(P(cx - sideOut - 3f, 58f), P(cx - domeW - 1f, crownY), P(cx, crownY));
+                        Close();
                     });
                     break;
                 }
                 case "ponytail":
                 {
-                    // หางห้อยหลังศีรษะตรงกลาง ส่วนบนซ่อนหลังหัวกับคอ เห็นเฉพาะส่วนที่โผล่ข้างคอ
-                    // ก้นหางต่ำกว่าไหล่ = ซ่อนหลังเสื้อ ความยาวสั้นสุดซ่อนหลังวงรีผมหมด
-                    float yb = Mathf.Max(cy + 70f + (_hLen - 0.5f) * 60f, 136f);
-                    float w = 21f + bx * 0.8f;   // ความหนาของหางตามฟูด้านหลัง
-                    Fill(c, () =>
+                    float tailLen = 136f + (_hLen - 0.5f) * 32f;
+                    float tieLift = Mathf.Lerp(-8f, 16f, _hTie);
+                    float anchorY = Mathf.Max(14f, 44f - tieLift);
+                    float anchorX = cx + hw * 0.58f + vx * 0.3f;
+                    float tailWide = 16f + bx * 0.35f;
+
+                    FillPath(hair.Back, () =>
                     {
-                        _p.BeginPath();
-                        _p.MoveTo(P(cx - 12, 60));
-                        _p.BezierCurveTo(P(cx - 13, 88), P(cx - w, 104), P(cx - w, yb - 8));
-                        _p.BezierCurveTo(P(cx - w, yb - 3), P(cx - w + 3, yb), P(cx - w + 8, yb));
-                        _p.QuadraticCurveTo(P(cx, yb + 10), P(cx + w - 8, yb));
-                        _p.BezierCurveTo(P(cx + w - 3, yb), P(cx + w, yb - 3), P(cx + w, yb - 8));
-                        _p.BezierCurveTo(P(cx + w, 104), P(cx + 13, 88), P(cx + 12, 60));
-                        _p.ClosePath();
+                        Begin(P(cx, crownY));
+                        CubicTo(P(cx + domeW, crownY), P(cx + hw + 6f, 58f), P(cx + hw + 3f, 102f));
+                        CubicTo(P(cx + hw - 2f, 124f), P(cx + 14f, 132f), P(cx, 132f));
+                        CubicTo(P(cx - 14f, 132f), P(cx - hw + 2f, 124f), P(cx - hw - 3f, 102f));
+                        CubicTo(P(cx - hw - 6f, 58f), P(cx - domeW, crownY), P(cx, crownY));
+                        Close();
                     });
-                    // จุกที่โผล่เหนือหัวเมื่อมัดสูง ฐานแคบตรงยางรัด บานออกด้านบน
-                    float rise = TieRise(cy);
-                    if (rise > 2f)
+
+                    FillPath(hair.Back, () =>
                     {
-                        float e = BackTop(cy);
-                        Fill(c, () =>
-                        {
-                            _p.BeginPath();
-                            _p.MoveTo(P(cx - 6, e + 4));
-                            _p.BezierCurveTo(P(cx - 8, e - rise * 0.3f), P(cx - 19, e - rise * 0.4f), P(cx - 15, e - rise * 0.8f));
-                            _p.BezierCurveTo(P(cx - 12, e - rise * 1.1f), P(cx + 12, e - rise * 1.1f), P(cx + 15, e - rise * 0.8f));
-                            _p.BezierCurveTo(P(cx + 19, e - rise * 0.4f), P(cx + 8, e - rise * 0.3f), P(cx + 6, e + 4));
-                            _p.ClosePath();
-                        });
-                    }
+                        Begin(P(anchorX - 8f, anchorY - 4f));
+                        CubicTo(
+                            P(anchorX + 26f + tailWide * 0.5f, Mathf.Max(6f, anchorY - 14f)),
+                            P(anchorX + 34f + tailWide, anchorY + 38f),
+                            P(anchorX + 24f + tailWide * 0.6f, tailLen - 16f));
+                        CubicTo(
+                            P(anchorX + 20f + tailWide * 0.3f, tailLen),
+                            P(anchorX + 8f, tailLen + 4f),
+                            P(anchorX + 2f, tailLen));
+                        CubicTo(
+                            P(anchorX + 12f, tailLen - 14f),
+                            P(anchorX + 12f, anchorY + 42f),
+                            P(anchorX - 2f, anchorY + 14f));
+                        Close();
+                    });
+
+                    StrokeCurve(hair.Highlight, 2.8f,
+                        P(anchorX + 10f, anchorY + 2f),
+                        P(anchorX + 24f + tailWide * 0.3f, anchorY + 32f),
+                        P(anchorX + 18f + tailWide * 0.2f, anchorY + 64f));
+
+                    FillEllipse(Hex("#2A3D6E"), anchorX + 2f, anchorY + 2f, 6.2f, 3.8f, 0.55f);
                     break;
                 }
                 case "braids":
                 {
-                    int n = 4 + Mathf.RoundToInt(_hLen * 4f);
-                    float r = 6f + _hBraid * 4f, step = r * 1.6f;
-                    foreach (int s in new[] { -1, 1 })
-                        for (int i = 0; i < n; i++)
-                        {
-                            float y = cy + 8 + i * step;
-                            float x = cx + s * (hw + 2 + vx * 0.5f - i * 1.5f + bx * 0.6f * i / (n - 1f));
-                            Fill(c, () => Ellipse(x, y, r, r, 0));
-                        }
+                    FillPath(hair.Back, () =>
+                    {
+                        Begin(P(cx, crownY));
+                        CubicTo(P(cx + domeW, crownY), P(cx + hw + 8f, 58f), P(cx + hw + 4f, 108f));
+                        CubicTo(P(cx + hw + 1f, 126f), P(cx + hw - 10f, 134f), P(cx, 134f));
+                        CubicTo(P(cx - hw + 10f, 134f), P(cx - hw - 1f, 126f), P(cx - hw - 4f, 108f));
+                        CubicTo(P(cx - hw - 8f, 58f), P(cx - domeW, crownY), P(cx, crownY));
+                        Close();
+                    });
+                    break;
+                }
+                case "bun":
+                {
+                    float bunR = 14f + _hBun * 8f;
+                    float bunY = Mathf.Max(bunR + 2f, r.frontTopY - bunR * 0.52f);
+                    FillEllipse(hair.Back, cx, bunY, bunR * 1.05f, bunR * 0.96f);
+                    StrokeArc(hair.Highlight, 2.8f, cx, bunY, bunR * 0.68f, 205f, 295f);
+                    FillEllipse(Hex("#2A3D6E"), cx, bunY + bunR * 0.72f, bunR * 0.68f, 3.2f);
                     break;
                 }
                 case "curly":
-                    Puff(c, cx, cy, hw, top, true);
+                {
+                    float curlScale = 0.86f + _hCurl * 0.26f;
+                    float sc = hw / 41f;
+                    float[,] puffs =
+                    {
+                        { -42f, 62f, 15.2f }, { -46f, 84f, 16.2f }, { -43f, 108f, 15.2f }, { -35f, 128f, 14.2f },
+                        {  42f, 62f, 15.2f }, {  46f, 84f, 16.2f }, {  43f, 108f, 15.2f }, {  35f, 128f, 14.2f },
+                        { -26f, 39f, 17.0f }, {   0f, 34f, 18.8f }, {  26f, 39f, 17.0f },
+                    };
+                    float extraY = (_hLen - 0.5f) * 14f;
+                    for (int i = 0; i < puffs.GetLength(0); i++)
+                    {
+                        float px = cx + puffs[i, 0] * sc + Mathf.Sign(puffs[i, 0]) * (vx * 0.4f + bx * 0.25f);
+                        float py = puffs[i, 1] + (puffs[i, 1] > 100f ? extraY : -VolY * 0.32f);
+                        float pr = (puffs[i, 2] + vx * 0.28f) * curlScale;
+                        FillEllipse(hair.Back, px, py, pr, pr);
+                    }
                     break;
+                }
             }
-            // ผมหลังมีเฉพาะชิ้นที่ต้องเห็นจริง ไม่วางวงรีรอบหน้าทุกทรง
-            // เพราะขอบวงรีจะโผล่เป็นเส้นซ้อนบนหัวและสีผมใต้คาง
         }
 
-        void HairFront(string id, Color c, float cx, float cy, float hw, float top)
+        void DrawFrontHair(string id, HairPal hair, SkinPal skin, RigMetrics r)
         {
-            if (C.ShortStudentHair.Contains(id))
+            float cx = r.cx, hw = r.hw, domeW = r.domeW;
+            float topY = r.frontTopY;
+            float vx = VolX * 0.55f;
+            float lenOff = (_hLen - 0.5f) * 10f;
+            float bangBase = 68.5f + BangY * 0.65f + lenOff * 0.35f;
+            float partX = cx + PartOffset * 0.55f;
+
+            // Layer 10: Soft forehead cast shadow directly beneath bangs (all cubic-elevated = 0 spikes!)
+            if (id != "buzz")
             {
-                StudentHair(id, c, cx, cy, hw, top);
-                return;
+                FillPath(Alpha(skin.Shadow, 0.26f), () =>
+                {
+                    float sy = Mathf.Clamp(bangBase + 5.0f, 58f, 80f);
+                    Begin(P(cx - hw + 2f, sy - 2f));
+                    QuadTo(P(cx, sy + 2.5f), P(cx + hw - 2f, sy - 2f));
+                    LineTo(P(cx + hw - 2f, 54f));
+                    LineTo(P(cx - hw + 2f, 54f));
+                    Close();
+                });
             }
-            // ปลายปอยผมนูนเข้าหากลางใบหน้า
-            Vector2 face = V(cx, cy + 10);
-            float by = BangY, px = PartX;
+
+            // Layer 11: Main sculpted front hair silhouette
             switch (id)
             {
                 case "buzz":
-                    Cap(c, cx, cy, hw, top, 0.5f + _hLen * 3f, top + 16 + by, 0);
-                    break;
+                {
+                    float bTop = 36f - _hLen * 3f;
+                    float hairline = 59f + BangY * 0.4f;
+                    FillPath(hair.Base, () =>
+                    {
+                        Begin(P(cx - hw + 1f, 82f));
+                        CubicTo(P(cx - hw - 2f, 50f), P(cx - domeW * 0.88f, bTop), P(cx, bTop));
+                        CubicTo(P(cx + domeW * 0.88f, bTop), P(cx + hw + 2f, 50f), P(cx + hw - 1f, 82f));
+                        QuadTo(P(cx + hw - 5f, hairline + 3f), P(cx, hairline));
+                        QuadTo(P(cx - hw + 5f, hairline + 3f), P(cx - hw + 1f, 82f));
+                        Close();
+                    });
+                    return;
+                }
                 case "crew":
                 {
-                    float thick = Mathf.Max(2f, 3f + _hLen * 4f + VolY);
-                    Fill(c, () =>
+                    float bY = Mathf.Clamp(64f + BangY * 0.55f + lenOff * 0.4f, 56f, 75f);
+                    FillPath(hair.Base, () =>
                     {
-                        _p.BeginPath();
-                        _p.MoveTo(P(cx - hw - 1, cy - 4));
-                        Locks(V(cx - hw - 1, cy - 4), V(cx - hw + 6, top + 18 + by), V(cx - 26 + px, top + 40 + by), V(cx - 18 + px, top + 36 + by), 2, 2.6f, face);
-                        Locks(V(cx - 18 + px, top + 36 + by), V(cx + 4 + px, top + 24 + by), V(cx + 26 + px * 0.5f, top + 30 + by), V(cx + hw + 1, cy - 4), 3, 2.6f, face);
-                        // ปิดกลับตามขอบนอกของผมทรงแนบหัว ไม่ให้มุมโผล่นอกศีรษะ
-                        // จบที่จุดเริ่มพอดีและไม่เรียก ClosePath: เส้นสั้นที่หักกลับทำให้มุมรอยต่อพุ่งเป็นเส้นยาวออกนอกภาพ
-                        HeadArc(cx, hw, top, 1, thick, cy - 4, false);
+                        Begin(P(cx - hw - 1f, 88f));
+                        CubicTo(P(cx - hw - 6f - vx, 53f), P(cx - domeW, topY + 1f), P(cx, topY + 1f));
+                        CubicTo(P(cx + domeW, topY + 1f), P(cx + hw + 6f + vx, 53f), P(cx + hw + 1f, 88f));
+                        CubicTo(P(cx + hw - 2f, 78f), P(cx + hw - 4f, 67f), P(cx + hw - 7f, bY - 2f));
+                        QuadTo(P(partX + 6f, bY - 5f), P(partX, bY - 8f));
+                        QuadTo(P(cx - 14f, bY + 3f), P(cx - hw + 7f, bY));
+                        CubicTo(P(cx - hw + 3f, 70f), P(cx - hw + 1f, 80f), P(cx - hw - 1f, 88f));
+                        Close();
                     });
                     break;
                 }
                 case "twoblock":
                 {
-                    float sp = 2f + VolX * 0.5f, tp = Mathf.Max(2f, 3f + _hLen * 6f + VolY);
-                    Fill(c, () =>
+                    // Lush modern comma-curtains two-block (smooth layered side volume, no spiky horns!)
+                    float bY = Mathf.Clamp(74f + BangY * 0.6f + lenOff * 0.5f, 64f, 83f);
+                    float px = Mathf.Clamp(partX, cx - 12f, cx + 12f);
+                    FillPath(hair.Base, () =>
                     {
-                        _p.BeginPath();
-                        _p.MoveTo(P(cx - hw - sp, cy - 10));
-                        HeadArc(cx, hw, top, sp, tp, cy - 10);
-                        _p.LineTo(P(cx + hw - 4, cy - 10));
-                        Locks(V(cx + hw - 4, cy - 10), V(cx + 20 + px, top + 30 + by), V(cx - 6 + px, top + 40 + by), V(cx - 12 + px, top + 42 + by), 3, 3f, face);
-                        Locks(V(cx - 12 + px, top + 42 + by), V(cx - 18 + px, top + 32 + by), V(cx - 30 + px * 0.5f, top + 26 + by), V(cx - hw + 4, cy - 10), 2, 2.6f, face);
-                        _p.ClosePath();
+                        Begin(P(cx - hw - 3f, 95f));
+                        CubicTo(P(cx - hw - 12f - vx, 56f), P(cx - domeW - 4f, topY - 1f), P(cx, topY - 1f));
+                        CubicTo(P(cx + domeW + 4f, topY - 1f), P(cx + hw + 12f + vx, 56f), P(cx + hw + 3f, 95f));
+                        // Right sweeping comma lock
+                        CubicTo(P(cx + hw - 2f, 81f), P(cx + 28f, bY + 3f), P(px + 10f, bY + 1f));
+                        CubicTo(P(px + 4f, bY - 4f), P(px + 2f, bY - 11f), P(px, bY - 17f));
+                        // Left sweeping comma lock
+                        CubicTo(P(px - 2f, bY - 11f), P(px - 4f, bY - 4f), P(px - 11f, bY + 2f));
+                        CubicTo(P(cx - 28f, bY + 3f), P(cx - hw + 2f, 81f), P(cx - hw - 3f, 95f));
+                        Close();
                     });
+                    // Soft downward-curving temple locks (natural volume without upward spikes)
+                    foreach (int s in new[] { -1, 1 })
+                    {
+                        FillPath(hair.Base, () =>
+                        {
+                            Begin(P(cx + s * (hw + 2f), 64f));
+                            CubicTo(P(cx + s * (hw + 10f + vx * 0.4f), 74f), P(cx + s * (hw + 8f + vx * 0.3f), 88f), P(cx + s * (hw + 2f), 96f));
+                            LineTo(P(cx + s * (hw - 1f), 78f));
+                            Close();
+                        });
+                    }
                     break;
                 }
                 case "earbob":
-                case "bangs_bob":
                 {
-                    bool ear = id == "earbob";
-                    float bangY = (ear ? top + 30 : top + 36) + by;
-                    // ปลายผมด้านข้างยาวลงตามแถบความยาว
-                    float ey = ear ? cy + 18 + (_hLen - 0.5f) * 24f : cy + 30 + (_hLen - 0.5f) * 30f;
-                    float sp = 6f + VolX;
-                    Fill(c, () =>
+                    // Distinct neat short ear-length bob with gentle side-swept bangs
+                    float bY = Mathf.Clamp(bangBase - 1f, 57f, 77f);
+                    FillPath(hair.Base, () =>
                     {
-                        _p.BeginPath();
-                        _p.MoveTo(P(cx - hw - sp, cy - 4));
-                        HeadArc(cx, hw, top, sp, TopPad(5), cy - 4);
-                        _p.BezierCurveTo(P(cx + hw + sp, ey - 2), P(cx + hw - 1, ey + 4), P(cx + hw - 4, ey - 2));
-                        _p.BezierCurveTo(P(cx + hw - 4, bangY + 5), P(cx + hw - 10, bangY), P(cx + hw - 16, bangY));
-                        // หน้าม้าแตกเป็นปอยมน
-                        Vector2 r0 = V(cx + hw - 16, bangY), l0 = V(cx - hw + 16, bangY);
-                        Locks(r0, Vector2.Lerp(r0, l0, 1f / 3f), Vector2.Lerp(r0, l0, 2f / 3f), l0, 4, 0.9f, face);
-                        _p.BezierCurveTo(P(cx - hw + 10, bangY), P(cx - hw + 4, bangY + 5), P(cx - hw + 4, ey - 2));
-                        _p.BezierCurveTo(P(cx - hw + 1, ey + 4), P(cx - hw - sp, ey - 2), P(cx - hw - sp, cy - 4));
+                        Begin(P(cx - hw - 3f, 102f));
+                        CubicTo(P(cx - hw - 9f - vx, 56f), P(cx - domeW - 1f, topY + 1f), P(cx, topY + 1f));
+                        CubicTo(P(cx + domeW + 1f, topY + 1f), P(cx + hw + 9f + vx, 56f), P(cx + hw + 3f, 102f));
+                        CubicTo(P(cx + hw - 1f, 88f), P(cx + hw - 3f, 76f), P(cx + hw - 6f, 67f));
+                        QuadTo(P(cx + 20f, bY + 1f), P(cx + 12f, bY - 6f));
+                        CubicTo(P(cx + 4f, bY + 3f), P(cx - 16f, bY + 4f), P(cx - hw + 6f, 69f));
+                        CubicTo(P(cx - hw + 3f, 78f), P(cx - hw + 1f, 88f), P(cx - hw - 3f, 102f));
+                        Close();
                     });
                     break;
                 }
-                case "ponytail":
+                case "bangs_bob":
                 case "long_loose":
-                case "bun":
                 {
-                    float sp = 4f + VolX * 0.5f;
-                    Fill(c, () =>
+                    // Airy split bangs + soft jaw-hugging side strands (Concept Sheet top-middle!)
+                    float bY = Mathf.Clamp(bangBase, 58f, 79f);
+                    float dropY = id == "long_loose" ? 124f : 114f;
+                    FillPath(hair.Base, () =>
                     {
-                        _p.BeginPath();
-                        _p.MoveTo(P(cx - hw - sp, cy + 6));
-                        HeadArc(cx, hw, top, sp, TopPad(4), cy + 6);
-                        _p.LineTo(P(cx + hw - 4, cy));
-                        Locks(V(cx + hw - 4, cy), V(cx + hw - 10, top + 30 + by), V(cx + 10 + px, top + 30 + by), V(cx - 8 + px, top + 18 + by), 3, 3f, face);
-                        Locks(V(cx - 8 + px, top + 18 + by), V(cx - 20 + px, top + 34 + by), V(cx - hw + 2, top + 40 + by), V(cx - hw + 2, cy), 2, 2.6f, face);
-                        _p.ClosePath();
+                        Begin(P(cx - hw - 4f, dropY));
+                        CubicTo(P(cx - hw - 10f - vx, 56f), P(cx - domeW - 2f, topY), P(cx, topY));
+                        CubicTo(P(cx + domeW + 2f, topY), P(cx + hw + 10f + vx, 56f), P(cx + hw + 4f, dropY));
+                        CubicTo(P(cx + hw + 1f, 100f), P(cx + hw - 1f, 82f), P(cx + hw - 6.5f, 68f));
+                        QuadTo(P(cx + 21f, bY + 2f), P(cx + 13f, bY));
+                        LineTo(P(cx + 10f, bY - 7f));
+                        LineTo(P(cx + 6f, bY + 1f));
+                        QuadTo(P(cx - 3f, bY + 2f), P(cx - 9f, bY));
+                        LineTo(P(cx - 12f, bY - 6f));
+                        LineTo(P(cx - 15f, bY + 1f));
+                        QuadTo(P(cx - 24f, bY + 1f), P(cx - hw + 6.5f, 68f));
+                        CubicTo(P(cx - hw + 1f, 82f), P(cx - hw - 1f, 100f), P(cx - hw - 4f, dropY));
+                        Close();
                     });
-                    if (id == "bun")
-                    {
-                        // จุกนั่งบนหัว จุดกลางคงที่ ใหญ่สุดยังไม่หลุดขอบบนของภาพมาก
-                        float k = 0.75f + _hBun * 0.45f;
-                        Fill(c, () => Ellipse(cx, top - 6 - VolY * 0.5f, 17 * k, 15 * k, 0));
-                    }
-                    // ยางรัดคาดตรงโคนจุก อยู่ทับขอบบนผมหลัง · มัดต่ำจนจุกซ่อน = มองไม่เห็นยาง
-                    if (id == "ponytail" && TieRise(cy) > 2f)
-                        Fill(Hex("#E5484D"), () => RoundRect(cx - 9, BackTop(cy) - 1.5f, 18, 6, 3));
                     break;
                 }
                 case "braids":
                 {
-                    float sp = 4f + VolX * 0.5f;
-                    Fill(c, () =>
+                    // Soft parted bangs hugging outer forehead into braids (Concept Sheet bottom-right!)
+                    float bDrop = Mathf.Clamp(54f + BangY * 0.55f, 47f, 66f);
+                    FillPath(hair.Base, () =>
                     {
-                        _p.BeginPath();
-                        _p.MoveTo(P(cx - hw - sp, cy + 4));
-                        HeadArc(cx, hw, top, sp, TopPad(4), cy + 4);
-                        _p.LineTo(P(cx + hw - 4, cy));
-                        Locks(V(cx + hw - 4, cy), V(cx + hw - 8, top + 24 + by), V(cx + 14, top + 24 + by), V(cx, top + 14 + by), 2, 2.6f, face);
-                        Locks(V(cx, top + 14 + by), V(cx - 14, top + 24 + by), V(cx - hw + 8, top + 24 + by), V(cx - hw + 4, cy), 2, 2.6f, face);
-                        _p.ClosePath();
+                        Begin(P(cx - hw - 2f, 98f));
+                        CubicTo(P(cx - hw - 8f - vx, 56f), P(cx - domeW, topY + 1f), P(cx, topY + 1f));
+                        CubicTo(P(cx + domeW, topY + 1f), P(cx + hw + 8f + vx, 56f), P(cx + hw + 2f, 98f));
+                        CubicTo(P(cx + hw - 2f, 78f), P(cx + 20f, bDrop + 16f), P(cx, bDrop));
+                        CubicTo(P(cx - 20f, bDrop + 16f), P(cx - hw + 2f, 78f), P(cx - hw - 2f, 98f));
+                        Close();
                     });
+                    break;
+                }
+                case "ponytail":
+                case "bun":
+                {
+                    // Lush soft curved side-swept bangs + delicate cheek wisps (Concept Sheet top-right!)
+                    float bY = Mathf.Clamp(72f + BangY * 0.55f, 61f, 79f);
+                    float px = Mathf.Clamp(partX + 10f, cx - 8f, cx + 22f);
+                    FillPath(hair.Base, () =>
+                    {
+                        Begin(P(cx - hw - 2f, 95f));
+                        CubicTo(P(cx - hw - 7f - vx, 54f), P(cx - domeW, topY + 1f), P(cx, topY + 1f));
+                        CubicTo(P(cx + domeW, topY + 1f), P(cx + hw + 7f + vx, 54f), P(cx + hw + 2f, 95f));
+                        CubicTo(P(cx + hw - 2f, 79f), P(cx + hw - 6f, 69f), P(px + 7f, bY - 2f));
+                        QuadTo(P(px + 2f, bY - 8f), P(px - 1f, bY - 13f));
+                        CubicTo(P(px - 6f, bY + 1f), P(cx - 18f, bY + 4f), P(cx - hw + 5f, 72f));
+                        QuadTo(P(cx - hw + 1f, 84f), P(cx - hw - 2f, 95f));
+                        Close();
+                    });
+                    foreach (int s in new[] { -1, 1 })
+                    {
+                        FillPath(hair.Base, () =>
+                        {
+                            Begin(P(cx + s * (hw - 2.5f), 91f));
+                            QuadTo(P(cx + s * (hw + 0.5f), 109f), P(cx + s * (hw - 4.5f), 120f));
+                            QuadTo(P(cx + s * (hw - 4.5f), 107f), P(cx + s * (hw - 5.5f), 91f));
+                            Close();
+                        });
+                    }
                     break;
                 }
                 case "curly":
-                    Puff(c, cx, cy, hw, top, false);
-                    break;
+                {
+                    float curlScale = 0.86f + _hCurl * 0.24f;
+                    float sc = hw / 41f;
+                    float[,] frontPuffs =
+                    {
+                        { -32f, 54f, 14.0f }, { -16f, 47f, 15.0f }, {  2f, 45f, 16.0f }, { 18f, 48f, 15.0f }, { 33f, 55f, 14.0f },
+                        { -25f, 64f, 10.0f }, {  -8f, 61f, 10.0f }, { 10f, 61f, 10.0f }, { 26f, 64f, 10.0f },
+                    };
+                    for (int i = 0; i < frontPuffs.GetLength(0); i++)
+                    {
+                        float px = cx + frontPuffs[i, 0] * sc;
+                        float py = frontPuffs[i, 1] - VolY * 0.28f;
+                        float pr = (frontPuffs[i, 2] + vx * 0.28f) * curlScale;
+                        FillEllipse(hair.Base, px, py, pr, pr);
+                    }
+                    StrokeArc(hair.Highlight, 2.7f, cx - 16f * sc, 47f - VolY * 0.28f, 8.2f, 205f, 285f);
+                    StrokeArc(hair.Highlight, 2.7f, cx + 3f * sc, 44f - VolY * 0.28f, 9.2f, 215f, 295f);
+                    return;
+                }
+            }
+
+            DrawHairHighlightRibbon(hair, cx, hw, topY);
+        }
+
+        // Layer 12: Woven braids connected seamlessly from behind ears & draped over shoulders/collar/hoodie
+        void DrawFrontBraids(HairPal hair, RigMetrics r)
+        {
+            float lenOff = (_hLen - 0.5f) * 16f;
+            float sizeK = Mathf.Lerp(0.76f, 1.22f, _hBraid);
+            int segs = 5;
+            float stepY = 10.8f + lenOff * 0.14f;
+
+            foreach (int s in new[] { -1, 1 })
+            {
+                float startX = r.cx + s * (r.hw - 2.5f);
+                float startY = 112f;
+
+                FillEllipse(hair.Back, startX, startY + 4f, 6.2f * sizeK, 9.2f, s * 0.15f);
+
+                float lastX = startX, lastY = startY;
+                for (int i = 0; i < segs; i++)
+                {
+                    float bx = startX + s * (i * 0.7f);
+                    float by = startY + 9f + i * stepY;
+                    float w = (5.2f - i * 0.22f) * sizeK;
+                    float h = 6.4f * sizeK;
+
+                    FillEllipse(hair.Base, bx - 2.1f * sizeK, by, w, h, -0.45f);
+                    FillEllipse(hair.Back, bx + 2.1f * sizeK, by + 2.0f, w, h, 0.45f);
+                    if (i % 2 == 0)
+                        FillEllipse(hair.Highlight, bx - 2.4f * sizeK, by - 1.1f, 1.5f * sizeK, 2.5f * sizeK, -0.4f);
+
+                    lastX = bx;
+                    lastY = by + 5.8f * sizeK;
+                }
+
+                FillRoundRect(Hex("#F2C94C"), lastX - 4.6f * sizeK, lastY - 1.5f, 9.2f * sizeK, 3.0f, 1.5f);
+                FillPath(hair.Base, () =>
+                {
+                    Begin(P(lastX - 3.4f * sizeK, lastY + 1.2f));
+                    CubicTo(P(lastX - 4.5f * sizeK, lastY + 10f), P(lastX, lastY + 14.5f), P(lastX + s * 1.4f, lastY + 16.5f));
+                    CubicTo(P(lastX + 4.5f * sizeK, lastY + 10f), P(lastX + 3.8f * sizeK, lastY + 5f), P(lastX + 3.4f * sizeK, lastY + 1.2f));
+                    Close();
+                });
             }
         }
 
-        // ทรงนักเรียนสั้น: ขอบนอกกับไรผมเป็นชิ้นเดียว ไม่มีวงรีผมหลังซ้อนตามกรอบหน้า
-        // พิกัด x เป็นสัดส่วนความกว้างหน้า จึงใช้ได้ทั้งหน้ากว้างและหน้าแคบ
-        void StudentHair(string id, Color c, float cx, float cy, float hw, float top)
+        // All 10 ShortStudentHair styles — crisp, organic, Cozy Flat Vector
+        void DrawStudentHair(string id, HairPal hair, SkinPal skin, RigMetrics r)
         {
-            float Tune(string key) => _data.HairTune(key);
-            float side = Tune("sideLength");
-            float sp = 1.5f + side * 2f;
-            float endY = cy - 15f + side * 15f;
-            float pad = 2f + _hLen * 5f + _hVol * 3f;
-            float bang = top + 23f + _hLen * 8f + BangY * 0.65f;
-            float part = Mathf.Lerp(-0.35f, 0.35f, _hPart);
+            float cx = r.cx, hw = r.hw, domeW = r.domeW;
+            float sideLen = Tune("sideLength");
             float sweep = (Tune("sweep") - 0.5f) * 2f;
             float lift = Tune("lift");
-            Vector2 H(float x, float y) => P(cx + x * hw, y);
-            void B(float x1, float y1, float x2, float y2, float x3, float y3) =>
-                _p.BezierCurveTo(H(x1, y1), H(x2, y2), H(x3, y3));
-            void Q(float x1, float y1, float x2, float y2) => _p.QuadraticCurveTo(H(x1, y1), H(x2, y2));
+            float texture = Tune("texture");
+            float fringeCurve = Tune("fringeCurve");
+            float partWidth = Tune("partWidth");
 
-            Fill(c, () =>
+            float sp = 2.0f + sideLen * 3.5f + VolX * 0.35f;
+            float endY = 82f + sideLen * 11f;
+            float topY = Mathf.Max(18f, 33f - _hLen * 3.5f - _hVol * 4.5f);
+            float bangY = Mathf.Clamp(64f + _hLen * 6.5f + BangY * 0.55f, 55f, 78f);
+            float partX = cx + Mathf.Lerp(-16f, 16f, _hPart);
+
+            // Soft forehead cast shadow beneath bangs (cubic-elevated = 0 spikes!)
+            FillPath(Alpha(skin.Shadow, 0.24f), () =>
             {
-                _p.BeginPath();
-                _p.MoveTo(P(cx - hw - sp, endY));
+                float sy = Mathf.Clamp(bangY + 4.2f, 56f, 80f);
+                Begin(P(cx - hw + 3f, sy - 2f));
+                QuadTo(P(cx, sy + 2f), P(cx + hw - 3f, sy - 2f));
+                LineTo(P(cx + hw - 3f, 52f));
+                LineTo(P(cx - hw + 3f, 52f));
+                Close();
+            });
+
+            // Main hair silhouette
+            FillPath(hair.Base, () =>
+            {
+                Begin(P(cx - hw - sp * 0.4f, endY));
+
                 switch (id)
                 {
                     case "short_quiff":
-                        B(-1.05f, top + 14, -0.5f, top - 3, 0.1f + sweep * 0.25f, top - 8 - lift * 10);
-                        B(0.56f + sweep * 0.12f, top - 10 - lift * 8, 1f, top + 3, 1f + sp / hw, endY);
+                    {
+                        // Sculpted brushed-up quiff crest with stylish sweep & volume
+                        float qTop = Mathf.Max(13f, topY - 4f - lift * 8f);
+                        float sx = sweep * 12f;
+                        CubicTo(P(cx - hw - sp, 52f), P(cx - domeW * 0.92f, topY + 2f), P(cx - 10f + sx * 0.4f, qTop + 2f));
+                        CubicTo(P(cx + 8f + sx, qTop - 5f), P(cx + domeW * 0.85f + sx * 0.3f, qTop + 2f), P(cx + hw + sp * 0.8f, 54f));
+                        LineTo(P(cx + hw + sp * 0.4f, endY));
                         break;
+                    }
                     case "soft_spikes":
-                    case "french_crop":
+                    {
+                        // Organic asymmetric hair tufts (NOT uniform bottle-cap scallops!)
+                        float[] weights = { 0.45f, 0.85f, 1.12f, 0.95f, 0.55f };
+                        int n = weights.Length;
+                        CubicTo(P(cx - hw - sp, 56f), P(cx - hw - sp * 0.6f, topY + 14f), P(cx - hw * 0.86f, topY + 10f));
+                        for (int i = 0; i < n; i++)
+                        {
+                            float t1 = (i + 1) / (float)n;
+                            float tm = (i + 0.48f + (i % 2 == 0 ? 0.04f : -0.04f)) / n;
+                            float x1 = Mathf.Lerp(cx - hw * 0.86f, cx + hw * 0.86f, t1);
+                            float xm = Mathf.Lerp(cx - hw * 0.86f, cx + hw * 0.86f, tm);
+                            float y1 = topY + 10f - Mathf.Sin(t1 * Mathf.PI) * 11f;
+                            float peak = (3.5f + lift * 6.5f + texture * 2.5f) * weights[i];
+                            float ym = topY + 10f - Mathf.Sin(tm * Mathf.PI) * 11f - peak;
+                            QuadTo(P(xm, Mathf.Max(10f, ym)), P(x1, y1));
+                        }
+                        CubicTo(P(cx + hw + sp * 0.6f, topY + 14f), P(cx + hw + sp, 56f), P(cx + hw + sp * 0.4f, endY));
+                        break;
+                    }
                     case "short_waves":
                     {
-                        bool spikes = id == "soft_spikes", waves = id == "short_waves";
-                        int n = spikes ? 5 + Mathf.RoundToInt(Tune("texture") * 3) : waves ? 4 + Mathf.RoundToInt(_hCurl * 3) : 7;
-                        B(-1.02f, top + 20, -0.99f, top + 14, -0.9f, top + 9);
-                        for (int i = 1; i <= n; i++)
+                        // Soft natural varied waves across crown
+                        float[] wAmp = { 0.65f, 1.05f, 0.92f, 0.62f };
+                        int n = wAmp.Length;
+                        CubicTo(P(cx - hw - sp, 56f), P(cx - hw - sp * 0.5f, topY + 14f), P(cx - hw * 0.88f, topY + 10f));
+                        for (int i = 0; i < n; i++)
                         {
-                            float a = Mathf.Lerp(-0.9f, 0.9f, (i - 1f) / n);
-                            float b = Mathf.Lerp(-0.9f, 0.9f, i / (float)n);
-                            float mid = (a + b) * 0.5f;
-                            float y = top + 9 - Mathf.Sqrt(1 - b * b) * (9 + pad);
-                            float arch = top + 9 - Mathf.Sqrt(1 - mid * mid) * (9 + pad);
-                            float peak = spikes ? 4 + lift * 8 : waves ? 4 + _hVol * 4 : 1 + Tune("texture") * 4;
-                            if (spikes)
-                            {
-                                float tip = Mathf.Max(2f, arch - peak);
-                                float ay = top + 9 - Mathf.Sqrt(1 - a * a) * (9 + pad);
-                                B(a + 0.025f, ay - 2, mid - 0.035f, tip + 1, mid, tip);
-                                Q(mid + 0.035f, tip + 1, b, y);
-                            }
-                            else Q(mid, arch - peak, b, y);
+                            float t1 = (i + 1) / (float)n;
+                            float tm = (i + 0.5f) / n;
+                            float x1 = Mathf.Lerp(cx - hw * 0.88f, cx + hw * 0.88f, t1);
+                            float xm = Mathf.Lerp(cx - hw * 0.88f, cx + hw * 0.88f, tm);
+                            float y1 = topY + 10f - Mathf.Sin(t1 * Mathf.PI) * 10.5f;
+                            float ym = topY + 10f - Mathf.Sin(tm * Mathf.PI) * 10.5f - (3.5f + _hVol * 4.5f + _hCurl * 2.5f) * wAmp[i];
+                            QuadTo(P(xm, Mathf.Max(12f, ym)), P(x1, y1));
                         }
-                        B(1f, top + 12, 1.02f, top + 20, 1f + sp / hw, endY);
+                        CubicTo(P(cx + hw + sp * 0.5f, topY + 14f), P(cx + hw + sp, 56f), P(cx + hw + sp * 0.4f, endY));
                         break;
                     }
-                    case "cowlick":
-                    {
-                        float t = part;
-                        B(-1.04f, top + 14, -0.7f, top - pad, t - 0.18f, top - pad);
-                        Q(t - 0.09f + sweep * 0.18f, top - 8 - lift * 10, t + 0.02f, top - 10 - lift * 8);
-                        Q(t + 0.08f + sweep * 0.06f, top - 10 - lift * 8, t + 0.12f, top - pad + 1);
-                        B(0.8f, top - pad, 1.04f, top + 14, 1f + sp / hw, endY);
-                        break;
-                    }
-                    case "side_part":
-                    case "ivy_league":
-                        B(-1.04f, top + 12, -0.62f, top - pad - 3, part, top - pad);
-                        B(0.72f, top - pad + (id == "ivy_league" ? 4 : 0), 1.04f, top + 20, 1f + sp / hw, endY);
-                        break;
                     default:
-                        HeadArc(cx, hw, top, sp, id == "caesar" ? 1 + _hLen * 3 : pad, endY);
+                    {
+                        CubicTo(P(cx - hw - sp, 54f), P(cx - domeW, topY), P(cx, topY));
+                        CubicTo(P(cx + domeW, topY), P(cx + hw + sp, 54f), P(cx + hw + sp * 0.4f, endY));
                         break;
+                    }
                 }
 
-                // ปลายข้างมน ไล่เข้าไรผม ไม่ใช้เส้นแนวนอนตัดเป็นแท่งที่หู
-                B(1f, endY + 4, 0.91f, endY + 3, 0.9f, endY - 3);
+                // Right temple clean taper
+                CubicTo(P(cx + hw - 2f, endY - 8f), P(cx + hw - 4f, bangY + 2f), P(cx + hw - 6f, bangY - 3f));
+
+                // Front hairline / bangs shape
                 switch (id)
                 {
                     case "side_part":
                     case "ivy_league":
                     {
-                        float p = part + 0.2f;
-                        B(0.9f, bang - 5, 0.7f, bang - 9, p, bang - 11);
-                        B(p - 0.08f, bang - 3, -0.55f, bang + (id == "ivy_league" ? -2 : 7), -0.86f, bang + 1);
+                        float px = Mathf.Clamp(partX + 6f, cx - 12f, cx + 22f);
+                        float dip = id == "ivy_league" ? -2.5f : 5.5f;
+                        QuadTo(P(px + 9f, bangY - 6f), P(px, bangY - 10f));
+                        CubicTo(P(px - 5f, bangY + dip), P(cx - 16f, bangY + dip + 2f), P(cx - hw + 6f, bangY));
                         break;
                     }
                     case "side_fringe":
-                        B(0.9f, top + 22, 0.6f, top + 21, 0.5f, bang - 5 - sweep * 5);
-                        B(0.1f, bang + 8, -0.3f, bang + 19 + sweep * 5, -0.72f, bang + 13 + sweep * 5);
-                        Q(-0.8f, bang + 13, -0.86f, bang + 4);
-                        break;
-                    case "short_curtains":
                     {
-                        float gap = 0.12f + Tune("partWidth") * 0.22f;
-                        float low = bang + 15;
-                        B(0.93f, low - 3, 0.68f, low + 7, part + gap, low);
-                        B(part + gap * 0.65f, bang + 1, part + gap * 0.3f, top + 17, part, top + 15);
-                        B(part - gap * 0.3f, top + 17, part - gap * 0.65f, bang + 1, part - gap, low);
-                        B(-0.68f, low + 7, -0.89f, low + 1, -0.86f, bang + 6);
+                        float dir = sweep >= 0f ? 1f : -1f;
+                        CubicTo(
+                            P(cx + 16f, bangY - 2f - dir * 4f),
+                            P(cx - 10f, bangY + 8f + dir * 4f),
+                            P(cx - hw + 6f, bangY + 4f + dir * 3f));
                         break;
                     }
                     case "french_crop":
-                    case "short_waves":
                     {
-                        B(0.9f, bang - 2, 0.83f, bang, 0.76f, bang);
-                        Vector2 a = V(cx + hw * 0.76f, bang), b = V(cx - hw * 0.76f, bang);
-                        Locks(a, Vector2.Lerp(a, b, 1f / 3), Vector2.Lerp(a, b, 2f / 3), b,
-                            id == "short_waves" ? 4 + Mathf.RoundToInt(_hCurl * 3) : 7,
-                            id == "short_waves" ? 2 + _hCurl * 2 : 0.5f + Tune("texture") * 2, V(cx, cy));
-                        Q(-0.84f, bang, -0.86f, bang + 2);
+                        // Organic varied-width textured crop fringe
+                        float[] stops = { 0f, 0.22f, 0.48f, 0.72f, 1f };
+                        float depth = 2.2f + texture * 4.2f;
+                        for (int i = 0; i < stops.Length - 1; i++)
+                        {
+                            float xm = Mathf.Lerp(cx + hw - 8f, cx - hw + 8f, (stops[i] + stops[i + 1]) * 0.5f);
+                            float xe = Mathf.Lerp(cx + hw - 8f, cx - hw + 8f, stops[i + 1]);
+                            float d = depth * (i % 2 == 0 ? 1.0f : 0.72f);
+                            QuadTo(P(xm, bangY + d), P(xe, bangY - 1.5f));
+                        }
                         break;
                     }
                     case "caesar":
-                        B(0.9f, top + 38, 0.78f, bang, 0.68f, bang);
-                        Q(0, bang + 2 + Tune("fringeCurve") * 12, -0.68f, bang);
-                        Q(-0.78f, bang, -0.86f, top + 38);
+                    {
+                        float drop = 2f + fringeCurve * 10f;
+                        QuadTo(P(cx, bangY + drop), P(cx - hw + 6f, bangY - 2f));
                         break;
+                    }
                     case "short_quiff":
-                        B(0.9f, bang - 7, 0.52f, bang - 10, 0.15f + sweep * 0.2f, bang - 10);
-                        B(-0.3f, bang - 15, -0.72f, bang - 9, -0.86f, bang + 1);
+                    {
+                        CubicTo(
+                            P(cx + 18f, bangY - 7f),
+                            P(cx - 14f, bangY - 11f),
+                            P(cx - hw + 6f, bangY - 2f));
                         break;
-                    default:
-                        B(0.88f, bang - 2, 0.5f, bang - 2, 0, bang);
-                        B(-0.45f, bang - 5, -0.8f, bang - 4, -0.86f, bang + 1);
+                    }
+                    case "short_curtains":
+                    {
+                        float gap = 5f + partWidth * 9f;
+                        float low = bangY + 10f;
+                        CubicTo(P(cx + 25f, low + 3f), P(partX + gap + 6f, low + 2f), P(partX + gap, low - 1f));
+                        CubicTo(P(partX + gap * 0.45f, bangY - 5f), P(partX + gap * 0.15f, bangY - 11f), P(partX, bangY - 15f));
+                        CubicTo(P(partX - gap * 0.15f, bangY - 11f), P(partX - gap * 0.45f, bangY - 5f), P(partX - gap, low - 1f));
+                        CubicTo(P(partX - gap - 6f, low + 2f), P(cx - 25f, low + 3f), P(cx - hw + 6f, bangY + 2f));
                         break;
+                    }
+                    case "short_waves":
+                    {
+                        int waves = 4;
+                        float amp = 2.5f + _hCurl * 3.2f;
+                        for (int i = 0; i < waves; i++)
+                        {
+                            float xm = Mathf.Lerp(cx + hw - 8f, cx - hw + 8f, (i + 0.5f) / waves);
+                            float xe = Mathf.Lerp(cx + hw - 8f, cx - hw + 8f, (i + 1f) / waves);
+                            QuadTo(P(xm, bangY + amp * (i % 2 == 0 ? 1f : 0.78f)), P(xe, bangY - 1.5f));
+                        }
+                        break;
+                    }
+                    default: // soft_spikes, cowlick
+                    {
+                        QuadTo(P(cx + 12f, bangY - 2f), P(cx, bangY + 1f));
+                        QuadTo(P(cx - 16f, bangY - 3f), P(cx - hw + 6f, bangY));
+                        break;
+                    }
                 }
-                B(-0.91f, Mathf.Max(bang + 5, top + 40), -0.905f, endY - 7, -0.9f, endY - 3);
-                B(-0.91f, endY + 3, -1f, endY + 4, -1f - sp / hw, endY);
-                // จบตรงจุดเริ่มด้วยเส้นโค้ง ไม่เพิ่ม segment ยาวศูนย์ซึ่งทำให้ Painter2D เกิดมุมพุ่ง
+
+                // Left temple clean taper back to start
+                CubicTo(P(cx - hw + 4f, bangY + 3f), P(cx - hw + 2f, endY - 8f), P(cx - hw - sp * 0.4f, endY));
+                Close();
             });
 
-            // เส้นแสกเปิด จบในเนื้อผม ไม่ลากเป็นวงโครงศีรษะอีกชั้น
-            if (id == "side_part" || id == "ivy_league")
+            // Style-specific organic hair accents
+            if (id == "cowlick")
             {
-                _p.strokeColor = LineOf(c);
-                _p.lineWidth = S(LineW * 0.8f);
-                _p.BeginPath();
-                _p.MoveTo(H(part + 0.2f, bang - 12));
-                B(part + 0.12f, top + 16, part - 0.03f, top + 7, part - 0.12f, top + 5);
-                _p.Stroke();
+                // Charming curved C-shaped ahoge / cowlick curl rooted cleanly inside crown for all sweep/lift values
+                float tx = Mathf.Clamp(partX, cx - 14f, cx + 14f);
+                float dir = sweep >= 0f ? 1f : -1f;
+                float curlH = 7f + lift * 7.5f;
+                FillPath(hair.Base, () =>
+                {
+                    Begin(P(tx - dir * 5.5f, topY + 4.5f));
+                    CubicTo(P(tx - dir * 2.5f, topY - curlH), P(tx + dir * 10f, topY - curlH - 2f), P(tx + dir * 14f, topY - curlH * 0.35f));
+                    CubicTo(P(tx + dir * 7.5f, topY - curlH * 0.50f), P(tx + dir * 3.5f, topY - curlH * 0.05f), P(tx + dir * 5.0f, topY + 4.5f));
+                    Close();
+                });
             }
             else if (id == "short_quiff")
             {
-                _p.strokeColor = LineOf(c);
-                _p.lineWidth = S(LineW * 0.8f);
-                _p.BeginPath();
-                _p.MoveTo(H(-0.55f, bang - 8));
-                B(-0.25f, top + 5, 0.2f, top + 3, 0.4f + sweep * 0.12f, top + 6);
+                // Quiff swept crest highlight curve
+                float qTop = Mathf.Max(13f, topY - 4f - lift * 8f);
+                StrokeCurve(hair.Highlight, 3.2f,
+                    P(cx - 18f, bangY - 12f),
+                    P(cx + sweep * 8f, qTop + 9f),
+                    P(cx + 22f, qTop + 14f));
+                return;
+            }
+
+            DrawHairHighlightRibbon(hair, cx, hw, topY);
+        }
+
+        void DrawHairHighlightRibbon(HairPal hair, float cx, float hw, float topY)
+        {
+            StrokeCurve(hair.Highlight, 3.4f,
+                P(cx - hw * 0.55f, topY + 14.5f),
+                P(cx - 5f, topY + 8.0f),
+                P(cx + hw * 0.22f, topY + 12.0f));
+            FillEllipse(hair.Highlight, cx + hw * 0.37f, topY + 15.5f, 1.75f, 1.75f);
+        }
+
+        // =====================================================================
+        // LAYER 2, 11, 13: Hijab & Headwear (kopiah, patka, headband, hairclip)
+        // =====================================================================
+
+        void DrawHijabBack(RigMetrics r)
+        {
+            FabricPal hj = MakeFabricPal(ItemCol("head", "hijab"));
+            float cx = r.cx, hw = r.hw, shW = r.shoulderW;
+
+            FillPath(hj.Shade, () =>
+            {
+                Begin(P(cx - hw - 10f, 76f));
+                CubicTo(P(cx - hw - 13f, 118f), P(cx - shW + 4f, 152f), P(cx - shW + 6f, 186f));
+                QuadTo(P(cx, 202f), P(cx + shW - 6f, 186f));
+                CubicTo(P(cx + shW - 4f, 152f), P(cx + hw + 13f, 118f), P(cx + hw + 10f, 76f));
+                CubicTo(P(cx + hw + 6f, 25f), P(cx - hw - 6f, 25f), P(cx - hw - 10f, 76f));
+                Close();
+            });
+        }
+
+        void DrawHijabFront(RigMetrics r)
+        {
+            FabricPal hj = MakeFabricPal(ItemCol("head", "hijab"));
+            float cx = r.cx, hw = r.hw, chinY = r.chinY, shW = r.shoulderW;
+            float k = ItemK("head", "hijab");
+            float pad = 9f * Mathf.Clamp(k, 0.85f, 1.2f);
+
+            // 1) Snug inner undercap across upper forehead (cubic-elevated = 0 spikes!)
+            FillPath(hj.Deep, () =>
+            {
+                Begin(P(cx - hw + 2f, 70f));
+                QuadTo(P(cx, 57f), P(cx + hw - 2f, 70f));
+                LineTo(P(cx + hw + 3f, 52f));
+                QuadTo(P(cx, 35f), P(cx - hw - 3f, 52f));
+                Close();
+            });
+
+            // 2) Top crown drape curving smoothly over forehead
+            FillPath(hj.Base, () =>
+            {
+                Begin(P(cx - hw - pad, 78f));
+                CubicTo(P(cx - hw - pad, 34f), P(cx - hw * 0.65f, 26f), P(cx, 26f));
+                CubicTo(P(cx + hw * 0.65f, 26f), P(cx + hw + pad, 34f), P(cx + hw + pad, 78f));
+                LineTo(P(cx + hw - 2f, 74f));
+                CubicTo(P(cx + hw - 4f, 56f), P(cx + 16f, 51f), P(cx, 51f));
+                CubicTo(P(cx - 16f, 51f), P(cx - hw + 4f, 56f), P(cx - hw + 2f, 74f));
+                Close();
+            });
+
+            // Soft upper-crown separation sheen on white/light hijab so it reads crisply on #F3F5F9 card
+            if (hj.IsLight)
+            {
+                _p.strokeColor = Alpha(hj.Shade, 0.85f);
+                _p.lineWidth = S(1.8f);
+                Begin(P(cx - hw - pad + 1f, 76f));
+                CubicTo(P(cx - hw - pad + 1f, 35f), P(cx - hw * 0.65f, 27f), P(cx, 27f));
+                CubicTo(P(cx + hw * 0.65f, 27f), P(cx + hw + pad - 1f, 35f), P(cx + hw + pad - 1f, 76f));
                 _p.Stroke();
             }
-        }
 
-        // ขอบนอกของผมด้านหน้าตามรูปศีรษะ คลุมกลางหัวทั้งหมด (ห่างขอบหน้าด้านข้าง sidePad และเหนือหัว topPad)
-        // ปากกาต้องอยู่ที่ขอบข้างฝั่งเริ่ม (cx ∓ (hw + sidePad), sideY) แล้วจะจบที่อีกฝั่งที่ y เดียวกัน
-        void HeadArc(float cx, float hw, float top, float sidePad, float topPad, float sideY, bool fromLeft = true)
-        {
-            float x = hw + sidePad, ty = top - topPad;
-            float s = fromLeft ? -1f : 1f;
-            _p.BezierCurveTo(P(cx + s * x, top + 20), P(cx + s * x * 0.6f, ty), P(cx, ty));
-            _p.BezierCurveTo(P(cx - s * x * 0.6f, ty), P(cx - s * x, top + 20), P(cx - s * x, sideY));
-        }
-
-        static Vector2 V(float x, float y) => new Vector2(x, y);
-
-        static Vector2 Bez(Vector2 a, Vector2 b, Vector2 c, Vector2 d, float t)
-        {
-            float u = 1f - t;
-            return u * u * u * a + 3f * u * u * t * b + 3f * u * t * t * c + t * t * t * d;
-        }
-
-        // ขอบผมแบบปอยมน: เดินตามเส้นโค้ง a→d แบ่งเป็น n ปอย แต่ละปอยนูนเข้าหา face ลึก depth
-        // ต้องเรียกตอนปากกาอยู่ที่ a แล้ว
-        void Locks(Vector2 a, Vector2 b, Vector2 c, Vector2 d, int n, float depth, Vector2 face)
-        {
-            Vector2 prev = a;
-            for (int i = 1; i <= n; i++)
+            // 3) Left & Right cheek-hugging wrap panels
+            foreach (int s in new[] { -1, 1 })
             {
-                Vector2 q = Bez(a, b, c, d, i / (float)n);
-                Vector2 mid = (prev + q) * 0.5f;
-                Vector2 dir = q - prev;
-                Vector2 nrm = new Vector2(-dir.y, dir.x).normalized;
-                if (Vector2.Dot(nrm, face - mid) < 0) nrm = -nrm;
-                // จุดคุมของเส้นโค้งกำลังสองอยู่ห่างสองเท่าของความนูนจริง
-                Vector2 ctl = mid + nrm * depth * 2f;
-                _p.QuadraticCurveTo(P(ctl.x, ctl.y), P(q.x, q.y));
-                prev = q;
+                FillPath(hj.Base, () =>
+                {
+                    Begin(P(cx + s * (hw + pad), 74f));
+                    CubicTo(P(cx + s * (hw + pad + 3f), 116f), P(cx + s * (shW - 10f), 146f), P(cx + s * (shW - 12f), 166f));
+                    LineTo(P(cx + s * 10f, chinY + 14f));
+                    CubicTo(P(cx + s * (hw - 4f), chinY - 12f), P(cx + s * (hw - 1f), 104f), P(cx + s * (hw - 2f), 72f));
+                    Close();
+                });
             }
-        }
 
-        // ผมทรงแนบหัว: ขอบนอกตามศีรษะ ไรผมด้านหน้าที่ระดับ hairline
-        void Cap(Color c, float cx, float cy, float hw, float top, float thick, float hairline, float sideDrop)
-        {
-            Fill(c, () =>
+            // 4) Draped chest wrap overlapping cleanly beneath chin
+            FillPath(hj.Base, () =>
             {
-                _p.BeginPath();
-                _p.MoveTo(P(cx - hw - 1, cy + sideDrop));
-                HeadArc(cx, hw, top, 1, thick, cy + sideDrop);
-                _p.LineTo(P(cx + hw - 3, cy - 4));
-                _p.BezierCurveTo(P(cx + hw - 8, hairline), P(cx - hw + 8, hairline), P(cx - hw + 3, cy - 4));
-                _p.ClosePath();
+                Begin(P(cx - hw - pad * 0.6f, 128f));
+                QuadTo(P(cx, chinY + 7f), P(cx + hw + pad * 0.6f, 128f));
+                CubicTo(P(cx + shW - 8f, 152f), P(cx + shW - 10f, 168f), P(cx + shW - 16f, 174f));
+                QuadTo(P(cx, 194f), P(cx - shW + 16f, 174f));
+                CubicTo(P(cx - shW + 10f, 168f), P(cx - shW + 8f, 152f), P(cx - hw - pad * 0.6f, 128f));
+                Close();
             });
+
+            // 5) Graceful scarf drapery fold ribbons
+            StrokeCurve(hj.Shade, 3.0f,
+                P(cx - hw + 6f, chinY + 8f),
+                P(cx + 4f, chinY + 26f),
+                P(cx + hw + 6f, chinY + 18f));
+            StrokeCurve(hj.Deep, 2.0f,
+                P(cx - 18f, chinY + 25f),
+                P(cx + 8f, chinY + 38f),
+                P(cx + 34f, chinY + 30f));
         }
 
-        void Puff(Color c, float cx, float cy, float hw, float top, bool back)
+        void DrawHeadwear(string id, RigMetrics r)
         {
-            // ความยาว = ลอนด้านหลังห้อยลงต่ำแค่ไหน · ขนาดลอน (curl) กับความฟู = รัศมีลอน (ลอนหน้าตามฟูรอบหัว ลอนหลังตามฟูด้านหลัง)
-            float low = 0.45f + (_hLen - 0.5f) * 0.9f;
-            var pts = back
-                // ลอนกลางเชื่อมลอนบนกับลอนล่าง ผมยาวแล้วลอนล่างไม่ลอยแยก
-                ? new[] { (-1.05f, 0.0f, 16f), (1.05f, 0.0f, 16f), (-1.03f, low * 0.5f, 15f), (1.03f, low * 0.5f, 15f), (-1.0f, low, 14f), (1.0f, low, 14f) }
-                : new[] { (-0.85f, -0.75f, 18f), (-0.4f, -1.0f, 19f), (0.1f, -1.05f, 19f), (0.55f, -0.95f, 18f), (0.95f, -0.6f, 16f), (-1.0f, -0.3f, 15f), (1.02f, -0.2f, 14f) };
-            // ลอนเล็กสุด 0.8 เท่า ลอนด้านหน้ายังชิดกันพอ ไม่เห็นหนังหัวระหว่างลอน
-            // ลอนด้านหลัง (back) ตามฟูด้านหลัง · ลอนด้านหน้าตามฟูรอบหัว
-            float vol = back ? _hBack : _hVol;
-            float k = Mathf.Max(0.8f, 1.2f - _hCurl * 0.4f + (vol - 0.5f) * 0.4f);
-            float rx = hw + (back ? BackX : VolX) * 0.5f, ry = cy - top + (back ? BackY : VolY) * 0.5f;
-            foreach (var (fx, fy, r) in pts) Fill(c, () => Ellipse(cx + fx * rx, cy + fy * ry, r * k, r * k, 0));
-            foreach (var (fx, fy, r) in pts) Fill(c, () => Ellipse(cx + fx * rx, cy + fy * ry, r * k - 1.4f, r * k - 1.4f, 0), false);
-        }
-
-        // ---------- ผ้าคลุมและหมวก ----------
-
-        // The crown follows the skull; cloth falls from the jaw onto the shoulders.
-        // Size adds ease to the cloth without moving the face opening or the features.
-        void HijabSilhouette(float cx, float cy, float hw, float top, float chinY)
-        {
-            float k = ItemK("head", "hijab");
-            float edge = hw + 5f * k;
-            float shoulder = Mathf.Max(hw + 1, FitUniform(_data, cx, 0).shoulder);
-            _p.BeginPath();
-            _p.MoveTo(P(cx, top - 6 * k));
-            _p.BezierCurveTo(P(cx + edge * 0.65f, top - 6 * k), P(cx + edge, top + 18), P(cx + edge, cy + 5));
-            _p.BezierCurveTo(P(cx + edge, cy + 35), P(cx + hw - 3, chinY + 5), P(cx + shoulder, 164));
-            _p.QuadraticCurveTo(P(cx + shoulder + 3, 172), P(cx + shoulder - 5, 175));
-            _p.BezierCurveTo(P(cx + 20, 184 + 5 * k), P(cx - 17, 181 + 5 * k), P(cx - shoulder + 5, 174));
-            _p.QuadraticCurveTo(P(cx - shoulder - 3, 171), P(cx - shoulder, 163));
-            _p.BezierCurveTo(P(cx - hw + 3, chinY + 5), P(cx - edge, cy + 35), P(cx - edge, cy + 5));
-            _p.BezierCurveTo(P(cx - edge, top + 18), P(cx - edge * 0.65f, top - 6 * k), P(cx, top - 6 * k));
-            _p.ClosePath();
-        }
-
-        void HijabDrape(float cx, float cy, float hw, float top)
-        {
-            Color c = ItemCol("head", "hijab");
-            float chinY = cy + 50f + _data.looks.Get("chin") * 8f;
-            Fill(c, () => HijabSilhouette(cx, cy, hw, top, chinY));
-        }
-
-        void HijabFrame(float cx, float cy, float hw, float top, float chinY)
-        {
-            Color c = ItemCol("head", "hijab");
-            float opening = hw - 5;
-            Fill(c, () =>
-            {
-                HijabSilhouette(cx, cy, hw, top, chinY);
-                // Reverse winding cuts a face-shaped opening in the front layer.
-                _p.MoveTo(P(cx, top + 18));
-                _p.BezierCurveTo(P(cx - opening * 0.45f, top + 18), P(cx - opening, top + 28), P(cx - opening, cy + 4));
-                _p.BezierCurveTo(P(cx - opening, cy + 32), P(cx - 23, chinY + 2), P(cx, chinY + 2));
-                _p.BezierCurveTo(P(cx + 23, chinY + 2), P(cx + opening, cy + 32), P(cx + opening, cy + 4));
-                _p.BezierCurveTo(P(cx + opening, top + 28), P(cx + opening * 0.45f, top + 18), P(cx, top + 18));
-                _p.ClosePath();
-            });
-            Color fold = Color.Lerp(c, LineOf(c), 0.42f);
-            ClothCurve(fold, 1.2f, P(cx - hw + 2, cy + 29), P(cx - 30, chinY + 25), P(cx + 20, 171));
-            ClothCurve(fold, 1f, P(cx + hw - 2, cy + 29), P(cx + 34, chinY + 18), P(cx - 17, 165));
-            ClothCurve(fold, 0.8f, P(cx - hw + 5, 151), P(cx - hw + 9, 162), P(cx - hw + 18, 169));
-        }
-
-        void ClothCurve(Color c, float width, Vector2 a, Vector2 b, Vector2 end)
-        {
-            _p.strokeColor = c;
-            _p.lineWidth = S(width);
-            _p.BeginPath();
-            _p.MoveTo(a);
-            _p.QuadraticCurveTo(b, end);
-            _p.Stroke();
-        }
-
-        // ขนาด: หมวกกะปิเยาะห์ = ความสูงหมวก · ผ้าโพกซิกข์ = ขนาดมวย · ที่คาดผม = ความหนา · กิ๊บ = ขนาดกิ๊บ
-        void Headwear(string id, float cx, float cy, float hw, float top)
-        {
-            if (id == "none" || id == "hijab") return;
-            Color col = ItemCol("head", id);
+            FabricPal pal = MakeFabricPal(ItemCol("head", id));
             float k = ItemK("head", id);
+            float cx = r.cx, hw = r.hw, domeW = r.domeW;
+
             switch (id)
             {
                 case "kopiah":
-                    float baseY = top + 24;
-                    float crown = top + 2 - 10f * k;
-                    float capWidth = hw * 0.92f;
-                    Fill(col, () =>
+                {
+                    float baseY = 55f;
+                    float crown = Mathf.Max(12f, 34f - 10f * k);
+                    float capW = hw * 0.90f;
+                    FillPath(pal.Base, () =>
                     {
-                        _p.BeginPath();
-                        _p.MoveTo(P(cx - capWidth, baseY));
-                        _p.LineTo(P(cx - capWidth + 3, crown + 3));
-                        _p.BezierCurveTo(P(cx - capWidth * 0.55f, crown - 6), P(cx + capWidth * 0.55f, crown - 6), P(cx + capWidth - 3, crown + 3));
-                        _p.LineTo(P(cx + capWidth, baseY));
-                        _p.QuadraticCurveTo(P(cx, baseY + 10), P(cx - capWidth, baseY));
-                        _p.ClosePath();
+                        Begin(P(cx - capW, baseY));
+                        LineTo(P(cx - capW + 3f, crown + 4f));
+                        CubicTo(P(cx - capW * 0.58f, crown - 4f), P(cx + capW * 0.58f, crown - 4f), P(cx + capW - 3f, crown + 4f));
+                        LineTo(P(cx + capW, baseY));
+                        QuadTo(P(cx, baseY + 8f), P(cx - capW, baseY));
+                        Close();
                     });
-                    ClothCurve(Color.Lerp(col, LineOf(col), 0.45f), 0.9f,
-                        P(cx - capWidth + 2, baseY - 5), P(cx, baseY + 4), P(cx + capWidth - 2, baseY - 5));
+                    // Soft side/top shading on light/white kopiah so crown reads cleanly off #F3F5F9 card
+                    if (pal.IsLight)
+                    {
+                        FillPath(Alpha(pal.Shade, 0.72f), () =>
+                        {
+                            Begin(P(cx + capW - 10f, crown + 3f));
+                            LineTo(P(cx + capW - 3f, crown + 4f));
+                            LineTo(P(cx + capW, baseY));
+                            LineTo(P(cx + capW - 9f, baseY + 1f));
+                            Close();
+                        });
+                        _p.strokeColor = Alpha(pal.Deep, 0.45f);
+                        _p.lineWidth = S(1.4f);
+                        Begin(P(cx - capW + 3f, crown + 4f));
+                        CubicTo(P(cx - capW * 0.58f, crown - 4f), P(cx + capW * 0.58f, crown - 4f), P(cx + capW - 3f, crown + 4f));
+                        _p.Stroke();
+                    }
+                    StrokeCurve(pal.Shade, 3.6f,
+                        P(cx - capW + 2f, baseY - 2f),
+                        P(cx, baseY + 5.5f),
+                        P(cx + capW - 2f, baseY - 2f));
+                    StrokeCurve(Alpha(pal.Light, 0.55f), 2.4f,
+                        P(cx - capW * 0.45f, crown + 6f),
+                        P(cx, crown + 3.5f),
+                        P(cx + capW * 0.35f, crown + 5.5f));
                     break;
+                }
                 case "patka":
-                    // มวยผมใต้ผ้าวาดก่อน ผ้าทับฐานมวย
-                    Fill(col, () => Ellipse(cx, top - 3, 11 * k, 13 * k, 0));
-                    Fill(col, () =>
+                {
+                    float knotR = 11f * k;
+                    float knotY = Mathf.Max(knotR + 2f, 26f - knotR * 0.35f);
+                    FillEllipse(pal.Shade, cx, knotY, knotR * 1.02f, knotR * 1.10f);
+                    FillEllipse(pal.Base, cx - 0.8f, knotY - 0.8f, knotR * 0.88f, knotR * 0.96f);
+                    StrokeArc(Alpha(pal.Light, 0.55f), 2.2f, cx, knotY, knotR * 0.6f, 210f, 290f);
+
+                    FillPath(pal.Base, () =>
                     {
-                        _p.BeginPath();
-                        _p.MoveTo(P(cx - hw - 2, cy - 3));
-                        // ขอบนอกตามรูปศีรษะ คลุมกลางหัวทั้งหมด
-                        HeadArc(cx, hw, top, 2, 5, cy - 3);
-                        _p.QuadraticCurveTo(P(cx + hw - 5, cy - 16), P(cx, top + 28));
-                        _p.QuadraticCurveTo(P(cx - hw + 5, cy - 16), P(cx - hw - 2, cy - 3));
-                        _p.ClosePath();
+                        Begin(P(cx - hw - 1.5f, 84f));
+                        CubicTo(P(cx - hw - 4f, 48f), P(cx - domeW, 30f), P(cx, 30f));
+                        CubicTo(P(cx + domeW, 30f), P(cx + hw + 4f, 48f), P(cx + hw + 1.5f, 84f));
+                        QuadTo(P(cx + hw - 5f, 67f), P(cx, 62f));
+                        QuadTo(P(cx - hw + 5f, 67f), P(cx - hw - 1.5f, 84f));
+                        Close();
                     });
-                    // รอยพับผ้า อยู่ในผืนผ้าเสมอ
-                    Color weave = Color.Lerp(col, Color.white, 0.22f);
-                    ClothCurve(weave, 1.2f, P(cx - hw + 8, cy - 14), P(cx - 12, top + 14), P(cx + hw - 14, top + 18));
-                    ClothCurve(weave, 0.9f, P(cx + hw - 9, cy - 15), P(cx + 18, top + 21), P(cx - hw + 21, top + 15));
-                    ClothCurve(weave, 0.8f, P(cx - 5 * k, top - 7), P(cx - 3 * k, top - 13 * k), P(cx + 3 * k, top - 12 * k));
+                    StrokeCurve(pal.Shade, 2.4f,
+                        P(cx - hw + 6f, 66f),
+                        P(cx - 8f, 48f),
+                        P(cx + hw - 10f, 54f));
+                    StrokeCurve(Alpha(pal.Light, 0.42f), 2.0f,
+                        P(cx + hw - 7f, 65f),
+                        P(cx + 12f, 52f),
+                        P(cx - hw + 14f, 48f));
                     break;
+                }
                 case "headband":
-                    float bandTop = top - 3 - Mathf.Max(0, VolY);
-                    float bandX = hw + 2 + Mathf.Max(0, VolX);
-                    Fill(col, () =>
-                    {
-                        _p.BeginPath();
-                        _p.MoveTo(P(cx - bandX, cy - 8));
-                        _p.BezierCurveTo(P(cx - bandX, bandTop + 14), P(cx - bandX * 0.6f, bandTop), P(cx, bandTop));
-                        _p.BezierCurveTo(P(cx + bandX * 0.6f, bandTop), P(cx + bandX, bandTop + 14), P(cx + bandX, cy - 8));
-                        _p.BezierCurveTo(P(cx + bandX - 3, bandTop + 19), P(cx + bandX * 0.55f, bandTop + 5 * k), P(cx, bandTop + 5 * k));
-                        _p.BezierCurveTo(P(cx - bandX * 0.55f, bandTop + 5 * k), P(cx - bandX + 3, bandTop + 19), P(cx - bandX, cy - 8));
-                        _p.ClosePath();
-                    });
+                {
+                    float bandTop = Mathf.Max(18f, r.frontTopY + 3f);
+                    float bandW = hw + 2.5f + Mathf.Max(0f, VolX * 0.5f);
+                    _p.strokeColor = pal.Base;
+                    _p.lineWidth = S(6.4f * k);
+                    Begin(P(cx - bandW, 71f));
+                    CubicTo(P(cx - bandW * 0.88f, bandTop + 5f), P(cx + bandW * 0.88f, bandTop + 5f), P(cx + bandW, 71f));
+                    _p.Stroke();
+                    // Bright glossy highlight arc so even dark headbands pop over black hair
+                    StrokeCurve(Alpha(Color.white, 0.45f), 2.2f * k,
+                        P(cx - bandW * 0.48f, bandTop + 14f),
+                        P(cx - 2f, bandTop + 7f),
+                        P(cx + bandW * 0.25f, bandTop + 10f));
                     break;
+                }
                 case "hairclip":
-                    float clipX = cx + hw * 0.64f, clipY = top + 28;
-                    Vector2 Clip(float x, float y) => P(clipX + Rot(new Vector2(x * k, y * k), -0.38f).x,
-                        clipY + Rot(new Vector2(x * k, y * k), -0.38f).y);
-                    Fill(col, () =>
+                {
+                    float clipX = cx + hw * 0.60f;
+                    float clipY = 61f;
+                    float ang = 0.34f;
+                    Vector2 Cl(float x, float y)
                     {
-                        _p.BeginPath();
-                        _p.MoveTo(Clip(-8, -3));
-                        _p.BezierCurveTo(Clip(-12, -3), Clip(-12, 3), Clip(-8, 3));
-                        _p.LineTo(Clip(8, 3));
-                        _p.BezierCurveTo(Clip(12, 3), Clip(12, -3), Clip(8, -3));
-                        _p.ClosePath();
+                        Vector2 rot = Rot(new Vector2(x * k, y * k), ang);
+                        return P(clipX + rot.x, clipY + rot.y);
+                    }
+                    FillPath(pal.Base, () =>
+                    {
+                        Begin(Cl(-7.5f, -2.5f));
+                        CubicTo(Cl(-11f, -2.5f), Cl(-11f, 2.5f), Cl(-7.5f, 2.5f));
+                        LineTo(Cl(7.5f, 2.5f));
+                        CubicTo(Cl(11f, 2.5f), Cl(11f, -2.5f), Cl(7.5f, -2.5f));
+                        Close();
                     });
-                    Line(Color.Lerp(col, Color.white, 0.5f), 1, Clip(-6, -0.6f), Clip(6, -0.6f));
+                    StrokeLine(Alpha(Color.white, 0.55f), 1.4f * k, Cl(-5.2f, -0.7f), Cl(4.8f, -0.7f));
                     break;
+                }
             }
         }
 
-        // ---------- เครื่องมือวาด ----------
+        // =====================================================================
+        // LAYER 14: Glasses (Explicit Separate Paths — Zero Path-Leak Bugs!)
+        // =====================================================================
 
-        void Fill(Color c, System.Action path, bool outline = true, float width = LineW, Color? stroke = null)
+        void DrawGlasses(string id, RigMetrics r)
         {
-            path();
-            _p.fillColor = c;
-            _p.Fill(FillRule.NonZero);
-            if (!outline) return;
-            _p.strokeColor = stroke ?? LineOf(c);
-            _p.lineWidth = S(width);
-            _p.Stroke();
+            Color frame = ItemCol("glasses", id);
+            Color lensFill = new Color(0.80f, 0.89f, 1.0f, 0.19f);
+            Color lensShine = new Color(1f, 1f, 1f, 0.34f);
+            float k = ItemK("glasses", id);
+            bool round = id == "round";
+
+            float cx = r.cx, ey = r.eyeY, gap = r.eyeGap;
+            float halfW = (round ? 12.2f : 13.2f) * k;
+            float halfH = (round ? 12.2f : 9.8f) * k;
+            float maxHalfW = Mathf.Max(8f, gap - 2.2f);
+            if (halfW > maxHalfW)
+            {
+                float shrink = maxHalfW / halfW;
+                halfW *= shrink;
+                halfH *= shrink;
+            }
+
+            StrokeLine(frame, 2.2f, P(cx - r.hw - 0.5f, ey - 1.5f), P(cx - gap - halfW, ey - 1.0f));
+            StrokeLine(frame, 2.2f, P(cx + r.hw + 0.5f, ey - 1.5f), P(cx + gap + halfW, ey - 1.0f));
+
+            StrokeCurve(frame, 2.2f,
+                P(cx - gap + halfW, ey - 1.0f),
+                P(cx, ey - 3.4f),
+                P(cx + gap - halfW, ey - 1.0f));
+
+            foreach (int s in new[] { -1, 1 })
+            {
+                float gx = cx + s * gap;
+
+                if (round)
+                    FillEllipse(lensFill, gx, ey, halfW, halfH);
+                else
+                    FillRoundRect(lensFill, gx - halfW, ey - halfH, halfW * 2f, halfH * 2f, 4.8f * k);
+
+                StrokeLine(lensShine, 1.8f,
+                    P(gx - halfW * 0.44f, ey + halfH * 0.44f),
+                    P(gx + halfW * 0.20f, ey - halfH * 0.46f));
+
+                if (round)
+                    StrokeEllipse(frame, 2.5f, gx, ey, halfW, halfH);
+                else
+                    StrokeRoundRect(frame, 2.5f, gx - halfW, ey - halfH, halfW * 2f, halfH * 2f, 4.8f * k);
+            }
         }
 
-        void Line(Color c, float w, Vector2 a, Vector2 b)
+        // =====================================================================
+        // Low-Level Pure Painter2D Primitives
+        // Exact Cubic Elevation for QuadTo eliminates Unity 6 QuadraticCurveTo (0,0) spike bug!
+        // =====================================================================
+
+        void Begin(Vector2 p)
+        {
+            _p.BeginPath();
+            _p.MoveTo(p);
+            _cur = p;
+        }
+
+        void LineTo(Vector2 p)
+        {
+            _p.LineTo(p);
+            _cur = p;
+        }
+
+        void CubicTo(Vector2 c1, Vector2 c2, Vector2 to)
+        {
+            _p.BezierCurveTo(c1, c2, to);
+            _cur = to;
+        }
+
+        void QuadTo(Vector2 ctrl, Vector2 to)
+        {
+            // Exact degree elevation from quadratic (P0, Q, P2) to cubic Bezier
+            Vector2 c1 = _cur + (ctrl - _cur) * (2f / 3f);
+            Vector2 c2 = to + (ctrl - to) * (2f / 3f);
+            _p.BezierCurveTo(c1, c2, to);
+            _cur = to;
+        }
+
+        void Close() => _p.ClosePath();
+
+        void FillPath(Color c, Action trace)
+        {
+            _p.fillColor = c;
+            trace();
+            _p.Fill();
+        }
+
+        void FillRect(Color c, float x, float y, float w, float h)
+        {
+            FillPath(c, () =>
+            {
+                Begin(P(x, y));
+                LineTo(P(x + w, y));
+                LineTo(P(x + w, y + h));
+                LineTo(P(x, y + h));
+                Close();
+            });
+        }
+
+        void TraceRoundRect(float x, float y, float w, float h, float r)
+        {
+            r = Mathf.Min(r, w * 0.5f, h * 0.5f);
+            float k = r * 0.5523f;
+            Begin(P(x + r, y));
+            LineTo(P(x + w - r, y));
+            CubicTo(P(x + w - r + k, y), P(x + w, y + r - k), P(x + w, y + r));
+            LineTo(P(x + w, y + h - r));
+            CubicTo(P(x + w, y + h - r + k), P(x + w - r + k, y + h), P(x + w - r, y + h));
+            LineTo(P(x + r, y + h));
+            CubicTo(P(x + r - k, y + h), P(x, y + h - r + k), P(x, y + h - r));
+            LineTo(P(x, y + r));
+            CubicTo(P(x, y + r - k), P(x + r - k, y), P(x + r, y));
+            Close();
+        }
+
+        void FillRoundRect(Color c, float x, float y, float w, float h, float r)
+        {
+            _p.fillColor = c;
+            TraceRoundRect(x, y, w, h, r);
+            _p.Fill();
+        }
+
+        void StrokeRoundRect(Color c, float width, float x, float y, float w, float h, float r)
         {
             _p.strokeColor = c;
-            _p.lineWidth = S(w);
-            _p.BeginPath();
-            _p.MoveTo(a);
-            _p.LineTo(b);
+            _p.lineWidth = S(width);
+            TraceRoundRect(x, y, w, h, r);
             _p.Stroke();
         }
 
-        void Ellipse(float x, float y, float rx, float ry, float angle)
+        void TraceEllipse(float x, float y, float rx, float ry, float angle = 0f)
         {
-            const float k = 0.5523f;
-            Vector2 c = new Vector2(x, y);
-            Vector2 Q(float dx, float dy) => P(c.x + Rot(new Vector2(dx, dy), angle).x, c.y + Rot(new Vector2(dx, dy), angle).y);
-            _p.BeginPath();
-            _p.MoveTo(Q(rx, 0));
-            _p.BezierCurveTo(Q(rx, ry * k), Q(rx * k, ry), Q(0, ry));
-            _p.BezierCurveTo(Q(-rx * k, ry), Q(-rx, ry * k), Q(-rx, 0));
-            _p.BezierCurveTo(Q(-rx, -ry * k), Q(-rx * k, -ry), Q(0, -ry));
-            _p.BezierCurveTo(Q(rx * k, -ry), Q(rx, -ry * k), Q(rx, 0));
-            _p.ClosePath();
+            const float K = 0.5522848f;
+            Vector2 E(float lx, float ly)
+            {
+                if (Mathf.Abs(angle) > 0.0001f)
+                {
+                    float ca = Mathf.Cos(angle), sa = Mathf.Sin(angle);
+                    return P(x + lx * ca - ly * sa, y + lx * sa + ly * ca);
+                }
+                return P(x + lx, y + ly);
+            }
+            Begin(E(0, -ry));
+            CubicTo(E(rx * K, -ry), E(rx, -ry * K), E(rx, 0));
+            CubicTo(E(rx, ry * K), E(rx * K, ry), E(0, ry));
+            CubicTo(E(-rx * K, ry), E(-rx, ry * K), E(-rx, 0));
+            CubicTo(E(-rx, -ry * K), E(-rx * K, -ry), E(0, -ry));
+            Close();
         }
 
-        void RoundRect(float x, float y, float w, float h, float r)
+        void FillEllipse(Color c, float x, float y, float rx, float ry, float angle = 0f)
         {
-            r = Mathf.Min(r, w / 2f, h / 2f);
-            _p.BeginPath();
-            _p.MoveTo(P(x + r, y));
-            _p.LineTo(P(x + w - r, y));
-            _p.ArcTo(P(x + w, y), P(x + w, y + r), S(r));
-            _p.LineTo(P(x + w, y + h - r));
-            _p.ArcTo(P(x + w, y + h), P(x + w - r, y + h), S(r));
-            _p.LineTo(P(x + r, y + h));
-            _p.ArcTo(P(x, y + h), P(x, y + h - r), S(r));
-            _p.LineTo(P(x, y + r));
-            _p.ArcTo(P(x, y), P(x + r, y), S(r));
-            _p.ClosePath();
+            if (rx <= 0.05f || ry <= 0.05f) return;
+            _p.fillColor = c;
+            TraceEllipse(x, y, rx, ry, angle);
+            _p.Fill();
         }
 
-        static Vector2 Rot(Vector2 v, float a) =>
-            new Vector2(v.x * Mathf.Cos(a) - v.y * Mathf.Sin(a), v.x * Mathf.Sin(a) + v.y * Mathf.Cos(a));
+        void StrokeEllipse(Color c, float width, float x, float y, float rx, float ry, float angle = 0f)
+        {
+            if (rx <= 0.05f || ry <= 0.05f) return;
+            _p.strokeColor = c;
+            _p.lineWidth = S(width);
+            TraceEllipse(x, y, rx, ry, angle);
+            _p.Stroke();
+        }
 
-        static Color Darken(Color c, float amount) => Color.Lerp(c, Color.black, amount);
+        void StrokeArc(Color c, float width, float cx, float cy, float rad, float startDeg, float endDeg)
+        {
+            _p.strokeColor = c;
+            _p.lineWidth = S(width);
+            _p.BeginPath();
+            _p.Arc(P(cx, cy), S(rad), Angle.Degrees(startDeg), Angle.Degrees(endDeg));
+            _p.Stroke();
+        }
+
+        void StrokeLine(Color c, float width, Vector2 a, Vector2 b)
+        {
+            _p.strokeColor = c;
+            _p.lineWidth = S(width);
+            Begin(a);
+            LineTo(b);
+            _p.Stroke();
+        }
+
+        void StrokeCurve(Color c, float width, Vector2 a, Vector2 ctrl, Vector2 b)
+        {
+            _p.strokeColor = c;
+            _p.lineWidth = S(width);
+            Begin(a);
+            QuadTo(ctrl, b);
+            _p.Stroke();
+        }
+
+        static Vector2 Rot(Vector2 v, float a)
+        {
+            float ca = Mathf.Cos(a), sa = Mathf.Sin(a);
+            return new Vector2(v.x * ca - v.y * sa, v.x * sa + v.y * ca);
+        }
 
         public static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.magenta;
     }

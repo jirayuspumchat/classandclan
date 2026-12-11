@@ -24,19 +24,54 @@ namespace ClassAndClan.Game
         }
 
         public const int StepCount = 7;
+        public const int ReserveStudentsPerGrade = 20;
+        public const int ReserveTeachersCount = 6;
+
+        static int _seedCounter;
 
         public GameState State { get; }
 
         readonly CharacterData _c;
+        readonly SchoolSettings _school;
         readonly SchoolProfile _profile;
         readonly Random _rng;
+        readonly HashSet<string> _usedFullNames = new HashSet<string>();
+        readonly List<(string th, string roman)> _familyLastNames = new List<(string th, string roman)>();
+        Deck<(string th, string roman)> _maleFirstDeck;
+        Deck<(string th, string roman)> _femaleFirstDeck;
+        Deck<(string th, string roman)> _maleNickDeck;
+        Deck<(string th, string roman)> _femaleNickDeck;
         World W => State.world;
+
+        /// <summary>สุ่มเมล็ดใหม่ทุกครั้งที่สร้างตัวละครและเข้าสู่โรงเรียน เพื่อไม่ให้ NPC ซ้ำกันระหว่างแต่ละรอบ</summary>
+        public static int NewUniqueSeed(CharacterData c)
+        {
+            unchecked
+            {
+                int seq = System.Threading.Interlocked.Increment(ref _seedCounter);
+                int h = Guid.NewGuid().GetHashCode();
+                h = h * 31 + Environment.TickCount;
+                h = h * 31 + (int)(DateTime.UtcNow.Ticks & 0x7fffffff);
+                h = h * 31 + seq * 7919;
+                if (c != null)
+                {
+                    if (!string.IsNullOrEmpty(c.firstName)) h = h * 31 + c.firstName.GetHashCode();
+                    if (!string.IsNullOrEmpty(c.lastName)) h = h * 31 + c.lastName.GetHashCode();
+                    if (!string.IsNullOrEmpty(c.province)) h = h * 31 + c.province.GetHashCode();
+                    h = h * 31 + (c.traits?.Count ?? 0) * 97;
+                }
+                int res = h & 0x7fffffff;
+                return res == 0 ? 12345 + seq : res;
+            }
+        }
 
         public WorldGenerator(CharacterData character, int seed)
         {
             _c = character ?? throw new ArgumentNullException(nameof(character));
-            _profile = SchoolProfile.Build(character.school, character.province);
+            _school = (_c.school ?? SchoolSettings.CreateDefault()).Normalized();
+            _profile = SchoolProfile.Build(_school, character.province);
             _rng = new Random(seed);
+            InitDecks();
             State = new GameState
             {
                 seed = seed,
@@ -51,8 +86,18 @@ namespace ClassAndClan.Game
         {
             State = state;
             _c = state.character;
-            _profile = SchoolProfile.Build(_c.school, _c.province);
+            _school = (_c.school ?? SchoolSettings.CreateDefault()).Normalized();
+            _profile = SchoolProfile.Build(_school, _c.province);
             _rng = new Random(unchecked(state.seed * 31 + salt));
+            InitDecks();
+        }
+
+        void InitDecks()
+        {
+            _maleFirstDeck = new Deck<(string, string)>(RandomNames.MaleFirst, _rng);
+            _femaleFirstDeck = new Deck<(string, string)>(RandomNames.FemaleFirst, _rng);
+            _maleNickDeck = new Deck<(string, string)>(RandomNames.MaleNick, _rng);
+            _femaleNickDeck = new Deck<(string, string)>(RandomNames.FemaleNick, _rng);
         }
 
         /// <summary>สร้างทั้งหมดในครั้งเดียว ยังไม่จัดห้องให้ผู้เล่น (ใช้ตอนทดสอบ)</summary>
@@ -72,7 +117,7 @@ namespace ClassAndClan.Game
             BuildStudents();
             yield return new Step("friends");
             BuildFriends();
-            yield return new Step("teachers", GameCatalog.Subjects.Length + GameCatalog.TeacherRoles.Length);
+            yield return new Step("teachers", GameCatalog.Grades * (GameCatalog.Subjects.Length * GameCatalog.TeachersPerGradeOther + GameCatalog.CoreSubjects.Length) + GameCatalog.TeacherRoles.Length);
             BuildTeachers();
             yield return new Step("parties", GameCatalog.Parties.Length);
             BuildParties();
@@ -90,7 +135,14 @@ namespace ClassAndClan.Game
             W.playerRoom = -1;
             for (int grade = 1; grade <= GameCatalog.Grades; grade++)
                 for (int number = 1; number <= GameCatalog.RoomsPerGrade; number++)
-                    W.rooms.Add(new Room { id = W.rooms.Count, grade = grade, number = number, kind = GameCatalog.RoomKind(number) });
+                    W.rooms.Add(new Room
+                    {
+                        id = W.rooms.Count,
+                        grade = grade,
+                        number = number,
+                        kind = GameCatalog.RoomKind(number),
+                        trackId = CurriculumCatalog.DefaultTrackForRoom(grade, number),
+                    });
         }
 
         /// <summary>ห้องของชั้นนั้นตามเลขห้อง</summary>
@@ -118,11 +170,32 @@ namespace ClassAndClan.Game
                 var nicks = new HashSet<string>();
                 for (int i = 0; i < GameCatalog.StudentsPerRoom; i++)
                 {
-                    var s = Npc(room, roomWealth, roomGroups, nicks);
+                    var s = Npc(room.id, room.grade, room.number, room.kind, roomWealth, roomGroups, nicks, W.students.Count, "");
                     nicks.Add(s.nickTh);
                     W.students.Add(s);
                 }
                 room.studentCount = W.students.Count - room.firstStudent;
+            }
+            BuildReserveStudents(wealth, groups);
+        }
+
+        void BuildReserveStudents(double[] wealth, double[] groups)
+        {
+            string[] reserveKinds = { "transfer", "exchange", "intake", "event" };
+            int idx = 0;
+            for (int grade = 1; grade <= GameCatalog.Grades; grade++)
+            {
+                var gradeNicks = new HashSet<string>();
+                for (int k = 0; k < ReserveStudentsPerGrade; k++)
+                {
+                    string rKind = reserveKinds[(idx + k) % reserveKinds.Length];
+                    int pseudoRoom = rKind == "exchange" ? GameCatalog.EpRoom : 1 + (_rng.Next(GameCatalog.RoomsPerGrade));
+                    string roomKind = GameCatalog.RoomKind(pseudoRoom);
+                    var s = Npc(-1, grade, pseudoRoom, roomKind, wealth, groups, gradeNicks, -1 - idx, rKind);
+                    gradeNicks.Add(s.nickTh);
+                    W.reserveStudents.Add(s);
+                    idx++;
+                }
             }
         }
 
@@ -190,40 +263,245 @@ namespace ClassAndClan.Game
             seat.tier = 2;
             seat.motives = new int[0];
             seat.traits = _c.traits.ToArray();
+            seat.mbti = !string.IsNullOrEmpty(_c.mbti) ? _c.mbti : PeopleSystem.InferMbti(_rng, seat);
+            seat.club = ""; // ผู้เล่นจะเลือกชุมนุมเองในสัปดาห์ที่ 1 (ระบบลงทะเบียนสด 60 วินาที)
+            seat.origin = _c.religion == "islam" ? "muslim" : "general";
+            seat.reserveKind = "";
+            seat.aptitudes = SubjectAptitude.EvaluateInitial(_c).Tiers;
+            seat.trackId = seat.room >= 0 && seat.room < W.rooms.Count ? W.rooms[seat.room].trackId : CurriculumCatalog.TrackRegular;
+        }
+
+        static string FirstPlayerActivity(CharacterData c, Student seat, Random rng)
+        {
+            var act = c?.likes?.FirstOrDefault(l => l.category == "activity");
+            if (act?.likes != null && act.likes.Count > 0 && !string.IsNullOrEmpty(act.likes[0]))
+                return act.likes[0];
+            return PeopleSystem.InferClub(rng, seat);
         }
 
         static int Axis(float value) => Clamp((int)Math.Round(value * 100), -100, 100);
 
-        Student Npc(Room room, double[] wealth, double[] groups, HashSet<string> roomNicks)
+        Student Npc(int roomId, int grade, int roomNumber, string roomKind, double[] wealth, double[] groups, HashSet<string> roomNicks, int assignedId, string reserveKind)
         {
             bool female = _rng.Next(2) == 0;
-            var first = Pick(female ? RandomNames.FemaleFirst : RandomNames.MaleFirst);
-            var last = Pick(RandomNames.Last);
-            var nicks = female ? RandomNames.FemaleNick : RandomNames.MaleNick;
-            var nick = Pick(nicks);
-            // ชื่อเล่นซ้ำในห้องเดียวกันทำให้เรื่องราวสับสน สุ่มใหม่สักไม่กี่ครั้ง
-            for (int tries = 0; tries < 12 && roomNicks.Contains(nick.th); tries++) nick = Pick(nicks);
-
             int group = PickWeighted(groups);
+            int pickedWealth = PickWeighted(wealth) + 1;
+            if (reserveKind == "exchange" && pickedWealth < 4) pickedWealth = 4;
+
+            string schoolProv = SchoolProvince();
+            string region = SchoolRegion();
+            bool deepSouth = IsDeepSouth(schoolProv);
+            string origin = PickStudentOrigin(schoolProv, region, reserveKind, roomKind);
+            var (first, last, nick) = ReserveUniqueStudentName(female, origin, region, deepSouth, pickedWealth, roomNicks);
+
             float[] lean = GameCatalog.GroupLean[group];
-            int studyBonus = CreationCatalog.Groups[group] == "nerd" ? 8 : CreationCatalog.Groups[group] == "troll" ? -6 : 0;
+            int studyBonus = CreationCatalog.Groups[group] == "nerd" ? 10 : CreationCatalog.Groups[group] == "troll" ? -6 : CreationCatalog.Groups[group] == "activist" ? 2 : 0;
             int m1 = _rng.Next(GameCatalog.Motives.Length);
             int m2 = (m1 + 1 + _rng.Next(GameCatalog.Motives.Length - 1)) % GameCatalog.Motives.Length;
-            return new Student
+            int study = Clamp((int)Math.Round(GameCatalog.RoomStudyMean(roomNumber) + studyBonus + Gauss() * 10), 5, 99);
+
+            var student = new Student
             {
-                id = W.students.Count, room = room.id, grade = room.grade,
+                id = assignedId,
+                room = roomId,
+                grade = grade,
                 gender = female ? "female" : "male",
                 firstTh = first.th, lastTh = last.th, nickTh = nick.th,
                 firstEn = first.roman, lastEn = last.roman, nickEn = nick.roman,
-                group = group, wealth = PickWeighted(wealth) + 1, color = _rng.Next(GameCatalog.Colors),
-                // 💡 จุดยืน = ทางที่กลุ่มเอียง × 40 + ความต่างรายคน
+                group = group,
+                wealth = pickedWealth,
+                color = -1, // ถอดระบบสีออกจาก NPC ทุกคนชั่วคราว (มีฟิลด์ไว้แต่ยังไม่กำหนด)
+                // จุดยืน = ทางที่กลุ่มเอียง * 40 + ความต่างรายคน
                 liberty = Clamp((int)Math.Round(lean[0] * 40 + Gauss() * 30), -100, 100),
                 activity = Clamp((int)Math.Round(lean[1] * 40 + Gauss() * 30), -100, 100),
                 equality = Clamp((int)Math.Round(lean[2] * 40 + Gauss() * 30), -100, 100),
-                // 💡 ความสามารถด้านเรียน = ค่าเฉลี่ยของห้อง (ห้อง 1 เก่งสุด) + กลุ่ม + ความต่างรายคน
-                study = Clamp((int)Math.Round(GameCatalog.RoomStudyMean(room.number) + studyBonus + Gauss() * 10), 0, 100),
+                study = study,
                 motives = new[] { m1, m2 },
+                origin = origin,
+                reserveKind = reserveKind ?? "",
             };
+            PeopleSystem.AssignPersonality(_rng, student, roomKind);
+            student.mbti = PeopleSystem.InferMbti(_rng, student);
+            student.club = ""; // NPC ยังไม่มีระบบเลือกชมรมของตัวเองในตอนนี้ ปล่อยกรอบว่างไว้ก่อน
+            student.aptitudes = SubjectAptitude.EvaluateNpc(State.seed, assignedId, group, student.traits, student.mbti, student.club, pickedWealth, roomKind);
+            student.trackId = CurriculumCatalog.DefaultTrackForRoom(grade, roomNumber);
+            student.subArchetype = CliqueSystem.InferSubArchetype(State, student);
+            return student;
+        }
+
+        string SchoolProvince()
+        {
+            if (!string.IsNullOrEmpty(_profile.Province)) return _profile.Province;
+            return _school.Get("location") == "bangkok" ? "bangkok" : "";
+        }
+
+        string SchoolRegion()
+        {
+            string prov = SchoolProvince();
+            if (prov == "bangkok") return "central";
+            if (string.IsNullOrEmpty(prov)) return "";
+            foreach (var p in CreationCatalog.Provinces)
+                if (p.id == prov) return p.region;
+            return "";
+        }
+
+        static bool IsDeepSouth(string province) =>
+            province == "pattani" || province == "yala" || province == "narathiwat" || province == "satun";
+
+        static bool IsMajorProvince(string province) =>
+            province == "bangkok" || province == "nonthaburi" || province == "pathum_thani" || province == "samut_prakan"
+            || province == "chiang_mai" || province == "khon_kaen" || province == "nakhon_ratchasima" || province == "chonburi"
+            || province == "songkhla" || province == "phuket";
+
+        /// <summary>
+        /// สุ่มพื้นเพและบริบทชื่อ NPC ตามตั้งค่าโรงเรียน (ที่ตั้ง, สังกัด, ประเภทห้อง) เป็นหลัก
+        /// ไม่ผูกตามศาสนาหรือจังหวัดเกิดของผู้เล่น
+        /// </summary>
+        string PickStudentOrigin(string schoolProv, string region, string reserveKind, string roomKind)
+        {
+            if (reserveKind == "exchange" && _rng.NextDouble() < 0.45) return "lukkhrueng";
+
+            string aff = _school.Get("affiliation");
+            string schoolRel = _school.Get("religion");
+            if (schoolRel == "islam")
+                return _rng.NextDouble() < 0.72 ? "muslim" : "general";
+
+            double r = _rng.NextDouble();
+            if (IsDeepSouth(schoolProv))
+            {
+                if (r < 0.62) return "muslim";
+                if (r < 0.68) return "chinese";
+                if (r < 0.90) return "regional";
+                return "general";
+            }
+
+            if (region == "south")
+            {
+                double luk = IsMajorProvince(schoolProv) || roomKind == "ep" ? 0.06 : 0.02;
+                if (r < 0.18) return "muslim";
+                if (r < 0.18 + luk) return "lukkhrueng";
+                if (r < 0.34 + luk) return "chinese";
+                if (r < 0.56 + luk) return "regional";
+                return "general";
+            }
+
+            if (schoolProv == "bangkok")
+            {
+                double muslim = 0.03;
+                double luk = roomKind == "ep" ? 0.12 : aff == "private" ? 0.07 : 0.04;
+                double chinese = aff == "private" ? 0.28 : aff == "demonstration" ? 0.24 : 0.18;
+                if (r < muslim) return "muslim";
+                if (r < muslim + luk) return "lukkhrueng";
+                if (r < muslim + luk + chinese) return "chinese";
+                return "general";
+            }
+
+            // โรงเรียนต่างจังหวัดทั่วไป (หรือต่างจังหวัดไม่ระบุจังหวัด)
+            double provMuslim = 0.025;
+            double provLuk = roomKind == "ep" ? 0.07 : IsMajorProvince(schoolProv) ? 0.035 : 0.015;
+            double provChinese = aff == "private" || IsMajorProvince(schoolProv) ? 0.16 : 0.09;
+            double provRegional = string.IsNullOrEmpty(schoolProv) || !IsMajorProvince(schoolProv) ? 0.28 : 0.12;
+            if (r < provMuslim) return "muslim";
+            if (r < provMuslim + provLuk) return "lukkhrueng";
+            if (r < provMuslim + provLuk + provChinese) return "chinese";
+            if (r < provMuslim + provLuk + provChinese + provRegional) return "regional";
+            return "general";
+        }
+
+        ((string th, string roman) first, (string th, string roman) last, (string th, string roman) nick)
+            ReserveUniqueStudentName(bool female, string origin, string region, bool deepSouth, int wealth, HashSet<string> roomNicks)
+        {
+            (string th, string roman) first = default, last = default;
+            for (int attempt = 0; attempt < 24; attempt++)
+            {
+                first = PickContextualFirst(female, origin, deepSouth || region == "south", true);
+                last = PickContextualLast(wealth, origin, deepSouth, region == "south");
+                string full = first.th + " " + last.th;
+                if (_usedFullNames.Add(full))
+                {
+                    if (_familyLastNames.Count < 450 && origin != "muslim")
+                        _familyLastNames.Add(last);
+                    break;
+                }
+            }
+            var nick = PickContextualNick(female, origin, deepSouth || region == "south", first.th, roomNicks);
+            return (first, last, nick);
+        }
+
+        (string th, string roman) PickContextualFirst(bool female, string origin, bool isSouth, bool isStudent)
+        {
+            if (origin == "muslim" && _rng.NextDouble() < (isSouth ? 0.72 : 0.45))
+                return Pick(female ? RandomNames.MuslimFemaleFirst : RandomNames.MuslimMaleFirst);
+            var deck = female ? _femaleFirstDeck : _maleFirstDeck;
+            var candidate = deck.Next();
+            if (isStudent && IsDatedThaiFirst(candidate.th) && _rng.NextDouble() < 0.88)
+                candidate = deck.Next();
+            return candidate;
+        }
+
+        (string th, string roman) PickContextualLast(int wealth, string origin, bool deepSouth, bool isSouth)
+        {
+            if (origin != "muslim" && _familyLastNames.Count > 24 && _rng.NextDouble() < 0.07)
+                return Pick(_familyLastNames);
+            if (origin == "muslim" && _rng.NextDouble() < (deepSouth ? 0.78 : isSouth ? 0.48 : 0.30))
+                return Pick(RandomNames.MuslimLast);
+            if (wealth >= 5 && _rng.NextDouble() < 0.60)
+                return Pick(RandomNames.RichLast);
+            if (wealth == 4 && origin == "chinese" && _rng.NextDouble() < 0.22)
+                return Pick(RandomNames.RichLast);
+            for (int tries = 0; tries < 6; tries++)
+            {
+                var pick = Pick(RandomNames.Last);
+                if (pick.th == "จันทร์โอชา" && _rng.NextDouble() < 0.95) continue;
+                if (origin == "chinese" && tries < 3 && !(pick.th.Contains("ตั้ง") || pick.th.Contains("วัฒน") || pick.th.Contains("พานิช") || pick.th.Contains("สกุล") || pick.th.Contains("รุ่ง")))
+                    continue;
+                return pick;
+            }
+            return Pick(RandomNames.Last);
+        }
+
+        (string th, string roman) PickContextualNick(bool female, string origin, bool isSouth, string firstTh, HashSet<string> usedNicks)
+        {
+            if (origin == "muslim" && _rng.NextDouble() < (isSouth ? 0.55 : 0.30))
+            {
+                var mPool = female ? RandomNames.MuslimFemaleNick : RandomNames.MuslimMaleNick;
+                for (int t = 0; t < 8; t++)
+                {
+                    var m = Pick(mPool);
+                    if (!usedNicks.Contains(m.th) && !SharesRoot(firstTh, m.th)) return m;
+                }
+            }
+            var deck = female ? _femaleNickDeck : _maleNickDeck;
+            var best = deck.Next();
+            for (int t = 0; t < 16; t++)
+            {
+                if (!usedNicks.Contains(best.th) && !SharesRoot(firstTh, best.th)) return best;
+                best = deck.Next();
+            }
+            var fallbackPool = female ? RandomNames.FemaleNick : RandomNames.MaleNick;
+            for (int i = 0; i < fallbackPool.Length; i++)
+            {
+                var cand = fallbackPool[i];
+                if (!usedNicks.Contains(cand.th) && !SharesRoot(firstTh, cand.th)) return cand;
+            }
+            for (int i = 0; i < fallbackPool.Length; i++)
+            {
+                var cand = fallbackPool[i];
+                if (!usedNicks.Contains(cand.th)) return cand;
+            }
+            return best;
+        }
+
+        static bool IsDatedThaiFirst(string th) =>
+            th.StartsWith("สม") || th.StartsWith("ประ") || th.StartsWith("บุญ") || th.StartsWith("ละมัย") || th.StartsWith("ชดช้อย") ||
+            th == "ชนะ" || th == "อดิศักดิ์" || th == "วิชัย" || th == "จตุรงค์" || th == "รัตนา" || th == "อินทิรา";
+
+        static bool SharesRoot(string firstTh, string nickTh)
+        {
+            if (string.IsNullOrEmpty(firstTh) || string.IsNullOrEmpty(nickTh)) return false;
+            if (firstTh == nickTh) return true;
+            if (nickTh.Length >= 2 && firstTh.Contains(nickTh)) return true;
+            return firstTh.Length >= 2 && nickTh.Length >= 2 && firstTh.Substring(0, 2) == nickTh.Substring(0, 2);
         }
 
         // ================= เพื่อนสนิท =================
@@ -241,12 +519,14 @@ namespace ClassAndClan.Game
                 var a = W.students[ids[i]];
                 if (a.friend >= 0) continue;
                 int match = -1;
+                double bestScore = double.MinValue;
                 for (int j = i + 1; j < ids.Count; j++)
                 {
                     var b = W.students[ids[j]];
                     if (b.friend >= 0) continue;
-                    if (match < 0) match = b.id;
-                    if (b.group == a.group) { match = b.id; break; }
+                    double d = Math.Sqrt(Sq(a.liberty - b.liberty) + Sq(a.activity - b.activity) + Sq(a.equality - b.equality));
+                    double score = (b.group == a.group ? 40 : 0) + (a.club == b.club ? 20 : 0) - d * 0.2;
+                    if (score > bestScore) { bestScore = score; match = b.id; }
                 }
                 if (match < 0) continue;
                 a.friend = match;
@@ -257,15 +537,11 @@ namespace ClassAndClan.Game
         void MakeDeep(Student s)
         {
             s.tier = 2;
-            var traits = new List<string>();
-            var all = CreationCatalog.AllTraits.ToList();
-            for (int tries = 0; traits.Count < 3 && tries < 50; tries++)
+            if (s.traits == null || s.traits.Length < 3)
             {
-                string t = Pick(all);
-                if (traits.Contains(t) || CreationCatalog.Opposites.Any(o => o.a == t && traits.Contains(o.b) || o.b == t && traits.Contains(o.a))) continue;
-                traits.Add(t);
+                string kind = s.room >= 0 && s.room < W.rooms.Count ? W.rooms[s.room].kind : "regular";
+                PeopleSystem.AssignPersonality(_rng, s, kind);
             }
-            s.traits = traits.ToArray();
         }
 
         // ================= ครู =================
@@ -273,20 +549,183 @@ namespace ClassAndClan.Game
         void BuildTeachers()
         {
             int progressive = GameCatalog.ProgressiveShare + _profile.Delta("teachers.progressive");
-            foreach (string subject in GameCatalog.Subjects) W.teachers.Add(NewTeacher("subject", subject, progressive));
-            foreach (string role in GameCatalog.TeacherRoles) W.teachers.Add(NewTeacher(role, "", progressive));
+            // ครูประจำวิชาทุกชั้น (วิชาหลักชั้นละ 3 คน วิชาอื่นชั้นละ 2 คน + ครูเฉพาะห้อง EP และ STEM) แล้วค่อยครูตำแหน่งพิเศษ
+            for (int g = 1; g <= GameCatalog.Grades; g++) AddGradeTeachers(g, progressive, null);
+            foreach (string role in GameCatalog.TeacherRoles) W.teachers.Add(NewTeacher(W.teachers.Count, role, "", progressive));
+            AssignRoomTeachers(W, _rng, -1);
+
+            for (int i = 0; i < ReserveTeachersCount; i++)
+            {
+                string subj = GameCatalog.Subjects[i % GameCatalog.Subjects.Length];
+                W.reserveTeachers.Add(NewTeacher(-1 - i, "subject", subj, progressive));
+            }
         }
 
-        Teacher NewTeacher(string role, string subject, int progressiveShare)
+        /// <summary>
+        /// สร้างครูประจำวิชาของชั้น g ให้ครบโควตา (ครูที่มีอยู่แล้วของชั้นนั้นนับรวม) · existing = ครูเดิมจากเซฟเก่าที่ย้ายมาเป็นครูชั้นนี้
+        /// </summary>
+        void AddGradeTeachers(int g, int progressive, Dictionary<string, Teacher> existing)
         {
-            bool female = _rng.Next(100) < 60;   // 💡
-            var first = Pick(female ? RandomNames.FemaleFirst : RandomNames.MaleFirst);
-            var last = Pick(RandomNames.Last);
+            foreach (string subject in GameCatalog.Subjects)
+            {
+                int want = Array.IndexOf(GameCatalog.CoreSubjects, subject) >= 0 ? GameCatalog.TeachersPerGradeCore : GameCatalog.TeachersPerGradeOther;
+                int have = W.teachers.Count(t => t.role == "subject" && t.subject == subject && t.grade == g && t.program == "");
+                if (existing != null && existing.TryGetValue(subject, out var old) && old.grade == 0)
+                {
+                    old.grade = g;
+                    have++;
+                }
+                for (int i = have; i < want; i++) W.teachers.Add(GradeTeacher(g, subject, "", progressive));
+            }
+            foreach (string subject in GameCatalog.EpSubjects)
+                if (!W.teachers.Any(t => t.grade == g && t.subject == subject && t.program == "ep")) W.teachers.Add(GradeTeacher(g, subject, "ep", progressive));
+            foreach (string subject in GameCatalog.StemSubjects)
+                if (!W.teachers.Any(t => t.grade == g && t.subject == subject && t.program == "stem")) W.teachers.Add(GradeTeacher(g, subject, "stem", progressive));
+        }
+
+        Teacher GradeTeacher(int g, string subject, string program, int progressive)
+        {
+            var t = NewTeacher(W.teachers.Count, "subject", subject, progressive);
+            t.grade = g;
+            t.program = program;
+            return t;
+        }
+
+        /// <summary>
+        /// จัดครูประจำวิชาให้ทุกห้อง: ห้องในชั้นแบ่งเป็นช่วงติดกันตามจำนวนครูของวิชานั้น (ห้อง EP และ STEM ใช้ครูเฉพาะในวิชาของโครงการ)
+        /// ครูประจำชั้นเลือกจากครูที่สอนห้องนั้น ไม่ซ้ำกันในชั้น · keepRoom = ห้องที่คงครูประจำชั้นเดิมไว้ (ห้องผู้เล่นตอนย้ายเซฟเก่า)
+        /// </summary>
+        static void AssignRoomTeachers(World w, Random rng, int keepRoom)
+        {
+            int n = GameCatalog.Subjects.Length;
+            for (int g = 1; g <= GameCatalog.Grades; g++)
+            {
+                var rooms = w.rooms.Where(r => r != null && r.grade == g).OrderBy(r => r.number).ToList();
+                var regular = rooms.Where(r => r.kind == "regular").ToList();
+                var usedHomeroom = new HashSet<int>();
+                foreach (var r in rooms)
+                    if (r.id == keepRoom && r.homeroomTeacher >= 0) usedHomeroom.Add(r.homeroomTeacher);
+
+                foreach (var r in rooms)
+                {
+                    if (r.subjectTeachers == null || r.subjectTeachers.Length != n) r.subjectTeachers = Enumerable.Repeat(-1, n).ToArray();
+                    for (int si = 0; si < n; si++)
+                    {
+                        string subject = GameCatalog.Subjects[si];
+                        string program = r.kind == "ep" && Array.IndexOf(GameCatalog.EpSubjects, subject) >= 0 ? "ep"
+                            : r.kind == "stem" && Array.IndexOf(GameCatalog.StemSubjects, subject) >= 0 ? "stem" : "";
+                        var pool = w.teachers.Where(t => t.role == "subject" && t.subject == subject && t.grade == g && t.program == program)
+                            .OrderBy(t => t.id).ToList();
+                        if (pool.Count == 0) continue;
+                        // ห้องพิเศษที่ไม่มีครูเฉพาะวิชานี้ นับเป็นห้องท้ายช่วงของครูห้องปกติ
+                        int idx = program != "" ? 0
+                            : r.kind == "regular" ? regular.IndexOf(r) * pool.Count / Math.Max(1, regular.Count)
+                            : pool.Count - 1;
+                        if (r.subjectTeachers[si] < 0) r.subjectTeachers[si] = pool[Math.Min(idx, pool.Count - 1)].id;
+                    }
+                }
+
+                foreach (var r in rooms)
+                {
+                    if (r.id == keepRoom && r.homeroomTeacher >= 0) continue;
+                    var cands = r.subjectTeachers.Where(id => id >= 0).OrderBy(_ => rng.Next()).ToList();
+                    int pick = -1;
+                    foreach (int id in cands) if (!usedHomeroom.Contains(id)) { pick = id; break; }
+                    if (pick < 0 && cands.Count > 0) pick = cands[0];
+                    r.homeroomTeacher = pick;
+                    if (pick >= 0) usedHomeroom.Add(pick);
+                }
+            }
+        }
+
+        /// <summary>
+        /// ผู้เล่นรู้จักครูประจำวิชาทุกวิชาของห้องตัวเอง (ครูประจำชั้นสนิทกว่าตั้งแต่แรก) · ครูที่เคยรู้จักจากชั้นก่อนคงความสัมพันธ์เดิมไว้
+        /// เรียกตอนจัดห้องครั้งแรกและตอนเลื่อนชั้น
+        /// </summary>
+        public static void LinkRoomTeachers(GameState state, Room room)
+        {
+            if (room?.subjectTeachers == null) return;
+            foreach (int tid in room.subjectTeachers.Distinct())
+            {
+                if (tid < 0 || tid >= state.world.teachers.Count) continue;
+                bool homeroom = tid == room.homeroomTeacher;
+                var rel = PeopleSystem.FindTeacherRelation(state, tid);
+                if (rel == null)
+                {
+                    state.relations.Add(new Relation
+                    {
+                        teacher = tid,
+                        close = homeroom ? 25 : GameCatalog.RelationStart,
+                        trust = GameCatalog.TeacherTrust, respect = GameCatalog.TeacherTrust, known = true,
+                        unlockedMask = homeroom ? 3 : 1,
+                    });
+                }
+                else
+                {
+                    rel.known = true;
+                    if (homeroom) { rel.close = Math.Max(rel.close, 25); rel.unlockedMask |= 3; }
+                }
+            }
+        }
+
+        /// <summary>
+        /// เซฟเก่าที่มีครูประจำวิชาแค่วิชาละ 1 คน: ครูเดิมกลายเป็นครูของชั้นที่ผู้เล่นอยู่และสอนห้องผู้เล่น (ความสนิทเดิมไม่หาย)
+        /// แล้วสร้างครูที่ขาดให้ครบทุกชั้น ครูใหม่ต่อท้ายรายการ id เดิมจึงไม่เปลี่ยน
+        /// </summary>
+        public static void EnsureTeacherStaff(GameState state)
+        {
+            var w = state?.world;
+            if (w?.rooms == null || w.teachers == null || state.character == null) return;
+            int n = GameCatalog.Subjects.Length;
+            if (w.rooms.All(r => r == null || (r.subjectTeachers != null && r.subjectTeachers.Length == n && r.subjectTeachers.All(id => id >= 0 && id < w.teachers.Count))))
+                return;
+
+            var gen = new WorldGenerator(state, 0x7EAC);
+            foreach (var t in w.teachers) gen._usedFullNames.Add(t.firstTh + " " + t.lastTh);
+            int progressive = GameCatalog.ProgressiveShare + gen._profile.Delta("teachers.progressive");
+            var myRoom = w.playerRoom >= 0 && w.playerRoom < w.rooms.Count ? w.rooms[w.playerRoom] : null;
+            int myGrade = myRoom?.grade ?? 1;
+
+            var legacy = new Dictionary<string, Teacher>();
+            foreach (var t in w.teachers)
+                if (t.role == "subject" && t.grade == 0 && !legacy.ContainsKey(t.subject)) legacy[t.subject] = t;
+
+            for (int g = 1; g <= GameCatalog.Grades; g++) gen.AddGradeTeachers(g, progressive, g == myGrade ? legacy : null);
+
+            // ห้องผู้เล่นคงครูเดิมไว้ทุกวิชา
+            if (myRoom != null)
+            {
+                myRoom.subjectTeachers = Enumerable.Repeat(-1, n).ToArray();
+                for (int si = 0; si < n; si++)
+                    if (legacy.TryGetValue(GameCatalog.Subjects[si], out var old)) myRoom.subjectTeachers[si] = old.id;
+            }
+            AssignRoomTeachers(w, gen._rng, myRoom?.id ?? -1);
+        }
+
+        Teacher NewTeacher(int id, string role, string subject, int progressiveShare)
+        {
+            bool female = _rng.Next(100) < 60;
+            string prov = SchoolProvince();
+            bool deepSouth = IsDeepSouth(prov);
+            bool isSouth = deepSouth || SchoolRegion() == "south";
+            string origin = _school.Get("religion") == "islam" && _rng.NextDouble() < 0.70 ? "muslim"
+                : deepSouth && _rng.NextDouble() < 0.55 ? "muslim"
+                : isSouth && _rng.NextDouble() < 0.18 ? "muslim"
+                : _rng.NextDouble() < 0.03 ? "muslim" : "general";
+
+            (string th, string roman) first = default, last = default;
+            for (int attempt = 0; attempt < 20; attempt++)
+            {
+                first = PickContextualFirst(female, origin, isSouth, false);
+                last = origin == "muslim" && _rng.NextDouble() < 0.7 ? Pick(RandomNames.MuslimLast) : Pick(RandomNames.Last);
+                if (_usedFullNames.Add(first.th + " " + last.th)) break;
+            }
+
             bool progressive = _rng.Next(100) < progressiveShare;
             int lean = progressive ? 40 : -30;
             return new Teacher
             {
-                id = W.teachers.Count, gender = female ? "female" : "male",
+                id = id, gender = female ? "female" : "male",
                 firstTh = first.th, lastTh = last.th, firstEn = first.roman, lastEn = last.roman,
                 role = role, subject = subject,
                 temper = Pick(GameCatalog.Tempers),
@@ -297,43 +736,103 @@ namespace ClassAndClan.Game
             };
         }
 
+        /// <summary>ดึง NPC สำรองเข้าห้องเรียนจริงในอนาคต (เด็กย้ายเข้า นักเรียนแลกเปลี่ยน อีเวนต์พิเศษ)</summary>
+        public static Student ActivateReserveStudent(GameState state, int targetRoomId, string preferredKind = null)
+        {
+            if (state?.world?.reserveStudents == null || state.world.reserveStudents.Count == 0) return null;
+            if (targetRoomId < 0 || targetRoomId >= state.world.rooms.Count) return null;
+            var room = state.world.rooms[targetRoomId];
+
+            int idx = -1;
+            if (!string.IsNullOrEmpty(preferredKind))
+                idx = state.world.reserveStudents.FindIndex(s => s.grade == room.grade && s.reserveKind == preferredKind);
+            if (idx < 0)
+                idx = state.world.reserveStudents.FindIndex(s => s.grade == room.grade);
+            if (idx < 0)
+                idx = 0;
+
+            var student = state.world.reserveStudents[idx];
+            state.world.reserveStudents.RemoveAt(idx);
+            student.id = state.world.students.Count;
+            student.room = room.id;
+            student.grade = room.grade;
+            student.reserveKind = "";
+            state.world.students.Add(student);
+            room.studentCount++;
+
+            if (state.placed && PeopleSystem.FindStudentRelation(state, student.id) == null)
+            {
+                state.relations.Add(new Relation
+                {
+                    student = student.id,
+                    close = room.id == state.world.playerRoom ? GameCatalog.RelationStart : 0,
+                    trust = GameCatalog.RelationStart,
+                    respect = GameCatalog.RelationStart,
+                    known = false,
+                });
+            }
+            return student;
+        }
+
+        /// <summary>สร้างนักเรียน ม.1 รุ่นใหม่เข้าห้อง ม.1/1–ม.1/15 เมื่อเริ่มต้นปีการศึกษาใหม่ (คง id นักเรียนเดิมทุกคน)</summary>
+        public static void SpawnIncomingGrade1(GameState state, int yearSalt)
+        {
+            if (state?.world?.rooms == null || state.world.students == null) return;
+            var gen = new WorldGenerator(state, 9001 + yearSalt * 313);
+            foreach (var s in state.world.students)
+                if (s != null && !string.IsNullOrEmpty(s.firstTh))
+                    gen._usedFullNames.Add(s.firstTh + " " + s.lastTh);
+
+            double[] wealth = gen.WealthShares();
+            double[] groups = gen.GroupShares();
+            int nerd = Array.IndexOf(CreationCatalog.Groups, "nerd");
+
+            foreach (var room in state.world.rooms)
+            {
+                if (room == null || room.grade != 1) continue;
+                var tilt = GameCatalog.RoomWealthTilt(room.number);
+                var roomWealth = tilt == null ? wealth : wealth.Select((v, i) => v * tilt[i]).ToArray();
+                var roomGroups = groups;
+                if (room.kind == "stem")
+                {
+                    roomGroups = (double[])groups.Clone();
+                    roomGroups[nerd] *= 2.5;
+                }
+                var nicks = new HashSet<string>();
+                var addedIds = new List<int>(GameCatalog.StudentsPerRoom);
+                room.firstStudent = state.world.students.Count;
+                for (int i = 0; i < GameCatalog.StudentsPerRoom; i++)
+                {
+                    var ns = gen.Npc(room.id, 1, room.number, room.kind, roomWealth, roomGroups, nicks, state.world.students.Count, "");
+                    ns.color = -1;
+                    ns.party = -1;
+                    ns.loyalty = 0;
+                    ns.club = "";
+                    nicks.Add(ns.nickTh);
+                    state.world.students.Add(ns);
+                    addedIds.Add(ns.id);
+                }
+                room.studentCount = addedIds.Count;
+                gen.PairFriends(addedIds);
+            }
+        }
+
         // ================= พรรค =================
 
         void BuildParties()
         {
             foreach (var def in GameCatalog.Parties) W.parties.Add(new Party { id = def.Id });
 
-            // สมาชิกเดิมจาก ม.2–ม.6 · เด็ก ม.1 ยังไม่มีพรรคจนพรรคเปิดรับสมาชิกสัปดาห์ 2
-            foreach (var s in W.students)
-            {
-                if (s.grade < 2) continue;
-                int party = NearestPartyOf(s, out double distance);
-                if (distance > GameCatalog.JoinDistance || _rng.NextDouble() >= GameCatalog.MemberChanceByGrade[s.grade - 1]) continue;
-                s.party = party;
-                s.loyalty = 30 + _rng.Next(61);
-            }
+            // NPC ยังไม่มีระบบเลือกพรรคการเมืองของตัวเองในตอนนี้ ปล่อย party = -1 และกรอบว่างไว้ก่อน
+            W.actingPresidentId = -1;
 
-            for (int p = 0; p < W.parties.Count; p++)
-            {
-                var leader = W.students.Where(s => s.party == p && s.grade == 6).OrderByDescending(s => s.loyalty).FirstOrDefault()
-                          ?? W.students.Where(s => s.party == p && s.grade == 5).OrderByDescending(s => s.loyalty).FirstOrDefault();
-                if (leader == null) continue;
-                W.parties[p].leader = leader.id;
-                MakeDeep(leader);
-                // หัวหน้าพรรคอยากได้อำนาจเป็นอันดับแรก อันดับสองคงของเดิมไว้
-                int power = Array.IndexOf(GameCatalog.Motives, "power");
-                int second = leader.motives[0] != power ? leader.motives[0] : leader.motives[1];
-                leader.motives = new[] { power, second };
-            }
-
-            LastYearSeats();
-            var biggest = W.parties.Where(p => p.leader >= 0).OrderByDescending(p => p.lastYearSeats).FirstOrDefault();
-            W.actingPresidentId = biggest?.leader ?? -1;
-
-            // รุ่นพี่พี่เลี้ยง: ม.5 ที่ไม่ใช่หัวหน้าพรรค ถ้ามีคนกลุ่มเดียวกับผู้เล่นให้เลือกคนนั้นก่อน
-            int myGroup = TopGroup(_c);
+            // รุ่นพี่พี่เลี้ยง: ม.5 เลือกตามบรรยากาศโรงเรียนโดยไม่บังคับให้เหมือนตัวละครผู้เล่น
             var seniors = W.students.Where(s => s.grade == 5 && s.tier == 0).ToList();
-            var mentor = seniors.Where(s => s.group == myGroup).OrderBy(_ => _rng.Next()).FirstOrDefault() ?? Pick(seniors);
+            string focus = _school.Get("focus");
+            int focusGroup = focus == "academic" ? Array.IndexOf(CreationCatalog.Groups, "nerd")
+                : focus == "sports" ? Array.IndexOf(CreationCatalog.Groups, "jock") : -1;
+            var mentor = (focusGroup >= 0 && _rng.NextDouble() < 0.5 ? seniors.Where(s => s.group == focusGroup).OrderBy(_ => _rng.Next()).FirstOrDefault() : null)
+                ?? Pick(seniors);
             W.mentorId = mentor.id;
             MakeDeep(mentor);
         }
@@ -409,6 +908,7 @@ namespace ClassAndClan.Game
         {
             if (state.placed) return;
             new WorldGenerator(state, 0x5EA7).PlaceInto(RoomOf(state.world, 1, roomNumber));
+            HostilitySystem.EnsureToxicNpcs(state);
         }
 
         void PlaceInto(Room room)
@@ -424,31 +924,34 @@ namespace ClassAndClan.Game
             State.player.money = TurnEngine.Allowance(State);
 
             var deep = PickDeepClassmates(room, me);
-            var homeroom = W.teachers[_rng.Next(GameCatalog.Subjects.Length)];
+            EnsureTeacherStaff(State);
+            var homeroom = room.homeroomTeacher >= 0 && room.homeroomTeacher < W.teachers.Count
+                ? W.teachers[room.homeroomTeacher]
+                : W.teachers[room.subjectTeachers[0]];
             room.homeroomTeacher = homeroom.id;
-            foreach (var t in W.teachers.Where(t => t.role == "subject"))
-                State.relations.Add(new Relation
-                {
-                    teacher = t.id, close = GameCatalog.RelationStart,
-                    trust = GameCatalog.TeacherTrust, respect = GameCatalog.TeacherTrust, known = true,
-                });
+            LinkRoomTeachers(State, room);
             State.placed = true;
+            State.study.trackId = room.trackId;
+            StudyPlan.Ensure(State);
+            StudyPlan.ApplyPlacementAptitudeDoubt(State);
+            ClubSystem.InitializeSchoolClubs(State);
+            State.player.energyMax = TurnEngine.EnergyMax(State, 0);
+            State.player.energy = State.player.energyMax;
             FirstDay(room, homeroom, deep);
         }
 
         /// <summary>
-        /// เพื่อนร่วมห้อง 8 คนที่มีนิสัยครบ (vertical-slice ส่วนที่ 4) · 2 คนแรกมาจากกลุ่มที่ผู้เล่นให้แต้มมากที่สุด
-        /// (D-social #21: เพื่อนกลุ่มแรกมาจากกลุ่มนั้น) ที่เหลือกระจายกลุ่มอื่น
+        /// เพื่อนร่วมห้อง 8 คนที่มีนิสัยครบ: กระจายทุกกลุ่มตามสัดส่วนจริงของห้องและตั้งค่าโรงเรียน (ไม่ล็อกให้เหมือนตัวผู้เล่น)
         /// </summary>
         List<Student> PickDeepClassmates(Room room, Student me)
         {
             var classmates = Enumerable.Range(room.firstStudent, room.studentCount)
                 .Where(id => id != me.id).Select(id => W.students[id]).ToList();
             Shuffle(classmates);
-            var deep = classmates.Where(s => s.group == me.group).Take(2).ToList();
-            var otherGroups = Enumerable.Range(0, CreationCatalog.Groups.Length).Where(g => g != me.group).ToList();
-            Shuffle(otherGroups);
-            foreach (int g in otherGroups)
+            var deep = new List<Student>();
+            var allGroups = Enumerable.Range(0, CreationCatalog.Groups.Length).ToList();
+            Shuffle(allGroups);
+            foreach (int g in allGroups)
             {
                 if (deep.Count >= GameCatalog.DeepClassmates) break;
                 var pick = classmates.FirstOrDefault(s => s.group == g && !deep.Contains(s));
@@ -459,6 +962,7 @@ namespace ClassAndClan.Game
                 if (deep.Count >= GameCatalog.DeepClassmates) break;
                 if (!deep.Contains(s)) deep.Add(s);
             }
+            Shuffle(deep);
             foreach (var s in deep) MakeDeep(s);
 
             int closeness = _profile.Delta("classmate.closeness");
@@ -466,12 +970,14 @@ namespace ClassAndClan.Game
             {
                 int start = GameCatalog.RelationStart;
                 int order = deep.IndexOf(s);
+                bool known = order >= 0 && order < GameCatalog.KnownAtStart;
                 State.relations.Add(new Relation
                 {
                     student = s.id,
                     close = Clamp(start + closeness + (s.group == me.group ? GameCatalog.RelationSameGroup : 0), 0, 100),
                     trust = start, respect = start,
-                    known = order >= 0 && order < GameCatalog.KnownAtStart,
+                    known = known,
+                    unlockedMask = known ? 11 : 0,
                 });
             }
             return deep;
@@ -536,5 +1042,35 @@ namespace ClassAndClan.Game
 
         static double Sq(double v) => v * v;
         static int Clamp(int v, int min, int max) => Math.Max(min, Math.Min(max, v));
+
+        sealed class Deck<T>
+        {
+            readonly List<T> _items;
+            readonly Random _rng;
+            int _pos;
+
+            public Deck(IEnumerable<T> source, Random rng)
+            {
+                _items = source.ToList();
+                _rng = rng;
+                Shuffle();
+            }
+
+            public T Next()
+            {
+                if (_pos >= _items.Count) Shuffle();
+                return _items[_pos++];
+            }
+
+            void Shuffle()
+            {
+                for (int i = _items.Count - 1; i > 0; i--)
+                {
+                    int j = _rng.Next(i + 1);
+                    (_items[i], _items[j]) = (_items[j], _items[i]);
+                }
+                _pos = 0;
+            }
+        }
     }
 }

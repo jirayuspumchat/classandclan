@@ -1,0 +1,53 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:cc="ClassAndClan.UI">
+    <Style src="project://database/Assets/UI/Tokens.uss" />
+    <Style src="project://database/Assets/UI/LanguagePopup/LanguagePopup.uss" />
+    <Style src="project://database/Assets/UI/SettingsPopup/SettingsPopup.uss" />
+
+    <!-- หน้าต่างตั้งค่า: ใช้โครงเดียวกับหน้าต่างภาษา (พื้นหลังมืด หน้าต่างขาวมุมโค้ง ปุ่มปิดขวาบน) -->
+    <ui:VisualElement name="settings-root" class="lp-root">
+        <ui:VisualElement name="settings-scrim" class="lp-scrim" />
+        <ui:VisualElement class="lp-area" picking-mode="Ignore">
+            <ui:VisualElement name="settings-sheet-wrap" class="lp-sheet-wrap">
+                <ui:VisualElement class="lp-shadow" picking-mode="Ignore" />
+                <ui:VisualElement class="lp-sheet">
+
+                    <ui:VisualElement class="lp-header">
+                        <ui:Label text="@menu.settings" class="lp-title bold" />
+                        <ui:VisualElement name="settings-close" class="lp-close" focusable="true">
+                            <cc:LineIcon kind="Close" class="lp-close-icon" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="sp-row">
+                        <ui:VisualElement class="sp-row-head">
+                            <cc:LineIcon kind="MusicNote" class="sp-icon" />
+                            <ui:Label text="@settings.music" class="sp-label medium" />
+                            <ui:Label name="music-value" class="sp-value medium" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="music-slider" class="sp-slider" focusable="true">
+                            <ui:VisualElement class="sp-track" picking-mode="Ignore">
+                                <ui:VisualElement name="music-fill" class="sp-fill" picking-mode="Ignore" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="music-knob" class="sp-knob" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="sp-row sp-row-gap">
+                        <ui:VisualElement class="sp-row-head">
+                            <cc:LineIcon kind="Megaphone" class="sp-icon" />
+                            <ui:Label text="@settings.sfx" class="sp-label medium" />
+                            <ui:Label name="sfx-value" class="sp-value medium" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="sfx-slider" class="sp-slider" focusable="true">
+                            <ui:VisualElement class="sp-track" picking-mode="Ignore">
+                                <ui:VisualElement name="sfx-fill" class="sp-fill" picking-mode="Ignore" />
+                            </ui:VisualElement>
+                            <ui:VisualElement name="sfx-knob" class="sp-knob" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

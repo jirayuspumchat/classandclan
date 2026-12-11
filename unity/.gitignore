@@ -46,6 +46,7 @@ Thumbs.db
 *.aab
 *.unitypackage
 *.app
+/Builds/
 
 # Android native build intermediates
 /.utmp/

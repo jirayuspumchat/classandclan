@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R17 การ์ดคน แบบ A กับ B</title>
+<link rel="stylesheet" href="../design/tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  @font-face { font-family: "Google Sans"; src: url(../r17-study/fonts/GoogleSans-Regular.ttf); font-weight: 400; }
+  @font-face { font-family: "Google Sans"; src: url(../r17-study/fonts/GoogleSans-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: "Google Sans"; src: url(../r17-study/fonts/GoogleSans-Bold.ttf); font-weight: 700; }
+
+  /* 💡 ข้อเสนอ: สีไอคอนทึบของปุ่มการกระทำ (ตัวอักษรหรือไอคอนขาวตัดกันอย่างน้อย 4.7:1) */
+  :root {
+    --act-activity: #7C3AED;
+    --act-gift: #E11D48;
+    --act-tutor: #0E7490;
+    --act-more: #0F172A;
+    --act-shop: #2563EB;
+    --act-borrow: #047857;
+    --act-copy: #C2410C;
+    /* 💡 สีสดของกล่องความสัมพันธ์ตามน้ำเสียงสถานะ (แบบ A ใช้เป็นพื้น ตัวอักษรขาว) */
+    --tone-good: #00803C;
+    --tone-special: #007A62;
+    --tone-neutral: #64748B;
+    --tone-warn: #9A4A06;
+    --tone-bad: #B3261E;
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+    --font-th: "Google Sans", "Noto Sans Thai", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-th); color: var(--ink); background: var(--track);
+    display: flex; gap: 48px; justify-content: center; align-items: flex-start;
+    padding: 32px 24px 48px; flex-wrap: wrap; -webkit-font-smoothing: antialiased;
+  }
+  .col { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+  .col-title { font-size: 17px; font-weight: 700; }
+  .col-sub { font-size: 13px; color: var(--ink-2); margin-top: -10px; }
+  .replay { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface-on); border: 0; border-radius: var(--r-choice); height: 44px; padding: 0 16px; cursor: pointer; }
+
+  .phone {
+    width: 390px; height: 844px; background: var(--bg); border-radius: 44px;
+    border: 10px solid var(--ink); position: relative; overflow: hidden; box-shadow: var(--shadow);
+  }
+  /* หน้ารายชื่อด้านหลัง (จางไว้เป็นฉาก) */
+  .backdrop { position: absolute; inset: 0; padding: 56px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-content: start; }
+  .backdrop div { height: 130px; border-radius: var(--r-card); background: var(--surface); }
+  .dim { position: absolute; inset: 0; background: rgba(15,23,42,.4); opacity: 0; transition: opacity 260ms ease; }
+  .dim.open { opacity: 1; }
+
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; max-height: 94%;
+    background: var(--bg); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+    transform: translateY(100%); transition: transform 360ms var(--ease-out);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .sheet.open { transform: translateY(0); }
+  .body { overflow-y: auto; padding: 20px 16px 28px; scrollbar-width: none; }
+  .body::-webkit-scrollbar { display: none; }
+
+  .tap { transition: transform 120ms var(--ease-out), background-color 200ms ease; cursor: pointer; user-select: none; }
+  .tap:active { transform: scale(.96); }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  /* ===== หัวการ์ด ===== */
+  .head { display: flex; align-items: flex-start; gap: 14px; }
+  .ring { width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--ring-c, #C3CBD8); padding: 2px; flex-shrink: 0; }
+  .ring div { width: 100%; height: 100%; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-size: 36px; }
+  .who { flex: 1; min-width: 0; padding-top: 4px; }
+  .name { font-size: 20px; font-weight: 700; line-height: 1.25; }
+  .sub { font-size: 13px; color: var(--ink-2); margin-top: 3px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+  .meta b { color: var(--ink); font-weight: 700; }
+  /* ปุ่มดาวกับปุ่มปิดอยู่แถวบนสุด ให้ชื่อและบรรทัดใต้ชื่อได้ความกว้างเต็ม */
+  .topbar { display: flex; justify-content: flex-end; gap: 6px; margin: -8px -4px -28px 0; position: relative; z-index: 1; }
+  .head { padding-right: 0; }
+  .name { padding-right: 96px; }
+  .icon-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; color: var(--ink); }
+  .icon-btn.on { color: #E8AE00; }
+  .icon-btn.on svg { fill: currentColor; }
+
+  .quote { margin-top: 16px; background: var(--surface); border-radius: 4px var(--r-card) var(--r-card) var(--r-card); padding: 12px 14px; font-size: 15px; line-height: 1.45; }
+
+  .feedback { margin-top: 12px; border-radius: 16px; padding: 12px 14px; background: var(--mint-soft); font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; animation: drop 320ms var(--ease-out); }
+  .feedback b { display: block; font-size: 13px; color: var(--mint-deep); margin-top: 4px; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+  /* ===== ความสัมพันธ์ 3 ช่อง ===== */
+  .rel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .cell { border-radius: 16px; padding: 12px 6px 12px; text-align: center; min-height: 76px; display: flex; flex-direction: column; justify-content: center; gap: 4px; position: relative; overflow: hidden; transition: background-color 300ms ease, color 300ms ease; }
+  .cell small { font-size: 11px; }
+  .cell b { font-size: 15px; line-height: 1.25; white-space: pre-line; }
+  .cell.pop { animation: pop 420ms var(--ease-out); }
+  @keyframes pop { 0% { transform: scale(1); } 35% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+  /* A: พื้นสีสดเต็ม ตัวอักษรขาว */
+  .va .cell { background: var(--tc); color: var(--surface-on); }
+  .va .cell small { opacity: .9; }
+  /* B: พื้นอ่อน คำสถานะสีเข้ม ขีดสีสดด้านบน */
+  .vb .cell { background: var(--ts); color: var(--tc); }
+  .vb .cell small { color: var(--ink-2); }
+
+  .tone-good    { --tc: var(--tone-good);    --ts: var(--mint-soft); --tv: var(--mint); }
+  .tone-special { --tc: var(--tone-special); --ts: var(--sea-soft);  --tv: var(--sea); }
+  .tone-neutral { --tc: var(--tone-neutral); --ts: var(--surface);   --tv: #C3CBD8; }
+  .tone-warn    { --tc: var(--tone-warn);    --ts: #FDF0E1;          --tv: var(--warn); }
+  .tone-bad     { --tc: var(--tone-bad);     --ts: #F9E1DF;          --tv: var(--down); }
+  .vb .tone-neutral { --tc: var(--ink); }
+
+  /* ===== การกระทำ ===== */
+  .sec-head { display: flex; justify-content: space-between; align-items: center; margin: 22px 4px 10px; }
+  .sec-title { font-size: 17px; font-weight: 700; }
+  .energy { display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .energy svg { width: 16px; height: 16px; }
+  .energy span { color: var(--ink-2); font-weight: 500; font-size: 13px; }
+
+  .talk { display: flex; align-items: center; gap: 12px; background: var(--ink); color: var(--surface-on); border-radius: var(--r-card); height: 62px; padding: 0 16px 0 18px; }
+  .talk svg { width: 22px; height: 22px; }
+  .talk .t { flex: 1; font-size: 16px; font-weight: 700; }
+  .talk .cost { font-size: 13px; color: var(--night-ink-2, #A9B3C4); display: flex; align-items: center; gap: 3px; }
+  .talk .cost svg { width: 14px; height: 14px; }
+
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .act { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: var(--r-card); background: var(--surface); }
+  .act .tile { width: 48px; height: 48px; border-radius: 16px; background: var(--ac); color: var(--surface-on); display: grid; place-items: center; position: relative; }
+  .act .tile svg { width: 24px; height: 24px; }
+  .act .lb { font-size: 12px; font-weight: 500; text-align: center; line-height: 1.3; }
+  .act .badge { position: absolute; top: -4px; right: -6px; background: var(--surface-on); color: var(--ink); font-size: 10px; font-weight: 700; border-radius: 8px; padding: 1px 5px; box-shadow: var(--shadow); }
+
+  /* เมนูลอย "ทำอย่างอื่น" (#227) */
+  .float-root { position: absolute; inset: 0; z-index: 5; display: none; }
+  .float-root.open { display: block; }
+  .float-card { position: absolute; left: 16px; right: 16px; background: var(--bg); border: 1px solid var(--track); border-radius: var(--r-card); padding: 6px; box-shadow: var(--shadow); animation: drop 200ms var(--ease-out); }
+  .float-row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: var(--r-choice); min-height: 56px; }
+  .float-row:hover { background: var(--surface); }
+  .float-row .circ { width: 40px; height: 40px; border-radius: 50%; background: var(--ac); display: grid; place-items: center; color: var(--surface-on); }
+  .float-row .t { flex: 1; }
+  .float-row .t b { display: block; font-size: 15px; font-weight: 500; }
+  .float-row .t small { font-size: 12px; color: var(--ink-2); }
+
+  /* ===== แถวหุบ ===== */
+  .folds { margin-top: 22px; background: var(--surface); border-radius: var(--r-card); padding: 0 14px; }
+  .fold + .fold { border-top: 1px solid var(--track); }
+  .fold-head { display: flex; align-items: center; gap: 12px; min-height: 60px; }
+  .fold-head .t { flex: 1; min-width: 0; }
+  .fold-head .t b { display: block; font-size: 15px; font-weight: 500; }
+  .fold-head .t small { font-size: 12px; color: var(--ink-2); }
+  .fold-head .chev { width: 18px; height: 18px; color: var(--ink-2); transition: transform 260ms var(--ease-out); }
+  .fold.open .fold-head .chev { transform: rotate(90deg); }
+  .fold-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 300ms var(--ease-out); }
+  .fold.open .fold-body { grid-template-rows: 1fr; }
+  .fold-inner { overflow: hidden; }
+  .fold-pad { padding: 0 0 14px; }
+  .specs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .spec { background: var(--surface-on); border-radius: 12px; padding: 8px; }
+  .spec small { display: block; font-size: 11px; color: var(--ink-2); }
+  .spec b { font-size: 13px; font-weight: 500; }
+  .spec.empty b { color: var(--ink-2); }
+  .locked { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+  .locked svg { width: 15px; height: 15px; }
+  .peek { font-size: 14px; line-height: 1.45; }
+</style>
+</head>
+<body>
+  <div class="col">
+    <div class="col-title">A กล่องความสัมพันธ์สีสดเต็ม ✓ เลือกแล้ว</div>
+    <div class="col-sub">พื้นสีตามน้ำเสียงสถานะ ตัวอักษรขาว</div>
+    <div class="phone va" id="phoneA"></div>
+  </div>
+  <div class="col">
+    <div class="col-title">B กล่องอ่อน (ไม่ได้เลือก)</div>
+    <div class="col-sub">ต่างจาก A เรื่องเดียว คือความเข้มของกล่องความสัมพันธ์</div>
+    <div class="phone vb" id="phoneB"></div>
+  </div>
+
+<script>
+const IC = {
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  chat: '<path d="M4 5.5h16v10H9l-5 4z"/>',
+  bolt: '<path d="M13 2.5 4.5 13.5h6.5l-1 8 8.5-11h-6.5z"/>',
+  game: '<path d="M7 8h10a4 4 0 0 1 4 4v1.5a3 3 0 0 1-5.3 1.9L14.5 14h-5l-1.2 1.4A3 3 0 0 1 3 13.5V12a4 4 0 0 1 4-4z"/><path d="M8 10.5v3M6.5 12h3"/><path d="M15.5 11.5h.01M17.5 13h.01"/>',
+  gift: '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11"/><path d="M12 9c-1.5-3-5-4-5-1.5S10 9 12 9zM12 9c1.5-3 5-4 5-1.5S14 9 12 9z"/>',
+  book: '<path d="M12 6.5C10 5 7.5 4.5 3 4.5v14c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2v-14c-4.5 0-7 .5-9 2z"/><path d="M12 6.5v14"/>',
+  more: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>',
+  cart: '<path d="M3 4h2.5l2 11h10.5l2-8H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>',
+  coin: '<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1.1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1.1 0-2-.4-2.5-1.2M12 6.5v1.5M12 16v1.5"/>',
+  pencil: '<path d="M15.5 4.5l4 4L8 20H4v-4z"/><path d="M13.5 6.5l4 4"/>',
+  chev: '<path d="m9 6 6 6-6 6"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  school: '<path d="M3 21h18M5 21V10l7-5 7 5v11M10 21v-5h4v5"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+};
+const svg = (k, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24">${IC[k]}</svg>`;
+
+// ข้อมูลตัวอย่างชั่วคราว
+const START = {
+  energy: 34, energyMax: 34,
+  rel: [
+    { dim: 'ความสนิท',   word: 'คนคุ้นหน้า', tone: 'neutral' },
+    { dim: 'ความเชื่อใจ', word: 'ตั้งการ์ด',  tone: 'warn' },
+    { dim: 'ความนับถือ', word: 'ยอมรับฝีมือ', tone: 'good' },
+  ],
+};
+
+function mount(phone) {
+  const state = JSON.parse(JSON.stringify(START));
+  let starred = false, talked = false;
+  phone.innerHTML = `
+    <div class="backdrop">${'<div></div>'.repeat(12)}</div>
+    <div class="dim"></div>
+    <div class="sheet"><div class="body">
+      <div class="topbar">
+        <div class="icon-btn tap" data-k="star" title="คนโปรด">${svg('star')}</div>
+        <div class="icon-btn tap" data-k="close">${svg('close')}</div>
+      </div>
+      <div class="head">
+        <div class="ring"><div>🧑🏽</div></div>
+        <div class="who">
+          <div class="name">กมลชนก ตั้งสกุล</div>
+          <div class="sub">เอม อยู่ห้อง ม.1/5 ไม่สังกัดพรรค</div>
+          <div class="meta"><span>😴 ง่วงนอน</span><span>เด็กเรียน</span><span>เข้ากันได้ <b>85%</b></span></div>
+        </div>
+      </div>
+
+      <div class="quote">หาวแล้วหาวอีก เมื่อคืนนอนดึกไปหน่อย</div>
+      <div class="feedback" data-k="fb"></div>
+
+      <div class="rel" data-k="rel"></div>
+
+      <div class="sec-head"><div class="sec-title">ทำอะไรกับเอมดี</div>
+        <div class="energy">${svg('bolt')}<b data-k="en">${state.energy}</b><span>/${state.energyMax}</span></div></div>
+      <div class="talk tap" data-k="talk">${svg('chat')}<span class="t">คุยกับเอม</span><span class="cost">${svg('bolt')}3</span></div>
+      <div class="grid">
+        <div class="act tap" style="--ac:var(--act-activity)"><div class="tile">${svg('game')}</div><span class="lb">ทำกิจกรรม</span></div>
+        <div class="act tap" style="--ac:var(--act-gift)"><div class="tile">${svg('gift')}<span class="badge">2</span></div><span class="lb">ให้ของ</span></div>
+        <div class="act tap" style="--ac:var(--act-tutor)"><div class="tile">${svg('book')}</div><span class="lb">ขอให้ติว</span></div>
+        <div class="act tap" data-k="more" style="--ac:var(--act-more)"><div class="tile">${svg('more')}</div><span class="lb">ทำอย่างอื่น</span></div>
+      </div>
+
+      <div class="folds">
+        <div class="fold" data-fold>
+          <div class="fold-head tap">${svg('user')}<div class="t"><b>ข้อมูลตัวละคร</b></div>${svg('chev', 'i chev')}</div>
+          <div class="fold-body"><div class="fold-inner"><div class="fold-pad">
+            <div class="specs">
+              <div class="spec"><small>16 บุคลิก</small><b>???</b></div>
+              <div class="spec"><small>ฐานะ</small><b>ปานกลาง</b></div>
+              <div class="spec empty"><small>ชมรม</small><b>ยังไม่มี</b></div>
+              <div class="spec empty"><small>พรรค</small><b>ยังไม่มี</b></div>
+              <div class="spec"><small>คณะสี</small><b>สีฟ้า</b></div>
+              <div class="spec"><small>กลุ่ม</small><b>เด็กเรียน</b></div>
+            </div>
+            <div class="locked">${svg('lock')}คุยกันอีกสักพักจะรู้นิสัยของเอม</div>
+          </div></div></div>
+        </div>
+        <div class="fold" data-fold>
+          <div class="fold-head tap">${svg('clock')}<div class="t"><b>วันนี้เอมทำอะไรอยู่</b></div>${svg('chev', 'i chev')}</div>
+          <div class="fold-body"><div class="fold-inner"><div class="fold-pad">
+            <div class="peek">ตอนนี้เอมฟุบหลับอยู่หลังห้อง</div>
+            <div class="locked">${svg('lock')}เป็นเพื่อนกันก่อนถึงจะเห็นทั้งวัน</div>
+          </div></div></div>
+        </div>
+        <div class="fold">
+          <div class="fold-head tap">${svg('school')}<div class="t"><b>ไปดูห้อง ม.1/5</b></div>${svg('chev', 'i chev')}</div>
+        </div>
+      </div>
+    </div></div>
+    <div class="float-root" data-k="float"><div class="float-card">
+      <div class="float-row tap" style="--ac:var(--act-shop)"><div class="circ">${svg('cart')}</div><div class="t"><b>ซื้อของ</b><small>ซื้อขนมหรือของขวัญไว้ให้เพื่อน</small></div></div>
+      <div class="float-row tap" style="--ac:var(--act-borrow)"><div class="circ">${svg('coin')}</div><div class="t"><b>ยืมเงินเอม</b><small>ได้เงินทันที ต้องคืนตามกำหนด</small></div></div>
+      <div class="float-row tap" style="--ac:var(--act-copy)"><div class="circ">${svg('pencil')}</div><div class="t"><b>ลอกการบ้านเอม</b><small>ประหยัดพลังงาน แต่เสี่ยงโดนครูจับได้</small></div></div>
+    </div></div>`;
+
+  const $ = k => phone.querySelector(`[data-k="${k}"]`);
+  const sheet = phone.querySelector('.sheet'), dim = phone.querySelector('.dim');
+
+  function renderRel(popIndex = -1) {
+    $('rel').innerHTML = state.rel.map((r, i) =>
+      `<div class="cell tone-${r.tone}${i === popIndex ? ' pop' : ''}"><small>${r.dim}</small><b>${r.word}</b></div>`).join('');
+  }
+
+  function open() {
+    requestAnimationFrame(() => { sheet.classList.add('open'); dim.classList.add('open'); });
+    setTimeout(() => { sheet.classList.add('open'); dim.classList.add('open'); }, 30);
+  }
+
+  $('star').addEventListener('click', () => { starred = !starred; $('star').classList.toggle('on', starred); });
+  $('close').addEventListener('click', () => { sheet.classList.remove('open'); dim.classList.remove('open'); setTimeout(open, 700); });
+
+  $('talk').addEventListener('click', () => {
+    if (talked) return;
+    talked = true;
+    state.energy -= 3;
+    $('en').textContent = state.energy;
+    const fb = $('fb');
+    fb.innerHTML = 'คุณกับเอมคุยเรื่องการ์ตูนที่ชอบตรงกัน เอมหัวเราะจนหายง่วง<b>ความสนิทขยับเป็น เพื่อนกัน</b>';
+    fb.classList.add('show');
+    state.rel[0] = { dim: 'ความสนิท', word: 'เพื่อนกัน', tone: 'good' };
+    renderRel(0);
+  });
+
+  const float = $('float');
+  $('more').addEventListener('click', e => {
+    const card = float.querySelector('.float-card');
+    const r = e.currentTarget.getBoundingClientRect(), pr = phone.getBoundingClientRect();
+    float.classList.add('open');
+    const h = card.offsetHeight;
+    let top = r.bottom - pr.top + 6;
+    if (top + h > pr.height - 30) top = r.top - pr.top - h - 6;
+    card.style.top = top + 'px';
+  });
+  float.addEventListener('click', e => { if (e.target === float || e.target.closest('.float-row')) float.classList.remove('open'); });
+
+  phone.querySelectorAll('[data-fold]').forEach(f => f.querySelector('.fold-head').addEventListener('click', () => {
+    const wasOpen = f.classList.contains('open');
+    phone.querySelectorAll('[data-fold]').forEach(x => x.classList.remove('open'));
+    if (!wasOpen) f.classList.add('open');
+  }));
+
+  renderRel();
+  open();
+}
+
+function mountAll() {
+  mount(document.getElementById('phoneA'));
+  mount(document.getElementById('phoneB'));
+}
+mountAll();
+</script>
+</body>
+</html>

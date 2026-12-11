@@ -94,5 +94,12 @@
   "school.option.country.thailand": "Thailand",
   "school.effect.country.thailand.good": "Buhay-paaralan sa Thailand",
   "school.effect.country.thailand.bad": "Walang dagdag na kapalit",
-  "school.locked.focus": "Hindi pa mapipili ang pokus ng paaralan"
+  "school.locked.focus": "Hindi pa mapipili ang pokus ng paaralan",
+  "school.point.romance": "Pag-ibig sa eskuwela",
+  "school.option.romance.on": "Bukas",
+  "school.option.romance.off": "Sarado",
+  "school.effect.romance.on.good": "May crush, nobyo, at sawi gaya ng totoong high school",
+  "school.effect.romance.on.bad": "May dagdag na drama sa pag-ibig na haharapin",
+  "school.effect.romance.off.good": "Buong pokus sa pagkakaibigan, pag-aaral, at pulitika",
+  "school.effect.romance.off.bad": "Walang manliligaw at walang usapang pag-ibig sa buong laro na ito"
 }

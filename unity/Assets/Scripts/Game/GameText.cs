@@ -10,7 +10,27 @@ namespace ClassAndClan.Game
     {
         static bool Thai => Loc.Current == "th";
 
+        /// <summary>
+        /// บอกวันสิ้นสุดด้วยชื่อวัน ไม่ใช้คำว่าเทิร์น (#202): "ถึงวันศุกร์นี้" · "ถึงวันพุธหน้า" · "อีก 9 วัน" · "ถึงวันนี้"
+        /// by = true ใช้รูป "ภายใน…" สำหรับกำหนดส่งหรือคำสัญญา
+        /// </summary>
+        public static string UntilDay(GameClock clock, int untilTurn, bool by = false)
+        {
+            string mode = by ? "game.by." : "game.until.";
+            if (clock == null) return "";
+            int nowTurn = clock.Turn;
+            if (untilTurn <= nowTurn) return Loc.Get(mode + "today");
+            int week = untilTurn / 3 + 1, day = untilTurn % 3;
+            string dayName = Loc.Get("game.day." + day);
+            if (week == clock.week) return Loc.Format(mode + "this", dayName);
+            if (week == clock.week + 1) return Loc.Format(mode + "next", dayName);
+            int days = GameClock.DateOf(week, day) - GameClock.DateOf(clock.week, clock.day);
+            return Loc.Format(mode + "days", days);
+        }
+
         public static string Nick(Student s) => Thai ? s.nickTh : s.nickEn;
+
+        public static string First(Student s) => Thai ? s.firstTh : s.firstEn;
 
         public static string FullName(Student s) => (Thai ? s.firstTh + " " + s.lastTh : s.firstEn + " " + s.lastEn).Trim();
 
@@ -39,7 +59,7 @@ namespace ClassAndClan.Game
 
         /// <summary>
         /// s: ชื่อเล่นนักเรียน · f: ชื่อเต็มนักเรียน · t: ครู · p: พรรค · g: กลุ่มนักเรียน · r: ห้อง
-        /// k: คีย์ข้อความ · n: ตัวเลข · อย่างอื่นใช้ตามที่เขียน
+        /// k: คีย์ข้อความ · n: ตัวเลข · u: ชื่อหน่วยเรียน · w: ประเด็นสำคัญของหน่วยเรียน · q: โจทย์พร้อมคำตอบที่จดจากคาบ · อย่างอื่นใช้ตามที่เขียน
         /// </summary>
         static string Resolve(GameState state, string arg)
         {
@@ -57,6 +77,9 @@ namespace ClassAndClan.Game
                 case 'r': return i >= 0 && i < w.rooms.Count ? RoomLabel(w.rooms[i]) : "";
                 case 'k': return Loc.Get(rest);
                 case 'n': return Number(i);
+                case 'u': return CurriculumCatalog.FindById(rest)?.LocalizedTitle ?? "";
+                case 'w': return StudyPlan.UnitKeyPoint(CurriculumCatalog.FindById(rest));
+                case 'q': return StudyPlan.NoteText(rest);
                 default: return arg;
             }
         }

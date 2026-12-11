@@ -16,6 +16,7 @@ namespace ClassAndClan.School
     {
         public static VisualElement Build(CharacterData c, SchoolProfile profile)
         {
+            SfxPlayer.Play(SfxId.Sparkle);
             var paper = Box("school-welcome-paper");
             paper.name = "school-welcome";
             paper.Add(Text(Loc.Get("school.welcome.to"), "school-welcome-to"));

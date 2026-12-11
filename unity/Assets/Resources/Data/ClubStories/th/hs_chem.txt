@@ -1,0 +1,710 @@
+// hs_chem|th
+ROUTE|A|skill=cunning
+SUMMARY|1|low|เทอมแรกใน{club} คุณยังอ่านขีดบนกระบอกตวงคลาดบ่อยและกรองสารจนกระดาษกรองขาด น้ำสกัดสมุนไพรขวดแรกของคุณขุ่นแต่หอม
+SUMMARY|1|mid|เทอมแรกใน{club} คุณใช้ปิเปตและวัดค่าความเป็นกรดด่างได้ถูกวิธี จนสกัดสมุนไพรได้สำเร็จเป็นครั้งแรก
+SUMMARY|1|high|เทอมแรกใน{club} น้ำสกัดของคุณใสและเข้มจน{advisor}เก็บไว้เป็นตัวอย่าง เพื่อนเริ่มขอให้คุณช่วยอ่านโครมาโทกราฟี
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยผลิตภัณฑ์ที่ยังต้องปรับอีกรอบ คุณรู้แล้วว่าข้อมูลที่จดไว้สำคัญกว่ากลิ่นที่ชอบ
+SUMMARY|2|mid|ปีแรกใน{club} ผลิตภัณฑ์ของคุณผ่านการทดสอบส่วนใหญ่ เหลือเรื่องการเก็บรักษาที่ครูให้ปรับต่อ
+SUMMARY|2|high|ปีแรกใน{club} บาล์มสมุนไพรของคุณผ่านการทดสอบของครูทุกข้อ {advisor}ให้เก็บสูตรพร้อมชื่อคุณเข้าแฟ้มชุมนุม
+FLAG_SUMMARY|a_logged_trials|สมุดทดลองที่จดทุกรอบของคุณ ทำให้สูตรที่ดีไม่เคยหายไปกับความจำ
+FLAG_SUMMARY|a_stable_ph|คุณคุมค่าความเป็นกรดด่างของทุกขวดจนผลิตภัณฑ์ไม่เคยทำใครแสบผิว
+FLAG_SUMMARY|a_safe_hands|คุณใส่แว่นและใช้ตู้ดูดควันทุกครั้งจนคนใหม่ถือเป็นเรื่องปกติ
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|น้ำอัญชันเปลี่ยนสี
+SCENE|หลอดแก้วห้าหลอดใส่น้ำดอกอัญชันสีน้ำเงิน ข้างกันมีน้ำส้มสายชู น้ำสบู่ และผงฟูละลายน้ำ
+SPEECH|{advisor}หยดน้ำส้มลงหลอดแรกจนกลายเป็นม่วง "ดอกไม้บอกกรดด่างได้ ลองจัดให้ครูดูว่าสีไหนคืออะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ คนใหม่เรียงสีตามค่ากรดด่างกันครบ {advisor}เก็บหลอดของคุณไว้ในชั้น
+CHOICE|1|skill=cunning|req=10|extra=0|label=หยดทีละหลอดแล้วเรียงสีจากแดงไปเขียวพร้อมป้าย|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ไล่นิ้วตามแถวสีที่เรียงเป็นรุ้ง "เห็นเลยว่าเข้าใจก่อนครูอธิบาย"|fx=skill:cunning+3,rel:advisor+4,bond+3|flag=a_logged_trials
+FAIL|npc=หลอดสองกับสามสีใกล้กันจนสลับป้าย ครูให้เทียบกับกระดาษวัดค่า|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=arts|req=11|extra=0|label=ทำแผ่นเทียบสีด้วยกระดาษซับน้ำอัญชันตากแห้ง|desc=ใช้ศิลปะ
+PASS|npc={buddy}ชูแผ่นเทียบสีสวยเหมือนพาเลตสีน้ำ "ขอแปะข้างตู้ได้ไหม"|fx=skill:arts+2,skill:cunning+1,rel:buddy+4
+FAIL|npc=กระดาษแช่นานจนเปื่อยขาดติดมือ|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ล้างหลอดและคว่ำบนที่ตากให้เรียบร้อย|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าแก้วสะอาดคือผลทดลองที่เชื่อได้|fx=skill:cunning+2,bond+2
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|อ่านขีดที่ระดับสายตา
+SCENE|กระบอกตวงน้ำห้าสิบมิลลิลิตรของคุณกับของ{senior}ดูเท่ากัน แต่เทรวมแล้วผลไม่ตรง
+SPEECH|{senior}ย่อตัวลงมองระดับ "มองจากข้างบนมันหลอกเรา ต้องอ่านที่ก้นโค้งของน้ำ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}สอนอ่านปริมาตรให้ทุกคนและแปะภาพไว้ข้างอ่าง
+CHOICE|1|skill=cunning|req=12|extra=0|label=ตวงซ้ำสามรอบแล้วจดค่าที่ระดับสายตา|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นสามค่าต่างกันไม่ถึงครึ่งมิล "ละเอียดกว่ารุ่นพี่บางคน"|fx=skill:cunning+3,rel:senior+4,bond+2|flag=a_logged_trials
+FAIL|npc=ยืนอ่านบ้างย่อบ้าง ค่าเลยแกว่งทุกรอบ|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=sports|req=14|extra=0|label=ฝึกดูดปิเปตด้วยลูกยางให้หยุดตรงขีด|desc=ใช้มือที่ควบคุมได้
+PASS|npc={senior}ดูระดับหยุดพอดีเป๊ะสามครั้งติด "นิ้วโป้งเก่งมาก"|fx=skill:sports+3,rel:senior+3,bond+2|flag=a_safe_hands
+FAIL|npc=บีบแรงจนสารพุ่งเข้าลูกยาง ต้องล้างทั้งชุด|fx=skill:sports+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้กระบอกตวงขนาดใหญ่แบบพี่|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าอ่านง่ายกว่า ถึงจะละเอียดน้อยลง|fx=skill:cunning+2,bond+1
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|ขมิ้นละลายในอะไร
+SCENE|ผงขมิ้นในน้ำเปล่าลอยเป็นตะกอนเหลือง คนเท่าไรก็ไม่ละลาย {buddy}เขย่าจนขวดอุ่น
+SPEECH|{buddy}ส่ายขวด "สีมันอยากอยู่เป็นก้อน เราต้องใช้อะไรชวนมันออกมา"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ต้มน้ำขมิ้นจนแห้งติดก้นบีกเกอร์
+CHOICE|1|skill=cunning|req=13|extra=0|label=ทดสอบละลายในน้ำ น้ำมัน และเอทานอลเทียบกัน|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ร้องอ๋อ ขวดเอทานอลเหลืองใสทันที "ชวนผิดเพื่อนมาตลอด"|fx=skill:cunning+3,rel:buddy+4,bond+2|flag=a_logged_trials
+FAIL|npc=ใส่ปริมาณไม่เท่ากันสามขวด เทียบกันไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=cunning|req=14|extra=1|label=ลองสัดส่วนเอทานอลหลายระดับและจดความเข้มสี|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}เรียงหกขวดเห็นความเข้มขึ้นทีละขั้น "เจอสูตรทองแล้ว"|fx=skill:cunning+3,rel:buddy+3,bond+4,study-1|flag=a_logged_trials
+FAIL|npc=ลืมติดป้ายหลังขวดที่สาม จำสัดส่วนไม่ได้|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=กรองตะกอนออกใช้น้ำสีจางที่ได้|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าจางหน่อยแต่ใช้ลองต่อได้|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=advisor
+TITLE|ตู้ดูดควันกับกลิ่นแรง
+SCENE|เอทานอลหลายร้อยมิลลิลิตรตั้งบนโต๊ะเปิด กลิ่นฟุ้งจนแสบจมูก ครูเดินเข้ามาพอดี
+SPEECH|{advisor}ยกบีกเกอร์ไปวางในตู้ดูดควันทันที "ของระเหยกับไฟอยู่ห้องเดียวกันแบบนี้ ครูไม่ยอม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูอบรมเรื่องสารไวไฟและให้ย้ายเตาออกจากโต๊ะสกัด
+CHOICE|1|skill=cunning|req=14|extra=0|label=ย้ายแหล่งความร้อนออกและใช้อ่างน้ำอุ่นแทนเปลวไฟ|desc=ใช้ไหวพริบ
+PASS|npc={advisor}พยักหน้า "คิดถึงไอระเหยก่อนครูพูดจบ" และให้ใช้วิธีนี้ทั้งกลุ่ม|fx=skill:cunning+3,rel:advisor+5,bond+3|flag=a_safe_hands
+FAIL|npc=อ่างน้ำร้อนจัดจนเอทานอลเดือดเร็วเกิน ครูให้ลดไฟ|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=leadership|req=15|extra=0|label=จัดกติกาโต๊ะสกัดและตั้งคนตรวจก่อนเริ่ม|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}ติดกติกาของคุณไว้ที่ประตูแล็บ|fx=skill:leadership+2,skill:cunning+1,rel:advisor+3|flag=a_safe_hands
+FAIL|npc=คนตรวจไม่รู้ว่าต้องดูอะไร กติกาเลยอยู่บนกระดาษ|fx=skill:leadership+1,rel:advisor+1
+CHOICE|3|skill=|req=0|extra=0|label=เปิดหน้าต่างและปิดฝาขวดให้สนิท|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าเริ่มต้นดี แต่ต่อไปทำในตู้เท่านั้น|fx=skill:cunning+2,bond+1
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|โครมาโทกราฟีใบบัวบก
+SCENE|แถบกระดาษกรองจุ่มตัวทำละลาย เส้นสีจากใบบัวบกค่อย ๆ แยกขึ้นเป็นเขียว เหลือง และเทา
+SPEECH|{captain}ยกแถบกระดาษส่องแดด "แต่ละแถบคือสารคนละตัว วัดระยะแล้วบอกพี่ว่าเจออะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ทำแถบกระดาษให้ดูและเก็บแถบแห้งไว้
+CHOICE|1|skill=cunning|req=16|extra=0|label=วัดระยะเดินของสีเทียบระยะตัวทำละลายทุกแถบ|desc=ใช้ไหวพริบ
+PASS|npc={captain}ตรวจค่าที่คำนวณครบสามแถบ "ตรงกับคลอโรฟิลล์ในตาราง เก่ง"|fx=skill:cunning+3,rel:captain+4,bond+3|flag=a_logged_trials
+FAIL|npc=ลืมขีดเส้นระยะตัวทำละลายก่อนมันแห้ง คำนวณไม่ได้|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=arts|req=18|extra=0|label=จัดแถบกระดาษเป็นแผ่นโชว์เทียบสมุนไพรสามชนิด|desc=ใช้ศิลปะ
+PASS|npc={captain}ว่าแผ่นนี้สวยจนครูต้องถามว่าทำยังไง|fx=skill:arts+3,rel:captain+3,bond+3
+FAIL|npc=กาวซึมทับแถบสีจนสีเบลอ|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ถ่ายรูปแถบทุกอันพร้อมป้ายชื่อ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่ามีรูปเก็บไว้ถึงสีจางก็ไม่เป็นไร|fx=skill:cunning+2,bond+1
+
+EVENT|6|skippable=0|speaker=senior
+TITLE|น้ำสกัดขุ่นเป็นหมอก
+SCENE|น้ำสกัดตะไคร้หอมที่ควรใสกลับขุ่นเหมือนน้ำซาวข้าว และมีฝ้าลอยด้านบน
+SPEECH|{senior}ดมแล้วขมวดคิ้ว "กลิ่นยังดี แต่ขุ่นแบบนี้เก็บไม่ได้นาน คิดว่าอะไรปน"
+SPEECH_IF|a_logged_trials|{senior}เปิดสมุดทดลองของเธอ "รอบก่อนใสกว่านี้ ลองเทียบว่ารอบนี้เปลี่ยนอะไรไป"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}กรองผ่านผ้าขาวบางแล้วเก็บใส่ขวดทั้งที่ยังขุ่น
+CHOICE|1|skill=cunning|req=17|extra=0|label=กรองด้วยกระดาษกรองสองชั้นและแยกชั้นน้ำมันออก|desc=ใช้ไหวพริบ
+PASS|npc={senior}ส่องขวดใสแจ๋ว "ชั้นน้ำมันนั่นแหละของดี แยกเก็บไว้ได้อีกอย่าง"|fx=skill:cunning+3,rel:senior+4,bond+3|flag=a_logged_trials
+FAIL|npc=เทเร็วจนกระดาษกรองทะลุ ตะกอนกลับลงไปหมด|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=cunning|req=19|extra=0|label=ตรวจว่าภาชนะมีน้ำค้างหรือคราบสบู่ก่อนสกัดใหม่|desc=ใช้ไหวพริบ
+PASS|npc={senior}เจอคราบสบู่ก้นขวดจริง รอบใหม่ใสตั้งแต่หยดแรก|fx=skill:cunning+3,rel:senior+3,study+1|flag=a_safe_hands
+FAIL|npc=ล้างใหม่แต่ไม่ได้อบแห้ง รอบสองขุ่นอีก|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ทิ้งแล้วเริ่มสกัดใหม่ตามขั้นตอนเดิม|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าเสียวัตถุดิบหน่อยแต่ได้ของใส|fx=skill:cunning+2,bond+1
+
+EVENT|7|skippable=0|speaker=advisor
+TITLE|ระเหยตัวทำละลาย
+SCENE|ต้องระเหยเอทานอลออกให้เหลือสารสกัดเข้มข้น ถ้าร้อนเกินสารสำคัญจะสลาย
+SPEECH|{advisor}ตั้งอ่างน้ำอุณหภูมิต่ำ "ใจร้อนได้ของดำไหม้ ใจเย็นได้ของทองคำ ครูอยากเห็นว่าเธอเลือกอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูระเหยตัวอย่างให้ดู ได้ของข้นสีเข้มครึ่งช้อน
+CHOICE|1|skill=cunning|req=18|extra=0|label=คุมอุณหภูมิและจดน้ำหนักที่ลดลงทุกสิบนาที|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ดูกราฟน้ำหนักที่แบนลงพอดี "รู้ว่าเมื่อไรควรหยุด นั่นคือฝีมือ"|fx=skill:cunning+3,rel:advisor+4,bond+4|flag=a_logged_trials
+FAIL|npc=ลืมจดสองรอบ เลยปล่อยนานจนขอบไหม้|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=19|extra=1|label=แบ่งสามส่วนระเหยที่อุณหภูมิต่างกันเพื่อเทียบ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}ดมสามถ้วยแล้วเลือกถ้วยอุณหภูมิต่ำว่าหอมที่สุด ข้อมูลของคุณยืนยัน|fx=skill:cunning+3,rel:advisor+5,bond+5,study-1|flag=a_logged_trials
+FAIL|npc=ถ้วยหนึ่งหกตอนยกเข้าตู้ เหลือข้อมูลสองถ้วย|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้อุณหภูมิตามคู่มือแล้วเฝ้าดู|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าตามคู่มือได้ของพอใช้ ครั้งหน้าลองหาค่าของเอง|fx=skill:cunning+2,bond+2
+
+EVENT|8|skippable=0|speaker=captain
+TITLE|สารสกัดขวดแรก
+SCENE|ปลายเทอม ขวดแก้วสีชาเล็กจิ๋วมีสารสกัดข้นของคุณอยู่ก้นขวด ต้องทดสอบว่ามีสารที่ต้องการจริง
+SPEECH|{captain}ส่งแถบทดสอบให้ "ถ้าแถบขึ้นสีถูก ปีนี้เธอคือคนแรกในรุ่นที่สกัดได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ทดสอบขวดของคนอื่น ของคุณยังรอในตู้เย็น
+CHOICE|1|skill=cunning|req=20|extra=0|label=ทำโครมาโทกราฟีเทียบกับสารมาตรฐาน|desc=ใช้ไหวพริบ
+PASS|npc=จุดสีขึ้นระดับเดียวกับมาตรฐานเป๊ะ {captain}ชูแถบขึ้นให้ทั้งแล็บดู|fx=skill:cunning+3,rel:captain+5,bond+6,hap+3
+FAIL|npc=จุดจางจนแทบมองไม่เห็น {captain}ว่ามีแต่น้อย คราวหน้าใช้วัตถุดิบมากขึ้น|fx=skill:cunning+1,rel:captain+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=เล่าขั้นตอนการสกัดและจุดที่พลาดให้ชุมนุมฟัง|desc=ใช้วาทศิลป์
+PASS|npc=คนฟังจดตามและถามต่อยาว {captain}ว่าเรื่องพลาดของเธอมีค่าที่สุด|fx=skill:speech+3,skill:cunning+1,rel:captain+4,bond+5
+FAIL|npc=พูดเรื่องตัวเลขจนคนหลับตาฟัง|fx=skill:speech+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ติดป้ายและเก็บขวดเข้าตู้เย็นให้ถูกวิธี|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าป้ายครบวันที่และชื่อ ปีหน้าไม่ต้องเดาว่าของใคร|fx=skill:cunning+2,bond+3
+
+EVENT|9|skippable=0|speaker=advisor
+TITLE|ผลิตภัณฑ์ต้องผ่านข้อทดสอบ
+SCENE|เปิดเทอมสอง ครูติดรายการทดสอบผลิตภัณฑ์ ค่ากรดด่าง ความคงตัว กลิ่น และฉลากที่ถูกต้อง
+SPEECH|{advisor}ชี้ข้อสุดท้าย "ดีแค่ไหนถ้าฉลากไม่บอกส่วนผสม ครูให้ตก จะทำอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทุกคนเลือกผลิตภัณฑ์กันแล้ว บาล์มยังเหลือว่าง
+CHOICE|1|skill=cunning|req=20|extra=0|label=เลือกทำบาล์มและวางแผนทดสอบทีละข้อ|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ดูตารางทดสอบที่มีวันกำกับ "ทำแบบนี้ปลายปีไม่ต้องวิ่ง"|fx=skill:cunning+3,rel:advisor+5,bond+4|flag=a_logged_trials
+FAIL|npc=ตารางลืมช่วงทดสอบความคงตัวที่ต้องรอหนึ่งเดือน|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=speech|req=22|extra=0|label=ถามครูหลายคนว่าอยากได้ผลิตภัณฑ์แบบไหน|desc=ใช้วาทศิลป์
+PASS|npc=ครูบอกอยากได้บาล์มทาแมลงกัดที่ไม่เหนียว คุณมีโจทย์ชัดทันที|fx=skill:speech+3,skill:cunning+1,rel:advisor+3,pop+1
+FAIL|npc=คำตอบกระจายตั้งแต่ยาดมถึงแชมพู|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ต่อยอดน้ำสกัดเดิมเป็นสเปรย์ปรับอากาศ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าง่ายกว่าและปลอดภัย แค่ต้องทดสอบกลิ่นติดทน|fx=skill:cunning+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|บาล์มแข็งเป็นก้อนหิน
+SCENE|ตลับบาล์มที่เทเมื่อวานแข็งจนนิ้วจิกไม่ลง {buddy}เคาะตลับกับโต๊ะดังก๊อก
+SPEECH|{buddy}เคาะอีกที "จะทาแมลงกัดหรือจะใช้ตอกตะปู เอาอย่างไหน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ใส่น้ำมันเพิ่มในตลับที่แข็งแล้ว กลายเป็นชั้นเยิ้ม
+CHOICE|1|skill=cunning|req=22|extra=0|label=ลองอัตราขี้ผึ้งต่อน้ำมันสามสูตรเทียบความนุ่ม|desc=ใช้ไหวพริบ
+PASS|npc={buddy}จิ้มสูตรที่สองแล้วตาเป็นประกาย "นุ่มแบบละลายตามนิ้วพอดี"|fx=skill:cunning+3,rel:buddy+5,bond+3|flag=a_logged_trials
+FAIL|npc=ชั่งขี้ผึ้งตอนยังไม่ตั้งศูนย์ สามสูตรเพี้ยนหมด|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=speech|req=23|extra=0|label=ให้เพื่อนห้าคนลองทาแล้วเล่าความรู้สึก|desc=ใช้วาทศิลป์
+PASS|npc=เพื่อนบอกตรงว่าแข็งแต่หอมนาน คุณได้ทิศปรับชัด|fx=skill:speech+3,rel:buddy+3,pop+1,bond+3
+FAIL|npc=เพื่อนตอบว่าดีหมดเพราะเกรงใจ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=หลอมใหม่ด้วยอ่างน้ำแล้วเติมน้ำมันนิดเดียว|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่านุ่มขึ้นพอใช้ จดไว้ว่าเติมกี่หยด|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|ค่ากรดด่างแกว่ง
+SCENE|สเปรย์ที่{senior}วัดได้ค่าเปลี่ยนจากเมื่อสองสัปดาห์ก่อนเกือบหนึ่งหน่วย
+SPEECH|{senior}จุ่มกระดาษวัดซ้ำ "ผิวคนไม่ชอบความแปรปรวน เจอสาเหตุให้พี่หน่อย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เติมน้ำมะกรูดปรับค่าโดยไม่ได้จดว่าเติมเท่าไร
+CHOICE|1|skill=cunning|req=23|extra=0|label=เทียบขวดเก็บในที่มืดกับที่โดนแดด|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นว่าขวดโดนแดดเท่านั้นที่เปลี่ยน "เก็บในขวดสีชาจบเรื่อง"|fx=skill:cunning+3,rel:senior+4,bond+3|flag=a_stable_ph
+FAIL|npc=สองขวดเตรียมคนละวัน เทียบกันตรง ๆ ไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=cunning|req=25|extra=0|label=ปรับค่าด้วยบัฟเฟอร์อ่อนตามที่ครูอนุญาตและจดทุกหยด|desc=ใช้ไหวพริบ
+PASS|npc={senior}วัดอีกสามวันค่านิ่งเป๊ะ "คุมได้แล้ว"|fx=skill:cunning+3,rel:senior+3,study+1|flag=a_stable_ph
+FAIL|npc=หยดเกินไปสองหยดจนค่าพุ่งอีกฝั่ง|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ทำใหม่ล็อตเล็กใช้ภายในสัปดาห์|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าไม่ต้องคิดเรื่องเก็บนาน ปลอดภัยดี|fx=skill:cunning+2,bond+1
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|ราขึ้นในตลับ
+SCENE|ตลับตัวอย่างที่ทิ้งไว้หลายสัปดาห์มีจุดฟูสีเทาตรงขอบ ครูยกขึ้นด้วยปากคีบ
+SPEECH|{advisor}วางตลับในถุงปิด "ของจากพืชมีอาหารให้เชื้อเสมอ เธอจะกันมันยังไงโดยไม่ใส่ของอันตราย"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูทิ้งตัวอย่างขึ้นราและให้ทุกคนอ่านเรื่องการเก็บรักษา
+CHOICE|1|skill=cunning|req=24|extra=1|label=ทดสอบความสะอาดหลายวิธีและติดตามจานเพาะเชื้อ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}เห็นว่าตลับที่อบฆ่าเชื้อและใช้ไม้พายไม่มีเชื้อเลย "วิธีนี้ใส่ฉลากได้"|fx=skill:cunning+3,rel:advisor+5,bond+5,study-1|flag=a_safe_hands
+FAIL|npc=จานเพาะปนเชื้อจากอากาศตอนเปิดฝา ผลใช้ไม่ได้|fx=skill:cunning+1,study-1
+CHOICE|2|skill=cunning|req=26|extra=0|label=ตัดน้ำออกจากสูตรให้เหลือแต่น้ำมันและขี้ผึ้ง|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ว่าไม่มีน้ำเชื้อก็อยู่ยาก ฉลาดที่แก้ต้นเหตุ|fx=skill:cunning+3,rel:advisor+4,bond+4|flag=a_stable_ph
+FAIL|npc=ตัดน้ำออกแล้วสารสกัดบางส่วนไม่ละลาย แยกชั้น|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ระบุว่าใช้ภายในหนึ่งเดือนบนฉลาก|desc=ทางปลอดภัย
+PASS|npc={advisor}ยอมรับได้ แต่บอกว่าครั้งหน้าลองยืดอายุให้ได้|fx=skill:cunning+2,bond+1
+
+EVENT|13|skippable=1|speaker=captain
+TITLE|ฉลากที่อ่านรู้เรื่อง
+SCENE|ฉลากร่างแรกเขียนชื่อวิทยาศาสตร์เต็มแผ่นตัวจิ๋ว ไม่มีวันผลิตหรือคำเตือน
+SPEECH|{captain}หรี่ตาอ่าน "คนที่โดนยุงกัดไม่อยากอ่านบทความ เขาอยากรู้ว่าใช้ได้ไหมและแพ้อะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}พิมพ์ฉลากว่าบาล์มสมุนไพรธรรมชาติ ไม่มีส่วนผสม
+CHOICE|1|skill=speech|req=26|extra=0|label=เขียนส่วนผสม วิธีใช้ คำเตือน และวันผลิตด้วยคำง่าย|desc=ใช้วาทศิลป์
+PASS|npc={captain}อ่านจบในสิบวินาที "ถ้าพี่แพ้อะไร พี่รู้ก่อนเปิดฝา"|fx=skill:speech+3,rel:captain+4,bond+3|flag=a_safe_hands
+FAIL|npc=คำเตือนยาวจนล้นฉลาก ต้องตัดบางข้อ|fx=skill:speech+1,rel:captain+1
+CHOICE|2|skill=arts|req=28|extra=0|label=ออกแบบฉลากวงกลมมีสัญลักษณ์เตือนชัดเจน|desc=ใช้ศิลปะ
+PASS|npc={captain}แปะบนตลับแล้วว่าดูเหมือนของจริงในร้านยา|fx=skill:arts+3,rel:captain+3,bond+4
+FAIL|npc=สัญลักษณ์สวยแต่ไม่มีใครรู้ว่าแปลว่าอะไร|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้แบบฉลากของครูแล้วกรอกให้ครบ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าครบทุกข้อบังคับ ไม่พลาดแน่|fx=skill:cunning+1,skill:speech+1,bond+1
+
+EVENT|14|skippable=0|speaker=senior
+TITLE|ทดสอบก่อนครูทดสอบ
+SCENE|{senior}จำลองข้อสอบของครู เอาตลับไปวางกลางแดดครึ่งวันแล้วค่อยเปิดดู
+SPEECH|{senior}ยื่นตลับอุ่นจัดให้ "ครูจะทำแบบนี้แหละ ถ้าแยกชั้นตอนนี้ยังแก้ทัน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ลองตลับของคนอื่น หลายตลับเยิ้มออกมา
+CHOICE|1|skill=cunning|req=27|extra=0|label=เพิ่มจุดหลอมเหลวด้วยขี้ผึ้งทีละน้อยและทดสอบซ้ำ|desc=ใช้ไหวพริบ
+PASS|npc={senior}ยกตลับหลังตากแดดอีกรอบ ยังคงรูปสวย "พร้อมแล้ว"|fx=skill:cunning+3,rel:senior+4,bond+4|flag=a_stable_ph
+FAIL|npc=ใส่ขี้ผึ้งมากจนกลับไปแข็งเป็นหินอีก|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=cunning|req=29|extra=1|label=ทำรอบร้อนและเย็นสลับสามครั้งพร้อมจดผล|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}พลิกสมุดดูผลครบสามรอบ "ข้อมูลแบบนี้ครูเถียงไม่ได้"|fx=skill:cunning+3,rel:senior+5,bond+5,study-1|flag=a_logged_trials
+FAIL|npc=ลืมตลับในช่องแช่แข็งข้ามคืน รอบนั้นเสีย|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ระบุว่าห้ามเก็บในรถหรือที่โดนแดด|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าเตือนไว้ก็ดี ถึงจะแก้ที่ปลายเหตุ|fx=skill:cunning+2,bond+2
+
+EVENT|15|skippable=0|speaker=buddy
+TITLE|คำถามเรื่องผลข้างเคียง
+SCENE|{buddy}ลองถามคำถามที่ครูน่าจะถาม แล้วทำหน้าจริงจังเกินเหตุ
+SPEECH|{buddy}กระแอม "ถ้ามีคนทาแล้วแดง คุณนักวิจัยจะอธิบายว่าอย่างไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ซ้อมถามคนอื่นจนเสียงแหบ
+CHOICE|1|skill=speech|req=29|extra=0|label=ตอบว่าให้ล้างออก หยุดใช้ และแจ้งครูพร้อมบอกส่วนผสม|desc=ใช้วาทศิลป์
+PASS|npc={buddy}หลุดคาแรกเตอร์แล้วยกนิ้ว "ตอบได้แบบนี้ครูหมดคำถาม"|fx=skill:speech+3,rel:buddy+5,bond+4|flag=a_safe_hands
+FAIL|npc=คุณตอบว่าคงไม่มีใครแพ้หรอก {buddy}ส่ายหน้าแรง|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=cunning|req=31|extra=0|label=เตรียมตารางสารที่อาจก่อการแพ้พร้อมแหล่งข้อมูล|desc=ใช้ไหวพริบ
+PASS|npc={buddy}อ่านตารางแล้วว่าครูจะอึ้งที่มีอ้างอิงครบ|fx=skill:cunning+3,rel:buddy+4,bond+4,study+1
+FAIL|npc=แหล่งอ้างอิงเป็นเพจขายของ ครูคงไม่ยอมรับ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดคำถามไว้และเตรียมคำตอบคืนนี้|desc=ทางปลอดภัย
+PASS|npc={buddy}ส่งรายการคำถามให้เป็นข้อความยาว|fx=skill:cunning+2,rel:buddy+3
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|ครูเปิดตลับ
+SCENE|จันทร์สุดท้ายของปี ครูวางกระดาษวัดค่า จานเพาะเชื้อที่บ่มแล้ว และตลับของคุณเรียงบนโต๊ะ
+SPEECH|{advisor}สวมถุงมือช้า ๆ "ทีละข้อนะ ถ้าผ่านหมด ครูจะเก็บสูตรเข้าแฟ้มชุมนุม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูทดสอบตลับของคุณตามข้อมูลที่ทิ้งไว้ และแปะผลไว้บนโต๊ะ
+CHOICE|1|skill=cunning|req=31|extra=0|label=ยื่นสมุดข้อมูลและชี้ผลที่ครูจะเจอทีละข้อ|desc=ใช้ไหวพริบ
+PASS|npc=ผลตรงกับที่คุณบอกทุกข้อ ครูปิดตลับและเขียนชื่อคุณบนสันแฟ้มด้วยปากกาหนา|fx=skill:cunning+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=ความคงตัวผ่านแต่กลิ่นจางกว่าที่จด ครูให้ผ่านแบบมีหมายเหตุ|fx=skill:cunning+1,rel:advisor+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=เล่าว่าตลับนี้ผ่านก้อนหินกับราสีเทามาอย่างไร|desc=ใช้วาทศิลป์
+PASS|npc=ครูฟังจบแล้วยิ้ม ว่านี่คือรายงานวิจัยจริง ๆ ให้ผ่านและขอให้เล่าให้รุ่นน้อง|fx=skill:speech+3,skill:cunning+2,pop+3,bond+7
+FAIL|npc=เล่าจนเลยเวลา ครูทดสอบต่อเองและยังให้ผ่านบางข้อ|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=ยืนรอเงียบ ๆ ให้ครูทดสอบตามขั้นตอน|desc=ทางปลอดภัย
+PASS|npc=ครูพยักหน้าทีละข้อ ผ่านเกือบหมด เหลือข้อเดียวให้ปรับปีหน้า|fx=skill:cunning+2,bond+5,hap+2
+
+ROUTE|B|skill=leadership
+SUMMARY|1|low|เทอมแรกใน{club} คุณรู้ว่าสูตรของชุมนุมไปโผล่ข้างนอกและฟังการถกเถียงอยู่วงนอก ชุมนุมตัดสินใจได้ในที่สุด
+SUMMARY|1|mid|เทอมแรกใน{club} คุณช่วยจัดการประชุมให้ทุกคนได้พูด จนชุมนุมเลือกทางที่ไม่ทิ้งใครและไม่ปล่อยสูตรลอยไป
+SUMMARY|1|high|เทอมแรกใน{club} คุณนำทีมตามหาว่าสูตรออกไปได้ยังไงโดยไม่ตั้งศาลเตี้ย และพาให้ทุกคนตัดสินใจร่วมกัน
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยกติกาเรื่องสูตรที่บางคนยังทำไม่ครบ คุณจดวันที่ในสมุดของตัวเองไว้เสมอ
+SUMMARY|2|mid|ปีแรกใน{club} คุณช่วยตั้งกติกาสมุดแล็บมีวันที่และข้อตกลงเรื่องเครดิต สูตรของชุมนุมมีที่มาชัดทุกสูตร
+SUMMARY|2|high|ปีแรกใน{club} กติกาปกป้องสูตรที่คุณนำทำจนครูใช้เป็นแบบให้ชุมนุมอื่น คนที่เคยทำหลุดกลับมาเป็นคนดูแลสมุดทะเบียน
+FLAG_SUMMARY|b_heard_first|คุณฟังคนที่ทำสูตรหลุดก่อนตัดสิน เขาจึงกล้าเล่าความจริงทั้งหมด
+FLAG_SUMMARY|b_dated_books|สมุดแล็บลงวันที่และลายเซ็นพยานที่คุณเสนอ ยังเป็นหลักฐานของทุกสูตร
+FLAG_SUMMARY|b_share_rule|กติกาว่าอะไรแบ่งได้และต้องขอใครก่อน ที่คุณร่างไว้ ยังติดหน้าตู้สารเคมี
+
+EVENT|1|skippable=0|speaker=captain
+TITLE|สบู่หน้าตาคุ้นที่ตลาดนัด
+SCENE|{captain}วางสบู่ก้อนใบเตยมะกรูดจากร้านในตลาดนัดโรงเรียนลงบนโต๊ะ สี กลิ่น และลายตรงกับสูตรของชุมนุมทุกอย่าง
+SPEECH|{captain}ดันสบู่มาให้ดู "ร้านญาติของใครสักคนขายอยู่ สูตรนี้เรายังไม่เคยเผยแพร่เลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ประกาศว่าจะหาตัวคนทำหลุด ทุกคนเงียบและมองกัน
+CHOICE|1|skill=leadership|req=10|extra=0|label=เสนอให้ตรวจก่อนว่าเหมือนจริงก่อนพูดถึงตัวคน|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}ยอมพักเรื่องคนไว้ ทั้งชุมนุมหันมาเทียบสบู่สองก้อนกันก่อน|fx=skill:leadership+3,rel:captain+4,bond+3|flag=b_heard_first
+FAIL|npc=มีคนว่าเหมือนขนาดนี้ยังต้องตรวจอะไร แล้วเริ่มกระซิบชื่อ|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=cunning|req=11|extra=0|label=วัดกรดด่างและส่องผิวสบู่เทียบกับก้อนของเรา|desc=ใช้ไหวพริบ
+PASS|npc={captain}ดูค่าตรงกันถึงทศนิยม "ไม่ใช่บังเอิญแน่"|fx=skill:cunning+2,skill:leadership+1,rel:captain+3
+FAIL|npc=ก้อนจากตลาดชื้นจนวัดได้ค่าเพี้ยน|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดวันที่เจอและร้านที่ซื้อ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าจดไว้ดี ครูคงถามเรื่องนี้แน่|fx=skill:leadership+2,bond+2
+
+EVENT|2|skippable=0|speaker=buddy
+TITLE|สมุดสูตรวางบนโต๊ะ
+SCENE|{buddy}พูดเสียงเบาว่าเมื่อสองเดือนก่อนสมุดสูตรเล่มรวมวางเปิดบนโต๊ะอยู่ทั้งบ่าย ใครก็ถ่ายรูปได้
+SPEECH|{buddy}ก้มหน้า "วันนั้นเราเป็นเวรเก็บนะ เราลืม ถ้าบอกครูเขาจะว่าเราทำใช่ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ไม่ได้บอกใครเรื่องสมุด
+CHOICE|1|skill=leadership|req=12|extra=0|label=พาไปเล่าให้ครูฟังพร้อมกันโดยเน้นว่าที่เก็บไม่มี|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}ว่าไม่มีกติกาเก็บสมุดคือความผิดของครูด้วย {buddy}โล่งจนไหล่ตก|fx=skill:leadership+3,rel:buddy+5,rel:advisor+2|flag=b_heard_first
+FAIL|npc={buddy}ไปถึงหน้าห้องพักครูแล้วเดินกลับ|fx=skill:leadership+1,rel:buddy+1
+CHOICE|2|skill=speech|req=14|extra=0|label=บอกว่าลืมเก็บกับเอาสูตรไปขายคนละเรื่องกัน|desc=ใช้วาทศิลป์
+PASS|npc={buddy}พยักหน้าช้า ๆ "ใช่ เราแค่ลืม เราไม่ได้ให้ใคร"|fx=skill:speech+2,skill:leadership+1,rel:buddy+4
+FAIL|npc={buddy}ว่าพูดง่าย แต่คนอื่นจะไม่แยกแบบนั้น|fx=skill:speech+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=รับฟังแล้วให้เขาคิดก่อนว่าจะบอกใคร|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าขอคืนหนึ่ง พรุ่งนี้จะตัดสินใจ|fx=skill:leadership+2,rel:buddy+3
+
+EVENT|3|skippable=1|speaker=senior
+TITLE|ใครมีญาติขายของ
+SCENE|{senior}เล่าว่ารู้ว่าร้านนั้นเป็นของป้าของสมาชิกคนหนึ่งในชุมนุม และกำลังจะไปถามตรง ๆ กลางคาบ
+SPEECH|{senior}ลุกจากเก้าอี้ "พี่จะถามเดี๋ยวนี้ ต่อหน้าทุกคนเลย จะได้จบ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ถามกลางคาบ สมาชิกคนนั้นหน้าแดงและเดินออกไป
+CHOICE|1|skill=leadership|req=13|extra=0|label=ขอให้คุยกันส่วนตัวโดยมีครูอยู่ด้วย|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}นั่งลง "ก็ได้ ถ้าถามต่อหน้าคนเยอะ เขาคงไม่กล้าพูด"|fx=skill:leadership+3,rel:senior+4,bond+3|flag=b_heard_first
+FAIL|npc={senior}ว่าอ้อมค้อมไปก็เสียเวลา แต่ยอมรออีกวัน|fx=skill:leadership+1,rel:senior+1
+CHOICE|2|skill=speech|req=14|extra=1|label=อธิบายให้พี่เห็นว่าถ้าผิดคนจะเสียเพื่อนถาวร|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เงียบแล้วเล่าว่าเคยโดนกล่าวหาแบบนั้นตอน ม.ต้น เก้าอี้ถูกดึงกลับมา|fx=skill:speech+3,rel:senior+5,bond+3,study-1|flag=b_heard_first
+FAIL|npc={senior}ว่าเข้าใจแต่เรื่องสูตรสำคัญกว่าความรู้สึก|fx=skill:speech+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ชวนพี่ออกไปดื่มน้ำก่อน|desc=ทางปลอดภัย
+PASS|npc={senior}ใจเย็นลงหลังน้ำแก้วที่สอง|fx=skill:leadership+2,rel:senior+3
+
+EVENT|4|skippable=0|speaker=advisor
+TITLE|สมาชิกคนนั้นมาหา
+SCENE|เด็กคนที่ป้าขายของมายืนหน้าแล็บหลังเลิกเรียน บอกว่าอยากอธิบายแต่ไม่อยากเจอคนเยอะ
+SPEECH|{advisor}หันมาทางคุณ "เขาขอให้เธออยู่ด้วย ครูจะฟังเงียบ ๆ เธอเปิดคุยได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูคุยกับเขาคนเดียว ได้เรื่องครึ่งเดียว
+CHOICE|1|skill=leadership|req=14|extra=0|label=บอกว่าวันนี้ฟังอย่างเดียว ยังไม่มีคำตัดสิน|desc=ใช้ภาวะผู้นำ
+PASS|npc=เขาเล่าว่าช่วยป้าที่ร้านขายไม่ดี ถ่ายสูตรไปโดยไม่คิดว่าเป็นของชุมนุม แล้วร้องไห้|fx=skill:leadership+3,rel:advisor+4,bond+3|flag=b_heard_first
+FAIL|npc=เขาเกร็งและตอบแค่ว่าไม่ได้ตั้งใจ|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=speech|req=15|extra=0|label=ถามด้วยคำถามเปิดว่าตอนนั้นคิดอะไรอยู่|desc=ใช้วาทศิลป์
+PASS|npc={advisor}จดตามเงียบ ๆ ได้ภาพครบว่าเขาไม่รู้กติกาเพราะไม่เคยมี|fx=skill:speech+2,skill:leadership+1,rel:advisor+3
+FAIL|npc=คำถามฟังเหมือนสอบสวน เขาปิดปากแน่น|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=นั่งข้างและให้ครูถาม|desc=ทางปลอดภัย
+PASS|npc={advisor}ค่อย ๆ ถามจนได้เรื่องส่วนใหญ่|fx=skill:leadership+2,rel:advisor+2
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|ข่าวลือในห้องเรียน
+SCENE|ห้องเรียนเริ่มพูดกันว่าชุมนุมเคมีมีคนขโมยสูตร ชื่อเด็กคนนั้นถูกพูดถึงแม้ยังไม่ได้ประกาศ
+SPEECH|{captain}โชว์ข้อความในแชต "ยิ่งปล่อยยิ่งเพี้ยน จะรอให้ครูประกาศหรือเราจัดการเอง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}โพสต์ชี้แจงสั้น ๆ ที่ฟังเหมือนยืนยันข่าวลือ
+CHOICE|1|skill=leadership|req=16|extra=0|label=ขอให้สมาชิกตกลงใช้ประโยคเดียวกันว่ากำลังตรวจสอบ|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}เห็นแชตเงียบลงเมื่อทุกคนตอบเหมือนกัน ไม่มีเชื้อเพลิงใหม่|fx=skill:leadership+3,rel:captain+4,bond+4
+FAIL|npc=บางคนยังเล่ารายละเอียดต่อให้เพื่อนสนิทฟัง|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=speech|req=18|extra=0|label=คุยกับคนปล่อยข่าวในห้องอย่างตรงไปตรงมา|desc=ใช้วาทศิลป์
+PASS|npc=คนปล่อยข่าวลบข้อความและขอโทษ บอกว่าได้ยินมาครึ่งเดียว|fx=skill:speech+3,rel:captain+3,pop+1,bond+3
+FAIL|npc=เขาย้อนว่าถ้าไม่จริงจะกังวลทำไม|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เงียบและรอครูจัดการ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าไม่โหมไฟก็ดีแล้วหนึ่งอย่าง|fx=skill:leadership+1,skill:speech+1
+CHOICE|4|skill=|req=0|extra=0|label=ส่งต่อข้อความให้เพื่อนสนิทดูก่อน|desc=อยากให้คนรู้ข่าว
+PASS|npc={captain}เห็นชื่อคุณในแชตที่ส่งต่อ แล้วมองคุณอย่างผิดหวัง|fx=skill:leadership+1,rel:captain-5,bond-3
+
+EVENT|6|skippable=0|speaker=senior
+TITLE|ประชุมใหญ่เรื่องสูตร
+SCENE|ทุกคนล้อมโต๊ะแล็บ บางคนอยากไล่ออก บางคนว่าสูตรง่าย ๆ ใครก็ทำได้ เสียงทับกัน
+SPEECH|{senior}ยกขวดน้ำเป็นไม้พูด "ใครถือคนนั้นพูด เธอคุมได้ไหม พี่ใจร้อนเกินไปสำหรับเรื่องนี้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}คุมประชุมจนจบด้วยโหวตไล่ออกสามต่อสี่
+CHOICE|1|skill=leadership|req=17|extra=0|label=ให้ทุกคนบอกสิ่งที่กังวลที่สุดก่อนเสนอทางออก|desc=ใช้ภาวะผู้นำ
+PASS|npc=ความกังวลส่วนใหญ่คือกลัวผลงานตัวเองโดนเอาไป ไม่มีใครอยากทำร้ายเพื่อนจริง {senior}วางขวดลง|fx=skill:leadership+3,rel:senior+4,bond+5
+FAIL|npc=คนพูดเรื่องเดิมซ้ำจนหมดคาบ ยังไม่ถึงทางออก|fx=skill:leadership+1,rel:senior+1
+CHOICE|2|skill=cunning|req=19|extra=0|label=แยกประเด็นว่าอะไรคือความรู้ทั่วไปและอะไรคิดเอง|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นว่าส่วนใหญ่ของสูตรเป็นของทั่วไป มีแค่ลายและสัดส่วนที่คิดเอง|fx=skill:cunning+3,skill:leadership+1,rel:senior+3|flag=b_share_rule
+FAIL|npc=เถียงกันว่าอะไรนับว่าคิดเองจนพักประชุม|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เสนอให้ครูตัดสินแทนทุกคน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าครูตัดสินได้ แต่อยากให้พวกเธอลองคิดก่อน|fx=skill:leadership+2,rel:advisor+1
+
+EVENT|7|skippable=0|speaker=captain
+TITLE|ครูกฎหมายให้ความเห็น
+SCENE|ครูสอนกฎหมายเข้ามาให้คำปรึกษาครึ่งคาบ เรื่องของที่คิดเองและการเปิดเผยก่อนจดทะเบียน
+SPEECH|{captain}กระซิบ "ถามให้คุ้ม ครึ่งชั่วโมงเดียว เธอจดคำถามมาไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ถามครูแค่ว่าฟ้องได้ไหม
+CHOICE|1|skill=leadership|req=18|extra=0|label=รวมคำถามจากทุกคนและจัดลำดับตามที่ตัดสินใจไม่ได้|desc=ใช้ภาวะผู้นำ
+PASS|npc=ครูตอบครบสี่ข้อ ได้รู้ว่าของที่เผยแพร่แล้วปกป้องยากขึ้น {captain}จดแทบไม่ทัน|fx=skill:leadership+3,rel:captain+4,bond+4|flag=b_dated_books
+FAIL|npc=คำถามแรกกินเวลาครึ่งหนึ่ง เหลือได้ถามอีกข้อเดียว|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=speech|req=20|extra=1|label=เล่าเหตุการณ์สั้นกระชับและเป็นกลางให้ครูฟัง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=ครูกฎหมายชมว่าเล่าโดยไม่ตัดสินใคร แล้วเสนอทางที่เหมาะกับนักเรียน|fx=skill:speech+3,rel:captain+3,bond+4,study-1
+FAIL|npc=เล่ายาวจนครูต้องรีบไปสอนคาบต่อ|fx=skill:speech+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=จดคำตอบของครูทั้งหมด|desc=ทางปลอดภัย
+PASS|npc={captain}ว่ามีบันทึกไว้อ้างในประชุมหน้าได้|fx=skill:leadership+2,study+1
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|ตัดสินใจร่วมกัน
+SCENE|ปลายเทอม ครูให้ชุมนุมเลือกว่าจะทำอย่างไรกับร้านนั้นและกับเด็กคนนั้น ทุกคนนั่งรอว่าใครจะเสนอก่อน
+SPEECH|{advisor}วางชอล์กไว้หน้ากระดาน "ครูรับทุกทางที่ไม่ทำร้ายใคร ใครเริ่ม"
+SPEECH_IF|b_heard_first|{advisor}มองคุณ "เธอฟังเขาครบกว่าใคร ครูอยากได้ยินข้อเสนอของเธอก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ ชุมนุมโหวตให้ครูคุยกับร้านและพักเรื่องเด็กคนนั้นไว้
+CHOICE|1|skill=leadership|req=20|extra=0|label=เสนอคุยกับร้านขอใส่เครดิตและให้เขาอยู่ชุมนุมต่อพร้อมกติกา|desc=ใช้ภาวะผู้นำ
+PASS|npc=ทั้งห้องยกมือเกือบครบ เด็กคนนั้นลุกขึ้นขอโทษเองและอาสาไปคุยกับป้า|fx=skill:leadership+3,rel:advisor+5,bond+6,hap+3|flag=b_share_rule
+FAIL|npc=บางคนค้านว่าเครดิตอย่างเดียวไม่พอ ต้องคุยต่อ|fx=skill:leadership+1,rel:advisor+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=พูดว่าสูตรสำคัญแต่คนในชุมนุมสำคัญกว่า|desc=ใช้วาทศิลป์
+PASS|npc=คนที่อยากไล่ออกนิ่งไป แล้วพูดว่างั้นต้องมีกติกาให้ชัดจะได้ไม่เกิดอีก|fx=skill:speech+3,skill:leadership+1,rel:advisor+4,bond+5
+FAIL|npc=คำพูดซาบซึ้งแต่ไม่มีข้อเสนอ โหวตเลยเลื่อน|fx=skill:speech+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=โหวตตามเสียงส่วนใหญ่ที่เสนอมา|desc=ทางปลอดภัย
+PASS|npc={advisor}บันทึกผลและบอกว่าเทอมหน้าต้องมีกติกา|fx=skill:leadership+2,bond+3
+
+EVENT|9|skippable=0|speaker=advisor
+TITLE|เริ่มกติกาสมุดแล็บ
+SCENE|เปิดเทอมสอง ครูแจกสมุดแล็บปกแข็งมีเลขหน้า บอกว่าฉีกหน้าไม่ได้และต้องลงวันที่
+SPEECH|{advisor}เปิดหน้าแรก "ถ้าวันหนึ่งต้องพิสูจน์ว่าใครคิดก่อน หน้านี้คือพยาน จะให้ทีมใช้ยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูแจกสมุด หลายเล่มยังว่างตอนสิ้นคาบ
+CHOICE|1|skill=leadership|req=20|extra=0|label=กำหนดให้มีพยานเซ็นท้ายหน้าทุกการทดลองใหม่|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}เห็นคู่พยานเซ็นกันเองโดยไม่ต้องเตือน "เป็นนิสัยแล้ว"|fx=skill:leadership+3,rel:advisor+5,bond+4|flag=b_dated_books
+FAIL|npc=ไม่มีใครยอมเป็นพยานให้คนที่ทดลองนาน|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=arts|req=22|extra=0|label=ทำตัวอย่างหน้าบันทึกสวยและครบติดหน้าตู้|desc=ใช้ศิลปะ
+PASS|npc={advisor}ว่าเด็กทำตามตัวอย่างได้ทันที ไม่ต้องอธิบาย|fx=skill:arts+3,rel:advisor+3,bond+3|flag=b_dated_books
+FAIL|npc=ตัวอย่างละเอียดเกินจนคนกลัวว่าต้องวาดเท่านั้น|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ลงวันที่ในสมุดตัวเองให้ครบทุกครั้ง|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าเริ่มจากตัวเองก็ดี คนอื่นจะเห็น|fx=skill:leadership+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|ป้าตอบกลับ
+SCENE|เด็กคนนั้นส่งข้อความจากป้าให้ดู ป้ายอมติดป้ายว่าสูตรจากชุมนุมเคมี แต่ขอคำแนะนำเรื่องกรดด่างด้วย
+SPEECH|{buddy}อ่านข้อความซ้ำ "ป้าเขาขอให้เราช่วยด้วยนะ เราจะช่วยคนที่เอาสูตรเราไปเหรอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ตอบว่าชุมนุมไม่ช่วย ป้าถอดป้ายเครดิตออก
+CHOICE|1|skill=leadership|req=22|extra=0|label=เสนอช่วยตรวจคุณภาพแลกกับข้อตกลงเป็นลายลักษณ์อักษร|desc=ใช้ภาวะผู้นำ
+PASS|npc=ป้าเซ็นข้อตกลงและบริจาคเบสสบู่ให้ชุมนุม {buddy}อ้าปากค้าง|fx=skill:leadership+3,rel:buddy+4,bond+5|flag=b_share_rule
+FAIL|npc=ป้าว่าเด็กจะทำสัญญาอะไร ต้องให้ครูคุย|fx=skill:leadership+1,rel:buddy+1
+CHOICE|2|skill=cunning|req=23|extra=0|label=ตรวจสบู่ของร้านและบอกจุดเสี่ยงต่อผิว|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ว่าเราเจอว่าก้อนของป้าด่างเกิน ถ้าไม่บอกคนใช้จะแสบ|fx=skill:cunning+3,rel:buddy+4,study+1
+FAIL|npc=ตัวอย่างน้อยเกินสรุปไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ให้{advisor}ตัดสินใจเรื่องการช่วย|desc=ทางปลอดภัย
+PASS|npc={advisor}รับเรื่องและนัดคุยกับป้าเอง|fx=skill:leadership+2,rel:advisor+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|อยากโพสต์สูตรลงเพจ
+SCENE|สมาชิกใหม่อยากอวดผลงานด้วยการโพสต์สูตรเต็มลงเพจ {senior}เห็นร่างข้อความก่อนกดส่ง
+SPEECH|{senior}ยกมือห้าม "ถ้าโพสต์แล้ว ทุกคนบนโลกคือพยานว่ามันไม่ใช่ความลับอีก"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ลบร่างโพสต์โดยไม่อธิบาย สมาชิกใหม่งอน
+CHOICE|1|skill=leadership|req=23|extra=0|label=ชวนโพสต์เรื่องกระบวนการและผล แต่เก็บสัดส่วนไว้|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}เห็นโพสต์ใหม่ได้คนกดชอบเยอะโดยไม่เผยอะไรสำคัญ|fx=skill:leadership+3,rel:senior+4,pop+2|flag=b_share_rule
+FAIL|npc=สมาชิกใหม่แอบใส่สัดส่วนในคอมเมนต์ตอบคนถาม|fx=skill:leadership+1,rel:senior+1
+CHOICE|2|skill=speech|req=25|extra=0|label=อธิบายเรื่องเทอมก่อนให้เขาเข้าใจเหตุผล|desc=ใช้วาทศิลป์
+PASS|npc=สมาชิกใหม่หน้าเปลี่ยน บอกว่าไม่รู้ว่าเคยมีเรื่อง แล้วลบร่างเอง|fx=skill:speech+3,rel:senior+3,bond+4
+FAIL|npc=เขาว่าความรู้ควรแบ่งกัน ไม่ใช่หวง|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ให้ส่งร่างให้ครูดูก่อนโพสต์|desc=ทางปลอดภัย
+PASS|npc={advisor}ตัดสัดส่วนออกและให้โพสต์ได้|fx=skill:leadership+2,rel:advisor+2
+
+EVENT|12|skippable=0|speaker=captain
+TITLE|ร่างกติกาแบ่งความรู้
+SCENE|{captain}อยากได้กติกาหน้าเดียวว่าอะไรแบ่งได้ ต้องขอใคร และใส่เครดิตยังไง
+SPEECH|{captain}วางกระดาษเปล่า "สั้นพอให้อ่านจริง แต่ครอบคลุมพอจะไม่เกิดเรื่องซ้ำ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เขียนว่าห้ามบอกสูตรใครทุกกรณี
+CHOICE|1|skill=leadership|req=24|extra=1|label=ร่างร่วมกับทุกคนและให้เด็กคนเดิมตรวจรอบสุดท้าย|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=เด็กคนเดิมเพิ่มข้อว่าถ้าที่บ้านต้องการให้ขอผ่านครู ทุกคนปรบมือรับ|fx=skill:leadership+3,rel:captain+5,bond+6,study-1|flag=b_share_rule
+FAIL|npc=ร่างยาวสามหน้าจนคนอ่านไม่จบ|fx=skill:leadership+1,study-1
+CHOICE|2|skill=speech|req=26|extra=0|label=เขียนเป็นตัวอย่างสถานการณ์สามแบบอ่านง่าย|desc=ใช้วาทศิลป์
+PASS|npc={captain}ว่าอ่านแล้วนึกภาพได้ ไม่ต้องตีความ|fx=skill:speech+3,rel:captain+4,bond+4
+FAIL|npc=สถานการณ์ตัวอย่างชี้ถึงเด็กคนเดิมชัดเกินไป|fx=skill:speech+1,bond-1
+CHOICE|3|skill=|req=0|extra=0|label=คัดลอกกติกาจากครูกฎหมายมาปรับ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าครบแต่ภาษายากหน่อย|fx=skill:leadership+2,bond+2
+
+EVENT|13|skippable=1|speaker=buddy
+TITLE|ชุมนุมอื่นมาขอสูตร
+SCENE|ประธานชมรมจากชุมนุมอื่นมาขอสูตรสเปรย์ไล่ยุงไปทำแจกในกิจกรรมของเขา
+SPEECH|{buddy}หันมาหา "เขาไม่ได้ขายนะ จะให้ไหม หรือต้องตามกติกา"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ปฏิเสธเสียงแข็งจนอีกชุมนุมไม่พอใจ
+CHOICE|1|skill=leadership|req=26|extra=0|label=เสนอทำร่วมกันและใส่เครดิตสองชุมนุม|desc=ใช้ภาวะผู้นำ
+PASS|npc=สองชุมนุมนัดทำด้วยกัน ได้สเปรย์แจกเป็นร้อยขวด {buddy}ว่าดีกว่าให้สูตรไปเฉย ๆ|fx=skill:leadership+3,rel:buddy+4,pop+2,bond+4|flag=b_share_rule
+FAIL|npc=นัดวันตรงกันไม่ได้ เรื่องค้าง|fx=skill:leadership+1,rel:buddy+1
+CHOICE|2|skill=speech|req=28|extra=0|label=อธิบายขั้นตอนขอผ่านครูอย่างเป็นมิตร|desc=ใช้วาทศิลป์
+PASS|npc=เขาตอบว่าเข้าใจ แล้วไปยื่นเรื่องตามขั้นตอนอย่างดี|fx=skill:speech+3,rel:buddy+3,pop+1
+FAIL|npc=ฟังแล้วเขาว่าเรื่องมากจัง แล้วเดินกลับ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=พาไปคุยกับประธานชมรมของเรา|desc=ทางปลอดภัย
+PASS|npc={captain}รับคุยต่อและจัดการตามกติกา|fx=skill:leadership+2,rel:captain+2
+
+EVENT|14|skippable=0|speaker=advisor
+TITLE|ทะเบียนสูตรของชุมนุม
+SCENE|ครูอยากให้มีสมุดทะเบียนสูตร ใครคิด วันไหน ทดสอบอะไร เก็บที่ครู และต้องมีคนดูแล
+SPEECH|{advisor}ยื่นสมุดปกน้ำตาล "ใครจะเป็นคนดูแลสมุดนี้ ครูอยากได้คนที่เข้าใจว่ามันสำคัญเพราะอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูดูแลสมุดเองไปก่อน
+CHOICE|1|skill=leadership|req=27|extra=0|label=เสนอให้เด็กคนที่เคยพลาดเป็นผู้ดูแลคู่กับอีกคน|desc=ใช้ภาวะผู้นำ
+PASS|npc=เด็กคนนั้นรับสมุดด้วยสองมือ น้ำตาคลอแต่ยิ้ม {advisor}ว่าครูไม่เคยคิดถึงทางนี้|fx=skill:leadership+3,rel:advisor+5,bond+6|flag=b_dated_books
+FAIL|npc=มีคนค้านว่าให้คนเคยพลาดถือของสำคัญเหรอ ต้องคุยต่อ|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=29|extra=1|label=ออกแบบช่องบันทึกและรหัสสูตรให้ค้นง่าย|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}ลองค้นสูตรสบู่เจอในสิบวินาที ครูจะใช้แบบนี้ทุกปี|fx=skill:cunning+3,rel:advisor+4,bond+4,study-1|flag=b_dated_books
+FAIL|npc=รหัสซับซ้อนจนไม่มีใครจำได้ว่าแปลว่าอะไร|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=รับดูแลเองในปีนี้|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าขอบใจ แต่ต้องมีคนรับต่อปีหน้านะ|fx=skill:leadership+2,rel:advisor+2
+
+EVENT|15|skippable=0|speaker=senior
+TITLE|สอนรุ่นน้องเรื่องสูตร
+SCENE|รุ่นน้องสามคนเพิ่งสมัครและถามว่าทำไมต้องเซ็นพยานทุกหน้า มันยุ่งมาก
+SPEECH|{senior}เหลือบมาทางคุณ "พี่อธิบายแล้วจะบ่น เธอเล่าดีกว่า"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}บอกว่าทำตามไปเถอะ น้องทำแบบขอไปที
+CHOICE|1|skill=speech|req=29|extra=0|label=เล่าเรื่องสบู่ตลาดนัดโดยไม่เอ่ยชื่อใคร|desc=ใช้วาทศิลป์
+PASS|npc=น้องฟังตาโตแล้วหยิบปากกาเซ็นหน้าตัวเองทันที {senior}ยิ้ม|fx=skill:speech+3,rel:senior+4,bond+5
+FAIL|npc=น้องเดาว่าใครแล้วเริ่มกระซิบกัน|fx=skill:speech+1,bond-1
+CHOICE|2|skill=leadership|req=31|extra=0|label=จัดให้น้องเป็นพยานให้กันในการทดลองแรก|desc=ใช้ภาวะผู้นำ
+PASS|npc=น้องสามคนเซ็นสลับกันอย่างภูมิใจ เหมือนเป็นสมาชิกจริงจัง|fx=skill:leadership+3,rel:senior+3,bond+5|flag=b_dated_books
+FAIL|npc=น้องคนหนึ่งเซ็นแทนอีกคน ต้องอธิบายใหม่|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ให้น้องอ่านกติกาหน้าตู้|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าอ่านก่อนก็ได้ เดี๋ยวทำบ่อยก็ชิน|fx=skill:leadership+2,bond+2
+
+EVENT|16|skippable=0|speaker=captain
+TITLE|สบู่ก้อนมีเครดิต
+SCENE|จันทร์สุดท้ายของปี ป้าส่งสบู่ล็อตใหม่มาหนึ่งกล่อง ทุกก้อนมีป้ายว่าสูตรร่วมกับชุมนุมเคมีของโรงเรียน
+SPEECH|{captain}ยกสบู่ก้อนหนึ่งให้คุณ "ก้อนเดียวกับต้นปีแต่เรื่องไม่เหมือนเดิม อยากพูดอะไรกับทุกคนไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ชุมนุมรับสบู่จากป้า และเด็กคนเดิมเก็บก้อนหนึ่งใส่ลิ้นชักให้คุณ
+CHOICE|1|skill=leadership|req=31|extra=0|label=เชิญเด็กคนเดิมแจกสบู่ให้ทุกคนก่อนใคร|desc=ใช้ภาวะผู้นำ
+PASS|npc=เด็กคนเดิมแจกทีละก้อนจนครบ คนที่เคยอยากไล่เขารับด้วยรอยยิ้ม {captain}เงียบไปครู่ใหญ่|fx=skill:leadership+3,rel:captain+6,bond+8,hap+3
+FAIL|npc=เขาเขินจนสบู่หล่นกลิ้ง ทุกคนช่วยกันเก็บและหัวเราะกัน|fx=skill:leadership+1,rel:captain+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=บอกว่าปกป้องความรู้ได้โดยไม่ต้องทิ้งคน|desc=ใช้วาทศิลป์
+PASS|npc=ครูกฎหมายที่แวะมาปรบมือคนแรก {advisor}ขอประโยคนั้นไปติดหน้าแล็บ|fx=skill:speech+3,skill:leadership+2,pop+3,bond+7
+FAIL|npc=ประโยคหลุดคำสำคัญเพราะตื่นเต้น แต่ทุกคนเข้าใจ|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=รับสบู่แล้วเขียนวันที่ลงสมุดทะเบียน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าหน้าสุดท้ายของปีเต็มพอดี สมุดนี้จะอยู่อีกนาน|fx=skill:leadership+2,bond+5,hap+2
+
+ROUTE|C|skill=cunning
+SUMMARY|1|low|เทอมแรกใน{club} คุณช่วยล้างขวดและกวนสบู่เหลวบ้าง สูตรสบู่สมุนไพรผ่านการตรวจของครูในรอบที่สาม
+SUMMARY|1|mid|เทอมแรกใน{club} คุณช่วยปรับค่ากรดด่างและกลิ่นจนสูตรผ่าน และเริ่มบรรจุขวดทดลองได้
+SUMMARY|1|high|เทอมแรกใน{club} คุณหาสัดส่วนที่ทั้งนุ่มมือและคงตัวได้ {captain}ให้คุณเป็นคนคุมการผลิตเทอมหน้า
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยสบู่ที่เติมในห้องน้ำบางตึก คุณช่วยเติมตามเวรและจดปัญหาที่เจอ
+SUMMARY|2|mid|ปีแรกใน{club} สบู่ของชุมนุมใช้จริงในห้องน้ำหลายตึก คุณช่วยดูรอบเติมและคุณภาพจนไม่มีใครบ่น
+SUMMARY|2|high|ปีแรกใน{club} สบู่สมุนไพรของคุณเติมครบทุกห้องน้ำของโรงเรียน ครูอนุมัติให้เป็นของประจำปีหน้า
+FLAG_SUMMARY|c_tested_ph|การวัดค่ากรดด่างทุกล็อตของคุณ ทำให้ไม่มีใครมือแห้งแสบเลยทั้งปี
+FLAG_SUMMARY|c_user_feedback|กล่องความเห็นหน้าห้องน้ำที่คุณตั้ง ทำให้สูตรดีขึ้นจากเสียงคนใช้จริง
+FLAG_SUMMARY|c_refill_system|การเติมจากถังใหญ่ที่คุณวาง ลดขวดพลาสติกไปได้เป็นกองโต
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|ห้องน้ำไม่มีสบู่
+SCENE|ที่กดสบู่ข้างอ่างล้างมือทุกอันว่างเปล่า บางอันเหลือคราบขาวแข็ง ครูฝ่ายอาคารบอกว่างบหมด
+SPEECH|{advisor}กดที่จ่ายให้ดู "ไม่มีอะไรออกมาเลย เราทำสบู่เติมให้โรงเรียนได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ชุมนุมรับโครงการสบู่สมุนไพรและเริ่มหาสูตรต้นแบบ
+CHOICE|1|skill=cunning|req=10|extra=0|label=นับอ่างทุกตึกและคิดปริมาณสบู่ต่อสัปดาห์|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เห็นตัวเลขว่าต้องใช้หกลิตรต่อสัปดาห์ "รู้ขนาดงานแล้ว ครูรับปากได้"|fx=skill:cunning+3,rel:advisor+4,bond+3
+FAIL|npc=ลืมนับตึกหลัง ตัวเลขต่ำกว่าจริงเกือบครึ่ง|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=speech|req=11|extra=0|label=ถามนักเรียนว่าสบู่แบบไหนที่ใช้แล้วไม่บ่น|desc=ใช้วาทศิลป์
+PASS|npc=คำตอบชัดว่าอย่าเหนียวและอย่ากลิ่นแรง {advisor}จดขึ้นกระดาน|fx=skill:speech+3,rel:advisor+3,pop+1|flag=c_user_feedback
+FAIL|npc=คนตอบว่าแค่มีก็พอแล้ว ไม่ได้ข้อมูลเพิ่ม|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ล้างคราบเก่าในที่จ่ายสบู่|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าที่จ่ายใช้ได้เกือบหมด ไม่ต้องซื้อใหม่|fx=skill:cunning+2,health-1
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|เบสสบู่กับตะไคร้
+SCENE|ถังเบสสบู่เหลวใสตั้งข้างน้ำสกัดตะไคร้หอมกับมะกรูด {senior}บอกให้ลองถ้วยเล็กก่อน
+SPEECH|{senior}ตวงเบสครึ่งถ้วย "ใส่ของดีมากเกินไปก็กลายเป็นของเสียได้ ลองทีละน้อย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เทน้ำสกัดครึ่งขวดลงถังใหญ่จนแยกชั้น
+CHOICE|1|skill=cunning|req=12|extra=0|label=ทำถ้วยทดลองห้าระดับความเข้มพร้อมป้าย|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นว่าเกินร้อยละห้าเริ่มขุ่น "ได้เพดานแล้วโดยไม่เสียถังใหญ่"|fx=skill:cunning+3,rel:senior+4,bond+2
+FAIL|npc=ใช้ช้อนตวงคนละอันห้าถ้วย สัดส่วนเชื่อไม่ได้|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=arts|req=14|extra=0|label=ผสมกลิ่นตะไคร้กับมะกรูดหาสัดส่วนที่สดชื่น|desc=ใช้จมูกและความประณีต
+PASS|npc={senior}ดมแล้วว่าเหมือนล้างมือในสวน อยากใช้เองเลย|fx=skill:arts+3,rel:senior+3,bond+3
+FAIL|npc=ตะไคร้กลบจนไม่เหลือกลิ่นมะกรูด|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้สัดส่วนตามคู่มือเบสสบู่|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าปลอดภัย กลิ่นอ่อนแต่ไม่แยกชั้น|fx=skill:cunning+2,bond+1
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|สบู่เหลวเป็นน้ำ
+SCENE|หลังใส่น้ำสกัดแล้วสบู่ใสแจ๋วไหลเหมือนน้ำเปล่า กดจากที่จ่ายพุ่งกระเด็นใส่เสื้อ
+SPEECH|{buddy}เช็ดเสื้อ "สบู่น้ำ ๆ แบบนี้เด็กกดทีเดียวหมดครึ่งขวดแน่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ใส่เกลือรวดเดียวจนสบู่ขุ่นเป็นก้อน
+CHOICE|1|skill=cunning|req=13|extra=0|label=เติมเกลือทีละหยิบและวัดความหนืดด้วยการจับเวลาไหล|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นความหนืดขึ้นพอดีก่อนจุดที่จะกลับเหลว "จดค่าไว้เลย"|fx=skill:cunning+3,rel:buddy+4,bond+2|flag=c_tested_ph
+FAIL|npc=เลยจุดไปหนึ่งหยิบ สบู่กลับเหลวกว่าเดิม|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=cunning|req=14|extra=1|label=ทดลองสารเพิ่มความข้นสองชนิดเทียบกันทั้งสัปดาห์|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ว่าอันจากพืชคงตัวกว่าชัดเจนหลังเจ็ดวัน|fx=skill:cunning+3,rel:buddy+3,bond+4,study-1
+FAIL|npc=ลืมเขย่าตัวอย่างหนึ่ง ผลเลยไม่ยุติธรรม|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ลดน้ำสกัดลงครึ่งหนึ่ง|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าข้นขึ้นแล้ว แค่กลิ่นจางลง|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=advisor
+TITLE|ค่ากรดด่างกับผิวมือ
+SCENE|ครูจุ่มกระดาษวัดค่าลงถ้วยทดลอง สีขึ้นเข้มกว่าที่ควรสำหรับของล้างมือ
+SPEECH|{advisor}ชูแถบสี "ผิวเราอยู่ฝั่งกรดอ่อน ใช้ด่างแรงทุกวันมือจะลอก จะแก้ยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูเติมกรดมะนาวปรับค่าให้ดู
+CHOICE|1|skill=cunning|req=14|extra=0|label=ปรับด้วยกรดซิตริกเจือจางทีละหยดและวัดทุกหยด|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เห็นค่าลงเข้าช่วงปลอดภัยพอดี "จดจำนวนหยดต่อลิตรไว้เป็นสูตร"|fx=skill:cunning+3,rel:advisor+5,bond+3|flag=c_tested_ph
+FAIL|npc=หยดเกินจนค่าเป็นกรดจัดและสบู่ใสแยกชั้น|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=speech|req=15|extra=0|label=อธิบายให้เพื่อนในกลุ่มว่าทำไมต้องวัดก่อนใช้|desc=ใช้วาทศิลป์
+PASS|npc=เพื่อนเริ่มจุ่มแถบวัดเองทุกถ้วย {advisor}พยักหน้าพอใจ|fx=skill:speech+2,skill:cunning+1,rel:advisor+3|flag=c_tested_ph
+FAIL|npc=ฟังแล้วงงเรื่องตัวเลขกรดด่าง คนยังข้ามขั้นวัด|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้ค่าที่ครูปรับให้เป็นมาตรฐาน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าใช้ได้ แต่ทุกล็อตต้องวัดอีกครั้งอยู่ดี|fx=skill:cunning+2,bond+1
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|ขวดทดลองกลางแดด
+SCENE|{captain}วางขวดทดลองไว้ริมหน้าต่างหนึ่งสัปดาห์ สบู่เปลี่ยนจากเขียวอ่อนเป็นน้ำตาลคล้ำ
+SPEECH|{captain}ยกขวดคู่กับตัวอย่างใหม่ "ห้องน้ำบางห้องแดดส่องทั้งวันนะ จะเอาแบบนี้ไปวางเหรอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ย้ายขวดเข้าตู้ และบอกว่าห้องน้ำคงไม่โดนแดดเท่านี้
+CHOICE|1|skill=cunning|req=16|extra=0|label=ทดลองเก็บสามสภาพ แดด ร่ม และตู้เย็นแล้วเทียบ|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นว่าเฉพาะแดดทำสีเปลี่ยน "เปลี่ยนเป็นขวดทึบก็จบ"|fx=skill:cunning+3,rel:captain+4,bond+3
+FAIL|npc=ขวดร่มกับตู้เย็นลืมติดป้าย แยกไม่ออก|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=arts|req=18|extra=0|label=ทำปลอกขวดจากกระดาษรีไซเคิลบังแสงลายใบไม้|desc=ใช้ศิลปะ
+PASS|npc={captain}ว่าสวยจนไม่อยากให้ใครรู้ว่าแค่กันแดด|fx=skill:arts+3,rel:captain+3,bond+3
+FAIL|npc=ปลอกกระดาษเปื่อยเมื่อโดนน้ำจากมือ|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ระบุให้วางที่จ่ายด้านในห้องน้ำเท่านั้น|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าทำได้ ถ้าครูอาคารยอมย้ายที่แขวน|fx=skill:cunning+2,bond+1
+
+EVENT|6|skippable=0|speaker=senior
+TITLE|อ่างล้างมือจริงตึกเดียว
+SCENE|ลองวางที่จ่ายสบู่หนึ่งอันในห้องน้ำตึกเรียนเก่า สองวันต่อมาที่จ่ายอุดตันและมีสบู่หยดเต็มอ่าง
+SPEECH|{senior}บีบหัวจ่ายแรง ๆ "ในแล็บไหลดี ของจริงมีฝุ่นมีคราบ ต้องคิดใหม่"
+SPEECH_IF|c_tested_ph|{senior}วัดค่าจากที่จ่าย "ค่ายังดีตามที่เธอคุมไว้ ปัญหาน่าจะอยู่ที่หัวจ่ายกับความข้น"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ถอดที่จ่ายทิ้งและบอกว่าใช้ขวดบีบแทน
+CHOICE|1|skill=cunning|req=17|extra=0|label=ถอดหัวจ่ายดูและปรับความข้นให้พอดีรู|desc=ใช้ไหวพริบ
+PASS|npc={senior}กดสิบครั้งติดไม่ติดขัด "รูหัวจ่ายคือคำตอบที่ไม่มีใครคิดถึง"|fx=skill:cunning+3,rel:senior+4,bond+3
+FAIL|npc=ทำเหลวเกินไป คราวนี้หยดตลอดไม่หยุด|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=leadership|req=19|extra=0|label=ตั้งเวรตรวจที่จ่ายทุกสองวันพร้อมใบจด|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}ได้ใบจดที่บอกว่าอุดตันตอนไหน ช่วยหาสาเหตุได้|fx=skill:leadership+3,rel:senior+3,bond+3|flag=c_refill_system
+FAIL|npc=เวรไปตรวจแค่วันแรก|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ล้างหัวจ่ายด้วยน้ำร้อนแล้ววางใหม่|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าใช้ได้อีกหลายวัน ค่อยดูกัน|fx=skill:cunning+2,bond+1
+
+EVENT|7|skippable=0|speaker=captain
+TITLE|เสนอสูตรให้ครูตรวจ
+SCENE|ครูจะตรวจสูตรคาบหน้า ต้องมีข้อมูลค่ากรดด่าง ความคงตัว และส่วนผสมครบ
+SPEECH|{captain}เกาหัว "ข้อมูลกระจายในสมุดสามเล่ม ใครรวมได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}จดจากความจำใส่กระดาษแผ่นเดียว
+CHOICE|1|skill=cunning|req=18|extra=0|label=รวมข้อมูลเป็นตารางเดียวมีวันที่และผลซ้ำ|desc=ใช้ไหวพริบ
+PASS|npc={captain}ส่งตารางให้ครู ครูถามอะไรก็เจอในนั้น|fx=skill:cunning+3,rel:captain+4,bond+4|flag=c_tested_ph
+FAIL|npc=สองล็อตสลับผลกัน ครูให้ตรวจใหม่|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=cunning|req=19|extra=1|label=ทำซ้ำสูตรสุดท้ายสามล็อตเพื่อยืนยันผล|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}เห็นสามล็อตค่าเท่ากันแทบทุกตัว "ครูจะไม่มีอะไรให้ค้าน"|fx=skill:cunning+3,rel:captain+5,bond+5,study-1
+FAIL|npc=ล็อตสามทำตอนรีบจนความข้นต่างออกไป|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ส่งตารางส่วนผสมและค่าล็อตล่าสุด|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าพอเริ่มต้น ครูคงถามเพิ่ม|fx=skill:cunning+2,bond+2
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|สูตรผ่าน
+SCENE|ปลายเทอม ครูล้างมือด้วยสบู่ของชุมนุมต่อหน้าทุกคน ดมนิ้วตัวเองแล้วถูไปมา
+SPEECH|{advisor}เช็ดมือ "ครูจะบอกว่าผ่านหรือไม่ผ่านหลังจากเธอบอกครูว่ามันปลอดภัยเพราะอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูตรวจเอกสารแล้วอนุมัติแบบมีเงื่อนไขให้วัดซ้ำทุกเดือน
+CHOICE|1|skill=cunning|req=20|extra=0|label=ยกผลค่ากรดด่างสามล็อตและการเก็บรักษา|desc=ใช้ไหวพริบ
+PASS|npc={advisor}พลิกฝ่ามือดูอีกรอบแล้วยิ้ม "ผ่าน" ทั้งแล็บเฮจนครูห้องข้างเคาะผนัง|fx=skill:cunning+3,rel:advisor+5,bond+6,hap+3
+FAIL|npc=คุณจำค่าการเก็บรักษาผิด ครูให้ผ่านแต่ต้องส่งข้อมูลซ้ำ|fx=skill:cunning+1,rel:advisor+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=เล่าว่าแก้อะไรมาบ้างตั้งแต่ถ้วยแรก|desc=ใช้วาทศิลป์
+PASS|npc={advisor}ฟังตอนสบู่พุ่งใส่เสื้อแล้วหัวเราะ ก่อนประกาศว่าผ่านอย่างภูมิใจ|fx=skill:speech+3,skill:cunning+1,rel:advisor+4,bond+5
+FAIL|npc=เล่านานจนฟองในมือครูแห้งก่อนได้ตอบ|fx=skill:speech+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ยื่นเอกสารให้ครูอ่านเอง|desc=ทางปลอดภัย
+PASS|npc={advisor}อ่านจบแล้วเซ็น พร้อมจดข้อให้ปรับเล็กน้อย|fx=skill:cunning+2,bond+3
+
+EVENT|9|skippable=0|speaker=captain
+TITLE|ผลิตหกลิตรต่อสัปดาห์
+SCENE|เปิดเทอมสอง ถ้วยทดลองต้องกลายเป็นถังใหญ่ หกลิตรทุกสัปดาห์ไม่ขาด
+SPEECH|{captain}ยกถังเปล่า "ทำถ้วยเดียวใครก็ได้ ทำหกลิตรให้เหมือนกันทุกครั้งคือคนละเรื่อง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}คูณสูตรแบบคร่าว ๆ ได้สบู่เหลวบ้างข้นบ้าง
+CHOICE|1|skill=cunning|req=20|extra=0|label=แปลงสูตรเป็นน้ำหนักและเขียนขั้นตอนผสมตามลำดับ|desc=ใช้ไหวพริบ
+PASS|npc={captain}ทำตามใบของคุณได้ถังที่เหมือนถ้วยต้นแบบเป๊ะ|fx=skill:cunning+3,rel:captain+5,bond+4|flag=c_tested_ph
+FAIL|npc=คนน้ำในถังใหญ่ไม่ทั่ว ก้นถังข้นกว่าผิว|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=leadership|req=22|extra=0|label=จัดสองทีมผลิตสลับสัปดาห์พร้อมคนตรวจ|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}ว่าไม่มีใครเหนื่อยเกิน และมีคนตรวจก่อนส่งทุกล็อต|fx=skill:leadership+3,rel:captain+4,bond+4|flag=c_refill_system
+FAIL|npc=ทีมสองใช้ใบสูตรเก่า ผลต่างจากทีมแรก|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ผลิตถังเล็กสามถังแทนถังใหญ่|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าคุมง่ายกว่า แค่ใช้เวลามากขึ้น|fx=skill:cunning+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|ขวดพลาสติกกองสูง
+SCENE|ส่งสบู่ด้วยขวดน้ำดื่มมือสองมาหลายสัปดาห์ ตอนนี้มีขวดเปล่าคราบเหนียวกองหลังแล็บ
+SPEECH|{buddy}เขี่ยกองขวด "เราทำของรักษ์โลกแล้วได้ภูเขาพลาสติก ฮาไม่ออกเลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ทิ้งขวดทั้งกองลงถังรวม
+CHOICE|1|skill=cunning|req=22|extra=0|label=ออกแบบถังเติมมีก๊อกและเติมที่จ่ายตรงจากถัง|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เข็นถังเติมรอบตึกได้ครบโดยไม่ใช้ขวดสักใบ "เราเป็นรถน้ำมันสบู่"|fx=skill:cunning+3,rel:buddy+5,bond+3|flag=c_refill_system
+FAIL|npc=ก๊อกรั่วตลอดทางเดิน ต้องถูพื้นตาม|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=leadership|req=23|extra=0|label=ตั้งจุดล้างขวดและหมุนเวียนใช้ซ้ำ|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}เห็นขวดสะอาดคว่ำเรียงและมีเลขใช้ซ้ำ กองขยะหายไป|fx=skill:leadership+3,rel:buddy+4,bond+3
+FAIL|npc=ไม่มีใครอยากล้างขวดเหนียว กองเดิมยังอยู่|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ขอแกลลอนเปล่าจากโรงอาหารแทนขวดเล็ก|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าแกลลอนสามใบแทนขวดสามสิบ ดีขึ้นเยอะ|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|ความเห็นจากอ่างล้างมือ
+SCENE|มีกระดาษโน้ตแปะที่กระจกว่า กลิ่นดีแต่ล้างไม่เกลี้ยง และอีกใบว่ามือแห้ง
+SPEECH|{senior}ลอกโน้ตสองใบ "สองคนบอกคนละอย่าง ฟังคนไหนก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เก็บโน้ตใส่กระเป๋าแล้วลืม
+CHOICE|1|skill=speech|req=23|extra=0|label=ตั้งกล่องความเห็นพร้อมคำถามสามข้อติ๊กง่าย|desc=ใช้วาทศิลป์
+PASS|npc={senior}เปิดกล่องเจอความเห็นสี่สิบใบ ปัญหามือแห้งมาจากตึกเดียว|fx=skill:speech+3,rel:senior+4,bond+3|flag=c_user_feedback
+FAIL|npc=คำถามยาวจนคนเขียนแค่ชื่อเล่น|fx=skill:speech+1,hap-1
+CHOICE|2|skill=cunning|req=25|extra=0|label=วัดค่าจากที่จ่ายตึกที่มีคนบ่นก่อน|desc=ใช้ไหวพริบ
+PASS|npc={senior}เจอว่าตึกนั้นเติมสบู่เก่าปนใหม่ ค่าเลยเพี้ยน|fx=skill:cunning+3,rel:senior+3,study+1|flag=c_tested_ph
+FAIL|npc=ที่จ่ายว่างพอดี ไม่มีตัวอย่างให้วัด|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เติมกลีเซอรีนนิดหน่อยกันมือแห้ง|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าช่วยได้ระดับหนึ่ง ต้องรอฟังต่อ|fx=skill:cunning+2,bond+1
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|ล็อตที่มีกลิ่นเปรี้ยว
+SCENE|แกลลอนหนึ่งเปิดแล้วกลิ่นเปรี้ยวแปลก มีฟองเล็กลอยอยู่แม้ไม่ได้เขย่า
+SPEECH|{advisor}ปิดฝาทันที "ครูสงสัยว่ามีเชื้อ ถ้าเติมเข้าที่จ่ายไปแล้วต้องรู้ว่าตึกไหน"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูทิ้งแกลลอนและสั่งล้างที่จ่ายทุกตึกเผื่อไว้
+CHOICE|1|skill=cunning|req=24|extra=1|label=ไล่บันทึกการเติมหาที่จ่ายที่ได้ล็อตนั้นและเก็บออก|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}เก็บคืนได้ครบสี่จุดภายในคาบ ไม่มีใครใช้ของเสีย|fx=skill:cunning+3,rel:advisor+5,bond+5,study-1|flag=c_refill_system
+FAIL|npc=บันทึกการเติมสองวันหายไป ต้องล้างทุกจุดอยู่ดี|fx=skill:cunning+1,study-1
+CHOICE|2|skill=cunning|req=26|extra=0|label=หาจุดปนเปื้อนจากน้ำที่ใช้ล้างถังและภาชนะ|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เจอว่าล้างถังด้วยน้ำก๊อกแล้วไม่ตากแห้ง ครูออกกติกาใหม่ทันที|fx=skill:cunning+3,rel:advisor+4,study+1
+FAIL|npc=ตัวอย่างน้ำเก็บผิดวิธี บ่มแล้วขึ้นทุกจาน|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ทิ้งล็อตและล้างที่จ่ายทั้งหมด|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าปลอดภัยที่สุด แม้จะเสียแรงมาก|fx=skill:cunning+2,rel:advisor+2
+
+EVENT|13|skippable=1|speaker=buddy
+TITLE|มีคนเอาสบู่กลับบ้าน
+SCENE|ที่จ่ายตึกวิทย์หมดเร็วผิดปกติ {buddy}เจอคนกรอกใส่ขวดเล็กจะเอากลับไปใช้ที่บ้าน
+SPEECH|{buddy}ยืนหน้าห้องน้ำ "เขาบอกที่บ้านใช้หมด เราจะว่าเขายังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ตะโกนว่าขโมย คนนั้นวิ่งหนีทิ้งขวด
+CHOICE|1|skill=speech|req=26|extra=0|label=คุยเบา ๆ และเสนอขวดเติมราคาทุนหรือขอครูช่วย|desc=ใช้วาทศิลป์
+PASS|npc=คนนั้นยอมรับว่าลำบากจริง ครูจัดให้เป็นการส่วนตัว {buddy}ถอนหายใจ|fx=skill:speech+3,rel:buddy+5,bond+4
+FAIL|npc=คนนั้นอายจนไม่ตอบอะไรและเดินออกไป|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=leadership|req=28|extra=0|label=เสนอชุมนุมแจกสบู่ส่วนเกินให้คนที่ต้องการแบบไม่ถามชื่อ|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}ตั้งโต๊ะแจกขวดเล็กหน้าแล็บ คนมารับอย่างไม่ต้องอธิบาย|fx=skill:leadership+3,rel:buddy+4,pop+2,bond+4|flag=c_refill_system
+FAIL|npc=ของส่วนเกินไม่พอแจก ต้องหยุด|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=แจ้งครูให้ดูแลอย่างระมัดระวัง|desc=ทางปลอดภัย
+PASS|npc={advisor}รับเรื่องไว้และคุยกับเด็กคนนั้นเอง|fx=skill:cunning+2,rel:advisor+2
+
+EVENT|14|skippable=0|speaker=senior
+TITLE|ขยายถึงทุกตึก
+SCENE|เหลือสองตึกที่ยังไม่มีสบู่ ตึกหลังไกลมากและมีอ่างเยอะที่สุด
+SPEECH|{senior}กางแผนผังโรงเรียน "ถ้าจะครบ ต้องคิดรอบเติมใหม่หมด ไม่งั้นล้มเพราะเหนื่อย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}แบกแกลลอนไปตึกหลังคนเดียว
+CHOICE|1|skill=cunning|req=27|extra=0|label=คำนวณอัตราใช้แต่ละจุดแล้วจัดรอบเติมตามจริง|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นว่าบางจุดเติมสองสัปดาห์ครั้งก็พอ แรงงานลดครึ่ง|fx=skill:cunning+3,rel:senior+4,bond+4|flag=c_refill_system
+FAIL|npc=จุดหน้าโรงอาหารใช้เยอะกว่าที่คิด หมดตั้งแต่วันพุธ|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=speech|req=29|extra=1|label=ชวนหัวหน้าห้องตึกหลังรับดูแลที่จ่ายของตัวเอง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=หัวหน้าห้องสี่คนรับด้วยความภูมิใจ บางห้องเอาสติกเกอร์มาแปะที่จ่าย|fx=skill:speech+3,rel:senior+3,bond+5,study-1
+FAIL|npc=หัวหน้าห้องรับปากแต่ลืมเกือบทุกสัปดาห์|fx=skill:speech+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ขอลุงภารโรงช่วยเติมตึกหลัง|desc=ทางปลอดภัย
+PASS|npc=ลุงยินดีช่วย ขอแค่สอนวิธีเติมครั้งเดียว|fx=skill:cunning+2,bond+2
+
+EVENT|15|skippable=0|speaker=captain
+TITLE|คู่มือสบู่สำหรับปีหน้า
+SCENE|สูตรอยู่ในหัวคนสามคน {captain}บอกว่าถ้าไม่เขียน สบู่จะหมดไปพร้อมรุ่นนี้
+SPEECH|{captain}ยื่นแฟ้ม "เขียนให้คนที่ไม่เคยเข้าแล็บทำได้โดยไม่ทำใครแสบมือ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เขียนแค่สูตรและสัดส่วน
+CHOICE|1|skill=cunning|req=29|extra=1|label=เขียนสูตร ขั้นตอน จุดตรวจ และวิธีรับมือล็อตเสีย|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}ให้น้องลองทำตามคู่มือ ได้ล็อตผ่านค่าตั้งแต่ครั้งแรก|fx=skill:cunning+3,rel:captain+5,bond+6,study-1|flag=c_tested_ph
+FAIL|npc=คู่มือละเอียดจนน้องข้ามหน้าความปลอดภัยไป|fx=skill:cunning+1,study-1
+CHOICE|2|skill=speech|req=31|extra=0|label=ทำคลิปสาธิตพร้อมเล่าจุดที่เคยพลาด|desc=ใช้วาทศิลป์
+PASS|npc={captain}ว่าคลิปตอนสบู่พุ่งใส่เสื้อจะทำให้ไม่มีใครลืมขั้นนั้น|fx=skill:speech+3,rel:captain+4,bond+5
+FAIL|npc=คลิปเสียงเบาจนฟังไม่ได้ครึ่งหนึ่ง|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ติดสูตรย่อหน้าถังผลิต|desc=ทางปลอดภัย
+PASS|npc={captain}ว่ามีไว้ดีกว่าไม่มี|fx=skill:cunning+2,bond+2
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|ทุกอ่างมีสบู่
+SCENE|จันทร์สุดท้ายของปี ครูฝ่ายอาคารเดินตรวจห้องน้ำทุกตึกพร้อมชุมนุม ถือใบรายการอ่างทั้งหมด
+SPEECH|{advisor}หยุดหน้าอ่างแรก "กดครบทุกอันนะ ถ้ามีอันไหนว่าง ครูจะถามว่าทำไม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูตรวจครบทุกตึกพร้อม{captain} ทุกอ่างมีสบู่ {captain}จดว่าปีหน้าใช้ผังของคุณ
+CHOICE|1|skill=cunning|req=31|extra=0|label=พาเดินตามเส้นทางเติมพร้อมเปิดบันทึกล็อตแต่ละจุด|desc=ใช้ไหวพริบ
+PASS|npc=ทุกอ่างกดออกฟองหอม ครูฝ่ายอาคารเซ็นอนุมัติเป็นของประจำโรงเรียนตรงอ่างสุดท้าย|fx=skill:cunning+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=อ่างหนึ่งหัวจ่ายตัน คุณถอดล้างตรงนั้นสองนาทีแล้วครูก็ยังเซ็น|fx=skill:cunning+1,rel:advisor+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=เล่าให้ครูอาคารฟังว่าประหยัดงบและขวดได้เท่าไร|desc=ใช้วาทศิลป์
+PASS|npc=ครูฝ่ายอาคารจดตัวเลขไปเสนอผู้บริหารเอง บอกว่าปีหน้าจะมีงบวัตถุดิบให้|fx=skill:speech+3,skill:cunning+2,pop+3,bond+7
+FAIL|npc=ตัวเลขขวดคุณจำผิดหนึ่งหลัก ครูถามซ้ำแล้วแก้ให้|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=เดินตามและล้างมือที่อ่างสุดท้ายด้วยตัวเอง|desc=ทางปลอดภัย
+PASS|npc=ฟองตะไคร้หอมติดมือ {buddy}ยิ้มกว้างว่าของเราจริง ๆ ด้วย|fx=skill:cunning+2,bond+5,hap+3

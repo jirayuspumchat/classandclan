@@ -8,9 +8,16 @@
   "menu.language": "語言",
   "menu.achievements": "成就",
   "menu.settings": "設定",
+  "settings.music": "音樂",
+  "settings.sfx": "音效",
   "menu.version": "版本 {0}",
 
   "role.student": "一般學生",
+  "load.empty": "還沒有存檔",
+  "load.auto": "自動存檔",
+  "role.room_head": "班長",
+  "role.party_leader": "政黨領袖",
+  "role.acting_president": "代理學生會長",
 
   "slogan.01": "你的一票，能改變整個班級。",
   "slogan.02": "好的班級，從勇敢發聲的人開始。",

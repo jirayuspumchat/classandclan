@@ -291,129 +291,692 @@ namespace ClassAndClan.Creation
 
         // ---------- สุ่ม ----------
 
+        enum CultureOrigin { ThaiGeneral, ThaiChinese, ThaiMuslim, RuralRegional, LukKhrueng }
+
+        sealed class Archetype
+        {
+            public string id;
+            public string[] coreTraits;
+            public string[] preferMbti;
+            public string preferGroup;
+            public string preferIssue;
+        }
+
+        static readonly Archetype[] Archetypes =
+        {
+            new Archetype { id = "scholar", coreTraits = new[] { "nerd", "diligent", "bookworm", "planner", "good_memory" }, preferMbti = new[] { "ISTJ", "INTJ", "INFJ", "ISFJ" }, preferGroup = "nerd", preferIssue = "grades" },
+            new Archetype { id = "jock", coreTraits = new[] { "sporty", "hyper", "health_nut", "competitive", "team_player" }, preferMbti = new[] { "ESTP", "ESFP", "ENFP", "ESTJ" }, preferGroup = "jock", preferIssue = "fun" },
+            new Archetype { id = "trendy", coreTraits = new[] { "fashionista", "social_media", "good_looking", "expressive", "show_off" }, preferMbti = new[] { "ESFP", "ENFP", "ESFJ", "ENFJ" }, preferGroup = "artist", preferIssue = "fun" },
+            new Archetype { id = "artist", coreTraits = new[] { "artsy", "music_lover", "emotional", "curious", "observant" }, preferMbti = new[] { "INFP", "ISFP", "ENFP", "INFJ" }, preferGroup = "artist", preferIssue = "fun" },
+            new Archetype { id = "rebel", coreTraits = new[] { "rule_breaker", "funny", "impulsive", "sly", "brave" }, preferMbti = new[] { "ENTP", "ESTP", "ISTP", "ENFP" }, preferGroup = "troll", preferIssue = "freedom" },
+            new Archetype { id = "activist", coreTraits = new[] { "leader", "volunteer", "kind", "fair", "idealist" }, preferMbti = new[] { "ENFJ", "ENTJ", "INFJ", "ENFP" }, preferGroup = "activist", preferIssue = "welfare" },
+            new Archetype { id = "chill", coreTraits = new[] { "gamer", "techie", "homebody", "quiet", "sleepyhead" }, preferMbti = new[] { "INTP", "ISTP", "INFP", "INTJ" }, preferGroup = "nerd", preferIssue = "freedom" },
+            new Archetype { id = "wholesome", coreTraits = new[] { "kind", "thrifty", "humble", "honest", "resilient" }, preferMbti = new[] { "ISFJ", "ESFJ", "ISFP", "ISTJ" }, preferGroup = "ordinary", preferIssue = "clean" },
+        };
+
         public static void Randomize(CharacterData c, Random rng, int tab, bool thaiNames)
         {
-            T Pick<T>(IList<T> list) => list[rng.Next(list.Count)];
-            float F() => (float)rng.NextDouble();
+            CultureOrigin origin = CultureOrigin.ThaiGeneral;
+            Archetype arch = null;
 
             if (tab < 0 || tab == 0)
             {
-                string oldGender = c.gender, oldLgbtq = c.lgbtq;
-                c.gender = rng.Next(2) == 0 ? "male" : "female";
-                c.lgbtq = rng.NextDouble() < 0.12 ? Pick(C.LgbtqFor(c.gender).ToList()) : "";
-                c.pronoun = DefaultPronoun(c);
-                CreationMatch.UniformFollowsGender(c, oldGender, oldLgbtq);
-                bool fem = CreationMatch.Look(c) == "fem";
-                var first = fem ? RandomNames.FemaleFirst : RandomNames.MaleFirst;
-                var pick = Pick(first);
-                c.firstName = thaiNames ? pick.th : pick.roman;
-                c.middleName = thaiNames ? "" : Pick(RandomNames.Middle);
-                // นามสกุลดัง 1% มาพร้อมครอบครัวฐานะรวย (รายได้ผู้หาเงินทุกคนเป็นระดับ 5 ด้านล่าง)
-                bool richFamily = rng.NextDouble() < RandomNames.RichSurnameChance;
-                var last = Pick(richFamily ? RandomNames.RichLast : RandomNames.Last);
-                c.lastName = thaiNames ? last.th : last.roman;
-                var nick = Pick(fem ? RandomNames.FemaleNick : RandomNames.MaleNick);
-                c.nickname = thaiNames ? nick.th : nick.roman;
-                c.province = Pick(C.Provinces).id;
-                // เกิดในจังหวัดที่ชาวมุสลิมเป็นส่วนใหญ่ โอกาสนับถืออิสลามสูงขึ้น (#259 · ตัวเลข 💡)
-                if (CreationMatch.MuslimMajorityProvinces.Contains(c.province) && rng.NextDouble() < CreationMatch.MuslimMajorityChance)
-                    c.religion = "islam";
-                else c.religion = rng.NextDouble() < 0.75 ? "buddhism" : Pick(C.MainReligions.Concat(C.OtherReligions).ToList());
-                c.family.Clear();
-                foreach (var m in C.FamilyMembers)
-                {
-                    double chance = m == "father" ? 0.85 : m == "mother" ? 0.9 : 0.3;
-                    if (rng.NextDouble() >= chance) continue;
-                    var job = m == "sister" && rng.NextDouble() < 0.6 ? C.Jobs.First(j => j.id == "student") : Pick(C.Jobs.Take(47).ToList());
-                    c.family.Add(new FamilyMember { member = m, job = job.id, income = job.income });
-                }
-                if (c.family.Count == 0) c.family.Add(new FamilyMember { member = "relative", job = "merchant", income = 2 });
-                if (richFamily)
-                {
-                    foreach (var m in c.family) if (m.income > 0) m.income = 5;
-                    if (!c.family.Any(m => C.JobIncome(m.job) > 0 && m.income > 0))
-                        c.family.Add(new FamilyMember { member = "father", job = "office_worker", income = 5 });
-                }
+                origin = RandomizeProfile(c, rng, thaiNames);
+                arch = PickArchetype(c, origin, rng);
             }
-
-            if (tab < 0 || tab == 1)
-                foreach (var part in C.Parts)
-                {
-                    c.looks.ApplyPreset(part, rng.Next(3));
-                    foreach (var s in part.sliders) c.looks.Set(s, c.looks.Get(s) + (F() - 0.5f) * 0.3f);
-                    if (part.id == "marks" && rng.NextDouble() < 0.6) c.looks.Set("mole", 0f);
-                }
-            if (tab < 0 || tab == 1)
+            else
             {
-                // ส่วนใหญ่ตาสีเข้มและปากสีธรรมชาติ สีแฟนซีนาน ๆ ครั้ง
-                c.eyeColor = rng.NextDouble() < 0.85 ? Pick(new[] { "black", "dark_brown", "brown" }) : Pick(C.EyeColors).id;
-                c.lipColor = rng.NextDouble() < 0.8 ? Pick(new[] { "natural", "pink", "nude" }) : Pick(C.LipColors).id;
+                origin = InferOrigin(c);
+                arch = InferArchetype(c, origin, rng);
             }
 
-            // สุ่มทั้งตัว: นิสัยและของชอบก่อนการแต่งกาย เพราะการแต่งกายใช้นิสัยและของชอบเรียงของที่เข้ากัน
-            // (นิสัยและของชอบไม่ได้ใช้การแต่งกายเลย จึงสลับลำดับได้โดยไม่ขัดกัน)
-            if (tab < 0 || tab == 3)
+            // สุ่มทั้งตัว: นิสัยและของชอบมาก่อน เพราะรูปลักษณ์ การแต่งกาย และอุดมการณ์ใช้นิสัย + Archetype + Origin เป็นฐานเชื่อมโยง
+            if (tab < 0 || tab == 3) RandomizeTraits(c, arch, rng);
+            if (tab < 0 || tab == 1) RandomizeLooks(c, origin, arch, rng);
+            if (tab < 0 || tab == 2) RandomizeOutfit(c, origin, arch, rng);
+            if (tab < 0 || tab == 4) RandomizeIdeology(c, arch, rng);
+        }
+
+        static T Pick<T>(IList<T> list, Random rng) => list[rng.Next(list.Count)];
+
+        static int WeightedIndex(double[] weights, Random rng)
+        {
+            double sum = 0;
+            for (int i = 0; i < weights.Length; i++) if (weights[i] > 0) sum += weights[i];
+            if (sum <= 0) return rng.Next(weights.Length);
+            double roll = rng.NextDouble() * sum;
+            for (int i = 0; i < weights.Length; i++)
             {
-                int guide = rng.Next(3);
-                ApplyGuidance(c, guide == 0 ? "zodiac" : guide == 1 ? "mbti" : "blood",
-                    guide == 0 ? Pick(C.Zodiac) : guide == 1 ? Pick(C.Mbti) : Pick(C.BloodTypes));
-                c.traits.Clear();
-                // นิสัยจากตัวช่วย นิสัยที่ไปด้วยกัน และนิสัยที่เข้ากับครอบครัว ขึ้นบ่อยกว่า (CreationMatch.PickTrait)
-                int want = rng.Next(3, 6);
-                while (c.traits.Count < want)
-                {
-                    string t = CreationMatch.PickTrait(c, rng);
-                    if (t == null) break;
-                    c.traits.Add(t);
-                }
-                AutoTastes(c, rng, null);
+                if (weights[i] <= 0) continue;
+                roll -= weights[i];
+                if (roll <= 0) return i;
             }
+            return weights.Length - 1;
+        }
 
-            if (tab < 0 || tab == 2)
+        static T WeightedPick<T>(IList<T> items, Func<T, double> weightOf, Random rng)
+        {
+            var weights = new double[items.Count];
+            for (int i = 0; i < items.Count; i++) weights[i] = Math.Max(0.0, weightOf(items[i]));
+            return items[WeightedIndex(weights, rng)];
+        }
+
+        static string RegionOf(string provinceId)
+        {
+            foreach (var p in C.Provinces)
+                if (p.id == provinceId) return p.region;
+            return "central";
+        }
+
+        static readonly HashSet<string> MajorProvinces = new HashSet<string>
+        {
+            "nonthaburi", "samut_prakan", "pathum_thani", "chonburi", "nakhon_ratchasima",
+            "chiang_mai", "khon_kaen", "udon_thani", "ubon_ratchathani", "songkhla",
+            "nakhon_si_thammarat", "surat_thani", "chiang_rai", "roi_et", "buri_ram", "si_sa_ket",
+        };
+
+        static CultureOrigin InferOrigin(CharacterData c)
+        {
+            if (c.religion == "islam") return CultureOrigin.ThaiMuslim;
+            string region = RegionOf(c.province);
+            bool commercial = c.family.Any(m => m.job == "merchant" || m.job == "shop_owner" || m.job == "business_owner");
+            bool ruralJob = c.family.Any(m => m.job == "farmer" || m.job == "fisher" || m.job == "laborer");
+            if (commercial && (c.province == "bangkok" || region == "central" || Wealth(c) >= 4)) return CultureOrigin.ThaiChinese;
+            if (ruralJob && c.province != "bangkok" && Wealth(c) <= 3) return CultureOrigin.RuralRegional;
+            return CultureOrigin.ThaiGeneral;
+        }
+
+        static Archetype PickArchetype(CharacterData c, CultureOrigin origin, Random rng)
+        {
+            int w = Wealth(c);
+            return WeightedPick(Archetypes, a =>
             {
-                // ทุกช่องสุ่มผ่านระบบจับคู่ตัวเลือก (#259): ไม่สุ่มของที่ขัดกับศาสนาหรือเพศ ไม่สุ่มของผิดระเบียบ
-                // แล้วเลือกจากกลุ่มที่เข้ากับตัวละครมากที่สุด · โอกาสที่จะใส่ของแต่ละช่องเป็นข้อเสนอ 💡
-                // ทรงผม: กลุ่มทรงผมตามกลุ่มการแต่งกาย (กลุ่มเปิดได้ทุกทรง)
-                c.hair = CreationMatch.PickItem(c, "hair", C.HairStyles.Select(h => h.id),
-                    id => C.HairStyles.Any(s => s.id == id && s.breaksRule), rng, 1, 1, 1);
-                // ปรับทรงเล็กน้อยรอบค่ากลาง ความยาวไม่เกินระเบียบ
-                foreach (var s in C.HairSliders[c.hair])
-                {
-                    float v = 0.5f + (F() - 0.5f) * 0.6f;
-                    if (s == "length" && C.HairLengthLimit.TryGetValue(c.hair, out float lim)) v = Math.Min(v, lim);
-                    c.SetHairTune(s, v);
-                }
-                // ส่วนใหญ่ 3 สีโทนดำ นาน ๆ ครั้งเป็นสีที่กำหนดเอง (เก็บเป็นรหัสสี)
-                c.hairColor = rng.NextDouble() < 0.85 ? Pick(C.HairPresetColors) : Pick(C.HairColors).hex;
+                double score = a.id == "wholesome" ? 2.4 : 1.0;
+                if (a.id == "trendy" && w >= 4) score *= 2.0;
+                if (a.id == "trendy" && w <= 1) score *= 0.4;
+                if (a.id == "scholar" && (origin == CultureOrigin.ThaiChinese || w >= 3)) score *= 1.5;
+                if (a.id == "wholesome" && origin == CultureOrigin.RuralRegional) score *= 2.2;
+                if (a.id == "rebel" && c.religion == "islam") score *= 0.6;
+                return score;
+            }, rng);
+        }
 
-                // โอกาสที่จะใส่ (ของที่เข้ากันมาก · เข้ากันเล็กน้อย · ไม่มีอะไรโยง)
-                Func<string, bool> Breaks(string slot) => id =>
-                    C.AccessorySlots.Any(a => a.slot == slot && a.items.Any(i => i.id == id && i.breaksRule));
-                string Item(string slot, double strong, double mild, double plain) =>
-                    CreationMatch.PickItem(c, slot, C.AccessorySlots.First(a => a.slot == slot).items.Select(i => i.id),
-                        Breaks(slot), rng, strong, mild, plain);
-                c.head = Item("head", 0.9, 0.3, 0);
-                c.glasses = Item("glasses", 0.6, 0.45, 0.3);
-                c.neck = Item("neck", 0.35, 0.15, 0);
-                c.ears = Item("ears", 0.5, 0.3, 0);
-                c.shirt = CreationMatch.PickItem(c, "shirt", C.Shirts, _ => false, rng, 1, 1, 1);
-                c.sweater = CreationMatch.PickItem(c, "sweater", C.Sweaters.Select(w => w.id),
-                    id => C.Sweaters.Any(w => w.id == id && w.breaksRule), rng, 0.5, 0.4, 0.3);
-            }
-
-            if (tab < 0 || tab == 4)
+        static Archetype InferArchetype(CharacterData c, CultureOrigin origin, Random rng)
+        {
+            if (c.traits.Count == 0) return PickArchetype(c, origin, rng);
+            Archetype best = Archetypes[Archetypes.Length - 1];
+            int bestHits = 0;
+            foreach (var a in Archetypes)
             {
-                c.groupPoints = new int[C.Groups.Length];
-                for (int i = 0; i < C.GroupPoints; i++) c.groupPoints[rng.Next(C.Groups.Length)]++;
-                c.issuePoints = Enumerable.Repeat(C.IssueMin, C.Issues.Length).ToArray();
-                for (int i = 0; i < C.IssuePoints - C.Issues.Length; i++)
-                {
-                    int k = rng.Next(C.Issues.Length);
-                    if (c.issuePoints[k] < C.IssueMax) c.issuePoints[k]++;
-                }
-                for (int i = 0; i < C.QuizCount; i++) c.quiz[i] = i == C.QuizCount - 1 ? 0 : (rng.Next(2) == 0 ? 1 : -1);
-                ComputeIdeology(c);
+                int hits = a.coreTraits.Count(t => c.traits.Contains(t));
+                if (hits > bestHits) { bestHits = hits; best = a; }
             }
+            return bestHits > 0 ? best : PickArchetype(c, origin, rng);
+        }
+
+        static string PickLgbtqWeighted(string birthSex, Random rng)
+        {
+            var opts = C.LgbtqFor(birthSex).ToList();
+            return WeightedPick(opts, id =>
+            {
+                switch (id)
+                {
+                    case "gay": case "lesbian": return 4.5;
+                    case "bisexual": return 4.0;
+                    case "questioning": return 2.2;
+                    case "trans_woman": case "trans_man": return 1.5;
+                    case "pansexual": case "asexual": case "queer": return 1.2;
+                    case "nonbinary": case "genderfluid": return 0.7;
+                    case "genderqueer": case "agender": case "bigender": return 0.3;
+                    case "intersex": return 0.15;
+                    default: return 1.0;
+                }
+            }, rng);
+        }
+
+        static bool PreferFemPresentation(CharacterData c, Random rng)
+        {
+            string look = CreationMatch.Look(c);
+            if (look == "fem") return true;
+            if (look == "masc") return false;
+            bool isIdentity = C.LgbtqInfo.TryGetValue(c.lgbtq ?? "", out var info) && info.kind == "identity";
+            double sameBirthChance = isIdentity ? 0.65 : 0.90;
+            bool followBirth = rng.NextDouble() < sameBirthChance;
+            return followBirth ? c.gender == "female" : rng.Next(2) == 0;
+        }
+
+        static readonly (string th, string roman)[] AuthenticMaleNicks =
+        {
+            ("ต้น","Ton"),("นนท์","Non"),("ภูมิ","Phum"),("ไผ่","Phai"),("ปืน","Puen"),("ตูน","Toon"),("บอส","Boss"),("เต้ย","Toey"),
+            ("แบงค์","Bank"),("ปอนด์","Pond"),("บีม","Beam"),("อาร์ม","Arm"),("ไนซ์","Nice"),("เต็นท์","Tent"),("พีท","Pete"),("กาย","Guy"),
+            ("โอ๊ต","Oat"),("ก้อง","Kong"),("กันต์","Kan"),("ฟลุ๊ค","Fluke"),("เบสท์","Best"),("มาร์ค","Mark"),("เอิร์ธ","Earth"),("พอร์ช","Porsche"),
+            ("วิน","Win"),("เจ","Jay"),("มิกซ์","Mix"),("ปลื้ม","Pluem"),("โชกุน","Shogun"),("คิว","Q"),("กัปตัน","Captain"),("ต้นกล้า","Tonkla"),
+            ("น้ำพุ","Namphu"),("ภูผา","Phupha"),("นิว","New"),("ดิว","Dew"),("ซี","Zee"),("ปั้น","Pan"),("ท็อป","Top"),("จ๊อบ","Job"),
+            ("กอล์ฟ","Golf"),("แชมป์","Champ"),("ตั้ม","Tum"),("โดม","Dome"),("เมฆ","Mek"),("หมอก","Mok"),("ปาล์ม","Palm"),("พี","Pee"),
+            ("ธีร์","Thee"),("ธาม","Tham"),("ภีม","Pheem"),("ภัทร","Phat"),("ริว","Ryu"),("ออมสิน","Omsin"),("ข้าวปั้น","Khaopan"),("ซัน","Sun"),
+            ("เซน","Zen"),("คิม","Kim"),("เกมส์","Games"),("ต้นข้าว","Tonkhao"),("เจได","Jedi"),("โอ๊ค","Oak"),("บิ๊ก","Big"),("ปิง","Ping"),
+        };
+
+        static readonly (string th, string roman)[] AuthenticFemaleNicks =
+        {
+            ("แพรว","Praew"),("มายด์","Mind"),("ใบเตย","Baitoey"),("ฟ้า","Fah"),("น้ำหวาน","Namwan"),("ปุยฝ้าย","Puifai"),("เฟิร์น","Fern"),("มะปราง","Maprang"),
+            ("พลอย","Ploy"),("นุ่น","Nun"),("เนย","Noei"),("เตย","Toey"),("พิม","Pim"),("แยม","Yam"),("มุก","Mook"),("มิ้นท์","Mint"),
+            ("จูน","June"),("เมย์","May"),("น้ำ","Nam"),("อิง","Ing"),("ออม","Aom"),("แก้ว","Kaew"),("น้ำขิง","Namkhing"),("น้ำตาล","Namtan"),
+            ("น้ำใส","Namsai"),("ใบบัว","Baibua"),("ข้าวหอม","Khaohom"),("ข้าวฟ่าง","Khaofang"),("ต้นข้าว","Tonkhao"),("ไข่มุก","Khaimook"),("พราว","Proud"),("พรีม","Preem"),
+            ("พริม","Prim"),("พลอยใส","Ploysai"),("ณิชา","Nicha"),("ไนซ์","Nice"),("บัว","Bua"),("ดาว","Dao"),("เดือน","Duean"),("ตาล","Tan"),
+            ("ทราย","Sai"),("บีม","Beam"),("แบม","Bam"),("เบลล์","Bell"),("กิ๊ฟ","Gift"),("กวาง","Kwang"),("ปาย","Pai"),("ป๊อป","Pop"),
+            ("ปุ้ย","Pui"),("เปิ้ล","Apple"),("ไอซ์","Ice"),("อาย","Eye"),("โม","Mo"),("มีน","Meen"),("แพร","Prae"),("แนน","Nan"),
+            ("นุ๊ก","Nook"),("จ๋า","Ja"),("ชมพู","Chompoo"),("แก้ม","Kaem"),("มิว","Mew"),("ฟาง","Fang"),("เกด","Ked"),("จอย","Joy"),
+        };
+
+        static readonly (string th, string roman)[] ThaiChineseMaleNicks =
+        {
+            ("ตี๋","Tee"),("ปั้น","Pan"),("เปา","Pao"),("อาโป","Apo"),("มังกร","Mangkorn"),("เคน","Ken"),("เฮีย","Hia"),("ฮ่องเต้","Hongtae"),
+            ("กิ๊ฟ","Gift"),("ตง","Tong"),("คิง","King"),("ปิง","Ping"),
+        };
+
+        static readonly (string th, string roman)[] ThaiChineseFemaleNicks =
+        {
+            ("หมวย","Muay"),("เปา","Pao"),("หยก","Yok"),("หงส์","Hong"),("แป้ง","Paeng"),("ปั้น","Pan"),("กิ๊ฟ","Gift"),("มินตรา","Mintra"),
+            ("อาโป","Apo"),("ไพลิน","Phailin"),("จิน","Jin"),("หลิน","Lin"),
+        };
+
+        static readonly (string th, string roman)[] LukKhruengMaleNicks =
+        {
+            ("ลูคัส","Lucas"),("อเล็กซ์","Alex"),("เคน","Ken"),("เจมส์","James"),("แดน","Dan"),("นิค","Nick"),("ไคล์","Kyle"),("มาร์ค","Mark"),
+        };
+
+        static readonly (string th, string roman)[] LukKhruengFemaleNicks =
+        {
+            ("มาย่า","Maya"),("โซฟี","Sophie"),("เอมม่า","Emma"),("ลิลลี่","Lily"),("มิล่า","Mila"),("อลิซ","Alice"),("โคลอี้","Chloe"),("แคลร์","Claire"),
+        };
+
+        static bool IsDatedThaiFirstName(string th) =>
+            th.StartsWith("สม") || th.StartsWith("ประ") || th.StartsWith("บุญ") || th.StartsWith("ละมัย") || th.StartsWith("ชดช้อย") ||
+            th == "ชนะ" || th == "อดิศักดิ์" || th == "วิชัย" || th == "จตุรงค์" || th == "รัตนา" || th == "อินทิรา";
+
+        static bool SharesRootWithFirst(string firstTh, string nickTh)
+        {
+            if (string.IsNullOrEmpty(firstTh) || string.IsNullOrEmpty(nickTh)) return false;
+            if (firstTh == nickTh) return true;
+            if (firstTh.Contains(nickTh) && nickTh.Length >= 2) return true;
+            return firstTh.Length >= 2 && nickTh.Length >= 2 && firstTh.Substring(0, 2) == nickTh.Substring(0, 2);
+        }
+
+        static (string th, string roman) PickAuthenticFirst(bool fem, CultureOrigin origin, string region, Random rng)
+        {
+            if (origin == CultureOrigin.ThaiMuslim && rng.NextDouble() < (region == "south" ? 0.65 : 0.35))
+                return Pick(fem ? RandomNames.MuslimFemaleFirst : RandomNames.MuslimMaleFirst, rng);
+            var pool = fem ? RandomNames.FemaleFirst : RandomNames.MaleFirst;
+            return WeightedPick(pool, x => IsDatedThaiFirstName(x.th) ? 0.08 : 1.0, rng);
+        }
+
+        static (string th, string roman) PickAuthenticLast(bool richFamily, CultureOrigin origin, string region, Random rng)
+        {
+            if (!richFamily && origin == CultureOrigin.ThaiMuslim && rng.NextDouble() < (region == "south" ? 0.70 : 0.40))
+                return Pick(RandomNames.MuslimLast, rng);
+            if (richFamily) return Pick(RandomNames.RichLast, rng);
+            if (origin == CultureOrigin.ThaiChinese)
+                return WeightedPick(RandomNames.Last, x =>
+                    x.th == "จันทร์โอชา" ? 0.05 : (x.th.Contains("ตั้ง") || x.th.Contains("วัฒน") || x.th.Contains("พานิช") || x.th.Contains("สกุล") || x.th.Contains("รุ่ง")) ? 4.0 : 1.0, rng);
+            return WeightedPick(RandomNames.Last, x => x.th == "จันทร์โอชา" ? 0.05 : 1.0, rng);
+        }
+
+        static (string th, string roman) PickAuthenticNick(bool fem, string firstTh, CultureOrigin origin, string region, Random rng)
+        {
+            IList<(string th, string roman)> pool;
+            if (origin == CultureOrigin.ThaiMuslim && rng.NextDouble() < (region == "south" ? 0.45 : 0.25))
+                pool = fem ? RandomNames.MuslimFemaleNick : RandomNames.MuslimMaleNick;
+            else if (origin == CultureOrigin.LukKhrueng && rng.NextDouble() < 0.70)
+                pool = fem ? LukKhruengFemaleNicks : LukKhruengMaleNicks;
+            else if (origin == CultureOrigin.ThaiChinese && rng.NextDouble() < 0.45)
+                pool = fem ? ThaiChineseFemaleNicks : ThaiChineseMaleNicks;
+            else
+                pool = fem ? AuthenticFemaleNicks : AuthenticMaleNicks;
+
+            return WeightedPick(pool, x => SharesRootWithFirst(firstTh, x.th) ? 0.01 : 1.0, rng);
+        }
+
+        static CultureOrigin RandomizeProfile(CharacterData c, Random rng, bool thaiNames)
+        {
+            string oldGender = c.gender, oldLgbtq = c.lgbtq;
+            c.gender = rng.Next(2) == 0 ? "male" : "female";
+            c.lgbtq = rng.NextDouble() < 0.09 ? PickLgbtqWeighted(c.gender, rng) : "";
+            c.pronoun = DefaultPronoun(c);
+            CreationMatch.UniformFollowsGender(c, oldGender, oldLgbtq);
+
+            // จังหวัด: ถ่วงน้ำหนักตามประชากรจริงของไทย (กทม./ปริมณฑล/หัวเมืองหลัก)
+            c.province = WeightedPick(C.Provinces, p =>
+                p.id == "bangkok" ? 9.0 : MajorProvinces.Contains(p.id) ? 2.6 : 1.0, rng).id;
+            string region = RegionOf(c.province);
+
+            // ศาสนา: สอดคล้องกับสัดส่วนประชากรไทยและภูมิภาค · ศาสนาล้อเลียน/เฉพาะทางน้อยมาก (<0.5%)
+            c.religion = PickReligion(c.province, region, rng);
+
+            // พื้นเพวัฒนธรรมย่อยของไทย (ไทยมุสลิม / ไทย-จีน / ลูกครึ่ง / ภูมิภาค / ไทยทั่วไป)
+            bool urban = c.province == "bangkok" || region == "central" || region == "east";
+            bool interHub = c.province == "bangkok" || c.province == "chonburi" || c.province == "phuket" || c.province == "chiang_mai";
+            CultureOrigin origin;
+            if (c.religion == "islam") origin = CultureOrigin.ThaiMuslim;
+            else if (interHub && rng.NextDouble() < 0.018) origin = CultureOrigin.LukKhrueng;
+            else if ((urban && rng.NextDouble() < 0.24) || rng.NextDouble() < 0.10) origin = CultureOrigin.ThaiChinese;
+            else if (c.province != "bangkok" && !urban && rng.NextDouble() < 0.45) origin = CultureOrigin.RuralRegional;
+            else origin = CultureOrigin.ThaiGeneral;
+
+            // ชื่อ-นามสกุล-ชื่อเล่นแบบไทยแท้และสมวัย ม.1 (คนไทยไม่มีชื่อกลางแบบฝรั่ง · กันชื่อเล่นพ้องชื่อจริง)
+            bool richFamily = rng.NextDouble() < (origin == CultureOrigin.ThaiChinese ? RandomNames.RichSurnameChance * 2.5 : RandomNames.RichSurnameChance);
+            bool fem = PreferFemPresentation(c, rng);
+            var first = PickAuthenticFirst(fem, origin, region, rng);
+            var last = PickAuthenticLast(richFamily, origin, region, rng);
+            var nick = PickAuthenticNick(fem, first.th, origin, region, rng);
+            c.firstName = thaiNames ? first.th : first.roman;
+            c.middleName = "";
+            c.lastName = thaiNames ? last.th : last.roman;
+            c.nickname = thaiNames ? nick.th : nick.roman;
+
+            double[] tierWeights = origin == CultureOrigin.ThaiChinese ? new[] { 0.04, 0.18, 0.38, 0.28, 0.12 }
+                : origin == CultureOrigin.RuralRegional ? new[] { 0.22, 0.38, 0.28, 0.10, 0.02 }
+                : new[] { 0.14, 0.30, 0.34, 0.17, 0.05 };
+            int targetTier = richFamily ? 5 : WeightedIndex(tierWeights, rng) + 1;
+            RandomizeFamily(c, region, origin, targetTier, richFamily, rng);
+            return origin;
+        }
+
+        static string PickReligion(string province, string region, Random rng)
+        {
+            if (CreationMatch.MuslimMajorityProvinces.Contains(province))
+            {
+                double r = rng.NextDouble();
+                if (r < 0.78) return "islam";
+                if (r < 0.98) return "buddhism";
+                return Pick(new[] { "christianity", "none" }, rng);
+            }
+            if (region == "south")
+            {
+                double r = rng.NextDouble();
+                if (r < 0.22) return "islam";
+                if (r < 0.97) return "buddhism";
+                if (r < 0.99) return "christianity";
+                return "none";
+            }
+            double roll = rng.NextDouble();
+            if (roll < 0.90) return "buddhism";
+            if (roll < 0.935) return "christianity";
+            if (roll < 0.965) return "islam";
+            if (roll < 0.990) return "none";
+            if (roll < 0.996) return Pick(new[] { "hinduism", "sikhism" }, rng);
+            return Pick(C.OtherReligions.Concat(new[] { "bacon" }).ToList(), rng);
+        }
+
+        static void RandomizeFamily(CharacterData c, string region, CultureOrigin origin, int targetTier, bool richFamily, Random rng)
+        {
+            c.family.Clear();
+            bool urban = c.province == "bangkok" || region == "central" || region == "east";
+            foreach (var m in C.FamilyMembers)
+            {
+                double chance = m == "father" ? 0.85 : m == "mother" ? 0.90 : 0.30;
+                if (rng.NextDouble() >= chance) continue;
+                if (m == "sister" && rng.NextDouble() < 0.68)
+                {
+                    c.family.Add(new FamilyMember { member = m, job = "student", income = 0 });
+                    continue;
+                }
+                var job = WeightedPick(C.Jobs, j =>
+                {
+                    if (j.id == "student") return m == "sister" ? 1.0 : 0.0;
+                    if (richFamily && j.income < 4) return 0.0;
+                    double w = j.income == 0 ? (m == "mother" && j.id == "homemaker" ? 1.4 : targetTier == 1 ? 0.7 : 0.08)
+                        : Math.Max(0.15, 4.0 / (1.0 + Math.Abs(j.income - targetTier) * 1.6));
+                    if (j.id == "farmer" && (region == "northeast" || region == "north" || origin == CultureOrigin.RuralRegional)) w *= 3.2;
+                    if (j.id == "fisher" && (region == "south" || region == "east")) w *= 2.6;
+                    if (j.id == "factory_worker" && (region == "central" || region == "east")) w *= 2.2;
+                    if (j.id == "merchant" || j.id == "shop_owner" || j.id == "civil_servant" || j.id == "teacher") w *= 1.4;
+                    if (origin == CultureOrigin.ThaiChinese && (j.id == "merchant" || j.id == "shop_owner" || j.id == "business_owner" || j.id == "accountant" || j.id == "pharmacist")) w *= 2.8;
+                    if ((j.id == "office_worker" || j.id == "programmer" || j.id == "designer" || j.id == "bank_staff" || j.id == "architect") && urban) w *= 1.9;
+                    if ((j.id == "hotel_staff" || j.id == "tour_guide") && (region == "south" || region == "north" || c.province == "bangkok")) w *= 1.5;
+                    return w;
+                }, rng);
+                c.family.Add(new FamilyMember { member = m, job = job.id, income = richFamily && job.income > 0 ? 5 : job.income });
+            }
+            if (c.family.Count == 0)
+            {
+                var fallback = targetTier >= 4 ? ("business_owner", 4) : ("merchant", 2);
+                c.family.Add(new FamilyMember { member = "relative", job = fallback.Item1, income = richFamily ? 5 : fallback.Item2 });
+            }
+            if (richFamily && !c.family.Any(m => C.JobIncome(m.job) > 0 && m.income > 0))
+                c.family.Add(new FamilyMember { member = "father", job = "business_owner", income = 5 });
+        }
+
+        static void PickBirthDateForZodiac(CharacterData c, string zodiac, Random rng)
+        {
+            int[] daysInMonth = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+            var valid = new List<(int d, int m)>();
+            for (int m = 1; m <= 12; m++)
+                for (int d = 1; d <= daysInMonth[m - 1]; d++)
+                    if (ZodiacOf(d, m) == zodiac) valid.Add((d, m));
+            if (valid.Count == 0) return;
+            var picked = Pick(valid, rng);
+            c.birthDay = picked.d;
+            c.birthMonth = picked.m;
+        }
+
+        static void RandomizeTraits(CharacterData c, Archetype arch, Random rng)
+        {
+            int guide = rng.Next(3);
+            if (guide == 0)
+            {
+                string z = Pick(C.Zodiac, rng);
+                ApplyGuidance(c, "zodiac", z);
+                PickBirthDateForZodiac(c, z, rng);
+            }
+            else if (guide == 1)
+            {
+                string mbti = arch != null && rng.NextDouble() < 0.70 ? Pick(arch.preferMbti, rng) : Pick(C.Mbti, rng);
+                ApplyGuidance(c, "mbti", mbti);
+            }
+            else
+            {
+                ApplyGuidance(c, "blood", Pick(C.BloodTypes, rng));
+            }
+
+            c.traits.Clear();
+            // ปักหมุดนิสัยเด่นจาก Archetype 1–2 อย่างก่อน แล้วเติมส่วนที่เหลือด้วย PickTrait เพื่อความกลมกลืน
+            if (arch != null && rng.NextDouble() < 0.80)
+            {
+                string firstCore = Pick(arch.coreTraits, rng);
+                c.traits.Add(firstCore);
+                if (rng.NextDouble() < 0.45)
+                {
+                    string secondCore = Pick(arch.coreTraits, rng);
+                    if (!c.traits.Contains(secondCore) && OppositeOf(secondCore, c.traits) == null)
+                        c.traits.Add(secondCore);
+                }
+            }
+
+            int want = rng.Next(3, 6);
+            while (c.traits.Count < want)
+            {
+                string t = CreationMatch.PickTrait(c, rng);
+                if (t == null) break;
+                c.traits.Add(t);
+            }
+            AutoTastes(c, rng, null);
+        }
+
+        static void RandomizeLooks(CharacterData c, CultureOrigin origin, Archetype arch, Random rng)
+        {
+            float F() => (float)rng.NextDouble();
+            bool Has(string t) => c.traits.Contains(t);
+            bool AnyTrait(params string[] list) => list.Any(Has);
+
+            bool fem = PreferFemPresentation(c, rng);
+            bool masc = !fem;
+            string region = RegionOf(c.province);
+            int wealth = Wealth(c);
+            bool outdoorFamily = c.family.Any(m => m.job == "farmer" || m.job == "fisher" || m.job == "construction" || m.job == "laborer" || m.job == "rider");
+            bool stylish = AnyTrait("fashionista", "show_off", "good_looking") || arch?.id == "trendy";
+            bool sporty = AnyTrait("sporty", "health_nut", "hyper") || arch?.id == "jock" || c.family.Any(m => m.job == "athlete");
+            bool foodie = AnyTrait("foodie", "home_cook", "sleepyhead", "lazy", "homebody");
+            bool bright = AnyTrait("cheerful", "optimist", "good_mood", "funny", "sociable", "talkative", "hyper");
+            bool reserved = AnyTrait("quiet", "cold", "serious", "anxious", "pessimist", "grumpy", "loner", "shy");
+
+            int pickBuild = -1;
+            var partById = C.Parts.ToDictionary(p => p.id);
+            string[] order = { "skin", "build", "height", "face", "eyes", "brows", "nose", "mouth", "marks" };
+            foreach (var pid in order)
+            {
+                if (!partById.TryGetValue(pid, out var part)) continue;
+                double[] w = { 1.0, 1.0, 1.0 };
+                switch (pid)
+                {
+                    case "skin":
+                        w = origin == CultureOrigin.ThaiChinese ? new[] { 0.52, 0.44, 0.04 }
+                          : origin == CultureOrigin.LukKhrueng ? new[] { 0.48, 0.44, 0.08 }
+                          : origin == CultureOrigin.RuralRegional ? new[] { 0.10, 0.56, 0.34 }
+                          : region == "south" ? new[] { 0.12, 0.58, 0.30 }
+                          : (region == "north" || wealth >= 4) ? new[] { 0.30, 0.60, 0.10 }
+                          : new[] { 0.20, 0.64, 0.16 };
+                        if (outdoorFamily || sporty || Has("nature_lover")) { w[0] *= 0.6; w[1] *= 1.1; w[2] *= 1.7; }
+                        if (AnyTrait("homebody", "gamer", "bookworm", "nerd")) { w[0] *= 1.4; w[1] *= 1.1; w[2] *= 0.65; }
+                        break;
+                    case "build":
+                        w = masc ? new[] { 0.30, 0.48, 0.22 } : fem ? new[] { 0.46, 0.38, 0.16 } : new[] { 0.36, 0.44, 0.20 };
+                        if (sporty) { w[1] *= 2.5; w[2] *= 0.25; }
+                        if (foodie) { w[0] *= 0.7; w[2] *= 1.85; }
+                        if (AnyTrait("anxious", "overthinker")) { w[0] *= 1.45; w[2] *= 0.7; }
+                        break;
+                    case "height":
+                        w = masc ? new[] { 0.20, 0.48, 0.32 } : fem ? new[] { 0.42, 0.46, 0.12 } : new[] { 0.30, 0.50, 0.20 };
+                        if (sporty || AnyTrait("leader", "confident")) { w[0] *= 0.6; w[2] *= 1.7; }
+                        if (AnyTrait("shy", "timid")) { w[0] *= 1.35; w[2] *= 0.75; }
+                        break;
+                    case "face":
+                        w = masc ? new[] { 0.22, 0.42, 0.36 } : fem ? new[] { 0.36, 0.52, 0.12 } : new[] { 0.30, 0.48, 0.22 };
+                        if (pickBuild == 2) { w[0] *= 2.0; w[2] *= 0.5; }
+                        else if (pickBuild == 0) { w[1] *= 1.5; }
+                        break;
+                    case "eyes":
+                        w = (fem || stylish || AnyTrait("kind", "cheerful")) ? new[] { 0.44, 0.16, 0.40 }
+                          : (masc || AnyTrait("serious", "calm", "cold", "nerd")) ? new[] { 0.26, 0.48, 0.26 }
+                          : new[] { 0.34, 0.34, 0.32 };
+                        if (AnyTrait("sly", "quick_witted")) w[1] *= 1.65;
+                        break;
+                    case "brows":
+                        w = (masc || AnyTrait("leader", "brave", "hot_headed")) ? new[] { 0.58, 0.16, 0.26 }
+                          : fem ? new[] { 0.16, 0.46, 0.38 }
+                          : new[] { 0.34, 0.33, 0.33 };
+                        if (stylish || wealth >= 4 || AnyTrait("confident")) w[2] *= 1.5;
+                        break;
+                    case "nose":
+                        w = origin == CultureOrigin.LukKhrueng ? new[] { 0.20, 0.65, 0.15 }
+                          : (fem || stylish) ? new[] { 0.46, 0.36, 0.18 }
+                          : new[] { 0.28, 0.36, 0.36 };
+                        break;
+                    case "mouth":
+                        w = bright && !reserved ? new[] { 0.50, 0.10, 0.40 }
+                          : reserved && !bright ? new[] { 0.18, 0.72, 0.10 }
+                          : new[] { 0.45, 0.35, 0.20 };
+                        break;
+                    case "marks":
+                        // ฐานะดี/สายแฟชั่นดูแลผิวมาก · เด็กไทยแทบไม่มีกระเต็มหน้า (freckled ~2-3%)
+                        w = (fem || stylish || AnyTrait("shy", "cheerful")) ? new[] { wealth >= 4 ? 0.55 : 0.64, wealth >= 4 ? 0.43 : 0.33, 0.02 }
+                          : masc ? new[] { 0.87, 0.10, 0.03 }
+                          : new[] { 0.72, 0.25, 0.03 };
+                        break;
+                }
+                int preset = WeightedIndex(w, rng);
+                if (pid == "build") pickBuild = preset;
+                c.looks.ApplyPreset(part, preset);
+                foreach (var s in part.sliders) c.looks.Set(s, c.looks.Get(s) + (F() - 0.5f) * 0.20f);
+                if (pid == "skin")
+                {
+                    float tone = c.looks.Get("skinTone");
+                    if (preset == 0) tone = 0.24f + F() * 0.11f;
+                    else if (preset == 1) tone = 0.38f + F() * 0.16f;
+                    else tone = 0.58f + F() * 0.16f;
+                    c.looks.Set("skinTone", tone);
+                    c.looks.Set("skinWarm", origin == CultureOrigin.LukKhrueng ? 0.46f + F() * 0.14f : 0.54f + (F() - 0.35f) * 0.16f);
+                }
+                if (pid == "marks" && rng.NextDouble() < 0.82) c.looks.Set("mole", 0f);
+                if (pid == "mouth" && masc && !stylish) c.looks.Set("lips", Math.Min(c.looks.Get("lips"), 0.24f));
+            }
+
+            // สีตา: เด็กไทย ~97% ตาเข้ม · ลูกครึ่งมีโอกาสตาสีน้ำตาลอ่อน/เฮเซล/เขียว-ฟ้ามากขึ้น
+            bool expressive = AnyTrait("rule_breaker", "fashionista", "artsy") && !Has("rule_follower");
+            if (origin == CultureOrigin.LukKhrueng && rng.NextDouble() < 0.45)
+                c.eyeColor = Pick(new[] { "brown", "hazel", "green", "blue", "gray" }, rng);
+            else if (expressive && rng.NextDouble() < 0.09)
+                c.eyeColor = rng.NextDouble() < 0.25 ? Pick(new[] { "purple", "red", "gold" }, rng) : Pick(new[] { "hazel", "green", "gray", "blue" }, rng);
+            else if (rng.NextDouble() < 0.97)
+                c.eyeColor = WeightedPick(new[] { "black", "dark_brown", "brown" }, id => id == "black" ? 5.0 : id == "dark_brown" ? 3.8 : 1.2, rng);
+            else
+                c.eyeColor = "hazel";
+
+            // สีปาก: เด็กชายเน้นสีธรรมชาติ · เด็กหญิงเน้นชมพูอ่อน/ธรรมชาติ/นู้ด
+            if (masc && !stylish)
+                c.lipColor = rng.NextDouble() < 0.94 ? "natural" : "nude";
+            else if (expressive && rng.NextDouble() < 0.08)
+                c.lipColor = Pick(new[] { "red", "berry" }, rng);
+            else
+                c.lipColor = Pick(new[] { "natural", "natural", "natural", "pink", "coral", "nude" }, rng);
+        }
+
+        static void RandomizeOutfit(CharacterData c, CultureOrigin origin, Archetype arch, Random rng)
+        {
+            float F() => (float)rng.NextDouble();
+            bool ruleBreaker = c.traits.Contains("rule_breaker");
+            bool ruleFollower = c.traits.Contains("rule_follower");
+            bool stylish = c.traits.Contains("fashionista") || c.traits.Contains("show_off") || c.traits.Contains("social_media") || c.traits.Contains("good_looking") || arch?.id == "trendy";
+            bool allowBreak = ruleBreaker && rng.NextDouble() < 0.25;
+            string region = RegionOf(c.province);
+            int wealth = Wealth(c);
+
+            bool fem = PreferFemPresentation(c, rng);
+            string hairGroup = fem ? "female" : "male";
+            var hairPool = C.HairFor(hairGroup).ToList();
+            if (hairGroup == "male")
+            {
+                var thaiBoys = new HashSet<string> { "buzz", "crew", "side_part", "french_crop", "ivy_league", "caesar", "side_fringe" };
+                hairPool = hairPool.SelectMany(id => Enumerable.Repeat(id, thaiBoys.Contains(id) ? (stylish || ruleBreaker ? 2 : 5) : 1)).ToList();
+            }
+            else
+            {
+                var thaiGirls = new HashSet<string> { "earbob", "bangs_bob", "ponytail", "braids", "bun" };
+                hairPool = hairPool.SelectMany(id => Enumerable.Repeat(id, thaiGirls.Contains(id) ? 4 : 1)).ToList();
+            }
+
+            c.hair = CreationMatch.PickItem(c, "hair", hairPool,
+                id => C.HairStyles.Any(s => s.id == id && s.breaksRule), rng, 1, 1, 1, allowBreak);
+            foreach (var s in C.HairSliders[c.hair])
+            {
+                float v = 0.5f + (F() - 0.5f) * 0.50f;
+                if (s == "length" && !allowBreak && C.HairLengthLimit.TryGetValue(c.hair, out float lim))
+                    v = Math.Min(v, lim);
+                c.SetHairTune(s, v);
+            }
+
+            Func<string, bool> Breaks(string slot) => id =>
+                C.AccessorySlots.Any(a => a.slot == slot && a.items.Any(i => i.id == id && i.breaksRule));
+            string Item(string slot, double strong, double mild, double plain) =>
+                CreationMatch.PickItem(c, slot, C.AccessorySlots.First(a => a.slot == slot).items.Select(i => i.id),
+                    Breaks(slot), rng, strong, mild, plain, allowBreak);
+
+            double headStrong = c.religion == "sikhism" ? 0.90 : c.religion == "islam" ? (fem ? 0.86 : 0.35) : (wealth >= 4 && stylish ? 0.72 : 0.55);
+            c.head = Item("head", headStrong, stylish ? 0.38 : 0.16, 0);
+            c.glasses = Item("glasses", arch?.id == "scholar" ? 0.70 : 0.56, 0.28, 0.15);
+            double neckMult = wealth <= 2 && c.religion != "buddhism" ? 0.5 : 1.0;
+            c.neck = Item("neck", (c.traits.Contains("superstitious") ? 0.50 : 0.28) * neckMult, 0.10 * neckMult, 0);
+            double earsStrong = fem || stylish ? (wealth <= 1 ? 0.20 : wealth >= 4 ? 0.62 : 0.45) : 0.06;
+            c.ears = Item("ears", earsStrong, fem || stylish ? 0.22 : 0.03, 0);
+            c.shirt = CreationMatch.PickItem(c, "shirt", C.Shirts, _ => false, rng, 1, 1, 1);
+
+            double coldBonus = (region == "north" ? 0.15 : 0.0) + (wealth >= 4 ? 0.08 : 0.0);
+            c.sweater = CreationMatch.PickItem(c, "sweater", C.Sweaters.Select(w => w.id),
+                id => C.Sweaters.Any(w => w.id == id && w.breaksRule), rng, 0.38 + coldBonus, 0.22 + coldBonus, 0.12 + coldBonus * 0.5, allowBreak);
+
+            // สีผม: เด็กไทย ~96% ผมดำ/น้ำตาลเข้ม · ลูกครึ่งมีโอกาสผมน้ำตาลอ่อนขึ้น
+            bool coverHead = c.head == "hijab" || c.head == "patka";
+            if (!ruleFollower && !coverHead && (ruleBreaker || stylish || c.traits.Contains("artsy")) && rng.NextDouble() < 0.14)
+                c.hairColor = rng.NextDouble() < 0.5 ? C.HairColors[3].hex : Pick(C.HairColors, rng).hex;
+            else if (origin == CultureOrigin.LukKhrueng && rng.NextDouble() < 0.40)
+                c.hairColor = Pick(new[] { "dark_brown", C.HairColors[3].hex, C.HairColors[4].hex }, rng);
+            else
+                c.hairColor = WeightedPick(C.HairPresetColors, id => id == "black" ? 7.0 : id == "dark_brown" ? 2.5 : 0.5, rng);
+
+            // สี + ขนาด (itemColors & itemTune): เชื่อมโยงกับฐานะและบุคลิกของตัวละคร
+            c.itemColors = new StringMap();
+            c.itemTune = new Looks();
+            var colorView = CreationMatch.For(c, "itemcolor");
+            void TuneAccessory(string slot, string itemId)
+            {
+                if (string.IsNullOrEmpty(itemId) || itemId == "none") return;
+                if (C.SlotPalette.TryGetValue(slot, out var pal))
+                {
+                    string def = C.ItemDefaultColor(slot, itemId);
+                    string chosen = WeightedPick(pal, col =>
+                    {
+                        double w = col == def ? 4.0 : 1.0;
+                        int sc = colorView.Score(col);
+                        if (sc > 0) w *= 2.2;
+                        else if (sc < 0) w *= 0.3;
+                        if (slot == "sweater" && wealth >= 4 && (col == "navy" || col == "gray" || col == "charcoal")) w *= 1.6;
+                        return w;
+                    }, rng);
+                    c.SetItemColor(slot, itemId, chosen);
+                }
+
+                float size = 0.5f + (F() - 0.5f) * 0.14f;
+                if (slot == "glasses") size = arch?.id == "scholar" ? 0.54f + F() * 0.12f : 0.46f + F() * 0.12f;
+                else if (slot == "head" && (itemId == "headband" || itemId == "hairclip") && stylish) size = 0.55f + F() * 0.14f;
+                else if (slot == "ears" && itemId == "studs" && wealth <= 2) size = 0.40f + F() * 0.10f;
+                c.SetItemSize(slot, itemId, Math.Max(0.25f, Math.Min(0.80f, size)));
+            }
+            TuneAccessory("head", c.head);
+            TuneAccessory("glasses", c.glasses);
+            TuneAccessory("neck", c.neck);
+            TuneAccessory("ears", c.ears);
+            TuneAccessory("sweater", c.sweater);
+        }
+
+        static void RandomizeIdeology(CharacterData c, Archetype arch, Random rng)
+        {
+            var groupView = CreationMatch.For(c, "group");
+            var groupWeights = new double[C.Groups.Length];
+            for (int i = 0; i < C.Groups.Length; i++)
+            {
+                string g = C.Groups[i];
+                int sc = groupView.Score(g);
+                double w = g == "ordinary" ? 1.8 : 0.6;
+                if (sc > 0) w += sc * 2.2;
+                if (arch != null && g == arch.preferGroup) w += 2.5;
+                if (g == "troll" && c.traits.Contains("rule_follower")) w *= 0.2;
+                if (g == "nerd" && c.traits.Contains("lazy")) w *= 0.35;
+                groupWeights[i] = w;
+            }
+            c.groupPoints = new int[C.Groups.Length];
+            for (int i = 0; i < C.GroupPoints; i++) c.groupPoints[WeightedIndex(groupWeights, rng)]++;
+
+            var issueView = CreationMatch.For(c, "issue");
+            var issueWeights = new double[C.Issues.Length];
+            for (int i = 0; i < C.Issues.Length; i++)
+            {
+                string iss = C.Issues[i];
+                int sc = issueView.Score(iss);
+                double w = 1.0 + Math.Max(0, sc) * 1.8;
+                if (arch != null && iss == arch.preferIssue) w += 2.0;
+                issueWeights[i] = w;
+            }
+            c.issuePoints = Enumerable.Repeat(C.IssueMin, C.Issues.Length).ToArray();
+            int remaining = C.IssuePoints - C.Issues.Length;
+            int guard = 0;
+            while (remaining > 0 && guard++ < 100)
+            {
+                int k = WeightedIndex(issueWeights, rng);
+                if (c.issuePoints[k] < C.IssueMax) { c.issuePoints[k]++; remaining--; }
+            }
+
+            // คำนวณแนวโน้ม 3 แกนจากนิสัย เพศทางเลือก และฐานะ เพื่อตอบแบบสอบถามให้สอดคล้องกัน
+            float lib = 0f, act = 0f, eq = 0f;
+            foreach (var t in c.traits)
+            {
+                if (t == "rule_breaker" || t == "idealist" || t == "artsy" || t == "impulsive") lib += 0.55f;
+                if (t == "rule_follower" || t == "planner" || t == "serious" || t == "meticulous") lib -= 0.55f;
+                if (t == "sporty" || t == "hyper" || t == "artsy" || t == "music_lover" || t == "volunteer") act += 0.55f;
+                if (t == "nerd" || t == "diligent" || t == "bookworm" || t == "theorist") act -= 0.55f;
+                if (t == "volunteer" || t == "fair" || t == "kind" || t == "idealist" || t == "selfless") eq += 0.55f;
+                if (t == "clannish" || t == "selfish" || t == "show_off" || t == "competitive") eq -= 0.45f;
+            }
+            if (c.IsLgbtq) { lib += 0.35f; eq += 0.45f; }
+            if (Wealth(c) >= 4 && c.traits.Contains("big_spender")) eq -= 0.4f;
+
+            for (int i = 0; i < C.QuizCount; i++)
+            {
+                if (i == C.QuizCount - 1) { c.quiz[i] = 0; continue; }
+                float dot = QuizWeights[i][0] * lib + QuizWeights[i][1] * act + QuizWeights[i][2] * eq;
+                double pAgree = 1.0 / (1.0 + Math.Exp(-dot * 1.4));
+                c.quiz[i] = rng.NextDouble() < pAgree ? 1 : -1;
+            }
+            ComputeIdeology(c);
         }
 
         /// <summary>ให้ระบบเลือกของชอบและไม่ชอบ: ทุกหมวด (category = null) หรือหมวดเดียว</summary>
@@ -481,6 +1044,30 @@ namespace ClassAndClan.Creation
             { ("ต้นข้าว","Tonkhao"),("บอส","Boss"),("ภูมิ","Phum"),("เจได","Jedi"),("ไผ่","Phai"),("กัปตัน","Captain"),("ปืน","Puen"),("ตูน","Toon") };
         static readonly (string th, string roman)[] FemaleNickCore =
             { ("มะปราง","Maprang"),("แพรว","Praew"),("ใบเตย","Baitoey"),("มายด์","Mind"),("ฟ้า","Fah"),("น้ำหวาน","Namwan"),("ปุยฝ้าย","Puifai"),("เฟิร์น","Fern") };
+
+        // ชุดชื่อไทยมุสลิม (ใช้ร่วมกับชื่อชุดหลักเมื่อสุ่มได้ศาสนาอิสลาม โดยเฉพาะภาคใต้)
+        public static readonly (string th, string roman)[] MuslimMaleFirst =
+        {
+            ("อับดุลลาห์","Abdullah"),("อิบรอฮีม","Ibrahim"),("มูฮัมหมัด","Muhammad"),("ยูซุฟ","Yusuf"),("อัซฮาร์","Azhar"),
+            ("อิลฮัม","Ilham"),("ฮากีม","Hakim"),("ฟาริส","Faris"),("ซูลกิฟลี","Zulkifli"),("อานัส","Anas"),
+            ("รุสลัน","Ruslan"),("อิมรอน","Imron"),
+        };
+        public static readonly (string th, string roman)[] MuslimFemaleFirst =
+        {
+            ("ฟาฏิมะฮ์","Fatimah"),("อาอีชะฮ์","Aishah"),("นูรฮาฟีซะห์","Nurhafizah"),("ซัลมา","Salma"),("ยัสมิน","Yasmin"),
+            ("รอยฮาน","Raihan"),("อามีนะฮ์","Aminah"),("นัจวา","Najwa"),("โซเฟีย","Sofiah"),("ฮาน่า","Hana"),
+            ("ซารีนา","Zarina"),("ฟารีดา","Farida"),
+        };
+        public static readonly (string th, string roman)[] MuslimMaleNick =
+            { ("มิน","Min"),("ฟี","Fee"),("ฮา","Ha"),("อัซ","Az"),("รีส","Ris"),("รอน","Ron"),("ยู","Yu"),("บัง","Bang") };
+        public static readonly (string th, string roman)[] MuslimFemaleNick =
+            { ("ฟา","Fa"),("นูร์","Nur"),("ฮาน่า","Hana"),("ซัล","Sal"),("มิน","Min"),("นา","Na"),("ดา","Da"),("มีน","Meen") };
+        public static readonly (string th, string roman)[] MuslimLast =
+        {
+            ("สะมะแอ","Sama-ae"),("หะยีมะ","Hayima"),("ดอเลาะ","Doloh"),("มะแซ","Masae"),("อาแว","Awae"),
+            ("กาเดร์","Kader"),("ยูโซะ","Yuso"),("มะซอ","Maso"),("เจะมุ","Chemu"),("มานะวงศ์","Manawong"),
+            ("บินอุสมาน","Bin-Usman"),("มูซอ","Muso"),
+        };
 
         // ชุดที่เกมใช้สุ่มจริง = ชุดหลัก + ชุดขยาย
         public static readonly string[] Middle = MiddleCore.Concat(RandomNamesData.Middle).ToArray();

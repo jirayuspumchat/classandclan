@@ -8,9 +8,16 @@
   "menu.language": "Wika",
   "menu.achievements": "Mga Nakamit",
   "menu.settings": "Mga Setting",
+  "settings.music": "Musika",
+  "settings.sfx": "Mga Tunog",
   "menu.version": "Bersyon {0}",
 
   "role.student": "Karaniwang estudyante",
+  "load.empty": "Wala pang naka-save na laro",
+  "load.auto": "Auto-save",
+  "role.room_head": "Lider ng Klase",
+  "role.party_leader": "Lider ng Partido",
+  "role.acting_president": "Gumaganap na Pangulo ng Student Council",
 
   "slogan.01": "Kayang baguhin ng isang boto mo ang buong klase.",
   "slogan.02": "Ang magandang klase ay nagsisimula sa taong may lakas ng loob magsalita.",

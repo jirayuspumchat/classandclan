@@ -1,0 +1,75 @@
+/* หน้าต่างตั้งค่า: โครงหน้าต่างใช้คลาส lp-* จาก LanguagePopup.uss ไฟล์นี้มีแค่แถวปรับเสียง */
+
+.sp-row {
+    padding: 14px 16px 18px 16px;
+    border-radius: var(--r-choice);
+    background-color: var(--surface);
+}
+
+.sp-row-gap {
+    margin-top: 12px;
+}
+
+.sp-row-head {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.sp-icon {
+    width: 24px;
+    height: 24px;
+    margin-right: 10px;
+}
+
+.sp-label {
+    flex-grow: 1;
+    font-size: var(--fs-card-title);
+    color: var(--ink);
+}
+
+.sp-value {
+    font-size: var(--fs-card-title);
+    color: var(--ink-2);
+    -unity-text-align: middle-right;
+}
+
+/* แถบเลื่อน: พื้นที่แตะสูง 32px เส้นแถบหนา 8px ปุ่มจับวงกลม 26px */
+.sp-slider {
+    height: 32px;
+    justify-content: center;
+    margin: 0 13px;
+}
+
+.sp-track {
+    height: 8px;
+    border-radius: var(--r-pill);
+    background-color: var(--track);
+    overflow: hidden;
+}
+
+.sp-fill {
+    height: 100%;
+    width: 50%;
+    background-color: var(--mint);
+}
+
+.sp-knob {
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: 26px;
+    height: 26px;
+    margin-left: -13px;
+    border-radius: var(--r-pill);
+    background-color: var(--bg);
+    border-width: 3px;
+    border-color: var(--mint);
+    transition-property: scale;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.sp-slider.dragging .sp-knob {
+    scale: 1.15 1.15;
+}

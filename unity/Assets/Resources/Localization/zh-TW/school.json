@@ -94,5 +94,12 @@
   "school.option.country.thailand": "泰國",
   "school.effect.country.thailand.good": "在泰國體驗校園生活",
   "school.effect.country.thailand.bad": "無額外代價",
-  "school.locked.focus": "學校重點尚未開放選擇"
+  "school.locked.focus": "學校重點尚未開放選擇",
+  "school.point.romance": "校園戀愛",
+  "school.option.romance.on": "開啟",
+  "school.option.romance.off": "關閉",
+  "school.effect.romance.on.good": "能暗戀、交往、失戀，就像真實的高中生活",
+  "school.effect.romance.on.bad": "多了戀愛風波要應付",
+  "school.effect.romance.off.good": "可以專心在友情、課業和政治上",
+  "school.effect.romance.off.bad": "這一輪不會有人追你，也沒有戀愛話題"
 }

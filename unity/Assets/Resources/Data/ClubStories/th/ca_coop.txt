@@ -1,0 +1,714 @@
+// ca_coop|th
+ROUTE|A|skill=cunning
+SUMMARY|1|low|เทอมแรกใน{club} คุณยังกรอกช่องรับกับจ่ายสลับกันอยู่บ้าง บัญชีสหกรณ์ตรงครั้งแรกโดยมีรอยลบของคุณหลายจุด
+SUMMARY|1|mid|เทอมแรกใน{club} คุณนับสต็อกและปิดยอดรายวันได้ จนบัญชีสหกรณ์ตรงกับเงินในลิ้นชักเป็นครั้งแรก
+SUMMARY|1|high|เทอมแรกใน{club} คุณไล่เจอรายการที่ตกหล่นจนบัญชีตรงทุกบาท {captain}ยกให้คุณเป็นคนตรวจยอดก่อนส่งครู
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยการช่วยเตรียมตัวเลขให้คนอื่นนำเสนอ คุณรู้แล้วว่ากำไรกับเงินสดไม่ใช่เรื่องเดียวกัน
+SUMMARY|2|mid|ปีแรกใน{club} คุณขึ้นนำเสนอผลประกอบการบางส่วนต่อครูได้ ตอบคำถามเรื่องสต็อกค้างได้ครบ
+SUMMARY|2|high|ปีแรกใน{club} คุณนำเสนอผลประกอบการทั้งปีจนครูอนุมัติตามข้อเสนอ {advisor}ขอใช้รายงานของคุณเป็นต้นแบบปีหน้า
+FLAG_SUMMARY|a_stock_card|การ์ดสต็อกข้างชั้นที่คุณทำ ทำให้ใครก็รู้ว่าของเหลือกี่ชิ้นโดยไม่ต้องนับใหม่
+FLAG_SUMMARY|a_daily_close|นิสัยปิดยอดก่อนกลับบ้านของคุณ ทำให้บัญชีไม่เคยค้างข้ามสัปดาห์
+FLAG_SUMMARY|a_plain_words|คุณอธิบายตัวเลขด้วยคำที่คนไม่เรียนบัญชีก็เข้าใจ
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|สมุดเงินสดเล่มแรก
+SCENE|ในร้านสหกรณ์มีสมุดปกแข็งสีเขียววางข้างลิ้นชักเงิน หน้าล่าสุดมีตัวเลขเรียงยาวไม่มีวันที่กำกับ
+SPEECH|{advisor}เปิดหน้านั้นให้ดู "ถ้าครูถามว่าเมื่อวานขายได้เท่าไร จะตอบจากหน้านี้ได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูสอนช่องรับ จ่าย คงเหลือ และให้คนใหม่ลองกรอกกันคนละวัน
+CHOICE|1|skill=cunning|req=10|extra=0|label=ขีดตารางวันที่ รายการ รับ จ่าย คงเหลือใหม่|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ลองกรอกรายการหนึ่งแล้วคำนวณคงเหลือได้ในสามวินาที "แบบนี้อ่านออกแล้ว"|fx=skill:cunning+3,rel:advisor+4,bond+3|flag=a_daily_close
+FAIL|npc=ช่องคงเหลือกับช่องรับสลับกัน ครูให้ตีเส้นใหม่|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=speech|req=11|extra=0|label=ถามคนขายเวรเก่าว่าเลขไม่มีวันที่คืออะไร|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ถามเวรเก่ามาได้ว่าเป็นยอดรวมสามวัน {advisor}จดวันกำกับทันที|fx=skill:speech+2,skill:cunning+1,rel:advisor+3
+FAIL|npc=เวรเก่าจำไม่ได้ว่าเลขไหนของวันไหน|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จัดใบเสร็จเก่าใส่ซองแยกเดือน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าใบเสร็จเรียงแบบนี้ตามหาของได้ง่ายขึ้นเยอะ|fx=skill:cunning+2,bond+2
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|นับของบนชั้นรอบแรก
+SCENE|ชั้นวางสมุด ปากกา ยางลบ และขนมในสหกรณ์แน่นขนัด บางกล่องเปิดแล้ว บางกล่องซ้อนข้างหลัง
+SPEECH|{senior}ยื่นคลิปบอร์ด "นับให้ครบทั้งหน้าชั้นและหลังกล่อง ของที่ซ่อนอยู่คือของที่ทำให้บัญชีเพี้ยน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}นับเองคนเดียว และเขียนคำว่าประมาณไว้หลายช่อง
+CHOICE|1|skill=cunning|req=12|extra=0|label=นับทีละชั้นจากซ้ายไปขวาแล้วติ๊กกล่องที่นับแล้ว|desc=ใช้ไหวพริบ
+PASS|npc={senior}เจอปากกาสองกล่องซ่อนหลังสมุดตามที่คุณจด "ของพวกนี้หายไปจากบัญชีมานาน"|fx=skill:cunning+3,rel:senior+4,bond+2|flag=a_stock_card
+FAIL|npc=นับซ้ำกล่องหนึ่งสองรอบ ยอดเกินของจริง|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=leadership|req=14|extra=0|label=แบ่งคู่หนึ่งอ่านหนึ่งจดแล้วสลับกันตรวจ|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}ว่าสองตาดีกว่าตาเดียว ไม่มีเลขผิดแม้แต่ช่องเดียว|fx=skill:leadership+2,skill:cunning+1,rel:senior+3
+FAIL|npc=คู่หนึ่งอ่านเร็วเกินจนคนจดข้ามบรรทัด|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=นับเฉพาะของหน้าชั้นก่อน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าได้ครึ่งหนึ่งก็ดี หลังกล่องค่อยนับรอบหน้า|fx=skill:cunning+2,bond+1
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|ขนมหมดอายุหลังชั้น
+SCENE|{buddy}ดึงลังขนมจากด้านในออกมาแล้วเจอถุงที่หมดอายุไปสองเดือน ขณะที่ถุงใหม่วางหน้าสุด
+SPEECH|{buddy}อ่านวันที่บนถุง "เราขายของใหม่ก่อนตลอดเลยเหรอ ของเก่ามันนอนรอจนเน่า"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ทิ้งถุงหมดอายุโดยไม่ได้จดว่าทิ้งกี่ถุง
+CHOICE|1|skill=cunning|req=13|extra=0|label=จัดของเก่าไว้หน้า ของใหม่ไว้หลัง และติดป้ายเดือน|desc=ใช้ไหวพริบ
+PASS|npc={buddy}หยิบถุงหน้าสุดได้วันเก่าสุดเสมอ "ต่อไปไม่มีใครต้องคิดเองแล้ว"|fx=skill:cunning+3,rel:buddy+4,bond+2|flag=a_stock_card
+FAIL|npc=ป้ายเดือนหลุด คนเติมของรอบหน้าวางสลับอีก|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=cunning|req=14|extra=1|label=ทำรายการของใกล้หมดอายุทั้งร้านพร้อมวันที่|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}เจอรายการสิบสองอย่างที่ต้องรีบขาย ครูอนุมัติลดราคาทันที|fx=skill:cunning+3,rel:buddy+3,bond+4,study-1
+FAIL|npc=ดูวันผลิตแทนวันหมดอายุไปหลายรายการ ต้องไล่ใหม่|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=จดจำนวนที่ทิ้งลงสมุดให้ครบ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าอย่างน้อยบัญชีจะรู้ว่าของหายไปเพราะอะไร|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=advisor
+TITLE|เงินในลิ้นชักไม่เท่าสมุด
+SCENE|ปิดร้านวันนี้ เงินในลิ้นชักเกินสมุดอยู่สิบเจ็ดบาท เกินก็คือผิดเหมือนขาด
+SPEECH|{advisor}วางเหรียญเรียงเป็นกอง "สิบเจ็ดบาทมาจากไหน ครูไม่รับคำว่าช่างมัน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}หยิบส่วนเกินใส่กระปุกแยกไว้ก่อน
+CHOICE|1|skill=cunning|req=14|extra=0|label=ไล่ใบเสร็จทีละใบเทียบกับรายการในสมุด|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ร้องอ๋อตอนคุณเจอว่ามีสมุดเล่มหนึ่งขายไปแต่ไม่ได้ลง|fx=skill:cunning+3,rel:advisor+5,bond+3|flag=a_daily_close
+FAIL|npc=ไล่ได้ครึ่งกองก็ถึงเวลาปิดตึก|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=speech|req=15|extra=0|label=ถามคนขายว่ามีใครทอนไม่ครบแล้วลูกค้าไม่รับไหม|desc=ใช้วาทศิลป์
+PASS|npc=คนขายจำได้ว่ามีน้องรีบไปเรียนไม่รับเงินทอน {advisor}จดชื่อรอคืน|fx=skill:speech+3,skill:cunning+1,rel:advisor+3
+FAIL|npc=ไม่มีใครจำเรื่องเงินทอนได้เลย|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=บันทึกเป็นเงินเกินพร้อมวันที่ไว้ก่อน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าจดไว้ดีกว่าซ่อน ถ้าเจอที่มาค่อยแก้|fx=skill:cunning+2,study+1
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|ใบส่งของไม่ตรง
+SCENE|ผู้ส่งสมุดมาวางลังแล้วรีบกลับ ใบส่งของบอกร้อยเล่ม {captain}ยกลังแล้วว่าเบากว่าปกติ
+SPEECH|{captain}ชี้ลายเซ็นรับของ "ถ้าเซ็นไปแล้วไม่ครบ เราจ่ายเต็มนะ ใครจะนับ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เซ็นรับโดยไม่นับ ของขาดไปสิบเล่ม
+CHOICE|1|skill=cunning|req=16|extra=0|label=นับในลังก่อนเซ็นและจดส่วนขาดบนใบ|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นหมายเหตุขาดแปดเล่มบนใบ ร้านส่งยอมรับและส่งตามมา|fx=skill:cunning+3,rel:captain+4,bond+4|flag=a_stock_card
+FAIL|npc=นับมัดละสิบแต่มีมัดหนึ่งเก้าเล่มที่คุณไม่ได้แกะ|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=speech|req=18|extra=0|label=โทรกลับร้านส่งทันทีและอธิบายอย่างสุภาพ|desc=ใช้วาทศิลป์
+PASS|npc=ร้านส่งขอโทษและบอกว่าจะหักในบิลหน้า {captain}โล่ง|fx=skill:speech+3,rel:captain+3,bond+3
+FAIL|npc=ร้านส่งบอกว่าเซ็นแล้วถือว่าครบ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ไม่เซ็นจนกว่าครูจะมาดู|desc=ทางปลอดภัย
+PASS|npc={advisor}มานับด้วยและเซ็นพร้อมหมายเหตุ|fx=skill:cunning+2,rel:advisor+2
+
+EVENT|6|skippable=0|speaker=senior
+TITLE|กำไรบนกระดาษ
+SCENE|สัปดาห์นี้ขายยางลบได้เยอะจน{senior}ดีใจ แต่เงินในลิ้นชักไม่ได้เพิ่มตามที่คิด
+SPEECH|{senior}ขมวดคิ้ว "ขายดีสุดเลยนะ แล้วเงินหายไปไหน ครั้งนี้ไม่ได้ขาด แค่ไม่เพิ่ม"
+SPEECH_IF|a_daily_close|{senior}เปิดสมุดปิดยอดรายวันของเธอ "ดีที่มีทุกวัน ไล่ดูได้เลยว่าเงินออกตอนไหน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}สรุปว่าคงจดผิดและเลิกคิด
+CHOICE|1|skill=cunning|req=17|extra=0|label=คิดต้นทุนยางลบแล้วดูกำไรต่อชิ้นจริง|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นว่ายางลบกำไรบาทเดียว ส่วนของกำไรดีกลับวางลึกจนไม่มีใครเห็น|fx=skill:cunning+3,rel:senior+4,study+2
+FAIL|npc=ใช้ราคาขายแทนต้นทุนในบางช่อง กำไรเลยเกินจริง|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=speech|req=19|extra=0|label=อธิบายให้ทีมฟังว่าขายได้ไม่เท่ากับได้กำไร|desc=ใช้วาทศิลป์
+PASS|npc=ทีมย้ายของกำไรดีมาหน้าชั้นทันทีหลังฟังจบ {senior}ว่าพูดเข้าใจง่ายกว่าครู|fx=skill:speech+3,rel:senior+3,bond+4|flag=a_plain_words
+FAIL|npc=คุณใช้ศัพท์บัญชีเยอะจนคนฟังพยักหน้าเฉย ๆ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดรายจ่ายอื่นของสัปดาห์ให้ครบ|desc=ทางปลอดภัย
+PASS|npc={senior}เจอว่าซื้อถุงมาล็อตใหญ่ เงินเลยหายไปกับถุง|fx=skill:cunning+2,bond+1
+
+EVENT|7|skippable=0|speaker=captain
+TITLE|ปิดงบสิ้นเดือนครั้งแรก
+SCENE|สิ้นเดือน บัญชีสามเล่มต้องรวมเป็นใบเดียวส่งครู เวลามีแค่หลังเลิกเรียนวันเดียว
+SPEECH|{captain}กองสมุดลงโต๊ะ "คืนนี้ต้องตรง ถ้าไม่ตรงครูจะไม่ให้สั่งของรอบใหม่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ส่งงบที่ต่างกันสองร้อยกว่าบาท ครูส่งคืน
+CHOICE|1|skill=cunning|req=18|extra=0|label=รวมทีละประเภทแล้วตรวจยอดย่อยก่อนรวมใหญ่|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นยอดต่างเหลือศูนย์ตอนสองทุ่ม ยกแขนร้องเฮคนเดียว|fx=skill:cunning+3,rel:captain+4,bond+4|flag=a_daily_close
+FAIL|npc=ยอดย่อยตรงแต่ลืมรวมค่าขนส่ง ยังต่างอยู่ร้อยกว่า|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=leadership|req=20|extra=0|label=แบ่งสามคนตรวจคนละเล่มแล้วสลับกันทาน|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}ได้งบตรงก่อนตึกปิดครึ่งชั่วโมง "แบ่งแบบนี้ไม่มีใครตาลาย"|fx=skill:leadership+2,skill:cunning+1,rel:captain+3,bond+3
+FAIL|npc=สามคนใช้วิธีจดต่างกัน รวมกันไม่ได้|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=cunning|req=19|extra=1|label=กลับบ้านไปไล่ต่อคนเดียวจนเจอจุดต่าง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=เช้าวันรุ่งขึ้น{captain}เปิดดูแล้วยอดตรง พร้อมวงแดงจุดที่พลาด|fx=skill:cunning+3,rel:captain+5,bond+5,study-1
+FAIL|npc=หลับคาสมุดก่อนไล่ถึงเล่มที่สาม|fx=skill:cunning+1,study-1,health-1
+CHOICE|4|skill=|req=0|extra=0|label=ส่งพร้อมหมายเหตุว่าต่างกันเท่าไร|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าซื่อตรงดี ครูให้เวลาตรวจอีกสามวัน|fx=skill:cunning+2,rel:advisor+2
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|ยอดตรงทุกบาท
+SCENE|ปลายเทอม ครูนับเงินในลิ้นชักต่อหน้าทุกคน ขณะที่คุณถือสมุดรวมยอดรออยู่
+SPEECH|{advisor}วางเหรียญสุดท้ายลง "เงินสดมีเท่านี้ สมุดของเธอว่าเท่าไร อ่านออกมาเลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูตรวจงบเอง เจอรายการตกหล่นสองจุดก่อนจะตรง
+CHOICE|1|skill=cunning|req=20|extra=0|label=อ่านยอดพร้อมชี้ที่มาของแต่ละก้อน|desc=ใช้ไหวพริบ
+PASS|npc=ตัวเลขของคุณตรงกับกองเงินทุกบาท {advisor}ยิ้มและเซ็นชื่อใต้ยอดเป็นครั้งแรกของปี|fx=skill:cunning+3,rel:advisor+5,bond+6,hap+3
+FAIL|npc=ยอดต่างห้าบาท คุณเจอทันทีว่าเป็นเหรียญที่ตกใต้ลิ้นชัก|fx=skill:cunning+1,rel:advisor+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=อธิบายว่าเทอมนี้เงินเข้าออกทางไหนบ้าง|desc=ใช้วาทศิลป์
+PASS|npc={advisor}ฟังจบแล้วว่าครูไม่ต้องเปิดสมุดก็เข้าใจร้านตัวเองแล้ว|fx=skill:speech+3,skill:cunning+1,rel:advisor+4,bond+5|flag=a_plain_words
+FAIL|npc=คุณเล่าเรื่องยางลบยาวจนครูถามว่าแล้วยอดล่ะ|fx=skill:speech+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ยื่นสมุดให้ครูเทียบเอง|desc=ทางปลอดภัย
+PASS|npc={advisor}เทียบสองรอบจนตรง แล้วว่าสมุดอ่านง่ายดี|fx=skill:cunning+2,bond+3
+
+EVENT|9|skippable=0|speaker=captain
+TITLE|ปลายปีต้องรายงานครู
+SCENE|เปิดเทอมสอง {captain}บอกว่าปลายปีต้องรายงานผลประกอบการต่อคณะครู และเสนอว่าปีหน้าจะทำอะไร
+SPEECH|{captain}ยื่นแฟ้มรายงานเก่าบาง ๆ "ของปีก่อนมีหน้าเดียว ครูถามต่อไม่หยุด ปีนี้อย่าให้เป็นแบบนั้น"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}จดหัวข้อรายงานไว้ แต่ยังไม่มีคนรับตัวเลข
+CHOICE|1|skill=cunning|req=20|extra=0|label=วางโครงรายงานจากคำถามที่ครูน่าจะถาม|desc=ใช้ไหวพริบ
+PASS|npc={captain}อ่านข้อสต็อกค้างและของขายดี "ครูถามสองข้อนี้ทุกปีจริง"|fx=skill:cunning+3,rel:captain+5,bond+4|flag=a_plain_words
+FAIL|npc=โครงมีแต่ตารางไม่มีคำอธิบาย {captain}ว่าครูจะหลับ|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=leadership|req=22|extra=0|label=แบ่งทีมเก็บข้อมูลยอดขาย สต็อก และสมาชิก|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}ได้ข้อมูลสามชุดตามกำหนด ไม่มีใครต้องทำคนเดียว|fx=skill:leadership+3,rel:captain+4,bond+3
+FAIL|npc=ทีมสมาชิกหาทะเบียนไม่เจอ ข้อมูลขาด|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=รับรวบรวมยอดรายเดือนอย่างเดียว|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าฐานนี้สำคัญที่สุด ขอบใจที่รับ|fx=skill:cunning+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|กราฟที่อ่านไม่ออก
+SCENE|{buddy}ทำกราฟยอดขายสิบสองสีทับกันในแผ่นเดียว หันมาถามด้วยความภูมิใจ
+SPEECH|{buddy}ชูจอ "สวยไหม ใส่ครบทุกสินค้าเลย ครูจะตะลึง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เพิ่มสีอีกสามสีตอนพิมพ์
+CHOICE|1|skill=cunning|req=22|extra=0|label=รวมเป็นสามกลุ่มสินค้าและตัดเส้นที่ไม่เล่าอะไร|desc=ใช้ไหวพริบ
+PASS|npc={buddy}มองกราฟใหม่แล้วเห็นว่าขนมโตขึ้นชัดเจน "อ้าว เราไม่เคยเห็นเรื่องนี้"|fx=skill:cunning+3,rel:buddy+4,bond+3|flag=a_plain_words
+FAIL|npc=รวมกลุ่มผิดจนขนมไปอยู่กับเครื่องเขียน|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=arts|req=23|extra=0|label=ทำภาพกองเหรียญแทนแท่งกราฟสามกอง|desc=ใช้ศิลปะ
+PASS|npc={buddy}ว่าครูต้องยิ้มแน่ และตัวเลขใต้กองก็อ่านง่าย|fx=skill:arts+3,rel:buddy+3,bond+3
+FAIL|npc=กองเหรียญวาดสูงไม่ตรงสัดส่วน ครูจะถามว่าหลอกตาไหม|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้ตารางตัวเลขล้วนแทนกราฟ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าไม่สวยแต่ไม่ผิด เก็บกราฟสีรุ้งไว้ดูเอง|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|สินค้าค้างเต็มลัง
+SCENE|แฟ้มสีลายการ์ตูนสองลังที่สั่งตั้งแต่เทอมแรกยังเหลือเกือบครบ เงินจมอยู่ในลัง
+SPEECH|{senior}นั่งลงบนลัง "พี่เป็นคนสั่งเองแหละ คิดว่าจะขายดี ช่วยพี่ระบายหน่อย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}วางลังไว้หลังร้านต่อไปอีกเดือน
+CHOICE|1|skill=cunning|req=23|extra=0|label=จัดชุดแฟ้มคู่สมุดช่วงเปิดสอบ|desc=ใช้ไหวพริบ
+PASS|npc={senior}ขายหมดลังแรกในสองสัปดาห์ "แฟ้มได้เกิดใหม่เป็นของสอบ"|fx=skill:cunning+3,rel:senior+5,bond+4|flag=a_stock_card
+FAIL|npc=คนซื้อแต่สมุดและวางแฟ้มคืน|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=speech|req=25|extra=0|label=เสนอครูซื้อเป็นของรางวัลกิจกรรมราคาทุน|desc=ใช้วาทศิลป์
+PASS|npc=ครูฝ่ายกิจกรรมรับครึ่งลังไปทันที {senior}ถอนหายใจโล่ง|fx=skill:speech+3,rel:senior+4,pop+1
+FAIL|npc=ครูว่าของรางวัลมีแล้ว ปีหน้าค่อยว่า|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ลดราคาครึ่งหนึ่งวางหน้าร้าน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าได้ทุนคืนบางส่วน ดีกว่าจมต่อ|fx=skill:cunning+2,bond+1
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|เงินปันผลสมาชิก
+SCENE|สมาชิกสหกรณ์ถามว่าปีนี้จะได้ปันผลคืนเท่าไร {advisor}บอกว่าต้องคิดจากกำไรจริง ไม่ใช่เดา
+SPEECH|{advisor}เปิดระเบียบสหกรณ์หน้าที่คั่นไว้ "อ่านข้อแบ่งกำไรแล้วคำนวณให้ครูดู ผิดคือสมาชิกเสียสิทธิ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}คำนวณคร่าว ๆ ไว้ รอคนตรวจ
+CHOICE|1|skill=cunning|req=24|extra=1|label=คำนวณตามระเบียบทีละข้อและตรวจกลับสองรอบ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}ตรวจแล้วไม่ต้องแก้ "ครูใช้เวลาสองคืน เธอใช้สองคาบ"|fx=skill:cunning+3,rel:advisor+5,bond+5,study-1
+FAIL|npc=ปัดเศษผิดข้อ ยอดรวมปันผลเกินกำไรจริง|fx=skill:cunning+1,study-1
+CHOICE|2|skill=speech|req=26|extra=0|label=อธิบายสูตรปันผลให้สมาชิกฟังก่อนบอกตัวเลข|desc=ใช้วาทศิลป์
+PASS|npc=สมาชิกเข้าใจว่าซื้อมากได้คืนมาก บางคนบอกจะซื้อร้านเรามากขึ้น|fx=skill:speech+3,rel:advisor+4,pop+2,bond+3|flag=a_plain_words
+FAIL|npc=สูตรฟังยากจนสมาชิกถามแค่ว่าตกลงได้กี่บาท|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดยอดซื้อของสมาชิกแต่ละคนให้ครบ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่ายอดซื้อครบคือครึ่งหนึ่งของงานแล้ว|fx=skill:cunning+2,bond+2
+
+EVENT|13|skippable=1|speaker=captain
+TITLE|ไฟล์บัญชีเสีย
+SCENE|ไฟล์ตารางยอดขายเปิดแล้วขึ้นตัวอักษรเพี้ยน สามเดือนของเทอมสองอยู่ในนั้น
+SPEECH|{captain}กดเปิดซ้ำ "มีสำรองที่ไหนไหม พี่ไม่เคยทำเลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}พิมพ์ใหม่จากความจำบางส่วน
+CHOICE|1|skill=cunning|req=26|extra=0|label=สร้างใหม่จากใบเสร็จและสมุดเงินสดเล่มกระดาษ|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นยอดกลับมาครบในสามคาบ เพราะสมุดกระดาษไม่เคยขาดวัน|fx=skill:cunning+3,rel:captain+5,bond+5
+FAIL|npc=ใบเสร็จสองสัปดาห์หายไป ยอดช่วงนั้นต้องเว้น|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=leadership|req=28|extra=0|label=แบ่งคนพิมพ์คืนคนละเดือนและตรวจไขว้|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}ได้ไฟล์ใหม่ในวันเดียว พร้อมสำรองสองที่|fx=skill:leadership+3,rel:captain+4,bond+4
+FAIL|npc=คนหนึ่งพิมพ์ช่องเลื่อน ยอดเดือนนั้นเพี้ยนทั้งแถว|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=รายงานครูตามตรงว่าไฟล์เสีย|desc=ทางปลอดภัย
+PASS|npc={advisor}ให้ครูคอมพิวเตอร์ช่วยกู้ ได้คืนเกือบหมด|fx=skill:cunning+2,rel:advisor+2
+
+EVENT|14|skippable=0|speaker=senior
+TITLE|ซ้อมตอบคำถามครู
+SCENE|{senior}สวมบทครูการเงิน หยิบปากกาแดงมาวงตัวเลขในรายงานของคุณแบบไม่เกรงใจ
+SPEECH|{senior}ทำเสียงเข้ม "ค่าถุงเดือนที่สองทำไมสูงผิดปกติ ตอบ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}วงตัวเลขน่าสงสัยทิ้งไว้ในแฟ้มคุณ
+CHOICE|1|skill=cunning|req=27|extra=0|label=เตรียมหมายเหตุสำหรับทุกตัวเลขที่กระโดด|desc=ใช้ไหวพริบ
+PASS|npc={senior}วงอีกห้าจุดก็เจอคำตอบรออยู่ครบ "โอเค พี่หมดมุก"|fx=skill:cunning+3,rel:senior+4,bond+4
+FAIL|npc=มีสองจุดที่ยังไม่รู้สาเหตุ {senior}ให้กลับไปไล่|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=speech|req=29|extra=0|label=ฝึกตอบสั้นว่าเกิดอะไรและแก้แล้วยังไง|desc=ใช้วาทศิลป์
+PASS|npc={senior}เลิกทำเสียงครู "ตอบแบบนี้ไม่มีใครอยากถามต่อแล้ว"|fx=skill:speech+3,rel:senior+4,bond+3|flag=a_plain_words
+FAIL|npc=ตอบยาววนจน{senior}วงเพิ่มอีกสามจุด|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดคำถามไว้แล้วค่อยหาคำตอบ|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าดี อย่างน้อยรู้ว่าต้องเตรียมอะไร|fx=skill:cunning+2,bond+2
+
+EVENT|15|skippable=0|speaker=buddy
+TITLE|ข้อเสนอปีหน้า
+SCENE|หน้าสุดท้ายของรายงานยังว่าง หัวข้อว่าปีหน้าจะทำอะไร {buddy}เคี้ยวปากกาอยู่ครึ่งคาบ
+SPEECH|{buddy}ถามเบา ๆ "เสนออะไรดี ถ้าฝันใหญ่ครูก็ว่าเพ้อ ถ้าเล็กก็เหมือนไม่ได้คิด"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เขียนว่าจะตั้งใจให้มากขึ้น
+CHOICE|1|skill=cunning|req=29|extra=1|label=เสนอสามข้อจากตัวเลขจริงพร้อมต้นทุนและวิธีวัดผล|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}อ่านทวนแล้วว่าเหมือนบริษัทจริงเลย ครูต้องฟังแน่|fx=skill:cunning+3,rel:buddy+5,bond+6,study-1|flag=a_stock_card
+FAIL|npc=สามข้อใช้เงินรวมเกินกำไรทั้งปี ต้องตัดออก|fx=skill:cunning+1,study-1
+CHOICE|2|skill=speech|req=31|extra=0|label=ถามสมาชิกว่าอยากได้อะไรแล้วคัดข้อที่คนขอมากสุด|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ได้คำขอว่าอยากมีตู้น้ำเย็น ข้อเสนอมีเสียงสมาชิกรองรับ|fx=skill:speech+3,rel:buddy+4,pop+2,bond+3
+FAIL|npc=คำขอกระจายจนจับข้อหลักไม่ได้|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เสนอปรับชั้นวางของขายดีไว้หน้า|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าทำได้จริงไม่ใช้เงิน ครูคงไม่ค้าน|fx=skill:cunning+2,rel:buddy+3
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|โต๊ะคณะครู
+SCENE|จันทร์สุดท้ายของปี ครูสี่คนนั่งโต๊ะยาว รายงานของคุณวางตรงหน้าทุกคน
+SPEECH|{advisor}พยักหน้าให้เริ่ม "สิบนาทีนะ เอาให้ครูรู้ว่าร้านเราปีนี้เป็นยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}นำเสนอรายงานจากตัวเลขที่คุณเตรียมไว้ ครูรับฟังจนจบ
+CHOICE|1|skill=cunning|req=31|extra=0|label=เล่าผลปีนี้ด้วยตัวเลขสามตัวแล้วค่อยลงราย|desc=ใช้ไหวพริบ
+PASS|npc=ครูการเงินปิดปากกาแดงโดยไม่ได้วงสักจุด {advisor}ขอใช้รายงานนี้เป็นต้นแบบปีหน้า|fx=skill:cunning+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=ตัวเลขตัวที่สามคุณอ่านผิดหน้า แก้ได้ทันและครูพยักหน้ารับ|fx=skill:cunning+1,rel:advisor+3,bond+3
+CHOICE|2|skill=speech|req=33|extra=0|label=เปิดด้วยเรื่องแฟ้มค้างลังที่กลายเป็นของสอบ|desc=ใช้วาทศิลป์
+PASS|npc=ครูหัวเราะและฟังต่ออย่างตั้งใจจนจบ อนุมัติข้อเสนอปีหน้าสองข้อทันที|fx=skill:speech+3,skill:cunning+2,pop+3,bond+7
+FAIL|npc=เรื่องแฟ้มยาวจนเหลือเวลาตัวเลขสามนาที|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=อ่านรายงานตามหัวข้ออย่างเรียบร้อย|desc=ทางปลอดภัย
+PASS|npc=ครูว่าครบถ้วนดี ถามสองข้อแล้วเซ็นรับรายงาน|fx=skill:cunning+2,bond+5,hap+2
+
+ROUTE|B|skill=leadership
+SUMMARY|1|low|เทอมแรกใน{club} คุณช่วยนับของที่หายอยู่บ้าง ความจริงออกมาว่ารั่วหลายทางและไม่มีใครเป็นขโมย
+SUMMARY|1|mid|เทอมแรกใน{club} คุณจัดทีมนับของคู่กันจนเห็นจุดรั่ว และหยุดเสียงซุบซิบว่าคนในเอาไป
+SUMMARY|1|high|เทอมแรกใน{club} คุณนำทีมไล่หาสาเหตุโดยไม่ให้ใครโดนชี้ จนเจอว่าของหายเพราะวิธีทำงาน ไม่ใช่เพราะคน
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยวิธีรับของและเซ็นยืมที่ใช้ได้บ้าง คุณทำตามในเวรของตัวเองเสมอ
+SUMMARY|2|mid|ปีแรกใน{club} คุณช่วยวางวิธีใหม่จนของหายแทบหมด คนในทีมกลับมายืนร้านด้วยกันอย่างสบายใจ
+SUMMARY|2|high|ปีแรกใน{club} วิธีที่คุณวางทำให้ของไม่หายติดกันทั้งเทอม {captain}บอกว่าไม่เคยเห็นทีมไว้ใจกันขนาดนี้
+FLAG_SUMMARY|b_pair_count|การนับสองคนที่คุณตั้งไว้ กลายเป็นเรื่องปกติที่ไม่มีใครรู้สึกว่าโดนจับผิด
+FLAG_SUMMARY|b_no_pointing|คนที่เคยถูกสงสัยยังอยู่ในทีม เพราะคุณไม่ปล่อยให้ชื่อเขาลอยไป
+FLAG_SUMMARY|b_open_tab|สมุดเซ็นของที่เอาไปก่อนซึ่งคุณเสนอ ทำให้ไม่มีของหายแบบไม่รู้ตัวอีก
+
+EVENT|1|skippable=0|speaker=captain
+TITLE|ดินสอหายสองกล่อง
+SCENE|สต็อกการ์ดบอกว่าดินสอควรเหลือสี่กล่อง บนชั้นมีสอง {captain}พลิกการ์ดดูซ้ำหลายรอบ
+SPEECH|{captain}ปิดประตูร้าน "เดือนนี้ครั้งที่สามแล้ว มีคนพูดว่าคนในเอง พี่ไม่อยากเชื่อ แต่ต้องหาให้ได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ประกาศว่าใครหยิบให้คืน ไม่มีใครตอบและทุกคนมองกันแปลก ๆ
+CHOICE|1|skill=leadership|req=10|extra=0|label=เสนอให้ทั้งเวรมานับใหม่พร้อมกันก่อนสรุป|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}เห็นทุกคนก้มนับกันจริงจัง เจออีกกล่องในลังผิดประเภท|fx=skill:leadership+3,rel:captain+4,bond+3|flag=b_pair_count
+FAIL|npc=มีคนบ่นว่านับอีกแล้ว และกลับก่อนครบ|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=cunning|req=11|extra=0|label=ตรวจใบรับของว่าดินสอเข้ามาครบตั้งแต่แรกไหม|desc=ใช้ไหวพริบ
+PASS|npc={captain}เจอใบรับที่เขียนสี่กล่องแต่ไม่มีลายเซ็นคนนับ|fx=skill:cunning+2,skill:leadership+1,rel:captain+3
+FAIL|npc=ใบรับของเดือนนี้หาไม่เจอเลย|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดวันที่และจำนวนที่หายลงบัญชีแยก|desc=ทางปลอดภัย
+PASS|npc={captain}ว่ามีบันทึกต่อเนื่องจะเห็นรูปแบบเอง|fx=skill:leadership+2,bond+2
+
+EVENT|2|skippable=0|speaker=buddy
+TITLE|เสียงว่าเวรบ่ายน่าสงสัย
+SCENE|ในกลุ่มแชตของร้าน มีคนพิมพ์ว่าของหายทุกวันเวรบ่าย {buddy}ที่อยู่เวรบ่ายอ่านแล้วหน้าเสีย
+SPEECH|{buddy}ยื่นจอให้ดู "เขาหมายถึงเราใช่ไหม เราไม่เคยเอาอะไรไปเลยนะ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ขอย้ายไปเวรเช้า และไม่ตอบในกลุ่มอีก
+CHOICE|1|skill=leadership|req=12|extra=0|label=ขอให้หยุดพูดเรื่องตัวคนในกลุ่มจนกว่าจะมีข้อมูล|desc=ใช้ภาวะผู้นำ
+PASS|npc=ข้อความเงียบลง มีคนพิมพ์ขอโทษตามมา {buddy}วางโทรศัพท์ได้|fx=skill:leadership+3,rel:buddy+5,bond+3|flag=b_no_pointing
+FAIL|npc=มีคนตอบว่าแค่ตั้งข้อสังเกต บรรยากาศยิ่งอึดอัด|fx=skill:leadership+1,rel:buddy+2
+CHOICE|2|skill=cunning|req=14|extra=0|label=เทียบว่าของหายถูกนับตอนไหน ไม่ใช่หายตอนไหน|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ตาสว่างตอนเห็นว่านับกันตอนบ่ายอย่างเดียว ของจึงดูหายตอนบ่ายเสมอ|fx=skill:cunning+3,rel:buddy+5|flag=b_no_pointing
+FAIL|npc=ข้อมูลเวลานับไม่ครบ ยังบอกไม่ได้|fx=skill:cunning+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=บอกเขาว่าเชื่อ และชวนอยู่เวรด้วยกัน|desc=ทางปลอดภัย
+PASS|npc={buddy}พยักหน้า "อยู่ด้วยกันก็ไม่น่ากลัวเท่าไร"|fx=skill:leadership+2,rel:buddy+4
+
+EVENT|3|skippable=1|speaker=advisor
+TITLE|ครูอยากล็อกตู้
+SCENE|{advisor}เอาแม่กุญแจใหม่สองอันมา จะให้ครูถือกุญแจคนเดียวและเปิดตู้เฉพาะตอนครูอยู่
+SPEECH|{advisor}ชั่งกุญแจในมือ "ง่ายสุดคือครูล็อกเอง พวกเธอว่ายังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ล็อกตู้ ร้านเปิดช้าทุกวันเพราะรอครู
+CHOICE|1|skill=leadership|req=13|extra=0|label=เสนอเวรถือกุญแจพร้อมสมุดเซ็นรับคืน|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}ยอมลองสองสัปดาห์ ร้านเปิดตรงเวลาและทุกการเปิดตู้มีชื่อ|fx=skill:leadership+3,rel:advisor+4,bond+3|flag=b_open_tab
+FAIL|npc=ครูว่ายังไม่ไว้ใจสมุดเซ็นที่เขียนเองได้|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=speech|req=14|extra=1|label=อธิบายว่าล็อกอย่างเดียวไม่บอกว่าของรั่วตรงไหน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}คิดตามแล้วเก็บกุญแจ "งั้นครูให้เวลาหาต้นเหตุก่อน"|fx=skill:speech+3,rel:advisor+4,bond+4,study-1
+FAIL|npc=ครูว่าฟังดูดีแต่ของก็ยังหายอยู่|fx=skill:speech+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ยอมให้ครูล็อกไปก่อน|desc=ทางปลอดภัย
+PASS|npc={advisor}ล็อกและบอกว่าจะทบทวนทุกสัปดาห์|fx=skill:leadership+2,rel:advisor+2
+
+EVENT|4|skippable=0|speaker=senior
+TITLE|ของที่เอาไปก่อน
+SCENE|{senior}นึกออกว่าบางวันมีครูฝากหยิบกระดาษไปก่อนแล้วจ่ายทีหลัง ไม่มีใครจดสักครั้ง
+SPEECH|{senior}เกาหัว "พี่เองก็เคยหยิบสมุดให้เพื่อนก่อน คิดว่าจะจ่ายเย็นนั้น แล้วก็ลืม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ควักเงินจ่ายของตัวเองเงียบ ๆ ไม่ได้บอกใคร
+CHOICE|1|skill=leadership|req=14|extra=0|label=ชวนทุกคนจ่ายของที่ค้างโดยไม่ต้องบอกชื่อ|desc=ใช้ภาวะผู้นำ
+PASS|npc=กระปุกเต็มเกินคาดภายในสามวัน {senior}อึ้งว่าค้างกันเยอะขนาดนี้|fx=skill:leadership+3,rel:senior+4,bond+4|flag=b_no_pointing
+FAIL|npc=ได้คืนแค่สองสามคน ที่เหลือบอกว่าจำไม่ได้|fx=skill:leadership+1,rel:senior+1
+CHOICE|2|skill=cunning|req=15|extra=0|label=ทำสมุดเซ็นของก่อนจ่ายวางข้างลิ้นชัก|desc=ใช้ไหวพริบ
+PASS|npc={senior}เซ็นเป็นคนแรกอย่างเต็มใจ สมุดมีรายการเต็มหน้าในสัปดาห์เดียว|fx=skill:cunning+3,rel:senior+3|flag=b_open_tab
+FAIL|npc=สมุดวางไกลมือ คนหยิบแล้วลืมเซ็นเหมือนเดิม|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ประกาศว่าต่อไปจ่ายก่อนเท่านั้น|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าชัดดี ครูบางคนอาจบ่นหน่อย|fx=skill:leadership+2,bond+1
+
+EVENT|5|skippable=1|speaker=buddy
+TITLE|กล้องในร้าน
+SCENE|มีคนเอามือถือเก่ามาตั้งถ่ายในร้านโดยไม่บอกใคร {buddy}เจอตอนเช็ดชั้น
+SPEECH|{buddy}ถือมือถือที่ยังอัดอยู่ "มีคนแอบถ่ายเรา ตั้งไว้ตรงมุมนี้เลย เอาไปให้ครูเลยไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ลบคลิปทั้งหมดและซ่อนมือถือไว้ เรื่องยิ่งตึง
+CHOICE|1|skill=leadership|req=16|extra=0|label=ปิดการอัดและคุยกับทั้งเวรว่าจะใช้วิธีเปิดเผยเท่านั้น|desc=ใช้ภาวะผู้นำ
+PASS|npc=เจ้าของมือถือยอมรับว่าอยากช่วยหาความจริง ทีมตกลงกันว่าไม่แอบใครอีก|fx=skill:leadership+3,rel:buddy+4,bond+4|flag=b_no_pointing
+FAIL|npc=เจ้าของมือถือไม่ยอมรับ ทีมมองกันอย่างระแวง|fx=skill:leadership+1,hap-2
+CHOICE|2|skill=speech|req=18|extra=0|label=พาเรื่องไปบอกครูโดยเล่าอย่างเป็นกลาง|desc=ใช้วาทศิลป์
+PASS|npc={advisor}จัดการอย่างนิ่ม ๆ และออกกติกาเรื่องบันทึกภาพ|fx=skill:speech+3,rel:advisor+3,rel:buddy+2
+FAIL|npc=คุณเล่าจนฟังเหมือนกล่าวหาใครคนหนึ่ง|fx=skill:speech+1,bond-1
+CHOICE|3|skill=|req=0|extra=0|label=วางมือถือคว่ำและปล่อยให้เจ้าของมาเก็บ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าก็ได้ แต่ขอเขียนโน้ตว่าอย่าถ่ายอีก|fx=skill:leadership+2,rel:buddy+2
+CHOICE|4|skill=|req=0|extra=0|label=ดูคลิปคนเดียวก่อนบอกใคร|desc=อยากรู้ก่อนใคร
+PASS|npc={buddy}มองคุณอย่างผิดหวัง "แบบนี้เธอก็แอบเหมือนกันนะ"|fx=skill:leadership+1,rel:buddy-5,bond-2
+
+EVENT|6|skippable=0|speaker=captain
+TITLE|เจอรูรั่วที่สาม
+SCENE|{captain}เปิดถังขยะหลังร้านเจอซองปากกาหลายอันที่ฉีกแล้ว เป็นของเสียที่ไม่มีใครบันทึก
+SPEECH|{captain}ชูซองขาด "ของเสีย ของทดลองเขียน เราโยนทิ้งแล้วไม่จด มันก็ดูเหมือนหาย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}สั่งว่าห้ามลองเขียนปากกาเด็ดขาด
+CHOICE|1|skill=leadership|req=17|extra=0|label=ตั้งกล่องของเสียพร้อมช่องจดและคนรับผิดชอบ|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}เห็นกล่องมีของและรายการตรงกันทุกชิ้น "รูนี้อุดได้แล้ว"|fx=skill:leadership+3,rel:captain+4,bond+3|flag=b_open_tab
+FAIL|npc=คนรับผิดชอบลืมจดวันที่ยุ่ง ของในกล่องเกินรายการ|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=cunning|req=19|extra=0|label=คำนวณว่าของเสียคิดเป็นกี่ส่วนของของที่หาย|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นว่าเกือบหนึ่งในสามมาจากของเสีย ไม่ใช่คน|fx=skill:cunning+3,rel:captain+3,study+1
+FAIL|npc=ซองในถังปนกับของเดือนก่อน นับไม่แม่น|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จัดปากกาสำหรับลองเขียนแยกไว้|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าง่ายและได้ผลทันที|fx=skill:leadership+2,bond+2
+
+EVENT|7|skippable=0|speaker=advisor
+TITLE|ประชุมเปิดตัวเลข
+SCENE|{advisor}เรียกประชุมทั้งร้าน บรรยากาศเงียบ หลายคนคิดว่าจะมีคนโดนชื่อ
+SPEECH|{advisor}วางกระดาษข้อมูลลงโต๊ะ "ใครจะเป็นคนเล่าว่าของหายไปทางไหนบ้าง ครูอยากให้ฟังจากเด็กด้วยกัน"
+SPEECH_IF|b_no_pointing|{advisor}มองมาที่คุณ "เธอระวังไม่ให้ใครโดนชี้มาตลอด ครูไว้ใจให้เธอเล่า"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}เล่าเองสั้น ๆ หลายคนยังคิดว่ามีขโมย
+CHOICE|1|skill=leadership|req=18|extra=1|label=แสดงรูรั่วทีละข้อและชวนแต่ละคนเสนอวิธีอุด|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=คนที่นั่งเกร็งตอนแรกยกมือเสนอก่อน บรรยากาศเปลี่ยนเป็นคุยกันเอง {advisor}ยิ้ม|fx=skill:leadership+3,rel:advisor+5,bond+6,study-1
+FAIL|npc=มีคนถามว่าแล้วที่เหลือใครเอา ต้องปิดประชุมก่อน|fx=skill:leadership+1,study-1
+CHOICE|2|skill=speech|req=20|extra=0|label=เล่าว่าทุกคนมีส่วนทำให้รั่ว รวมตัวเองด้วย|desc=ใช้วาทศิลป์
+PASS|npc={senior}พยักหน้าและเล่าเรื่องที่ตัวเองลืมจ่าย คนอื่นตามมาอีกหลายคน|fx=skill:speech+3,rel:advisor+3,bond+4|flag=b_no_pointing
+FAIL|npc=มีคนว่าไม่ใช่เราสักหน่อย แล้วกอดอก|fx=skill:speech+1,bond-1
+CHOICE|3|skill=|req=0|extra=0|label=แจกกระดาษสรุปให้อ่านเอง|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าอ่านแล้วค่อยคุยกันอีกที|fx=skill:leadership+2,bond+1
+
+EVENT|8|skippable=0|speaker=captain
+TITLE|สาเหตุไม่ใช่คนเดียว
+SCENE|ปลายเทอม ตัวเลขรวมออกมา ของที่หายมาจากรับไม่ครบ ของเสีย และของเอาไปก่อน เกือบหมดทุกชิ้น
+SPEECH|{captain}วางใบสรุป "เหลือไม่ถึงห้าชิ้นที่อธิบายไม่ได้ จะบอกคนที่เคยโดนว่ายังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ปิดเรื่องโดยไม่พูดกับคนเวรบ่าย
+CHOICE|1|skill=leadership|req=20|extra=0|label=ให้ประธานชมรมประกาศผลและขอโทษแทนทั้งร้าน|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}ยืนขอโทษต่อหน้าทุกคน {buddy}น้ำตาคลอแล้วบอกว่าไม่โกรธใครแล้ว|fx=skill:leadership+3,rel:captain+4,rel:buddy+4,bond+6
+FAIL|npc={captain}ขอโทษแบบรวบรัดเกินจนฟังไม่ค่อยจริงใจ|fx=skill:leadership+1,rel:captain+1,bond+2
+CHOICE|2|skill=speech|req=21|extra=0|label=ไปคุยกับคนที่เคยโดนสงสัยทีละคน|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ว่าดีที่มีคนมาบอกตรง ๆ ไม่ใช่แค่เงียบไป|fx=skill:speech+3,rel:buddy+5,bond+5|flag=b_no_pointing
+FAIL|npc=คนหนึ่งบอกว่าพูดตอนนี้ก็ช้าไป|fx=skill:speech+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ติดใบสรุปสาเหตุไว้ในร้าน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าใครอ่านก็รู้ว่าไม่มีขโมย|fx=skill:leadership+2,bond+3
+
+EVENT|9|skippable=0|speaker=advisor
+TITLE|ออกแบบวิธีรับของ
+SCENE|เปิดเทอมสอง {advisor}บอกว่าต้องมีวิธีใหม่ที่คนใหม่ทำได้โดยไม่ต้องเชื่อใจแบบหลับตา
+SPEECH|{advisor}ยื่นกระดาษเปล่า "เริ่มจากตอนของมาถึงประตู ใครทำอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ร่างขั้นตอนยาวสองหน้า ไม่มีใครอ่าน
+CHOICE|1|skill=leadership|req=20|extra=0|label=กำหนดสองคนรับ นับ เซ็น และเก็บใบ|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}ให้ลองกับลังจริง ทุกขั้นเสร็จในห้านาทีและมีลายเซ็นครบ|fx=skill:leadership+3,rel:advisor+5,bond+4|flag=b_pair_count
+FAIL|npc=สองคนว่างไม่ตรงกันตอนของมาจริง|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=arts|req=22|extra=0|label=วาดผังสี่ช่องติดข้างประตูรับของ|desc=ใช้ศิลปะ
+PASS|npc={advisor}เห็นคนส่งของชี้ผังแล้วรอให้นับก่อนไป|fx=skill:arts+3,rel:advisor+3,bond+3
+FAIL|npc=ผังเล็กเกินอ่านจากประตูไม่เห็น|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ให้ครูรับของคนเดียว|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าได้ แต่ครูไม่ได้ว่างทุกวันนะ|fx=skill:leadership+2,bond+1
+
+EVENT|10|skippable=0|speaker=senior
+TITLE|นับสต็อกคู่กันทุกศุกร์
+SCENE|{senior}บอกว่านับเดือนละครั้งช้าเกินไป กว่าจะรู้ว่ารั่วก็จำอะไรไม่ได้แล้ว
+SPEECH|{senior}วงทุกวันศุกร์ในปฏิทิน "ถี่ขึ้นแต่ต้องไม่เหนื่อยจนเลิก"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}นับคนเดียวทุกศุกร์จนเบื่อ
+CHOICE|1|skill=leadership|req=22|extra=0|label=หมุนคู่นับและแบ่งชั้นละคู่ให้จบในสิบนาที|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}จับเวลาได้เก้านาที ไม่มีใครบ่นว่าเหนื่อย|fx=skill:leadership+3,rel:senior+4,bond+4|flag=b_pair_count
+FAIL|npc=บางคู่ได้ชั้นขนมที่นับยาก เลยช้าอยู่คู่เดียว|fx=skill:leadership+1,rel:senior+1
+CHOICE|2|skill=cunning|req=23|extra=0|label=นับเฉพาะของราคาสูงและขายเร็วทุกสัปดาห์|desc=ใช้ไหวพริบ
+PASS|npc={senior}ว่าคิดฉลาด ของถูกนับเดือนละครั้งก็พอ|fx=skill:cunning+3,rel:senior+4,study+1
+FAIL|npc=ของที่หายสัปดาห์นี้กลับเป็นของถูกที่ไม่ได้นับ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=รับนับเองทุกศุกร์เว้นศุกร์|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าก็ช่วยได้ แต่อย่ารับคนเดียวทั้งหมด|fx=skill:leadership+2,rel:senior+2
+
+EVENT|11|skippable=1|speaker=buddy
+TITLE|ของหายอีกครั้ง
+SCENE|หลังใช้วิธีใหม่สามสัปดาห์ ยางลบหายไปสิบสองก้อน {buddy}นิ่งไปทันที
+SPEECH|{buddy}พูดเสียงเบา "อีกแล้ว เขาจะว่าเวรบ่ายอีกไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ซื้อยางลบมาเติมด้วยเงินตัวเอง
+CHOICE|1|skill=leadership|req=24|extra=0|label=เรียกคู่นับล่าสุดและคู่ก่อนมาไล่ด้วยกันทันที|desc=ใช้ภาวะผู้นำ
+PASS|npc=เจอในลังของแจกกิจกรรมที่ยังไม่ได้ลง {buddy}หายใจออกยาว|fx=skill:leadership+3,rel:buddy+4,bond+4|flag=b_open_tab
+FAIL|npc=ไล่จนหมดคาบยังไม่เจอ แต่ไม่มีใครพูดชื่อใคร|fx=skill:leadership+1,rel:buddy+2
+CHOICE|2|skill=cunning|req=25|extra=0|label=ดูว่าช่วงนั้นมีกิจกรรมแจกของหรือไม่|desc=ใช้ไหวพริบ
+PASS|npc={buddy}พลิกปฏิทินเจอวันแจกรางวัลห้อง ม.4 ตรงกับสิบสองก้อนพอดี|fx=skill:cunning+3,rel:buddy+3,study+1
+FAIL|npc=ปฏิทินกิจกรรมไม่ได้อัปเดต เดาไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดเป็นของหายแล้วติดตามต่อ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าจดไว้เฉย ๆ ก็ดี ไม่ต้องมีใครเครียด|fx=skill:leadership+2,rel:buddy+2
+
+EVENT|12|skippable=0|speaker=captain
+TITLE|คนใหม่เข้ามาช่วยร้าน
+SCENE|สมาชิกใหม่สามคนจะเริ่มยืนร้านสัปดาห์หน้า {captain}กังวลว่าขั้นตอนจะหลุดตั้งแต่วันแรก
+SPEECH|{captain}ถอนหายใจ "สอนยังไงไม่ให้เขารู้สึกว่าเราไม่ไว้ใจ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ให้คนใหม่อ่านกติกาเองสองหน้า
+CHOICE|1|skill=leadership|req=24|extra=1|label=ให้คนใหม่ยืนคู่คนเก่าครบหนึ่งรอบพร้อมนับด้วยกัน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=คนใหม่นับและเซ็นได้ถูกในรอบเดียว และบอกว่าไม่รู้สึกเหมือนโดนจับตา|fx=skill:leadership+3,rel:captain+5,bond+6,study-1|flag=b_pair_count
+FAIL|npc=คู่เก่าติดสอบสองคน คนใหม่ต้องยืนเองครึ่งหนึ่ง|fx=skill:leadership+1,study-1
+CHOICE|2|skill=speech|req=26|extra=0|label=เล่าเรื่องเทอมก่อนว่ากติกาแต่ละข้อมาจากไหน|desc=ใช้วาทศิลป์
+PASS|npc=คนใหม่ว่าเข้าใจแล้วว่าสองลายเซ็นปกป้องเราด้วย ไม่ใช่แค่ของ|fx=skill:speech+3,rel:captain+4,bond+4
+FAIL|npc=คนใหม่ฟังแล้วกังวลว่าจะโดนสงสัยง่าย|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=แจกบัตรย่อห้าข้อให้พกไว้|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าสั้นอ่านง่าย คนใหม่พกจริง|fx=skill:leadership+2,bond+2
+
+EVENT|13|skippable=1|speaker=senior
+TITLE|เพื่อนขอเซ็นไว้ก่อน
+SCENE|เพื่อนสนิทของคุณอยากเอาสมุดไปก่อนโดยไม่เซ็น บอกว่าพรุ่งนี้จ่ายแน่ ไม่ต้องลงให้เสียเวลา
+SPEECH|{senior}แกล้งมองไปทางอื่น "พี่ไม่เห็นนะ เธอตัดสินเอง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ปล่อยให้เพื่อนคนนั้นเอาไปโดยไม่เซ็น
+CHOICE|1|skill=leadership|req=26|extra=0|label=ยื่นสมุดให้เซ็นและบอกว่าทุกคนเหมือนกันรวมครูด้วย|desc=ใช้ภาวะผู้นำ
+PASS|npc=เพื่อนเซ็นพร้อมบ่นนิดหน่อย วันรุ่งขึ้นจ่ายครบ {senior}ยกนิ้วจากมุมร้าน|fx=skill:leadership+3,rel:senior+4,bond+4|flag=b_open_tab
+FAIL|npc=เพื่อนงอนและเดินไปซื้อร้านอื่น|fx=skill:leadership+1,pop-2
+CHOICE|2|skill=speech|req=28|extra=0|label=อธิบายอย่างขำ ๆ ว่าไม่ลงแล้วบัญชีจะร้องไห้|desc=ใช้วาทศิลป์
+PASS|npc=เพื่อนหัวเราะและเซ็นพร้อมวาดหน้ายิ้มให้บัญชี|fx=skill:speech+3,rel:senior+3,pop+2
+FAIL|npc=มุกไม่ขำ เพื่อนรีบวางสมุดคืน|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จ่ายแทนเพื่อนไปก่อน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่ากติกาไม่เสีย แค่กระเป๋าคุณเบาลง|fx=skill:leadership+1,skill:speech+1,rel:senior+1
+
+EVENT|14|skippable=0|speaker=advisor
+TITLE|ครูอยากเอาวิธีของเราไปใช้
+SCENE|ครูร้านอาหารว่างอีกตึกขอยืมวิธีของเราไปใช้ แต่ร้านเขามีคนมากกว่าสองเท่า
+SPEECH|{advisor}ยื่นใบคำขอให้ดู "ถ้าคัดลอกไปตรง ๆ จะพังไหม ช่วยคิดหน่อย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ส่งสำเนากติกาไปเลย อีกร้านใช้ไม่ได้
+CHOICE|1|skill=leadership|req=27|extra=0|label=ไปดูร้านเขาแล้วปรับจำนวนคู่และจุดเซ็น|desc=ใช้ภาวะผู้นำ
+PASS|npc=ครูอีกตึกส่งข้อความว่าของหายลดลงครึ่ง {advisor}ภูมิใจมาก|fx=skill:leadership+3,rel:advisor+5,bond+5,pop+2
+FAIL|npc=ไปดูตอนร้านปิด ไม่เห็นว่าคนแน่นตรงไหน|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=speech|req=29|extra=0|label=เล่าให้ทีมเขาฟังว่าเราเคยพลาดอะไร|desc=ใช้วาทศิลป์
+PASS|npc=ทีมนั้นยอมรับว่าเจอแบบเดียวกันทุกข้อ และเริ่มจดของเสียวันนั้นเลย|fx=skill:speech+3,rel:advisor+4,pop+2,bond+3
+FAIL|npc=ทีมนั้นคิดว่าคุณมาตรวจและตั้งรับ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ส่งผังและตัวอย่างสมุดให้|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าดี เขาปรับเองได้ถ้าต้องการ|fx=skill:leadership+2,bond+2
+
+EVENT|15|skippable=0|speaker=captain
+TITLE|ยกเลิกแม่กุญแจ
+SCENE|ของไม่หายติดกันหลายสัปดาห์ {captain}ถือแม่กุญแจที่ครูซื้อมาตั้งแต่ต้นปี ถามว่าจะยังใช้ไหม
+SPEECH|{captain}โยนกุญแจเบา ๆ ในมือ "ล็อกไว้ก็ปลอดภัย ไม่ล็อกก็แปลว่าเราไว้ใจกัน เธอว่าไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เก็บกุญแจใส่ลิ้นชักโดยไม่ได้ถามใคร
+CHOICE|1|skill=leadership|req=29|extra=1|label=ให้ทั้งร้านโหวตพร้อมตั้งเงื่อนไขทบทวนทุกเดือน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=ผลโหวตให้ไม่ล็อกแบบเอกฉันท์ {captain}แขวนกุญแจไว้บนผนังเป็นที่ระลึก|fx=skill:leadership+3,rel:captain+5,bond+6,study-1
+FAIL|npc=โหวตเสมอกัน ต้องรอรอบหน้า|fx=skill:leadership+1,study-1
+CHOICE|2|skill=cunning|req=31|extra=0|label=เสนอล็อกเฉพาะตู้เงิน ตู้ของเปิดด้วยสมุดเซ็น|desc=ใช้ไหวพริบ
+PASS|npc={captain}ว่าสมดุลดี ปกป้องของสำคัญโดยไม่ระแวงกัน|fx=skill:cunning+3,rel:captain+4,bond+4|flag=b_open_tab
+FAIL|npc=มีคนถามว่าทำไมเงินล็อกของไม่ล็อก ยังตกลงไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ล็อกต่อไปตามที่ครูตั้งใจ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าไม่มีใครว่าได้ เก็บไว้เหมือนเดิม|fx=skill:leadership+2,bond+1
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|นับรอบสุดท้ายของปี
+SCENE|จันทร์สุดท้าย ทุกคนมายืนในร้านพร้อมคลิปบอร์ด จะนับสต็อกทั้งหมดต่อหน้ากันเป็นครั้งสุดท้าย
+SPEECH|{advisor}ยื่นนกหวีดเล็กให้ "เป่าเมื่อไรเริ่มนับ ครูอยากเห็นทีมนี้ทำเอง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทีมนับครบและไม่มีของขาดเลย {buddy}เก็บคลิปบอร์ดของคุณไว้ให้
+CHOICE|1|skill=leadership|req=31|extra=0|label=จัดคู่นับสลับคนเก่าใหม่แล้วเป่าเริ่ม|desc=ใช้ภาวะผู้นำ
+PASS|npc=ยอดตรงทุกชั้น คนใหม่กับคนเก่าตีมือกัน {advisor}บอกว่าครูจะไม่ซื้อกุญแจอีกแล้ว|fx=skill:leadership+3,rel:advisor+6,bond+8,hap+3
+FAIL|npc=คู่หนึ่งนับผิดหนึ่งชั้น ช่วยกันนับใหม่จนตรงและหัวเราะกัน|fx=skill:leadership+1,rel:advisor+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=ก่อนนับเล่าว่าต้นปีเราเกือบแตกกันเพราะดินสอ|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ยิ้มทั้งน้ำตาแล้วเป็นคนแรกที่หยิบคลิปบอร์ด ทุกคนตาม|fx=skill:speech+3,skill:leadership+2,rel:buddy+5,bond+7
+FAIL|npc=คุณเล่าจนมีคนอึดอัด {captain}ตัดเข้าเรื่องนับก่อน|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=นับชั้นของตัวเองอย่างตั้งใจ|desc=ทางปลอดภัย
+PASS|npc=ชั้นของคุณตรง ชั้นอื่นก็ตรง {captain}ว่าเงียบ ๆ แบบนี้คือสิ่งที่เราต้องการ|fx=skill:leadership+2,bond+5,hap+2
+
+ROUTE|C|skill=cunning
+SUMMARY|1|low|เทอมแรกใน{club} คุณช่วยถ่ายรูปของและตอบแชตบ้าง ร้านออนไลน์ขายชิ้นแรกได้ในที่สุด
+SUMMARY|1|mid|เทอมแรกใน{club} คุณช่วยตั้งราคา เขียนคำบรรยาย และจัดจุดรับของ จนมีคนสั่งชิ้นแรก
+SUMMARY|1|high|เทอมแรกใน{club} คุณวางขั้นตอนของร้านตั้งแต่รูปจนส่งมอบ ชิ้นแรกขายได้พร้อมรีวิวห้าดาว {captain}ยกให้คุณดูแลร้าน
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยร้านที่ขายได้บ้างไม่ได้บ้าง คุณรู้แล้วว่าสลิปโอนต้องเช็กก่อนส่งของเสมอ
+SUMMARY|2|mid|ปีแรกใน{club} ร้านมีกำไรเล็ก ๆ และคนทำของได้เงินกลับไป คุณช่วยดูแลออเดอร์สม่ำเสมอ
+SUMMARY|2|high|ปีแรกใน{club} ร้านออนไลน์มีกำไรจนคนทำของอยากทำเพิ่ม คุณส่งร้านต่อให้รุ่นน้องพร้อมคู่มือและเงินทุนตั้งต้น
+FLAG_SUMMARY|c_clear_photo|รูปสินค้าบนพื้นกระดาษขาวของคุณกลายเป็นแบบที่ทุกชิ้นในร้านต้องถ่ายตาม
+FLAG_SUMMARY|c_check_slip|นิสัยเช็กยอดเข้าก่อนส่งของของคุณ ช่วยร้านรอดจากสลิปปลอมมาได้
+FLAG_SUMMARY|c_maker_story|ชื่อและเรื่องของคนทำที่คุณใส่ใต้สินค้า ทำให้ลูกค้าซื้อเพราะอยากสนับสนุนเพื่อน
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|ของทำมือในลิ้นชัก
+SCENE|{advisor}เปิดลิ้นชักเต็มไปด้วยกำไลลูกปัด พวงกุญแจไม้ และสมุดเย็บมือที่เพื่อนฝากขายแต่ไม่มีใครเห็น
+SPEECH|{advisor}หยิบสมุดเล่มหนึ่งเป่าฝุ่น "ของดีนอนอยู่ตรงนี้มาครึ่งปี ถ้าขึ้นออนไลน์จะมีคนซื้อไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ชุมนุมตกลงเปิดร้านออนไลน์ แต่ยังไม่รู้จะเริ่มตรงไหน
+CHOICE|1|skill=cunning|req=10|extra=0|label=จดของทุกชิ้นพร้อมชื่อคนทำและจำนวนก่อน|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ได้รายการยี่สิบสามชิ้นพร้อมเจ้าของครบ "ทีนี้เรารู้ว่ามีของอะไรจริง"|fx=skill:cunning+3,rel:advisor+4,bond+3
+FAIL|npc=บางชิ้นหาเจ้าของไม่เจอ ต้องประกาศถาม|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=speech|req=11|extra=0|label=ถามคนทำว่าอยากขายผ่านร้านนี้ไหมและขอส่วนแบ่งแบบใด|desc=ใช้วาทศิลป์
+PASS|npc=คนทำตอบตกลงเก้าจากสิบคน บางคนขอเอาของใหม่มาเพิ่ม|fx=skill:speech+3,rel:advisor+3,pop+2|flag=c_maker_story
+FAIL|npc=หลายคนเขินไม่อยากให้เพื่อนรู้ว่าตัวเองขาย|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ช่วยเช็ดและจัดของใส่กล่องแยกชนิด|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าของกลับมาดูใหม่ พร้อมถ่ายรูปได้เลย|fx=skill:cunning+2,bond+2
+
+EVENT|2|skippable=0|speaker=buddy
+TITLE|รูปมืดตุ๊บ
+SCENE|{buddy}ถ่ายกำไลลูกปัดบนโต๊ะไม้สีเข้มใต้ไฟห้อง ลูกปัดสีน้ำเงินหายไปกับพื้นหลัง
+SPEECH|{buddy}ซูมจอ "ใครจะซื้อ นี่ดูเหมือนรูปเศษดินเลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ใส่ฟิลเตอร์จัดจนสีเพี้ยนจากของจริง
+CHOICE|1|skill=arts|req=12|extra=0|label=ปูกระดาษขาวใกล้หน้าต่างแล้วจัดเงาให้ลูกปัดเด่น|desc=ใช้ศิลปะ
+PASS|npc={buddy}ร้องว้าว สีน้ำเงินออกมาตรงเป๊ะ "รูปเดียวเปลี่ยนของเลย"|fx=skill:arts+3,rel:buddy+4,bond+3|flag=c_clear_photo
+FAIL|npc=กระดาษยับเห็นรอยชัดแย่งความสนใจ|fx=skill:arts+1,rel:buddy+1
+CHOICE|2|skill=cunning|req=14|extra=0|label=ทดลองพื้นหลังสามสีแล้วเลือกตามที่คนกดดูมากสุด|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นผลว่าพื้นครีมชนะ แล้วถ่ายใหม่ทั้งชุด|fx=skill:cunning+3,rel:buddy+3,study+1|flag=c_clear_photo
+FAIL|npc=ถามแค่สองคน ผลบอกอะไรไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เปิดแฟลชแล้วถ่ายให้เห็นชัดไว้ก่อน|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าเห็นของแล้ว แม้จะแบนไปหน่อย|fx=skill:arts+1,skill:cunning+1,rel:buddy+2
+
+EVENT|3|skippable=1|speaker=senior
+TITLE|ตั้งราคาให้คนทำไม่ขาดทุน
+SCENE|เจ้าของสมุดเย็บมืออยากขายสิบห้าบาทเพราะเกรงใจ แค่กระดาษกับด้ายก็เกินแล้ว
+SPEECH|{senior}คิดในใจเสียงดัง "ขายแบบนี้ยิ่งขายยิ่งจน จะบอกเขายังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ตั้งราคาสิบห้าตามที่เจ้าของบอก
+CHOICE|1|skill=cunning|req=13|extra=0|label=ทำตารางวัสดุ เวลาเย็บ และค่าส่วนแบ่งร้าน|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นต้นทุนยี่สิบสองบาท เจ้าของยอมขึ้นเป็นสามสิบห้า|fx=skill:cunning+3,rel:senior+4,bond+3
+FAIL|npc=ลืมคิดค่าส่วนแบ่งร้าน ราคาที่ได้ยังขาดทุน|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=speech|req=14|extra=1|label=คุยกับเจ้าของโดยเล่าว่าคนซื้อจ่ายเพราะฝีมือ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=เจ้าของยิ้มเขินและยอมตั้งสี่สิบ แถมใส่ลายปกเพิ่มให้คุ้ม|fx=skill:speech+3,rel:senior+3,bond+4,study-1|flag=c_maker_story
+FAIL|npc=เจ้าของยังกลัวขายไม่ออก ขอยี่สิบก่อน|fx=skill:speech+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้ราคาตลาดของสมุดทำมือ|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าราคาตลาดกลาง ๆ ปลอดภัยดี|fx=skill:cunning+2,bond+1
+
+EVENT|4|skippable=0|speaker=captain
+TITLE|คำบรรยายสินค้า
+SCENE|หน้าร้านมีรูปครบ แต่ใต้รูปเขียนแค่ชื่อของกับราคา {captain}เลื่อนดูแล้วหาว
+SPEECH|{captain}ยื่นมือถือ "ของอีกร้านก็หน้าตาแบบนี้ ทำไมเขาต้องซื้อของเรา"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}คัดลอกคำบรรยายจากร้านดังมาวาง
+CHOICE|1|skill=speech|req=14|extra=0|label=เขียนว่าใครทำ ทำจากอะไร และใช้เวลานานแค่ไหน|desc=ใช้วาทศิลป์
+PASS|npc={captain}อ่านแล้วว่าพี่อยากซื้อให้น้อง ม.4 คนนั้นเลย|fx=skill:speech+3,rel:captain+4,bond+3|flag=c_maker_story
+FAIL|npc=คำบรรยายยาวจนคนเลื่อนผ่าน|fx=skill:speech+1,rel:captain+1
+CHOICE|2|skill=cunning|req=15|extra=0|label=ใส่ขนาด วิธีดูแล และจุดรับของให้ครบ|desc=ใช้ไหวพริบ
+PASS|npc={captain}ว่าคำถามในแชตหายไปครึ่งหนึ่งก่อนเปิดร้านเลย|fx=skill:cunning+3,rel:captain+3,study+1
+FAIL|npc=ขนาดกำไลวัดผิดหน่วย ลูกค้าจะได้ของใหญ่เกิน|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใส่แค่ชื่อ วัสดุ และราคา|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าเรียบง่าย พอเริ่มได้|fx=skill:cunning+2,bond+1
+
+EVENT|5|skippable=1|speaker=advisor
+TITLE|กติกาความเป็นส่วนตัว
+SCENE|ร่างแบบฟอร์มสั่งซื้อมีช่องเบอร์โทร ที่อยู่บ้าน และวันเกิด {advisor}ขีดแดงสองช่อง
+SPEECH|{advisor}วางปากกาแดง "เราส่งของในโรงเรียนเท่านั้น จะเอาที่อยู่บ้านเขาไปทำอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ปิดแบบฟอร์มจนกว่าจะแก้เสร็จ
+CHOICE|1|skill=cunning|req=16|extra=0|label=เก็บแค่ชื่อเล่น ห้องเรียน และของที่สั่ง|desc=ใช้ไหวพริบ
+PASS|npc={advisor}อ่านแล้วว่าครูอนุมัติทันที ข้อมูลน้อยแปลว่ารั่วไม่ได้|fx=skill:cunning+3,rel:advisor+5,bond+3
+FAIL|npc=ลืมช่องเวลารับของ ลูกค้าจะมาไม่ตรงกัน|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=speech|req=18|extra=0|label=เขียนข้อความบอกลูกค้าว่าเก็บอะไรและลบเมื่อไร|desc=ใช้วาทศิลป์
+PASS|npc={advisor}ว่านี่คือสิ่งที่ร้านใหญ่ยังทำไม่ค่อยดี|fx=skill:speech+3,rel:advisor+4,bond+4
+FAIL|npc=ข้อความอ่านเหมือนกฎหมาย ครูให้เขียนใหม่ง่าย ๆ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ลบสองช่องตามที่ครูขีด|desc=ทางปลอดภัย
+PASS|npc={advisor}พยักหน้า ปลอดภัยพอแล้ว|fx=skill:cunning+2,rel:advisor+2
+
+EVENT|6|skippable=0|speaker=buddy
+TITLE|จุดรับของ
+SCENE|ลูกค้าจะมารับของแต่ไม่รู้ว่าต้องไปที่ไหน {buddy}ถือถุงรออยู่ผิดตึก
+SPEECH|{buddy}ส่งข้อความรัว "เรารออยู่หน้าโรงอาหาร เขารออยู่หน้าสหกรณ์ ใครผิดเนี่ย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}วิ่งไปส่งถึงห้องเรียนกลางคาบ โดนครูดุ
+CHOICE|1|skill=cunning|req=17|extra=0|label=กำหนดจุดรับเดียวและสองช่วงเวลาต่อวัน|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ว่าต่อไปไม่มีใครหลง ของส่งครบในเที่ยงเดียว|fx=skill:cunning+3,rel:buddy+4,bond+4
+FAIL|npc=ช่วงเวลาชนกับคาบเรียนเสริมของม.6|fx=skill:cunning+1,rel:buddy+1
+CHOICE|2|skill=arts|req=19|extra=0|label=ทำป้ายจุดรับของที่เห็นจากไกลและรูปในแชต|desc=ใช้ศิลปะ
+PASS|npc={buddy}เห็นลูกค้าเดินตรงมาโดยไม่ต้องโทรถาม|fx=skill:arts+3,rel:buddy+3,bond+3|flag=c_clear_photo
+FAIL|npc=ป้ายสีใกล้กับบอร์ดข่าวจนกลืน|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ให้ลูกค้ามารับในร้านสหกรณ์ตอนเปิด|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าง่ายดี ใช้คนเวรเดิมส่งได้|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|7|skippable=0|speaker=senior
+TITLE|เปิดร้านให้คนเห็น
+SCENE|ร้านพร้อมแล้วแต่ยอดเข้าชมสามคน ซึ่งสองในนั้นคือ{senior}กับครู
+SPEECH|{senior}รีเฟรชหน้าจอ "ของครบ รูปสวย ไม่มีคนเข้ามาเลย ต้องทำยังไง"
+SPEECH_IF|c_maker_story|{senior}ชี้ชื่อคนทำใต้รูป "คนทำแต่ละชิ้นมีเพื่อนเป็นของตัวเอง ลองให้เขาช่วยบอกต่อไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}แปะลิงก์ในกลุ่มเรียนหลายรอบจนโดนเตือน
+CHOICE|1|skill=cunning|req=18|extra=1|label=วางคิวอาร์ร้านตามจุดที่คนยืนรอนานที่สุด|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เห็นยอดพุ่งตรงช่วงคิวก๋วยเตี๋ยว "คนรอข้าวมีเวลาเลื่อนดูของ"|fx=skill:cunning+3,rel:senior+5,bond+5,study-1
+FAIL|npc=คิวอาร์พิมพ์เล็กจนสแกนไม่ติด|fx=skill:cunning+1,study-1
+CHOICE|2|skill=speech|req=20|extra=0|label=ชวนคนทำของเล่าเบื้องหลังสั้น ๆ ลงหน้าร้าน|desc=ใช้วาทศิลป์
+PASS|npc=คลิปเสียงเย็บสมุดมีคนแชร์ ยอดเข้าชมเกินร้อยในสองวัน|fx=skill:speech+3,rel:senior+3,pop+3|flag=c_maker_story
+FAIL|npc=คนทำเขินไม่ยอมเล่า มีแค่รูปเหมือนเดิม|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ขอครูประกาศเปิดร้านหน้าเสาธง|desc=ทางปลอดภัย
+PASS|npc={advisor}ประกาศให้หนึ่งครั้ง มีคนเข้ามาดูบ้าง|fx=skill:cunning+2,rel:advisor+2
+
+EVENT|8|skippable=0|speaker=captain
+TITLE|ออเดอร์แรก
+SCENE|ปลายเทอม แจ้งเตือนดังครั้งแรก ลูกค้าสั่งสมุดเย็บมือหนึ่งเล่ม แนบสลิปมาด้วย
+SPEECH|{captain}มือสั่นนิดหนึ่ง "ครั้งแรกของร้าน ทำให้ถูกทุกขั้นเลยนะ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}รีบส่งของโดยไม่เช็กยอด ยอดเข้าช้าสองวันจนกังวล
+CHOICE|1|skill=cunning|req=20|extra=0|label=เช็กยอดเข้าบัญชีจริงก่อนแพ็กและส่ง|desc=ใช้ไหวพริบ
+PASS|npc=ยอดเข้าครบ ของส่งตรงเวลา ลูกค้าทิ้งข้อความว่าสวยกว่าในรูป {captain}แคปเก็บ|fx=skill:cunning+3,rel:captain+5,bond+6,hap+3|flag=c_check_slip
+FAIL|npc=ยอดเข้าแต่คุณส่งผิดจุด ลูกค้าต้องเดินตามหา|fx=skill:cunning+1,rel:captain+2,bond+3
+CHOICE|2|skill=arts|req=21|extra=0|label=แพ็กด้วยกระดาษคราฟต์กับการ์ดจากคนทำ|desc=ใช้ศิลปะ
+PASS|npc=ลูกค้าถ่ายรูปห่อลงสตอรี มีคนสั่งเพิ่มสามคนในคืนเดียว|fx=skill:arts+3,rel:captain+4,pop+3,bond+4|flag=c_maker_story
+FAIL|npc=กาวติดการ์ดกับปกสมุดเป็นรอย|fx=skill:arts+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ใส่ถุงเรียบ ๆ และส่งตามเวลา|desc=ทางปลอดภัย
+PASS|npc=ลูกค้ารับของครบ {captain}จดว่าออเดอร์แรกผ่าน|fx=skill:cunning+2,bond+4
+
+EVENT|9|skippable=0|speaker=advisor
+TITLE|เป้ากำไรเทอมสอง
+SCENE|เปิดเทอมสอง {advisor}บอกว่าร้านที่ดีต้องเหลือเงินส่งต่อ ไม่ใช่แค่ขายได้
+SPEECH|{advisor}เขียนตัวเลขห้าร้อยบนกระดาน "อยากเห็นปลายปีมีก้อนนี้ให้รุ่นน้อง จะไปถึงยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้ทุกคนเสนอแผน ยังไม่มีแผนที่คำนวณจริง
+CHOICE|1|skill=cunning|req=20|extra=0|label=คำนวณว่าต้องขายกี่ชิ้นจากกำไรต่อชิ้นแต่ละอย่าง|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เห็นว่าพวงกุญแจกำไรดีสุด สี่สิบชิ้นก็ถึงเป้า|fx=skill:cunning+3,rel:advisor+5,study+1,bond+3
+FAIL|npc=ใช้ราคาขายแทนกำไร เลยดูเหมือนถึงเป้าง่ายเกิน|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=leadership|req=22|extra=0|label=แบ่งทีมรับของ ถ่ายรูป ตอบแชต และบัญชี|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}เห็นว่าแต่ละคนรู้หน้าที่ ครูไม่ต้องตามเอง|fx=skill:leadership+3,rel:advisor+4,bond+4
+FAIL|npc=ทีมตอบแชตมีคนเดียวและติดเรียน|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ขายต่อแบบเดิมให้สม่ำเสมอ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าสม่ำเสมอก็ดี แค่ต้องคอยดูยอด|fx=skill:cunning+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|สลิปที่หน้าตาแปลก
+SCENE|ลูกค้าใหม่สั่งสิบชิ้นและส่งสลิปมาทันที ตัวเลขในสลิปใช้ฟอนต์ไม่เหมือนสลิปอื่น
+SPEECH|{buddy}ดีใจมาก "สิบชิ้นเลย แพ็กเลยไหม ถึงเป้าแน่ ๆ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ส่งของครบสิบชิ้น เงินไม่เคยเข้า
+CHOICE|1|skill=cunning|req=22|extra=0|label=เทียบยอดในบัญชีจริงก่อนแตะของสักชิ้น|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นว่าไม่มีเงินเข้าเลย หน้าซีด "เกือบเสียสมุดไปสิบเล่ม"|fx=skill:cunning+3,rel:buddy+5,bond+4|flag=c_check_slip
+FAIL|npc=ดูยอดรวมผิดวันจนนึกว่าเข้าแล้ว ดีที่ครูถามซ้ำก่อนส่ง|fx=skill:cunning+1,rel:buddy+1,hap-1
+CHOICE|2|skill=speech|req=23|extra=0|label=ตอบลูกค้าอย่างสุภาพว่าขอรอยอดเข้าก่อน|desc=ใช้วาทศิลป์
+PASS|npc=ลูกค้าเงียบหายไปเอง {buddy}รู้แล้วว่าสลิปนั้นคืออะไร|fx=skill:speech+3,rel:buddy+3,bond+3|flag=c_check_slip
+FAIL|npc=ข้อความฟังเหมือนกล่าวหา ลูกค้าโวยกลับมายาว|fx=skill:speech+1,pop-1
+CHOICE|3|skill=|req=0|extra=0|label=ส่งสลิปให้ครูตรวจก่อน|desc=ทางปลอดภัย
+PASS|npc={advisor}ยืนยันว่าปลอมและตั้งกติกาใหม่ทันที|fx=skill:cunning+2,rel:advisor+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|รีวิวหนึ่งดาว
+SCENE|มีรีวิวบอกว่าพวงกุญแจไม้หักในสามวัน เจ้าของชิ้นนั้นอ่านแล้วอยากถอนของทั้งหมด
+SPEECH|{senior}อ่านรีวิวซ้ำ "ตอบยังไงไม่ให้คนทำเสียใจและลูกค้าไม่หาย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ลบรีวิวออก ลูกค้าคนนั้นไปโพสต์ที่อื่น
+CHOICE|1|skill=speech|req=23|extra=0|label=ตอบขอโทษ เสนอเปลี่ยนชิ้น และบอกว่าจะแก้|desc=ใช้วาทศิลป์
+PASS|npc=ลูกค้าแก้เป็นสี่ดาวและชมที่ตอบจริงใจ คนทำของโล่งใจ|fx=skill:speech+3,rel:senior+4,pop+2,bond+3
+FAIL|npc=ตอบยาวอธิบายเรื่องไม้จนลูกค้าคิดว่าแก้ตัว|fx=skill:speech+1,hap-1
+CHOICE|2|skill=cunning|req=25|extra=0|label=ทดสอบความแข็งแรงของทุกชิ้นก่อนลงขาย|desc=ใช้ไหวพริบ
+PASS|npc={senior}เจออีกสองชิ้นที่รอยต่อบาง คนทำซ่อมก่อนถึงมือใคร|fx=skill:cunning+3,rel:senior+4,bond+4
+FAIL|npc=ทดสอบแรงเกินจนหักเองไปสองชิ้น|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=คืนเงินให้ลูกค้าเต็มจำนวน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่ายุติธรรม รีวิวยังอยู่แต่ไม่ลาม|fx=skill:cunning+1,skill:speech+1,bond+1
+
+EVENT|12|skippable=0|speaker=captain
+TITLE|ออเดอร์ล้นช่วงสอบ
+SCENE|คนทำของติดอ่านสอบกันหมด ขณะที่คำสั่งซื้อยี่สิบรายการค้างอยู่ในรายการ
+SPEECH|{captain}เลื่อนรายการยาว "ของไม่ทัน ลูกค้าถามวันนี้ จะทำยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}สัญญาว่าส่งพรุ่งนี้ทุกคน แล้วส่งไม่ได้
+CHOICE|1|skill=cunning|req=24|extra=1|label=เช็กของที่ทำเสร็จแล้ว จัดคิวใหม่ และเปิดสั่งล่วงหน้า|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}ส่งแปดชิ้นได้ทันที ที่เหลือลูกค้ายอมรอเพราะรู้วันชัด|fx=skill:cunning+3,rel:captain+5,bond+5,study-1
+FAIL|npc=นับของเสร็จผิดไปสามชิ้น ต้องขอเลื่อนซ้ำ|fx=skill:cunning+1,study-1
+CHOICE|2|skill=speech|req=26|extra=0|label=ส่งข้อความรายคนบอกเหตุและวันส่งใหม่|desc=ใช้วาทศิลป์
+PASS|npc=ลูกค้าส่วนใหญ่ตอบว่าสอบก่อนเถอะ รอได้|fx=skill:speech+3,rel:captain+3,pop+2
+FAIL|npc=ส่งข้อความคัดลอกกันจนชื่อผิดคนสองราย|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ปิดรับสั่งชั่วคราว|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าหยุดก่อนดีกว่าผิดสัญญาเพิ่ม|fx=skill:cunning+2,bond+1
+
+EVENT|13|skippable=1|speaker=advisor
+TITLE|คนทำอยากได้เงินไว
+SCENE|เจ้าของกำไลลูกปัดมาถามว่าเงินของตัวเองอยู่ไหน ขายไปสองเดือนยังไม่ได้
+SPEECH|{advisor}เปิดสมุดร้าน "คำถามนี้ต้องตอบเป็นตัวเลขทันที ไม่ใช่เดี๋ยวดูให้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}จ่ายประมาณการไปก่อน ยอดไม่ตรง
+CHOICE|1|skill=cunning|req=26|extra=0|label=ทำบัญชีย่อยรายคนทำพร้อมวันจ่ายประจำเดือน|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เห็นยอดของทุกคนครบ เจ้าของกำไลได้เงินเดี๋ยวนั้นและเอาของมาเพิ่ม|fx=skill:cunning+3,rel:advisor+5,bond+4
+FAIL|npc=บัญชีย่อยลืมหักค่าส่วนแบ่ง ต้องคำนวณใหม่|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=speech|req=28|extra=0|label=อธิบายวิธีแบ่งเงินและขอโทษที่ช้า|desc=ใช้วาทศิลป์
+PASS|npc=เจ้าของเข้าใจและบอกว่าแค่อยากรู้ว่ายังอยู่ไหม|fx=skill:speech+3,rel:advisor+4,pop+1
+FAIL|npc=อธิบายวนจนเขาคิดว่าเงินหาย|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จ่ายเท่าที่ยืนยันได้ก่อน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าส่วนที่เหลือตรวจเสร็จค่อยตาม|fx=skill:cunning+2,bond+1
+
+EVENT|14|skippable=0|speaker=buddy
+TITLE|น้องอยากรับช่วง
+SCENE|น้อง ม.4 สองคนมาถามว่าปีหน้าช่วยร้านได้ไหม {buddy}พาเปิดแอปให้ดูด้วยความภูมิใจ
+SPEECH|{buddy}กระซิบ "จะสอนยังไงให้เขาไม่ส่งของก่อนเช็กเงินแบบเราเกือบทำ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}บอกรหัสร้านให้น้องทันทีโดยไม่สอนอะไร
+CHOICE|1|skill=cunning|req=27|extra=0|label=ให้น้องจัดการออเดอร์จำลองสามแบบรวมสลิปปลอม|desc=ใช้ไหวพริบ
+PASS|npc=น้องจับสลิปปลอมได้ในรอบสอง {buddy}ตบเข่า "ผ่านแล้ว"|fx=skill:cunning+3,rel:buddy+4,bond+5|flag=c_check_slip
+FAIL|npc=จำลองง่ายเกินจนน้องคิดว่างานนี้ไม่มีอะไรต้องระวัง|fx=skill:cunning+1,rel:buddy+1
+CHOICE|2|skill=speech|req=29|extra=0|label=เล่าเรื่องรีวิวหนึ่งดาวและวิธีที่เราตอบ|desc=ใช้วาทศิลป์
+PASS|npc=น้องจดว่าอย่าลบ ให้ตอบ แล้วถามต่ออีกหลายข้อ|fx=skill:speech+3,rel:buddy+3,bond+4
+FAIL|npc=น้องฟังแล้วกลัวลูกค้า ขอรับแค่ถ่ายรูป|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ให้น้องดูคุณทำจริงหนึ่งสัปดาห์|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าดูของจริงคงเข้าใจเอง|fx=skill:cunning+2,rel:buddy+3
+
+EVENT|15|skippable=0|speaker=senior
+TITLE|คู่มือร้านออนไลน์
+SCENE|ใกล้สิ้นปี ความรู้ร้านกระจายอยู่ในแชตเป็นร้อยข้อความ ไม่มีใครรวมไว้
+SPEECH|{senior}เลื่อนแชตยาว "ของดีฝังอยู่ในนี้หมด ถ้าเปลี่ยนมือถือคือหาย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}แคปแชตทั้งหมดใส่โฟลเดอร์โดยไม่เรียง
+CHOICE|1|skill=cunning|req=29|extra=1|label=รวมเป็นคู่มือตามขั้นตอนพร้อมกรณีตัวอย่าง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}ให้น้องหาวิธีรับมือออเดอร์ค้างจากคู่มือ เจอในครึ่งนาที|fx=skill:cunning+3,rel:senior+5,bond+6,study-1
+FAIL|npc=คู่มือครบแต่เรียงตามวันที่ หาอะไรก็ไม่เจอ|fx=skill:cunning+1,study-1
+CHOICE|2|skill=leadership|req=31|extra=0|label=ให้แต่ละทีมเขียนส่วนของตัวเองและตรวจกัน|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}ว่าได้คู่มือสี่บทจากสี่คน ครบกว่าให้คนเดียวเขียน|fx=skill:leadership+3,rel:senior+4,bond+5
+FAIL|npc=บททีมแชตไม่มาตามกำหนด|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เขียนรหัสและเช็กลิสต์หน้าเดียว|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าพอใช้เริ่มต้น ที่เหลือน้องเรียนเอง|fx=skill:cunning+2,bond+2
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|ส่งร้านต่อให้รุ่นน้อง
+SCENE|จันทร์สุดท้ายของปี ซองเงินทุน คู่มือ และมือถือของร้านวางบนโต๊ะ น้องสองคนนั่งตรงข้าม
+SPEECH|{advisor}ดันซองมาตรงกลาง "ตัวเลขในซองคือของจริงทั้งปี อยากส่งต่อยังไง"
+SPEECH_IF|c_maker_story|{advisor}วางกำไลลูกปัดชิ้นแรกข้างซอง "คนทำฝากชิ้นนี้ไว้ให้ร้าน เธอจะส่งต่อทั้งหมดยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ส่งมอบร้านให้น้อง และเขียนชื่อคุณไว้ในหน้าแรกของคู่มือ
+CHOICE|1|skill=cunning|req=31|extra=0|label=เปิดบัญชีรายคนทำและยอดกำไรให้น้องตรวจเอง|desc=ใช้ไหวพริบ
+PASS|npc=น้องบวกยอดตรงในครั้งเดียว กำไรเกินเป้าไปสองร้อย {advisor}ยกซองให้น้องอย่างภูมิใจ|fx=skill:cunning+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=น้องเจอช่องหนึ่งไม่ตรง คุณหาเจอได้ในสองนาที น้องจำวิธีหาไว้|fx=skill:cunning+1,rel:advisor+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=เล่าว่าร้านนี้เริ่มจากของในลิ้นชักที่ไม่มีคนเห็น|desc=ใช้วาทศิลป์
+PASS|npc=น้องฟังแล้วสัญญาว่าจะไม่ให้ของใครนอนในลิ้นชักอีก คนทำของที่มาแอบฟังปรบมือ|fx=skill:speech+3,skill:cunning+2,bond+7,pop+2
+FAIL|npc=คุณเล่าจนออดดัง น้องได้คู่มือไปอ่านเองต่อ|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=ส่งซองและคู่มือแล้วจับมือน้อง|desc=ทางปลอดภัย
+PASS|npc=น้องรับด้วยสองมือและถามว่าถ้ามีอะไรถามได้ไหม คุณพยักหน้า|fx=skill:cunning+2,bond+5,hap+2

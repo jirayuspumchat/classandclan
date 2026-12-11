@@ -1,0 +1,610 @@
+// ar_thaimusic|th
+ROUTE|A|skill=arts
+SUMMARY|1|low|คุณได้เล่นขิมหน้าชุมนุมเป็นครั้งแรก แม้ต้องให้รุ่นพี่ร้องนำบางวรรค แต่เพลงก็เดินถึงตอนจบ
+SUMMARY|1|mid|คุณเล่นทำนองแรกต่อหน้าเพื่อนได้ครบสองเที่ยว รอยวงสายที่เคยหลงเริ่มหายจากสมุด
+SUMMARY|1|high|เสียงขิมของคุณไปกับฉิ่งจนจบเพลง ครูขอยืมรอยแบ่งวรรคไปสอนคนใหม่
+SUMMARY|2|low|คุณขึ้นเดี่ยวในคาบท้ายปีได้โดยเปิดสมุดช่วย เสียงท้ายที่เคยรีบกลับค้างอยู่จนเพื่อนปรบมือ
+SUMMARY|2|mid|คุณเล่นเดี่ยวจบสองเที่ยวโดยตั้งจังหวะเอง ไม้คู่แรกมีด้ามพันใหม่ที่จับพอดีมือ
+SUMMARY|2|high|คุณคุมเสียงเบาและช่วงกรอในเดี่ยวท้ายปีได้ ครูเก็บเทกนั้นไว้ให้รุ่นหน้าฟังพร้อมสมุดที่คุณขีด
+FLAG_SUMMARY|a_bounce|คุณปล่อยหัวไม้ขิมเด้งจากสายจนเสียงค้างเต็มวรรค
+FLAG_SUMMARY|a_breath|คุณวางช่วงพักในทำนองตามลมหายใจของเสียงร้อง
+EVENT|1|skippable=0|speaker=advisor
+TITLE|ไม้ที่กดเสียงดับ
+SCENE|คาบแรกคุณกดหัวไม้ค้างบนสายขิม เสียงดับก่อนมืออีกข้างยกขึ้น
+SPEECH|{advisor}ยกไม้ให้ดู "ลองให้มันเด้ง นิ้วแค่พามาถึงสาย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้สมาชิกใหม่ตีสายเปล่าทีละมือ
+CHOICE|1|skill=arts|req=10|extra=0|label=ตีสายเดียวแล้วปล่อยไม้คืนขึ้น|desc=ฝึกเสียงกังวาน
+PASS|npc={advisor}ได้ยินเสียงค้างเต็มก่อนให้คุณสลับมือ|fx=skill:arts+3,bond+3|flag=a_bounce
+FAIL|npc={advisor}เห็นหัวไม้ยังติดสายจึงให้ลดแรงกำ|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=เคาะไม้บนเบาะก่อนลองสาย|desc=จำจังหวะเด้ง
+PASS|npc={buddy}มองหัวไม้แล้วลองทำตามคุณ|fx=skill:arts+2,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=ขอเลื่อนเบาะให้แขนยกสะดวก|desc=ตั้งท่าให้พอดี
+PASS|npc={advisor}ขยับขิมเข้ามาจนคุณไม่ต้องเอื้อม|fx=skill:arts+2,bond+1
+EVENT|2|skippable=0|speaker=senior
+TITLE|โน้ตข้ามหย่อง
+SCENE|จันทร์ถัดมาคุณตีไล่สายผิดฝั่งหย่อง ทำนองกระโดดทั้งที่ไม้เดินใกล้กัน
+SPEECH|{senior}ชี้รูปขิม "ดูฝั่งหย่องด้วย เสียงถัดไปไม่ได้อยู่ติดกันเสมอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}วงตำแหน่งสายสามเสียงแรกไว้ในรูปขิม
+CHOICE|1|skill=arts|req=12|extra=0|label=เล่นสามเสียงโดยย้ายไม้ข้ามหย่องให้ตรง|desc=จำทางมือ
+PASS|npc={senior}เอารูปชี้สายออกเมื่อคุณเล่นวนได้ครบ|fx=skill:arts+3,rel:senior+3,bond+2
+FAIL|npc={senior}แตะสายที่คุณข้ามแล้วให้แยกเล่นสองช่วง|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=ชี้สายตามรูปก่อนตีทีละตัว|desc=หาที่ลงไม้
+PASS|npc={senior}คั่นรูปที่คุณชี้ถูกไว้หน้าเพลง|fx=skill:arts+2,study+1
+CHOICE|3|skill=|req=0|extra=0|label=เล่นฝั่งเดียวให้คล่องก่อนย้าย|desc=เริ่มช่วงสั้น
+PASS|npc={buddy}ร้องรับเสียงปลายให้คุณจำจุดจบ|fx=skill:arts+2,rel:buddy+2
+EVENT|3|skippable=1|speaker=buddy
+TITLE|มือซ้ายเสียงหาย
+SCENE|สองสัปดาห์ต่อมา {buddy} ฟังคุณตีสลับมือ เสียงซ้ายเบาจนเหมือนโน้ตขาด
+SPEECH|{buddy}ปิดตาฟัง "ลองให้ไม้ขึ้นสูงเท่ากัน เราจะฟังว่าข้างไหนเบา"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เก็บรอบตีสลับช้าไว้ให้คนฝึกมือซ้าย
+CHOICE|1|skill=arts|req=14|extra=1|label=ตีสลับให้เสียงสองข้างเท่ากัน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ฟังไม่ออกว่าข้างไหนเป็นมือซ้ายแล้วขอเพิ่มโน้ต|fx=skill:arts+3,rel:buddy+4,bond+3
+FAIL|npc={buddy}เคาะจังหวะช้าลงเมื่อเสียงซ้ายเริ่มหาย|fx=skill:arts+1,rel:buddy+1
+CHOICE|2|skill=|req=0|extra=0|label=เล่นมือซ้ายลำพังบนสายเดียว|desc=แยกข้างที่ยังติด
+PASS|npc={buddy}ยกนิ้วตรงครั้งที่เสียงเท่ามือขวา|fx=skill:arts+2,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ฟังเพื่อนตีโดยไม่มองมือ|desc=ใช้หูจับน้ำหนัก
+PASS|npc={buddy}สลับมือให้คุณฟังแล้วคืนไม้ให้ลอง|fx=skill:arts+2,rel:buddy+2
+EVENT|4|skippable=0|speaker=captain
+TITLE|ลาวดวงเดือนวรรคแรก
+SCENE|คาบต่อมา {captain} แจกทำนองลาวดวงเดือนฉบับสั้น คุณเล่นข้ามท้ายวรรคไปโดยไม่รอเสียง
+SPEECH|{captain}ร้องเบา ๆ "พักตรงที่พี่หยุดหายใจ เพลงจะไม่วิ่งชนประโยคใหม่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}แบ่งช่วงพักให้คนซ้อมตามเสียงร้อง
+CHOICE|1|skill=arts|req=15|extra=0|label=เล่นวรรคแรกตามช่วงพักของเสียงร้อง|desc=ฟังประโยคเพลง
+PASS|npc={captain}ร้องวรรคต่อได้โดยไม่ต้องเร่งรับ|fx=skill:arts+3,rel:captain+4,bond+3|flag=a_breath
+FAIL|npc={captain}ขอให้ค้างโน้ตสุดท้ายก่อนขึ้นประโยคใหม่|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=ขีดช่องพักตามที่ได้ยิน|desc=ทำรอยในสมุด
+PASS|npc={captain}ตรวจรอยแล้วให้คุณตีเฉพาะก่อนช่องพัก|fx=skill:arts+2,study+1|flag=a_breath
+CHOICE|3|skill=|req=0|extra=0|label=ร้องทำนองตามก่อนลงไม้|desc=เก็บเพลงเข้าหู
+PASS|npc={senior}รับเสียงต้นให้คุณร้องจนถึงท้าย|fx=skill:arts+2,rel:senior+2
+EVENT|5|skippable=1|speaker=advisor
+TITLE|เงียบระหว่างเสียงค้าง
+SCENE|กลางเทอมคุณเติมโน้ตเพราะกลัวช่วงเงียบ {advisor} ค้างมือเหนือสายให้ฟังเสียงที่ยังอยู่
+SPEECH|{advisor}รอจนจาง "ตรงนี้ยังเป็นเพลง ไม่ต้องเติมให้เต็มทุกช่อง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้ห้องลองรอเสียงท้ายวรรคก่อนเล่นต่อ
+CHOICE|1|skill=arts|req=16|extra=0|label=ค้างเสียงท้ายโดยไม่ตีเพิ่ม|desc=คุมช่วงพัก
+PASS|npc={advisor}เริ่มฉิ่งรับได้ตรงตอนคุณขึ้นวรรคใหม่|fx=skill:arts+3,rel:advisor+3,bond+3
+FAIL|npc={advisor}หยุดฉิ่งเมื่อคุณตีซ้ำทับเสียงเดิม|fx=skill:arts+1,hap-1
+CHOICE|2|skill=|req=0|extra=0|label=ฟังครูตีท้ายแล้วนับเงียบตาม|desc=จำระยะรอ
+PASS|npc={advisor}ให้คุณใช้จังหวะนับเดิมกับวรรคถัดไป|fx=skill:arts+2,rel:advisor+2
+CHOICE|3|skill=|req=0|extra=0|label=วงตัวที่มักเผลอเติมเสียง|desc=เตือนมือในสมุด
+PASS|npc={buddy}ชี้รอยวงทันตอนคุณยกไม้ซ้ำ|fx=skill:arts+2,rel:buddy+2
+EVENT|6|skippable=0|speaker=senior
+TITLE|ฉิ่งไม่ได้เร่งตามไม้
+SCENE|อีกสองจันทร์ {senior} ตีฉิ่งประกอบ คุณเร่งตามโน้ตถี่จนเสียงรับอยู่ข้างหลัง
+SPEECH|{senior}ค้างฉิ่ง "ฟังช่วงระหว่างเสียงด้วย ไม่ใช่แค่เสียงที่ดังเมื่อกี้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ซ้อมฉิ่งช้าคู่ขิมเพื่อเก็บจังหวะคงที่
+CHOICE|1|skill=arts|req=18|extra=1|label=เล่นสองวรรคกับฉิ่งโดยไม่เร่งช่วงถี่|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เล่นถึงท้ายโดยไม่ต้องชะลอรอคุณ|fx=skill:arts+3,rel:senior+4,bond+4
+FAIL|npc={senior}ให้ซ้อมเฉพาะห้องที่คุณมักวิ่งนำ|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=ฟังฉิ่งสองรอบก่อนเริ่มขิม|desc=รับความเร็วก่อน
+PASS|npc={senior}พยักหน้าเมื่อคุณขยับนิ้วตรงจังหวะ|fx=skill:arts+2,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=เล่นทำนองหลักก่อนเติมโน้ตถี่|desc=ลดสิ่งที่ต้องคิด
+PASS|npc={advisor}ได้ยินจังหวะนิ่งแล้วให้เติมกลับทีละห้อง|fx=skill:arts+2,rel:advisor+2
+EVENT|7|skippable=0|speaker=buddy
+TITLE|สายผิดหนึ่งเสียงแล้วไปต่อ
+SCENE|สองสัปดาห์ก่อนพักเทอมคุณเริ่มเพลงใหม่ทุกครั้งที่ผิด {buddy} เปิดสมุดค้างตรงวรรคถัดไป
+SPEECH|{buddy}ชี้ต้นวรรค "ลองกลับเข้าตรงนี้ เราร้องเสียงแรกให้ได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ทำรอยจุดกลับเข้าเพลงไว้สำหรับซ้อมหน้าห้อง
+CHOICE|1|skill=arts|req=19|extra=0|label=ซ้อมต่อเข้าวรรคใหม่หลังตีผิด|desc=รักษาเพลงให้เดิน
+PASS|npc={buddy}ฟังจนจบแล้วบอกว่าทำนองยังกลับมาถูกทาง|fx=skill:arts+3,rel:buddy+5,bond+3
+FAIL|npc={buddy}ร้องเสียงต้นช่วยตอนคุณเผลอเปิดหน้าแรก|fx=skill:arts+1,rel:buddy+2
+CHOICE|2|skill=|req=0|extra=0|label=คั่นสมุดตรงจุดที่กลับได้ง่าย|desc=มีที่พักสายตา
+PASS|npc={buddy}เปิดหน้าให้ลองต่อได้ทันโดยไม่หาใหม่|fx=skill:arts+2,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอฉิ่งช้าลงก่อนเล่นเต็มเพลง|desc=ยืนยันทางมือ
+PASS|npc={senior}รอจนคุณผ่านวรรคที่ติดแล้วเพิ่มจังหวะคืน|fx=skill:arts+2,rel:senior+2
+EVENT|8|skippable=0|speaker=advisor
+TITLE|ขิมตัวแรกกลางห้อง
+SCENE|ปลายเทอมคุณย้ายขิมมาหน้าเพื่อน ครูวางฉิ่งข้างเบาะรอรับเพลงแรก
+SPEECH|{advisor}นั่งลง "เริ่มเมื่อพร้อม ครูจะรับให้จนจบ"
+SPEECH_IF|a_bounce|{advisor}ยิ้มให้ "ปล่อยไม้เด้งแบบที่ฝึกไว้ เสียงจะถึงแถวหลังเอง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}เก็บคิวเล่นแรกไว้ให้คุณลองก่อนคืนเครื่อง
+CHOICE|1|skill=arts|req=21|extra=0|label=เล่นเพลงสองเที่ยวให้เพื่อนฟัง|desc=อยู่กับฉิ่งจนจบ
+PASS|npc={advisor}ปิดฉิ่งพร้อมโน้ตท้ายแล้วเพื่อนรอเสียงจางก่อนปรบมือ|fx=skill:arts+3,rel:advisor+5,bond+6,hap+2
+FAIL|npc={advisor}ร้องต้นวรรคช่วยหนึ่งครั้งก่อนรับต่อจนคุณเล่นจบ|fx=skill:arts+1,rel:advisor+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=เล่นฉบับช้าที่จำทางมือได้|desc=ใช้จังหวะมั่นใจ
+PASS|npc={buddy}ฟังจนคุณวางไม้แล้วจึงปรบให้|fx=skill:arts+2,rel:buddy+4,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=เปิดสมุดมีรอยพักแล้วเล่นตาม|desc=มีจุดกลับเมื่อหลง
+PASS|npc={advisor}ขอดูรอยแบ่งวรรคหลังเพลงแรกจบ|fx=skill:arts+2,rel:advisor+3,bond+4
+EVENT|9|skippable=0|speaker=captain
+TITLE|ขิมจะเริ่มเอง
+SCENE|เปิดเทอมสอง {captain} ชวนเลือกเพลงเดี่ยว คุณอยากใช้เพลงเดิมแล้วเพิ่มช่วงกรอ
+SPEECH|{captain}เก็บฉิ่ง "ลองวรรคหนึ่งโดยไม่มีคนรับ ดูว่ารอเสียงได้เหมือนเดิมไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ให้สมาชิกเลือกวรรคเดี่ยวสำหรับคาบสุดท้าย
+CHOICE|1|skill=arts|req=21|extra=0|label=เล่นวรรคเดิมโดยตั้งจังหวะเอง|desc=เริ่มฝึกเดี่ยว
+PASS|npc={captain}เคาะรับตอนท้ายแล้วจังหวะยังตรงกับคุณ|fx=skill:arts+3,rel:captain+4,bond+3
+FAIL|npc={captain}ชี้ว่าคุณพักสั้นลงเมื่อไม่มีฉิ่งเตือน|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=เลือกวรรคสั้นซ้อมลำพังก่อน|desc=เริ่มจากส่วนที่คุมได้
+PASS|npc={captain}ทำรอยว่าตรงไหนให้คุณเล่นคนเดียว|fx=skill:arts+2,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ฟังเทกปลายเทอมเพื่อหารอยเร่ง|desc=ใช้เสียงเก่าหาจุดฝึก
+PASS|npc={buddy}วงช่วงเดียวกับคุณไว้ก่อนเปิดรอบใหม่|fx=skill:arts+2,study+1
+EVENT|10|skippable=0|speaker=senior
+TITLE|กรอแล้วมือเริ่มแข็ง
+SCENE|อีกสองจันทร์ {senior} สอนตีสลับเร็วบนสายเดียว คุณกำแน่นจนไม้ไม่เด้ง
+SPEECH|{senior}ผ่อนนิ้วให้ดู "เริ่มช้าได้ เสียงยาวมาจากมือผลัดกัน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ให้สมาชิกกรอสายเดียวจากช้าไปเร็ว
+CHOICE|1|skill=arts|req=23|extra=0|label=กรอสายเดียวให้เสียงต่อเนื่อง|desc=รักษามือสลับ
+PASS|npc={senior}ยกมือหลังได้ยินเสียงยาวเต็มช่วง|fx=skill:arts+3,rel:senior+4,bond+3
+FAIL|npc={senior}ลดความเร็วเมื่อมือซ้ายของคุณเริ่มเงียบ|fx=skill:arts+1,hap-1
+CHOICE|2|skill=|req=0|extra=0|label=ตีสลับช้าก่อนเพิ่มรอบ|desc=คงน้ำหนักเท่ากัน
+PASS|npc={senior}ขยับจังหวะตามมือคุณทีละนิด|fx=skill:arts+2,rel:senior+2
+CHOICE|3|skill=|req=0|extra=0|label=ฟังกรอจากท้ายห้องก่อนลอง|desc=จำเสียงที่อยากได้
+PASS|npc={advisor}ชวนคุณกลับมาเล่าว่าช่วงไหนเสียงยังต่อ|fx=skill:arts+2,rel:advisor+2
+EVENT|11|skippable=1|speaker=buddy
+TITLE|ด้ามไม้หมุนในมือ
+SCENE|คาบถัดมาเหงื่อทำให้เทปด้ามไม้ลื่น {buddy} เห็นคุณกำแน่นขึ้นทุกวรรค
+SPEECH|{buddy}ส่งผ้าให้ "เช็ดก่อน ถ้ายังหมุนค่อยให้ครูพันใหม่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}แยกไม้ด้ามลื่นให้ครูพันก่อนคืนกล่อง
+CHOICE|1|skill=arts|req=25|extra=1|label=ลองไม้พันใหม่โดยคุมเสียงเดิม|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ฟังแล้วเสียงไม่หนักไปข้างเดียวแม้ด้ามจับเปลี่ยน|fx=skill:arts+3,rel:buddy+5,bond+3
+FAIL|npc={buddy}เห็นคุณยังกำเหมือนตอนลื่นจึงขอให้ผ่อนอีกนิด|fx=skill:arts+1,rel:buddy+1
+CHOICE|2|skill=|req=0|extra=0|label=เช็ดด้ามแล้วเล่นวรรคช้าทดสอบ|desc=ดูว่าควรซ่อมไหม
+PASS|npc={advisor}รับไปพันใหม่หลังเห็นรอยเทปหลุด|fx=skill:arts+2,rel:advisor+3
+CHOICE|3|skill=|req=0|extra=0|label=ยืมไม้สำรองลองทีละมือ|desc=รู้จักคู่เปลี่ยน
+PASS|npc={buddy}จดน้ำหนักที่ต่างไว้หลังกล่องให้คุณ|fx=skill:arts+2,bond+2
+EVENT|12|skippable=0|speaker=advisor
+TITLE|วรรคถามเบาวรรคตอบเต็ม
+SCENE|กลางเทอมคุณเล่นประโยคซ้ำดังเท่ากัน {advisor} ร้องให้ฟังโดยให้ช่วงหลังเต็มกว่า
+SPEECH|{advisor}ชี้วรรคตอบ "ลองขยายตรงนี้ แต่อย่าตีจนหัวไม้จมสาย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ทำรอยน้ำหนักเสียงให้คนฝึกเดี่ยว
+CHOICE|1|skill=arts|req=26|extra=0|label=เล่นคำถามเบาแล้วตอบเต็มเสียง|desc=สร้างประโยคดนตรี
+PASS|npc={advisor}หลับตาแล้วชี้เปลี่ยนวรรคได้ตรงเสียงคุณ|fx=skill:arts+3,rel:advisor+5,bond+4
+FAIL|npc={advisor}ให้เบาโดยยังปล่อยไม้เด้งเพราะเสียงแรกดับไป|fx=skill:arts+1,rel:advisor+2
+CHOICE|2|skill=|req=0|extra=0|label=ฝึกเฉพาะเสียงเบาให้ยังมีเนื้อ|desc=คุมแรงปล่อย
+PASS|npc={advisor}ร้องรับได้โดยไม่ต้องเงี่ยหู|fx=skill:arts+2,rel:advisor+3
+CHOICE|3|skill=|req=0|extra=0|label=วงวรรคตอบไว้ด้วยสีเดียว|desc=เตือนจุดขยายเสียง
+PASS|npc={buddy}เปิดรอยสีให้คุณเห็นก่อนขึ้นวรรค|fx=skill:arts+2,rel:buddy+3
+EVENT|13|skippable=1|speaker=captain
+TITLE|เสียงกระดาษหน้าขิม
+SCENE|อีกสองจันทร์ {captain} นั่งท้ายห้องฟังซ้อม เสียงพลิกสมุดกลบช่วงขิมเบา
+SPEECH|{captain}กางสองหน้า "ลองจัดให้เปิดค้าง หรือขอคนพลิกตรงช่วงพัก"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}จัดสมุดให้ลดช่วงพลิกระหว่างเดี่ยว
+CHOICE|1|skill=arts|req=28|extra=0|label=จัดโน้ตสองหน้าค้างแล้วลองเล่น|desc=ตามทำนองโดยไม่พลิก
+PASS|npc={captain}ฟังครบเพลงโดยไม่มีเสียงกระดาษแทรก|fx=skill:arts+3,rel:captain+4,bond+4
+FAIL|npc={captain}ขอให้ขยายรอยกรอที่คุณย่อจนมองไม่ออก|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=นัดคู่หูพลิกตรงช่องพักยาว|desc=แบ่งคิวสมุด
+PASS|npc={buddy}รอช่องที่คุณชี้แล้วพลิกทันก่อนวรรคใหม่|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=จำวรรคเปลี่ยนหน้าก่อนเปิดดู|desc=ลดเวลาที่ต้องก้ม
+PASS|npc={captain}เห็นคุณกลับมองสายทันเสียงกรอ|fx=skill:arts+2,bond+2
+EVENT|14|skippable=0|speaker=senior
+TITLE|สามเสียงก่อนวางไม้
+SCENE|เหลือสามคาบ {senior} ขอให้เที่ยวสองมีตอนจบชัด คุณลองเบาทั้งวรรคจนเพลงหมดแรง
+SPEECH|{senior}แตะสามเสียงท้าย "ค่อยผ่อนตรงนี้ ที่เหลือยังเดินต่อเหมือนเดิม"
+SPEECH_IF|a_breath|{senior}เปิดสมุด "ช่องพักที่คุณขีดไว้อยู่ตรงนี้ ลองยืดลมหายใจสุดท้าย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ทำตัวอย่างตอนจบผ่อนเสียงไว้ให้ลอง
+CHOICE|1|skill=arts|req=29|extra=0|label=ผ่อนเฉพาะสามเสียงท้ายโดยคุมจังหวะ|desc=ให้เพลงถึงปลายทาง
+PASS|npc={senior}รอจนเสียงจางจึงยกมือบอกว่าจบพอดี|fx=skill:arts+3,rel:senior+5,bond+4
+FAIL|npc={senior}ขอให้คืนแรงตรงกลางเพราะคุณเริ่มผ่อนเร็วไป|fx=skill:arts+1,rel:senior+2
+CHOICE|2|skill=|req=0|extra=0|label=เล่นตอนจบตามเสียงร้องรุ่นพี่|desc=ยึดลมหายใจนำ
+PASS|npc={senior}ลดเสียงร้องเมื่อมือคุณเริ่มผ่อนถูกตำแหน่ง|fx=skill:arts+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=อัดท้ายสองเที่ยวไว้เทียบกัน|desc=ฟังผลก่อนเลือก
+PASS|npc={buddy}วงสามเสียงที่ต่างชัดในเทกของคุณ|fx=skill:arts+2,study+1
+EVENT|15|skippable=0|speaker=buddy
+TITLE|ฉิ่งถูกเก็บออกแล้ว
+SCENE|จันทร์ก่อนวันเดี่ยว {buddy} นั่งฟังเฉย ๆ คุณยังหันมองคิวข้างเบาะก่อนขึ้นเที่ยวสอง
+SPEECH|{buddy}วางมือบนตัก "วันนี้เราเป็นคนดู ให้คุณเริ่มเองจนจบเลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}จัดเบาะและสมุดเดี่ยวไว้ให้ลองก่อนคาบสุดท้าย
+CHOICE|1|skill=arts|req=31|extra=1|label=เล่นเต็มสองเที่ยวโดยตั้งจังหวะลำพัง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}บอกว่าฟังแล้วไม่รู้สึกว่าขาดฉิ่งข้างตัว|fx=skill:arts+3,rel:buddy+5,bond+5
+FAIL|npc={buddy}ฮัมเสียงต้นช่วยตอนคุณหยุดหาแล้วรอฟังต่อจนจบ|fx=skill:arts+1,rel:buddy+2
+CHOICE|2|skill=|req=0|extra=0|label=เปิดสมุดรอยพักแล้วเล่นช้าครบเพลง|desc=ลองแบบที่จะใช้จริง
+PASS|npc={buddy}ชี้ว่าคุณมองสมุดน้อยลงกว่ารอบก่อน|fx=skill:arts+2,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=เริ่มต้นเพลงเองสามครั้งก่อนเล่นยาว|desc=คุมจังหวะเปิด
+PASS|npc={advisor}ฟังจากประตูแล้วพยักหน้าให้คุณไปต่อ|fx=skill:arts+2,rel:advisor+3
+EVENT|16|skippable=0|speaker=advisor
+TITLE|ขิมเดี่ยวคาบท้ายปี
+SCENE|คาบสุดท้ายเพื่อนเงียบเมื่อคุณยกไม้ขิมขึ้น สมุดเปิดตรงทำนองที่ฝึกมาตั้งแต่วันกดเสียงดับ
+SPEECH|{advisor}นั่งแถวคนดู "วันนี้ฟังเพลงของคุณ เริ่มเมื่อจัดมือเรียบร้อย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ฝากคิวเดี่ยวไว้ให้เล่นก่อนเก็บเครื่องคืน
+CHOICE|1|skill=arts|req=33|extra=0|label=เดี่ยวขิมพร้อมคุมเบาดังสองเที่ยว|desc=ใช้จังหวะที่เลือกเอง
+PASS|npc=เสียงท้ายค้างก่อนทั้งห้องปรบมือ ครูขอเก็บเทกเดี่ยวให้รุ่นหน้าฟัง|fx=skill:arts+3,rel:advisor+6,bond+7,hap+3
+FAIL|npc=คุณหลงหนึ่งช่วงแล้วกลับเข้าวรรคใหม่ได้ ครูรอจนเดี่ยวจบก่อนบอกจุดฝึกต่อ|fx=skill:arts+1,rel:advisor+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=เล่นฉบับช้าโดยเปิดสมุดช่วย|desc=ให้ทุกเสียงถึงท้ายวรรค
+PASS|npc={buddy}ฟังจนคุณวางไม้แล้วชวนถ่ายรูปกับขิมตัวแรก|fx=skill:arts+2,rel:buddy+5,bond+4
+CHOICE|3|skill=|req=0|extra=0|label=เลือกทำนองหลักโดยลดลูกตกแต่ง|desc=ฝากเพลงที่คุมเองได้
+PASS|npc={advisor}ฟังประโยคเพลงชัดแล้วให้คุณเซ็นหน้าสมุดเดี่ยว|fx=skill:arts+2,rel:advisor+4,bond+4
+ROUTE|B|skill=speech
+SUMMARY|1|low|คุณนั่งฟังคู่หูลองขิมให้เพื่อนที่เคยแซวฟัง เจ้าตัวยังเขินอยู่แต่ไม่ได้ขอคืนไม้
+SUMMARY|1|mid|คู่หูอธิบายเสียงที่ชอบได้หลังเพื่อนฟังเพลงจริง คุณช่วยให้คนฟังถามถึงขิมแทนตัดสินจากรูปเครื่อง
+SUMMARY|1|high|โต๊ะที่เคยเรียกดนตรีไทยว่าเชยขอลองตีบ้าง คุณช่วยเปิดบทสนทนาจนคู่หูกลับมาซ้อมวรรคที่อยากเล่น
+SUMMARY|2|low|คู่หูเก็บเทกที่เล่นไว้เป็นของตัวเอง คุณได้ฟังเจ้าตัวบอกว่าอยากเรียนขิมต่อ
+SUMMARY|2|mid|คู่หูเล่นเพลงที่ชอบพร้อมเล่าว่าเลือกเสียงแบบไหน คุณช่วยซ้อมคำอธิบายจนเจ้าตัวพูดได้เต็มเสียง
+SUMMARY|2|high|คู่หูเชิญเพื่อนมาฟังเองในคาบท้ายปี เจ้าตัวภูมิใจทั้งตอนเล่นและตอนเล่าถึงเสียงที่เคยไม่กล้าบอกว่าชอบ
+FLAG_SUMMARY|b_own_reason|คุณให้คู่หูเลือกเหตุผลที่ยังอยากเล่นขิมด้วยตัวเอง
+FLAG_SUMMARY|b_try_sound|คุณชวนคนเคยแซวให้ฟังเสียงจากเครื่องจริงก่อนตัดสิน
+EVENT|1|skippable=0|speaker=buddy
+TITLE|ไม้ขิมที่เพื่อนเก็บลงถุง
+SCENE|คาบแรก {buddy} เอาไม้เก็บเมื่อเพื่อนหน้าห้องทักว่าดนตรีไทยเชย สมุดเพลงยังเปิดตรงหน้าที่เจ้าตัวชอบ
+SPEECH|{buddy}รูดปากถุง "ได้ยินบ่อยแล้ว เลยไม่รู้ว่าจะซ้อมต่อทำไม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}นั่งฟังท้ายห้องโดยยังไม่หยิบไม้มาเล่น
+CHOICE|1|skill=speech|req=10|extra=0|label=ถามว่าหน้าไหนเคยทำให้อยากหยิบไม้|desc=ฟังเหตุผลของเพื่อน
+PASS|npc={buddy}เปิดหน้าท่อนที่เสียงคล้ายน้ำไหลแล้วเล่าว่าอยากเล่นตรงนั้น|fx=skill:speech+3,rel:buddy+4|flag=b_own_reason
+FAIL|npc={buddy}ขอให้คุณไม่ต้องรีบหาข้อดีมาตอบคนแซวตอนนี้|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=|req=0|extra=0|label=นั่งฟังท่อนที่คู่หูเปิดค้าง|desc=อยู่ด้วยก่อน
+PASS|npc={buddy}หยิบไม้มาเคาะเสียงแรกเบา ๆ ข้างคุณ|fx=skill:speech+2,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=ช่วยวางถุงไม้ไว้ใกล้เบาะเดิม|desc=ให้เลือกกลับมาเอง
+PASS|npc={buddy}ขอให้คุณเก็บที่นั่งข้างขิมไว้ก่อน|fx=skill:speech+2,bond+2
+EVENT|2|skippable=0|speaker=senior
+TITLE|เสียงที่คำว่าเชยบอกไม่ครบ
+SCENE|จันทร์ถัดมา {senior} เล่นขิมสั้น ๆ โดยยังไม่บอกชื่อเพลง คู่หูเงยหน้าตรงช่วงที่ทำนองวิ่งเร็ว
+SPEECH|{senior}วางไม้ "ลองเล่าว่าได้ยินอะไร ไม่ต้องตัดสินว่าเก่าหรือใหม่ก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ให้คนฟังบอกภาพที่นึกถึงจากเสียงขิม
+CHOICE|1|skill=speech|req=12|extra=0|label=ชวนคู่หูบอกภาพที่นึกถึงจากท่อนเร็ว|desc=เริ่มจากเสียงที่ชอบ
+PASS|npc={buddy}บอกว่าเหมือนคนวิ่งไล่ฝนแล้วขอให้รุ่นพี่เล่นซ้ำ|fx=skill:speech+3,rel:buddy+4,bond+2|flag=b_own_reason
+FAIL|npc={senior}ขอให้คุณรอฟังคู่หูเองหลังเผลออธิบายแทน|fx=skill:speech+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=ขอรุ่นพี่เล่นท่อนเดิมช้าลง|desc=ให้ฟังรายละเอียด
+PASS|npc={buddy}ชี้ว่าชอบเสียงสองมือไล่กันช่วงไหน|fx=skill:speech+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=จดชื่อท่อนที่คู่หูอยากฟังซ้ำ|desc=เก็บไว้เลือกซ้อม
+PASS|npc={senior}คั่นหน้านั้นไว้ให้คู่หูยืมกลับโต๊ะ|fx=skill:speech+2,bond+2
+EVENT|3|skippable=1|speaker=advisor
+TITLE|ขอไม่ให้แซวตอนกำลังเล่น
+SCENE|สองสัปดาห์ต่อมาคนเดิมเดินผ่านแล้วทำเสียงเลียนขิม คู่หูหยุดไม้กลางวรรคและครูเรียกคนแซวมาคุย
+SPEECH|{advisor}ขยับเก้าอี้ "อยากฟังความเห็นได้ แต่ตอนคนซ้อมขอให้ฟังจนจบก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ขอให้คนแซวหยุดรบกวนและให้คู่หูเลือกว่าจะซ้อมต่อไหม
+CHOICE|1|skill=speech|req=14|extra=1|label=บอกว่าคำแซวทำให้การซ้อมสะดุดตรงไหน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=เพื่อนยอมถอยจากข้างเครื่องและรอจนคู่หูวางไม้ก่อนถามชื่อเพลง|fx=skill:speech+3,rel:advisor+4,bond+3
+FAIL|npc={advisor}ช่วยหยุดบทเถียงที่เริ่มออกนอกเรื่องกลับมาที่การฟังคนซ้อม|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=ขอครูช่วยกันเวลาซ้อมเงียบให้คู่หู|desc=ให้ผู้ใหญ่ดูแลขอบเขต
+PASS|npc={advisor}เว้นมุมขิมไว้จนคู่หูเล่นวรรคที่ค้างจบ|fx=skill:speech+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ถามคู่หูว่าจะพักหรือเล่นต่อ|desc=ให้เจ้าตัวเลือก
+PASS|npc={buddy}ขอพักน้ำหนึ่งแก้วแล้วกลับมานั่งเบาะเดิม|fx=skill:speech+2,bond+2
+EVENT|4|skippable=0|speaker=captain
+TITLE|ฟังใกล้ถึงรู้ว่าเสียงมาจากสาย
+SCENE|คาบต่อมา {captain} เปิดเครื่องให้เพื่อนที่สนใจดู คนเคยแซวไม่รู้ว่าเสียงขิมเกิดจากหลายสายสั่นพร้อมกัน
+SPEECH|{captain}ชี้หย่อง "ชวนดูได้ แต่อย่าให้ยื่นมือเข้าไปตอนคนเล่นยกไม้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เปิดให้เพื่อนฟังขิมจากข้างเบาะโดยรอคนเล่นอนุญาต
+CHOICE|1|skill=speech|req=15|extra=0|label=ชวนเพื่อนฟังเสียงสายเดียวก่อนถามว่ารู้สึกอย่างไร|desc=ให้ได้ยินจากของจริง
+PASS|npc=เพื่อนก้มฟังจนเสียงจางแล้วถามคู่หูว่าทำไมไม่ต้องตีซ้ำ|fx=skill:speech+3,rel:captain+4,bond+3|flag=b_try_sound
+FAIL|npc={captain}ช่วยย่อคำอธิบายของคุณให้เพื่อนได้ฟังเสียงจริงก่อน|fx=skill:speech+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=ขอคู่หูเลือกเสียงที่อยากให้ลองฟัง|desc=ให้คนเล่นเป็นเจ้าภาพ
+PASS|npc={buddy}ตีท่อนน้ำไหลให้เพื่อนฟังและรับคำถามเอง|fx=skill:speech+2,rel:buddy+3|flag=b_try_sound
+CHOICE|3|skill=|req=0|extra=0|label=เลื่อนเก้าอี้คนฟังให้พ้นระยะไม้|desc=เปิดที่ดูใกล้
+PASS|npc={captain}ให้คนสนใจนั่งตรงที่คุณจัดโดยไม่กวนคนเล่น|fx=skill:speech+2,bond+2
+EVENT|5|skippable=1|speaker=buddy
+TITLE|คำชมที่เหมือนข้อสอบ
+SCENE|กลางเทอมเพื่อนชมว่าคู่หูเล่นเก่งกว่าที่คิด เจ้าตัวกลับกังวลว่าต่อไปห้ามผิดเลย
+SPEECH|{buddy}หมุนไม้ในมือ "เขามาฟังอีกทีเราต้องเล่นให้ได้แบบเดิมทุกครั้งหรือ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ลองท่อนสั้นโดยขอให้คนฟังยังไม่วิจารณ์รอบแรก
+CHOICE|1|skill=speech|req=16|extra=0|label=คุยว่ารอบซ้อมยังเป็นที่ลองผิดได้|desc=ลดแรงจากคำชม
+PASS|npc={buddy}เลือกซ้อมตรงที่ยังติดแทนเปิดแต่ท่อนที่เล่นคล่อง|fx=skill:speech+3,rel:buddy+5,bond+2
+FAIL|npc={buddy}บอกว่าคำว่าไม่ต้องคิดมากยังไม่ช่วยและขอให้คุณฟังท่อนที่ติดก่อน|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=|req=0|extra=0|label=ขอฟังเฉพาะท่อนที่คู่หูอยากทดลอง|desc=ให้เลือกความยากเอง
+PASS|npc={buddy}ลองกรอใหม่แล้วหัวเราะตอนมือยังไม่ทันกัน|fx=skill:speech+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=นั่งเป็นคนฟังเงียบหนึ่งรอบ|desc=ไม่รีบตัดสินผล
+PASS|npc={buddy}เล่นสะดุดแล้วไปต่อเองจนวางไม้|fx=skill:speech+2,bond+2
+EVENT|6|skippable=0|speaker=senior
+TITLE|อธิบายคำว่ากรอโดยไม่ยกตำรา
+SCENE|อีกสองจันทร์คนเคยแซวขอรู้ว่าคู่หูทำเสียงยาวอย่างไร {senior} ให้เจ้าตัวตอบจากมือที่เพิ่งซ้อม
+SPEECH|{senior}ส่งไม้คืน "พูดเหมือนเล่าให้เพื่อนข้างโต๊ะฟัง แล้วลองให้ดูหนึ่งที"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ช่วยคู่หูอธิบายเสียงกรอด้วยท่ามือสั้น ๆ
+CHOICE|1|skill=speech|req=18|extra=1|label=ซ้อมให้คู่หูเล่าการตีสลับก่อนสาธิต|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=คนถามลองขยับมือตามแล้วบอกว่าเสียงยาวไม่ได้มาจากกดไม้ค้าง|fx=skill:speech+3,rel:senior+4,bond+4
+FAIL|npc={senior}ขอให้ตัดศัพท์ที่เพื่อนยังไม่รู้และเริ่มจากสองมือก่อน|fx=skill:speech+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=ให้คู่หูสาธิตก่อนแล้วถามเพื่อนว่าเห็นอะไร|desc=เอามือจริงช่วยคำพูด
+PASS|npc={buddy}ตอบจากคำถามที่ได้โดยไม่ต้องท่องคำอธิบาย|fx=skill:speech+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอเพื่อนลองเคาะสลับบนเบาะ|desc=สัมผัสจังหวะก่อนสาย
+PASS|npc={senior}ชี้ว่าเพื่อนเริ่มรู้แล้วว่าทำไมต้องผ่อนมือ|fx=skill:speech+2,bond+2
+EVENT|7|skippable=0|speaker=captain
+TITLE|ชวนฟังโดยไม่ต้องพิสูจน์ว่าเท่
+SCENE|สองสัปดาห์ก่อนปิดเทอม {captain} ชวนเพื่อนอีกโต๊ะมาฟัง คู่หูอยากเลือกเพลงที่ชอบแทนท่อนเร็วที่สุด
+SPEECH|{captain}เลื่อนรายชื่อเพลง "ใช้เพลงที่อยากเล่าก็ได้ คนฟังยังไม่เคยได้ยินจากมือเธอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ให้คู่หูเลือกท่อนที่จะเล่นในคาบปิดเทอมเอง
+CHOICE|1|skill=speech|req=19|extra=0|label=ช่วยคู่หูแนะนำเพลงผ่านภาพที่นึกถึง|desc=ชวนฟังจากความชอบจริง
+PASS|npc={captain}เห็นเพื่อนรอฟังท่อนน้ำไหลหลังคู่หูเล่าถึงฝน|fx=skill:speech+3,rel:captain+4,rel:buddy+3
+FAIL|npc={captain}ขอให้เล่าเหลือภาพเดียวเพราะคำแนะนำยาวกว่าท่อนที่จะเล่น|fx=skill:speech+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=ขอคู่หูเลือกท่อนที่อยากเล่นซ้ำ|desc=ยืนยันสิทธิ์เลือกเพลง
+PASS|npc={buddy}คั่นเพลงเดิมไว้โดยไม่แอบเปลี่ยนเป็นเพลงยาก|fx=skill:speech+2,rel:buddy+4
+CHOICE|3|skill=|req=0|extra=0|label=เขียนชื่อเพลงให้คนฟังเห็นก่อนเริ่ม|desc=ช่วยจำหลังเล่นจบ
+PASS|npc={captain}แปะกระดาษที่คุณเขียนไว้ข้างเบาะคนดู|fx=skill:speech+2,bond+2
+EVENT|8|skippable=0|speaker=buddy
+TITLE|คนเคยแซวขอฟังอีกรอบ
+SCENE|ปลายเทอมคู่หูเล่นจบท่อนที่เลือก เพื่อนที่เคยว่าเชยขอให้ลองซ้ำแล้วถามว่าตรงไหนเป็นเสียงข้างซ้าย
+SPEECH|{buddy}หันมาหาคุณ "เขาฟังจริงด้วย เราอยากลองให้เห็นทีละมือ"
+SPEECH_IF|b_try_sound|{buddy}ชี้เพื่อนคนเดิม "คนที่เธอชวนฟังสายครั้งก่อนยังจำเสียงได้ เขารอท่อนเดิมอยู่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เล่นขิมให้เพื่อนฟังและรับคำถามเรื่องมือสลับเอง
+CHOICE|1|skill=speech|req=21|extra=0|label=ชวนคนฟังถามเรื่องเสียงหลังคู่หูสาธิต|desc=ให้คำคุยต่อจากเพลง
+PASS|npc=เพื่อนขอลองจับไม้บนเบาะก่อนยอมรับว่าไม่เคยฟังขิมใกล้ ๆ จนวันนี้|fx=skill:speech+3,rel:buddy+6,bond+5,hap+2
+FAIL|npc={buddy}ขอพักคำถามหลายข้อไว้ทีหลังแต่ยังยิ้มและเล่นท่อนเดิมซ้ำ|fx=skill:speech+1,rel:buddy+3,bond+2
+CHOICE|2|skill=|req=0|extra=0|label=รอให้คู่หูตอบโดยไม่ช่วยแทรก|desc=ให้เจ้าของเสียงเล่าเอง
+PASS|npc={buddy}ตอบได้ช้า ๆ แล้วบอกเพื่อนว่าซ้อมมาหลายคาบ|fx=skill:speech+2,rel:buddy+4,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=เก็บบัตรชื่อเพลงให้คนที่อยากกลับมาฟัง|desc=ฝากทางกลับมาคุย
+PASS|npc=เพื่อนขอสำเนาบัตรแล้วชวนคู่หูเปิดเพลงอีกหลังเทอมใหม่|fx=skill:speech+2,bond+4
+EVENT|9|skippable=0|speaker=advisor
+TITLE|เทอมใหม่เลือกเพลงด้วยหูตัวเอง
+SCENE|เปิดเทอมสอง {advisor} เปิดทำนองหลายเครื่อง คู่หูอยากฝึกเพลงช้าทั้งที่เพื่อนขอท่อนเร็วอีก
+SPEECH|{advisor}หยุดเสียง "คุยกับคนฟังได้ แต่เจ้าของมือเลือกว่าจะเรียนอะไรต่อ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้สมาชิกเลือกเพลงจากเสียงที่ตัวเองอยากฝึก
+CHOICE|1|skill=speech|req=21|extra=0|label=ช่วยคู่หูบอกว่าอยากฝึกเสียงช้าเพราะอะไร|desc=พูดความสนใจโดยไม่ขอโทษ
+PASS|npc={buddy}บอกว่าชอบเสียงค้างและเลือกหน้าเพลงช้าเอง|fx=skill:speech+3,rel:buddy+5,bond+3|flag=b_own_reason
+FAIL|npc={advisor}ขอให้ถามคู่หูใหม่หลังคุณบอกเหตุผลแทนว่าเพลงช้าง่ายกว่า|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=วางเพลงช้ากับเพลงเร็วให้คู่หูลองฟัง|desc=มีเวลาตัดสินใจเอง
+PASS|npc={buddy}เลือกเสียงช้าแล้วชวนคุณนั่งฟังจนจบ|fx=skill:speech+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ชวนเพื่อนฟังเพลงที่คู่หูเพิ่งเลือก|desc=แบ่งสิ่งที่สนใจใหม่
+PASS|npc={advisor}เห็นคนฟังนั่งรอโดยไม่เรียกให้เล่นเร็วขึ้น|fx=skill:speech+2,bond+2
+EVENT|10|skippable=0|speaker=senior
+TITLE|ยืมคำว่าลูกตกแต่ง
+SCENE|อีกสองจันทร์ {senior} เล่นทำนองหลักกับฉบับเติมเสียง คู่หูอยากเล่าให้เพื่อนเห็นว่าคนเล่นมีทางเลือก
+SPEECH|{senior}ชี้สองบรรทัด "บอกว่าเส้นหลักยังอยู่ แล้วลองให้เขาฟังสิ่งที่เติม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ให้คู่หูเก็บสองฉบับไว้เทียบกับคนฟัง
+CHOICE|1|skill=speech|req=23|extra=0|label=อธิบายทำนองหลักก่อนชวนฟังฉบับเติมเสียง|desc=ทำให้คนใหม่ตามทัน
+PASS|npc=เพื่อนร้องเส้นหลักตามได้แม้คู่หูเล่นลูกตกแต่งเพิ่ม|fx=skill:speech+3,rel:senior+4,bond+3
+FAIL|npc={senior}ขอให้เล่นเส้นหลักซ้ำเพราะคำอธิบายคุณยังทำให้เพื่อนคิดว่าเป็นคนละเพลง|fx=skill:speech+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=ถามคนฟังว่าได้ยินเสียงใดเหมือนกัน|desc=เริ่มจากสิ่งที่จับได้
+PASS|npc={buddy}ใช้คำตอบนั้นเล่าว่าตัวเองเลือกเติมตรงไหน|fx=skill:speech+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอรุ่นพี่เล่นสลับสองแบบสั้น ๆ|desc=ให้หูช่วยความหมาย
+PASS|npc=เพื่อนขอคู่หูเปิดวรรคเดียวกันจากสมุดของตัวเอง|fx=skill:speech+2,bond+2
+EVENT|11|skippable=1|speaker=buddy
+TITLE|คลิปเสียงที่ยังไม่อยากส่ง
+SCENE|คาบถัดมาเพื่อนขออัดคู่หูเล่นขิม เจ้าตัวอยากฟังเองก่อนแต่ไม่กล้าขอให้หยุดกล้อง
+SPEECH|{buddy}ชี้โทรศัพท์ "ขอให้เขารอเราเลือกเทกก่อนได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ขอเก็บคลิปไว้ฟังเองก่อนอนุญาตให้ส่งต่อ
+CHOICE|1|skill=speech|req=25|extra=1|label=ช่วยบอกข้อตกลงให้เจ้าของเสียงเลือกก่อนแชร์|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=เพื่อนปิดช่องส่งแล้วคืนคลิปให้คู่หูเลือกเทกเอง|fx=skill:speech+3,rel:buddy+5,bond+4
+FAIL|npc={buddy}ต้องเสริมเองว่าไม่ใช่แค่ให้ลงชื่อใต้คลิปแต่ขอฟังก่อน|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=|req=0|extra=0|label=วางหูฟังให้คู่หูลองคลิปคนเดียว|desc=รอเจ้าตัวตัดสินใจ
+PASS|npc={buddy}ฟังสองเทกแล้วเลือกเก็บใบที่ยังมีเสียงหัวเราะท้าย|fx=skill:speech+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอเพื่อนหยุดอัดจนคู่หูบอกพร้อม|desc=เว้นพื้นที่ซ้อม
+PASS|npc=เพื่อนเก็บกล้องและนั่งฟังท่อนใหม่ต่อเฉย ๆ|fx=skill:speech+2,bond+2
+EVENT|12|skippable=0|speaker=captain
+TITLE|เพื่อนอยากขอเพลง
+SCENE|กลางเทอม {captain} รับบัตรขอเพลงจากคนมาดู คู่หูอยากเล่นให้แต่บางเพลงยังไม่รู้ทำนอง
+SPEECH|{captain}คัดบัตรวาง "บอกได้ว่าเพลงไหนเล่นได้ตอนนี้ ไม่ต้องรับทุกใบ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ให้คู่หูแยกเพลงที่เล่นได้จากเพลงที่ต้องขอครูช่วย
+CHOICE|1|skill=speech|req=26|extra=0|label=ซ้อมตอบรับเพลงที่ถนัดและขอเวลาเพลงใหม่|desc=รักษาความอยากเล่นโดยไม่ฝืน
+PASS|npc={buddy}บอกเพื่อนว่าเล่นท่อนที่รู้ก่อนแล้วจะไปถามครูเรื่องเพลงใหม่|fx=skill:speech+3,rel:buddy+5,bond+4
+FAIL|npc={captain}ช่วยแก้คำที่เหมือนรับปากทั้งเพลงภายในคาบเดียว|fx=skill:speech+1,rel:captain+2
+CHOICE|2|skill=|req=0|extra=0|label=เรียงบัตรเพลงที่คู่หูเลือกไว้ด้านบน|desc=ให้ตอบจากสิ่งที่ทำไหว
+PASS|npc={buddy}รับบัตรแรกแล้วหยิบไม้โดยไม่ต้องลังเล|fx=skill:speech+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ถามคนขอว่าชอบท่อนไหนของเพลง|desc=เก็บส่วนที่อยากได้ยิน
+PASS|npc={captain}จดท่อนสั้นไปขอครูช่วยเทียบกับขิม|fx=skill:speech+2,bond+2
+EVENT|13|skippable=1|speaker=advisor
+TITLE|คำเก่าโผล่จากคนไม่เคยมาฟัง
+SCENE|อีกสองจันทร์คนผ่านห้องแซวเรื่องดนตรีเชยอีก คู่หูวางไม้แล้วขอให้คุยหลังเล่นวรรคนี้จบ
+SPEECH|{advisor}ยืนข้างประตู "เขาบอกขอเล่นให้จบแล้ว ลองรอให้ถึงเวลาคุย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ช่วยกันเวลาซ้อมให้คู่หูแล้วคุยกับคนแซวหลังคาบ
+CHOICE|1|skill=speech|req=28|extra=0|label=ทวนคำขอของคู่หูโดยไม่เปิดวงเถียง|desc=ให้คนซ้อมได้จบวรรค
+PASS|npc=คนแซวหยุดพูดและคู่หูเล่นต่อจนวางไม้เอง|fx=skill:speech+3,rel:advisor+4,bond+4
+FAIL|npc={advisor}ตัดบทเปรียบเทียบแนวเพลงที่คุณเผลอพาไปแล้วกลับมารอคนซ้อม|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=อยู่ข้างคู่หูแล้วรอฟังเพลงต่อ|desc=ให้เห็นว่ายังมีคนฟัง
+PASS|npc={buddy}ยกไม้ใหม่โดยไม่หันตามเสียงหน้าประตู|fx=skill:speech+2,rel:buddy+4
+CHOICE|3|skill=|req=0|extra=0|label=ให้ครูดูแลคนผ่านห้องขณะคุณช่วยเปิดโน้ต|desc=รักษาคิวซ้อมเดิม
+PASS|npc={advisor}ขยับบทคุยออกจากห้องและคู่หูเริ่มวรรคที่ค้าง|fx=skill:speech+2,bond+2
+EVENT|14|skippable=0|speaker=buddy
+TITLE|เลือกปกสมุดด้วยรูปขิม
+SCENE|เหลือสามคาบคู่หูติดรูปขิมที่ปกแทนซ่อนไว้ในแฟ้ม เพื่อนที่เคยมาฟังขอวาดสายเพิ่มให้ถูกจำนวนชุด
+SPEECH|{buddy}ลูบปก "เมื่อก่อนเราพับเก็บ ตอนนี้อยากให้รู้ว่าเล่มนี้เอาไว้ซ้อมอะไร"
+SPEECH_IF|b_own_reason|{buddy}เปิดหน้าท่อนฝน "เหตุผลที่เธอเคยถามยังอยู่ เราชอบเสียงตรงนี้จริง ๆ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ทำปกสมุดขิมและเลือกเพลงที่อยากเล่นปิดปี
+CHOICE|1|skill=speech|req=29|extra=0|label=ชวนคู่หูเล่าความหมายรูปขิมให้คนช่วยวาดฟัง|desc=ให้ความภูมิใจออกจากปากเจ้าตัว
+PASS|npc={buddy}เล่าถึงสายที่ชอบแล้วขอให้คงรอยไม้คู่เดิมไว้ในภาพ|fx=skill:speech+3,rel:buddy+6,bond+4
+FAIL|npc={buddy}ขอคุยกันแค่สองคนก่อนเพราะยังไม่อยากเล่ายาวหน้าห้อง|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=|req=0|extra=0|label=ถามว่าจะเขียนชื่อเพลงไหนไว้หน้าปก|desc=ให้เลือกสิ่งที่อยากจำ
+PASS|npc={buddy}เขียนชื่อเพลงแรกด้วยปากกาข้างรูปเครื่อง|fx=skill:speech+2,rel:buddy+4
+CHOICE|3|skill=|req=0|extra=0|label=ช่วยหาซองใส่สมุดที่ยังเห็นปก|desc=พกงานที่อยากแสดงได้
+PASS|npc={buddy}สะพายถุงโดยหันรูปขิมออกด้านนอก|fx=skill:speech+2,hap+2
+EVENT|15|skippable=0|speaker=senior
+TITLE|ชวนคนฟังด้วยตัวเอง
+SCENE|จันทร์ก่อนปิดปี {senior} ขอให้คนเล่นเชิญเพื่อนหนึ่งคน คู่หูเขียนชวนคนที่เคยขอจับไม้ไว้ใบแรก
+SPEECH|{senior}อ่านบัตร "ใส่ว่าจะเล่นท่อนไหนได้ คนฟังจะจำเสียงตอนนั้น"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ช่วยคู่หูส่งบัตรเชิญฟังท่อนโปรดในคาบท้าย
+CHOICE|1|skill=speech|req=31|extra=1|label=ซ้อมคำเชิญให้คู่หูเล่าท่อนที่ตั้งใจเล่น|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=เพื่อนรับบัตรแล้วถามว่าจะนั่งตรงไหนถึงเห็นมือสลับชัด|fx=skill:speech+3,rel:buddy+5,bond+5
+FAIL|npc={senior}ขอให้ตัดคำที่เหมือนสัญญาว่าห้ามผิดออกจากบัตร|fx=skill:speech+1,rel:senior+2
+CHOICE|2|skill=|req=0|extra=0|label=เดินไปส่งบัตรข้างคู่หูโดยให้เจ้าตัวพูด|desc=อยู่ด้วยแต่ไม่แย่งคำ
+PASS|npc={buddy}บอกวันกับเพลงครบแล้วกลับมายิ้มให้คุณ|fx=skill:speech+2,rel:buddy+4
+CHOICE|3|skill=|req=0|extra=0|label=วางบัตรชื่อเพลงไว้บนที่นั่งคนรับเชิญ|desc=เตรียมรอยจำเสียง
+PASS|npc={senior}เห็นบัตรแล้วจัดเบาะไม่ให้บังทางไม้|fx=skill:speech+2,bond+3
+EVENT|16|skippable=0|speaker=buddy
+TITLE|อยากให้เห็นว่าเราเล่นขิม
+SCENE|คาบสุดท้ายคู่หูเล่นท่อนช้าแล้วกรอเสียงยาวให้คนรับเชิญฟัง เจ้าตัววางไม้และเปิดสมุดปกขิมให้เพื่อนดูโดยไม่ต้องมีใครขอ
+SPEECH|{buddy}ชูสมุด "นี่เพลงที่เราซ้อมทั้งปี ปีหน้าอยากลองให้เสียงมันไกลกว่านี้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เล่นเพลงโปรดจบและฝากบัตรชวนคุณมาฟังต่อปีหน้า
+CHOICE|1|skill=speech|req=33|extra=0|label=ชวนคู่หูตอบคำถามคนฟังในฐานะคนเลือกเพลง|desc=ให้เล่าทั้งฝีมือและความชอบ
+PASS|npc={buddy}ตอบว่าทำไมเลือกเพลงช้าแล้วชวนเพื่อนกลับมาลองฟังด้วยกันปีหน้า|fx=skill:speech+3,rel:buddy+7,bond+6,hap+3
+FAIL|npc={buddy}ขอตอบสั้นแค่ชื่อเพลงแต่ยังถือสมุดปกขิมถ่ายรูปกับทุกคน|fx=skill:speech+1,rel:buddy+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=ขอคู่หูเก็บเทกวันนี้ไว้ฟังเอง|desc=ให้มีเสียงที่เจ้าตัวอยากจำ
+PASS|npc={buddy}เลือกเก็บทั้งท่อนที่ผิดนิดหนึ่งและเสียงปรบมือท้าย|fx=skill:speech+2,rel:buddy+5,hap+2
+CHOICE|3|skill=|req=0|extra=0|label=คืนไม้คู่เดิมให้คู่หูเก็บเข้าถุงเอง|desc=จบปีด้วยของที่อยากพก
+PASS|npc={buddy}ติดป้ายรูปขิมบนถุงแล้วนัดมาซ้อมหลังเปิดเทอม|fx=skill:speech+2,rel:buddy+4,bond+4
+ROUTE|C|skill=arts
+SUMMARY|1|low|คุณช่วยลองเสียงขิมกับกีตาร์บางคาบ เพลงแรกจบได้หลังทุกคนยอมฟังจังหวะเดียวกัน
+SUMMARY|1|mid|คุณช่วยต่อทำนองขิมเข้ากับจังหวะเพลงใหม่จนเล่นจบหนึ่งเพลง สมุดรวมวงมีรอยที่ทุกเครื่องใช้ร่วมกัน
+SUMMARY|1|high|เพลงผสมแรกมีพื้นที่ให้ทั้งขิมและกีตาร์ได้ยินชัด คุณช่วยทำรอยส่งท่อนจนวงเล่นจบโดยไม่มองคนนับ
+SUMMARY|2|low|คุณได้ร่วมเล่นเพลงผสมช่วงพักเที่ยงก่อนเก็บเครื่อง คนดูบางคนกลับมาถามชื่อเครื่องที่เพิ่งได้ยิน
+SUMMARY|2|mid|เพลงของวงดังถึงเพื่อนหลายห้องในพักเที่ยง คุณเล่นเข้าท่อนจากมือให้คิวได้แม้ไม่มีผนังห้องช่วยฟัง
+SUMMARY|2|high|วงเล่นให้ทั้งโรงเรียนฟังจนถึงเสียงสุดท้าย คนดูจำทำนองขิมได้และขอฟังซ้ำ คุณฝากฉบับเรียบเรียงที่เปิดให้ทุกเครื่องมีเสียงไว้กับชุมนุม
+FLAG_SUMMARY|c_common_pulse|คุณช่วยให้ฉิ่งกับเครื่องให้จังหวะใหม่เริ่มจากความเร็วเดียวกัน
+FLAG_SUMMARY|c_open_space|คุณเว้นช่องในเพลงให้ขิมไม่ถูกเสียงกีตาร์กลบ
+EVENT|1|skippable=0|speaker=captain
+TITLE|กีตาร์มาตั้งข้างขิม
+SCENE|คาบแรก {captain} ยืมกีตาร์มาลองกับขิม เสียงคอร์ดลากผ่านทำนองจนคนเล่นขิมฟังมือซ้ายไม่ออก
+SPEECH|{captain}ลดเสียงคอร์ด "ลองให้ขิมเริ่มก่อน แล้วค่อยหาที่ที่กีตาร์เข้ามาได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}อัดทำนองขิมเปล่าไว้ให้โต๊ะกีตาร์ลองคอร์ด
+CHOICE|1|skill=arts|req=10|extra=0|label=เล่นทำนองสั้นแล้วเว้นให้กีตาร์ตอบ|desc=เริ่มแบ่งพื้นที่เสียง
+PASS|npc={captain}ดีดตอบตรงช่องว่างโดยไม่ทับเสียงต้นของขิม|fx=skill:arts+3,bond+3,rel:captain+2
+FAIL|npc={captain}ต้องหยุดดีดเพราะคุณยังไม่เว้นท้ายวรรคให้รับ|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=ขอฟังขิมลำพังหนึ่งเที่ยว|desc=จำทำนองก่อนผสม
+PASS|npc={buddy}ฮัมตามได้แล้วชี้ตำแหน่งที่จะให้เครื่องอื่นเข้า|fx=skill:arts+2,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=จดช่วงที่ขิมถูกคอร์ดกลบ|desc=เก็บจุดต้องลดเสียง
+PASS|npc={captain}เปิดเทกกลับตรงรอยที่คุณจดได้ทันที|fx=skill:arts+2,bond+2
+EVENT|2|skippable=0|speaker=senior
+TITLE|ฉิ่งกับเคาะกล่องคนละความเร็ว
+SCENE|จันทร์ถัดมา {senior} ลองฉิ่งคู่จังหวะเคาะกล่อง ไม่นานเสียงสองชุดก็วิ่งห่างกัน
+SPEECH|{senior}หยุดมือ "เลือกใครให้จังหวะหลักก่อน อีกเครื่องค่อยเติมข้างใน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}อัดจังหวะฉิ่งหลักให้คนเคาะกล่องซ้อมตาม
+CHOICE|1|skill=arts|req=12|extra=0|label=เคาะจังหวะย่อยตามฉิ่งโดยไม่เร่ง|desc=หาความเร็วร่วม
+PASS|npc={senior}เล่นผ่านสองวรรคแล้วเสียงจังหวะทั้งคู่ยังตรงกัน|fx=skill:arts+3,rel:senior+4,bond+2|flag=c_common_pulse
+FAIL|npc={senior}ให้ลดจำนวนครั้งเคาะเพราะคุณเพิ่มเสียงจนมือเร่ง|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=ตบมือพร้อมฉิ่งก่อนใช้กล่อง|desc=จับจังหวะหลัก
+PASS|npc={senior}เริ่มเคาะกล่องหลังเห็นมือคุณนิ่งทั้งเที่ยว|fx=skill:arts+2,bond+2|flag=c_common_pulse
+CHOICE|3|skill=|req=0|extra=0|label=แยกอัดเครื่องให้จังหวะทีละชุด|desc=มีเสียงเทียบกลับ
+PASS|npc={buddy}ฟังสองไฟล์แล้ววงช่วงที่เริ่มไล่กัน|fx=skill:arts+2,study+1
+EVENT|3|skippable=1|speaker=advisor
+TITLE|เสียงขิมกับคอร์ดที่ยังไม่เข้ากัน
+SCENE|สองสัปดาห์ต่อมา {advisor} ฟังคอร์ดใหม่กับทำนองเดิม บางเสียงชนจนคุณหยุดไม้กลางวรรค
+SPEECH|{advisor}ชี้คอร์ด "ลองให้กีตาร์ถือเสียงน้อยลง ฟังว่าชนตรงโน้ตไหนจริง ๆ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้วงลองคอร์ดบางลงทีละวรรคก่อนตัดสินฉบับ
+CHOICE|1|skill=arts|req=14|extra=1|label=ลองทำนองกับคอร์ดลดเสียงทีละชุด|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}เลือกเสียงคู่ที่ไม่ดึงทำนองออกจากทางเดิม|fx=skill:arts+3,rel:advisor+4,bond+3
+FAIL|npc={advisor}ขอให้หยุดเปลี่ยนหลายเสียงพร้อมกันเพราะยังหาต้นเหตุไม่เจอ|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=เล่นทำนองช้าคู่เสียงกีตาร์เดียว|desc=แยกจุดที่ยังชน
+PASS|npc={advisor}ทำรอยตรงเสียงที่ต้องกลับมาลองใหม่ให้คุณ|fx=skill:arts+2,rel:advisor+2
+CHOICE|3|skill=|req=0|extra=0|label=เก็บเทกเดิมไว้เทียบก่อนแก้|desc=ฟังสิ่งที่เปลี่ยน
+PASS|npc={captain}ใช้ไฟล์ที่คุณเก็บเปิดสลับกับฉบับใหม่|fx=skill:arts+2,bond+2
+EVENT|4|skippable=0|speaker=buddy
+TITLE|ท่อนขิมต้องมีช่องหายใจ
+SCENE|คาบต่อมา {buddy} เปิดเสียงรวมที่ยังแน่นทุกช่วง ทำนองขิมหายตอนกีตาร์ตีเต็มคอร์ด
+SPEECH|{buddy}ชี้ท้ายวรรค "ลองให้กีตาร์หยุดตีตรงนี้บ้าง ขิมจะได้ตอบเอง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ทำรอยช่วงหยุดคอร์ดให้ขิมขึ้นทำนอง
+CHOICE|1|skill=arts|req=15|extra=0|label=เรียบเรียงคอร์ดหยุดแล้วให้ขิมตอบท้ายวรรค|desc=เปิดช่องให้เครื่องไทย
+PASS|npc={buddy}ได้ยินเสียงขิมครบแม้เปิดเพลงเบา|fx=skill:arts+3,rel:buddy+4,bond+3|flag=c_open_space
+FAIL|npc={buddy}บอกว่าคุณเว้นช้าไปหนึ่งจังหวะและหัวทำนองยังจม|fx=skill:arts+1,rel:buddy+1
+CHOICE|2|skill=|req=0|extra=0|label=วงช่องที่ขิมเริ่มตอบในบทกีตาร์|desc=ให้คนตีคอร์ดเห็นเวลา
+PASS|npc={captain}หยุดคอร์ดทันตามรอยที่คุณวง|fx=skill:arts+2,bond+2|flag=c_open_space
+CHOICE|3|skill=|req=0|extra=0|label=ลองฟังท่อนนี้จากปลายห้อง|desc=ใช้หูคนดูตัดสิน
+PASS|npc={buddy}ย้ายคนฟังไปจุดคุณแล้วลดเสียงคอร์ดตามที่ได้ยิน|fx=skill:arts+2,rel:buddy+2
+EVENT|5|skippable=1|speaker=captain
+TITLE|ท่อนเชื่อมไม่มีคนส่ง
+SCENE|กลางเทอมวงเล่นวรรคไทยจบแต่เครื่องใหม่ยังไม่รู้จะเข้าเมื่อไร {captain} ชูมือค้างระหว่างความเงียบ
+SPEECH|{captain}นับเบา ๆ "ลองใช้เสียงขิมสองตัวส่งไป ไม่ต้องนับให้คนดูได้ยิน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เพิ่มเสียงส่งสองตัวก่อนเครื่องใหม่เข้าท่อน
+CHOICE|1|skill=arts|req=16|extra=0|label=แต่งสองเสียงส่งท้ายให้ตรงจังหวะคอร์ดเข้า|desc=เชื่อมสองท่อน
+PASS|npc={captain}เข้าคอร์ดได้พร้อมฉิ่งโดยไม่รอสัญญาณมือ|fx=skill:arts+3,rel:captain+4,bond+3
+FAIL|npc={captain}เข้าช้าเพราะสองเสียงที่คุณเลือกฟังเหมือนยังไม่จบประโยค|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=ใช้โน้ตส่งจากทำนองเดิมก่อน|desc=ลองแนวคุ้นหู
+PASS|npc={senior}รับฉิ่งทันหลังโน้ตสุดท้ายของคุณ|fx=skill:arts+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=ขีดคิวเข้าตรงเสียงส่งในทุกบท|desc=ไม่ให้คนอ่านคนละจุด
+PASS|npc={buddy}เปิดหน้าถูกแล้วพยักหน้ารอเสียงเดียวกับกีตาร์|fx=skill:arts+2,bond+2
+EVENT|6|skippable=0|speaker=senior
+TITLE|เปิดเพลงด้วยเครื่องเดียว
+SCENE|อีกสองจันทร์ {senior} ลองให้ขิมเปิดเพลงคนเดียว กีตาร์เผลอเข้าตั้งแต่เสียงแรกจนความต่างที่อยากให้ได้ยินหายไป
+SPEECH|{senior}วางมือห้าม "ฟังจนขิมบอกจังหวะครบก่อน ค่อยเข้ามาเป็นพื้น"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ซ้อมบทเปิดขิมเดี่ยวก่อนเครื่องอื่นค่อยทยอยรับ
+CHOICE|1|skill=arts|req=18|extra=1|label=เล่นบทเปิดขิมแล้วส่งจังหวะให้กีตาร์|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}ได้ยินเครื่องใหม่เข้าทีละชั้นโดยขิมยังนำทำนองอยู่|fx=skill:arts+3,rel:senior+4,bond+4
+FAIL|npc={senior}ขอให้คุณคงความเร็วท้ายบทเปิดเพราะคนรับคาดจังหวะไม่ถึง|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=เล่นเปิดสั้นลงหนึ่งวรรคในรอบลอง|desc=ให้คนรับจำปลายทาง
+PASS|npc={captain}เริ่มคอร์ดจากท้ายวรรคได้โดยไม่ต้องถาม|fx=skill:arts+2,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ฟังบทเปิดแล้วชี้เสียงที่ควรรับ|desc=ช่วยคนเข้าท่อน
+PASS|npc={buddy}วงเสียงเดียวกับคุณไว้ในบทของกีตาร์|fx=skill:arts+2,rel:buddy+2
+EVENT|7|skippable=0|speaker=advisor
+TITLE|เพลงแรกยังไม่มีตอนปิด
+SCENE|สองสัปดาห์ก่อนพักเทอมทุกคนเล่นวนท่อนท้ายแล้วมองหน้ากัน {advisor} ขอนัดให้ลงเสียงสุดท้ายร่วมกัน
+SPEECH|{advisor}ชี้โน้ตท้าย "ลองลดเหลือเสียงที่ทุกเครื่องจบพร้อมได้ก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้วงลองจบทำนองบนเสียงร่วมเดียวกัน
+CHOICE|1|skill=arts|req=19|extra=0|label=เรียบเรียงเสียงจบร่วมแล้วซ้อมตัดพร้อมกัน|desc=ให้เพลงมีตอนจบ
+PASS|npc={advisor}ยกมือหลังเสียงทั้งวงค้างจบตรงกัน|fx=skill:arts+3,rel:advisor+4,bond+4
+FAIL|npc={advisor}ชี้ว่ากีตาร์ยังตีเพิ่มหลังเสียงขิมจบจึงให้ยึดคิวใหม่|fx=skill:arts+1,rel:advisor+2
+CHOICE|2|skill=|req=0|extra=0|label=ค้างเสียงขิมท้ายรอคอร์ดสุดท้าย|desc=ลองปลายที่เรียบง่าย
+PASS|npc={senior}หยุดฉิ่งทันก่อนเสียงค้างของคุณจาง|fx=skill:arts+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=ทำรอยยกไม้จบไว้ในบททุกคน|desc=เห็นคิวเดียวกัน
+PASS|npc={captain}ยกคอกีตาร์ตามรอยแล้ววงเงียบพร้อมกัน|fx=skill:arts+2,bond+3
+EVENT|8|skippable=0|speaker=captain
+TITLE|เพลงผสมแรกเล่นจบได้
+SCENE|ปลายเทอมวงลองตั้งแต่ขิมเปิดจนกีตาร์ค้างเสียงท้าย ไม่มีใครต้องหยุดถามกลางท่อนเหมือนคาบก่อน
+SPEECH|{captain}วางกีตาร์หลังเสียงจาง "ได้เพลงแรกแล้ว ขอฟังเทกนี้ก่อนเก็บเครื่อง"
+SPEECH_IF|c_common_pulse|{captain}ชี้คนเคาะกล่อง "จังหวะที่คุณช่วยตั้งวันแรกยังพาเพลงถึงท้ายอยู่"
+ABSENT|ระหว่างที่คุณไม่อยู่ วงอัดเพลงผสมฉบับแรกจนจบและเก็บไฟล์ไว้ให้คุณฟัง
+CHOICE|1|skill=arts|req=21|extra=0|label=อัดทั้งเพลงอีกครั้งพร้อมคุมรอยส่งท่อน|desc=เก็บฉบับเล่นครบ
+PASS|npc={captain}ตั้งชื่อไฟล์เป็นฉบับแรกที่เปิดฟังได้ตั้งแต่ต้นจนจบ|fx=skill:arts+3,rel:captain+5,bond+6,hap+2
+FAIL|npc={captain}เก็บเทกก่อนหน้าที่จบครบไว้และวงหัวท่อนที่รอบใหม่คุณเข้าสะดุด|fx=skill:arts+1,rel:captain+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=ฟังเทกครบแล้ววงจุดที่ยังแน่น|desc=เตรียมแก้เทอมหน้า
+PASS|npc={advisor}เห็นรอยของคุณตรงช่วงคอร์ดและเก็บไว้กับฉบับเต็ม|fx=skill:arts+2,rel:advisor+3,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=เย็บบททุกเครื่องไว้เป็นเพลงเดียว|desc=เก็บต้นฉบับที่เล่นจบ
+PASS|npc={buddy}เขียนวันที่เพลงแรกเสร็จไว้บนปกแฟ้ม|fx=skill:arts+2,rel:buddy+3,bond+4
+EVENT|9|skippable=0|speaker=advisor
+TITLE|ย้ายเสียงเพลงออกจากห้อง
+SCENE|เปิดเทอมสอง {advisor} ชวนเตรียมเล่นพักเที่ยงให้ทั้งโรงเรียนฟัง ลานเปิดไม่มีผนังช่วยสะท้อนเสียงขิม
+SPEECH|{advisor}ชี้จุดปลั๊ก "เริ่มจากฟังขิมเปล่าตรงนี้ก่อนค่อยเปิดเครื่องขยาย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}พาทีมสำรวจจุดเล่นช่วงพักเที่ยงในลานโรงเรียน
+CHOICE|1|skill=arts|req=21|extra=0|label=ลองทำนองเดิมบนลานแล้วเลือกน้ำหนักที่ฟังชัด|desc=ปรับเสียงตามที่จริง
+PASS|npc={advisor}ยืนห่างออกไปแล้วยังชี้ท่อนถามตอบได้|fx=skill:arts+3,rel:advisor+4,bond+4
+FAIL|npc={advisor}ขอให้กลับแรงปกติเพราะคุณตีดังจนทำนองแข็ง|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=เล่นวรรคเดียวให้เพื่อนเดินหาจุดฟัง|desc=เทียบระยะคนดู
+PASS|npc={buddy}ทำรอยจุดที่ยังได้ยินไม้สองข้างเท่ากัน|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=จดช่วงลานมีเสียงโรงอาหารดังสุด|desc=เลือกเวลาลองเสียง
+PASS|npc={advisor}นัดซาวด์เช็กให้ตรงช่วงที่คุณจด|fx=skill:arts+2,bond+2
+EVENT|10|skippable=0|speaker=senior
+TITLE|ไมค์ใกล้สายจนได้ยินไม้กระแทก
+SCENE|อีกสองจันทร์ {senior} ฟังขิมผ่านลำโพง เสียงหัวไม้ดังนำจนทำนองเหมือนเคาะโต๊ะ
+SPEECH|{senior}ขยับขาตั้ง "ลองระยะใหม่โดยตีเท่าเดิม จะได้รู้ว่าเปลี่ยนเพราะไมค์"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ลองไมค์รับขิมหลายระยะแล้วจดตำแหน่งที่สายชัด
+CHOICE|1|skill=arts|req=23|extra=0|label=เล่นวรรคเดิมเทียบเสียงไมค์สองตำแหน่ง|desc=เลือกเนื้อเสียงขิม
+PASS|npc={senior}เลือกจุดที่ได้ทั้งเสียงต้นกับปลายค้างโดยไม้ไม่กระแทกเด่น|fx=skill:arts+3,rel:senior+4,bond+3
+FAIL|npc={senior}ขอให้ตีเท่าเดิมเพราะคุณผ่อนมือรอบหลังจนยังเทียบไมค์ไม่ได้|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=เล่นเฉพาะเสียงค้างให้คนคุมไมค์ฟัง|desc=เริ่มจากช่วงชัด
+PASS|npc={senior}ย้ายไมค์ออกนิดแล้วได้ยินปลายสายเต็มขึ้น|fx=skill:arts+2,rel:senior+2
+CHOICE|3|skill=|req=0|extra=0|label=ฟังลำโพงจากจุดคนดูแทนข้างเครื่อง|desc=ตัดสินจากเสียงถึงหู
+PASS|npc={buddy}จดตำแหน่งที่คุณบอกว่าไม้เริ่มไม่กลบทำนอง|fx=skill:arts+2,study+1
+EVENT|11|skippable=1|speaker=buddy
+TITLE|สายไมค์ขวางไม้ขิม
+SCENE|คาบถัดมาขาตั้งไมค์เอียงเข้าระยะยกไม้ {buddy} ขอหยุดก่อนลองท่อนที่ตีสลับกว้าง
+SPEECH|{buddy}เก็บสายลงพื้น "ย้ายขาตั้งก่อน ไม่ต้องฝืนเปลี่ยนท่าเล่น"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ย้ายขาตั้งและเก็บสายไมค์ให้พ้นทางยกไม้
+CHOICE|1|skill=arts|req=25|extra=1|label=ลองท่อนมือกว้างหลังย้ายไมค์แล้วฟังเสียงเทียบ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}เห็นไม้ผ่านสะดวกและเสียงขิมยังเต็มเหมือนจุดเดิม|fx=skill:arts+3,rel:buddy+5,bond+4
+FAIL|npc={buddy}ขอขยับไมค์อีกนิดเพราะเสียงมือซ้ายเบาลงหลังย้าย|fx=skill:arts+1,rel:buddy+1
+CHOICE|2|skill=|req=0|extra=0|label=ยกไม้ช้า ๆ ตรวจระยะก่อนเปิดเสียง|desc=ดูพื้นที่เล่นจริง
+PASS|npc={advisor}เห็นทางมือโล่งแล้วให้คนคุมเสียงเปิดลอง|fx=skill:arts+2,rel:advisor+3
+CHOICE|3|skill=|req=0|extra=0|label=ทำรอยที่วางขาตั้งบนแผ่นรอง|desc=ตั้งกลับได้คาบหน้า
+PASS|npc={buddy}วางขาตรงรอยของคุณได้โดยไม่ต้องกะระยะใหม่|fx=skill:arts+2,bond+2
+EVENT|12|skippable=0|speaker=captain
+TITLE|ท่อนใหม่ให้ขิมนำคอร์ด
+SCENE|กลางเทอม {captain} เพิ่มท่อนต่อจากเพลงแรก คราวนี้อยากให้ขิมเป็นคนพาเปลี่ยนอารมณ์แทนกีตาร์
+SPEECH|{captain}ลดมือดีด "ลองเสียงขิมที่อ่อนลงตรงนี้ แล้วพี่จะเล่นรับจากมัน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ร่างท่อนใหม่ให้ขิมนำก่อนกีตาร์รับ
+CHOICE|1|skill=arts|req=26|extra=0|label=แต่งวรรคขิมอ่อนเสียงให้ส่งอารมณ์ท่อนใหม่|desc=สร้างทำนองนำ
+PASS|npc={captain}เลือกคอร์ดรับจากเสียงที่คุณเล่นแล้ววงจำจุดเปลี่ยนได้|fx=skill:arts+3,rel:captain+5,bond+4|flag=c_open_space
+FAIL|npc={captain}ขอให้ลดจำนวนโน้ตเพราะยังฟังไม่รู้ว่าจะพาไปหยุดเสียงไหน|fx=skill:arts+1,rel:captain+2
+CHOICE|2|skill=|req=0|extra=0|label=เล่นเสียงท้ายท่อนเก่าค้างให้วงหาทางรับ|desc=เริ่มจากจุดเชื่อมเดิม
+PASS|npc={senior}ปรับฉิ่งให้รับได้โดยไม่เริ่มความเร็วใหม่|fx=skill:arts+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=เปิดเทกแรกแล้วชี้ช่วงที่อยากให้เปลี่ยน|desc=วางตำแหน่งก่อนแต่ง
+PASS|npc={buddy}คั่นบัตรท่อนใหม่ตรงจุดที่คุณเลือก|fx=skill:arts+2,bond+2
+EVENT|13|skippable=1|speaker=advisor
+TITLE|คนเดินผ่านฟังทันแค่ครึ่งเพลง
+SCENE|อีกสองจันทร์เพื่อนลองฟังจากทางไปโรงอาหาร บางคนมาถึงหลังบทเปิดจึงไม่รู้ว่าขิมอยู่ตรงไหนของวง
+SPEECH|{advisor}ชี้ทางเดิน "ให้ทำนองที่จำง่ายกลับมาอีกทีตอนกลางเพลงได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้วงลองกลับทำนองเปิดช่วงกลางเพื่อรับคนดูที่มาช้า
+CHOICE|1|skill=arts|req=28|extra=0|label=นำทำนองขิมเปิดกลับมาในช่วงกลางเพลง|desc=ทำจุดจำให้คนผ่าน
+PASS|npc=เพื่อนที่เพิ่งมาฮัมทำนองเดียวกับคนดูตั้งแต่ต้นได้|fx=skill:arts+3,rel:advisor+4,bond+4
+FAIL|npc={advisor}ขอให้ลดความยาวช่วงย้อนเพราะวงวนจนคนดูคิดว่าจบแล้ว|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=เล่นทำนองเปิดสั้น ๆ ก่อนท่อนสุดท้าย|desc=มีเสียงคุ้นให้จำ
+PASS|npc={buddy}เห็นคนผ่านหยุดฟังตอนเสียงเดิมกลับมา|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ถามคนมาช้าว่าจำเสียงใดได้ก่อน|desc=เก็บมุมคนเดินผ่าน
+PASS|npc={advisor}ใช้คำตอบที่คุณจดเลือกวรรคย้อนที่สั้นกว่า|fx=skill:arts+2,bond+2
+EVENT|14|skippable=0|speaker=senior
+TITLE|กีตาร์ดังตอนคนดูปรบมือ
+SCENE|เหลือสามคาบวงลองเล่นพร้อมเสียงคนดูอัดไว้ กีตาร์เร่งดังขึ้นจนขิมจมอีกครั้ง
+SPEECH|{senior}ชี้คนคุมเสียง "ไม่ต้องแข่งกับมือปรบ ลองรักษาส่วนที่เราวางให้กัน"
+SPEECH_IF|c_open_space|{senior}เปิดรอยบท "ช่องขิมที่คุณเคยเว้นไว้ยังต้องมี ต่อให้คนดูส่งเสียง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ให้วงคงระดับเสียงหลังเปิดเทปจำลองเสียงคนดู
+CHOICE|1|skill=arts|req=29|extra=0|label=เล่นเพลงเต็มโดยรักษาพื้นที่ขิมเมื่อเสียงรอบข้างดัง|desc=ฟังกันในวงก่อนเพิ่มแรง
+PASS|npc={senior}ยังได้ยินโน้ตขิมเบาตอนเสียงมือปรบผ่านเข้ามา|fx=skill:arts+3,rel:senior+5,bond+4
+FAIL|npc={senior}หยุดตรงที่คุณเร่งเสียงตามกีตาร์และให้เริ่มจากวรรคเบาใหม่|fx=skill:arts+1,rel:senior+2
+CHOICE|2|skill=|req=0|extra=0|label=นัดให้กีตาร์ดูมือคิวแทนเพิ่มเสียงเอง|desc=รักษาบทที่ซ้อม
+PASS|npc={captain}เห็นคิวแล้วผ่อนคอร์ดตรงช่วงขิมตอบ|fx=skill:arts+2,rel:captain+3
+CHOICE|3|skill=|req=0|extra=0|label=ฟังเทปจากจุดคนดูแล้ววงช่วงที่ขิมหาย|desc=ส่งจุดแก้ให้วง
+PASS|npc={buddy}เปิดกลับตามรอยที่คุณวงและปรับได้ก่อนหมดคาบ|fx=skill:arts+2,study+1
+EVENT|15|skippable=0|speaker=captain
+TITLE|ลองเพลงตอนพักจริง
+SCENE|จันทร์ก่อนแสดงวงไปลองที่ลานตรงช่วงพักเที่ยง เสียงจานดังแต่ทุกเครื่องยังตั้งอยู่ตามรอยบนแผ่นรอง
+SPEECH|{captain}ชูมือรอ "รอบนี้เล่นเหมือนมีคนฟังแล้ว เก็บเสียงจบให้พร้อมด้วย"
+ABSENT|ระหว่างที่คุณไม่อยู่ วงลองเพลงที่ลานช่วงพักและเก็บบทไว้ให้คุณดูคิว
+CHOICE|1|skill=arts|req=31|extra=1|label=ซ้อมทั้งเพลงบนลานรวมท่อนเชื่อมและจบ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}ให้คิวจบจากข้างลานและทั้งวงเงียบพร้อมเสียงขิมท้าย|fx=skill:arts+3,rel:captain+5,bond+5
+FAIL|npc={captain}ขอเล่นเฉพาะคิวจบซ้ำเพราะคุณได้ยินฉิ่งช้าจากตำแหน่งใหม่|fx=skill:arts+1,rel:captain+2
+CHOICE|2|skill=|req=0|extra=0|label=ลองบทเปิดกับบทปิดจากตำแหน่งจริง|desc=คุมสองจุดสำคัญ
+PASS|npc={advisor}ได้ยินจุดเริ่มชัดก่อนเดินกลับมาฟังตอนจบ|fx=skill:arts+2,rel:advisor+3
+CHOICE|3|skill=|req=0|extra=0|label=วางบทฉบับแก้ข้างเครื่องให้หาได้ทัน|desc=ใช้รอยเดียวกันวันจริง
+PASS|npc={buddy}ตรวจว่าทุกคนมีรอยส่งท่อนตรงกับของคุณ|fx=skill:arts+2,bond+3
+EVENT|16|skippable=0|speaker=advisor
+TITLE|ขิมกับกีตาร์กลางพักเที่ยง
+SCENE|คาบท้ายปีวงเปิดเพลงผสมที่ลานให้เพื่อนทั้งโรงเรียนแวะฟัง เสียงขิมเริ่มก่อนคอร์ดและคนถือถาดบางคนหยุดรอท่อนเดิมกลับมา
+SPEECH|{advisor}ส่งมือจากข้างลาน "เริ่มบทเปิดได้เลย เพื่อนฟังอยู่ทั้งสองด้าน"
+ABSENT|ระหว่างที่คุณไม่อยู่ วงเล่นฉบับลดเครื่องให้เพื่อนทั้งโรงเรียนฟังจนจบช่วงพัก
+CHOICE|1|skill=arts|req=33|extra=0|label=บรรเลงเพลงผสมโดยส่งท่อนให้ทุกเครื่องมีเสียง|desc=เล่นฉบับที่เรียบเรียงร่วมกัน
+PASS|npc=เสียงสุดท้ายเงียบพร้อมกันก่อนคนดูปรบมือและขอชื่อเพลง ครูขอเก็บบทของวงไว้ครบทุกเครื่อง|fx=skill:arts+3,rel:advisor+6,bond+7,hap+3
+FAIL|npc=คุณเข้าท่อนใหม่ช้าหนึ่งจังหวะแต่กีตาร์วนรอทัน วงกลับมาจบพร้อมกันท่ามกลางเสียงปรบมือ|fx=skill:arts+1,rel:captain+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=เล่นทำนองหลักตามรอยคิวโดยลดลูกตกแต่ง|desc=ให้เสียงถึงคนดูชัด
+PASS|npc={buddy}รับทำนองคุณแล้วส่งไปกีตาร์จนถึงเสียงจบ|fx=skill:arts+2,rel:buddy+5,bond+4
+CHOICE|3|skill=|req=0|extra=0|label=ช่วยวงเปิดด้วยท่อนขิมสั้นก่อนเข้าฉบับเต็ม|desc=พาคนเดินผ่านเข้าจังหวะ
+PASS|npc={captain}เห็นคนดูหยุดรอแล้วให้คิวทั้งวงรับจนเพลงจบ|fx=skill:arts+2,rel:captain+4,bond+4

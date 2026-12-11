@@ -1,0 +1,717 @@
+// ca_repair|th
+ROUTE|A|skill=sports
+SUMMARY|1|low|เทอมแรกใน{club} คุณยังตีค้อนพลาดบ่อยและต้องให้คนจับชิ้นงานให้ เก้าอี้ตัวแรกพอนั่งได้โดยโยกนิดหน่อย แต่คุณไม่เคยลืมใส่แว่นนิรภัยอีกเลย
+SUMMARY|1|mid|เทอมแรกใน{club} คุณขันน็อต เลื่อยไม้ และขัดได้พอประมาณ จนเก้าอี้ตัวแรกที่คุณซ่อมกลับไปอยู่ในห้องเรียน
+SUMMARY|1|high|เทอมแรกใน{club} เก้าอี้ที่ผ่านมือคุณนิ่งจนครูลองโยกหลายรอบ {captain}เริ่มให้คุณถือกล่องเครื่องมือประจำ
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยการช่วยซ่อมของชิ้นใหญ่โดยมีพี่คุมข้าง ๆ คุณรู้จักเครื่องมือครบทุกชิ้นในตู้แล้ว
+SUMMARY|2|mid|ปีแรกใน{club} คุณซ่อมตู้และโต๊ะได้เองหลายชิ้น และวางแผนขั้นตอนก่อนลงมือจนแทบไม่ต้องรื้อซ้ำ
+SUMMARY|2|high|ปีแรกใน{club} คุณซ่อมม้านั่งยาวหน้าอาคารเรียนได้เองตั้งแต่ถอดจนทาสี ครูฝ่ายอาคารขอให้ปีหน้าช่วยดูของใหญ่ชิ้นอื่นต่อ
+FLAG_SUMMARY|a_safety_first|คุณเช็กแว่น ถุงมือ และปลั๊กก่อนจับเครื่องมือทุกครั้ง จนคนใหม่ทำตาม
+FLAG_SUMMARY|a_measured_twice|นิสัยวัดสองครั้งก่อนตัดของคุณ ประหยัดไม้ของชุมนุมไปหลายท่อน
+FLAG_SUMMARY|a_steady_drill|มือที่คุมสว่านนิ่งของคุณกลายเป็นที่พึ่งเวลาต้องเจาะจุดยาก
+
+EVENT|1|skippable=0|speaker=captain
+TITLE|ตู้เครื่องมือกับแว่นนิรภัย
+SCENE|ประตูตู้เหล็กเปิดออกมาเป็นค้อน เลื่อย ไขควง และสว่านเรียงบนตะขอ ด้านล่างมีแว่นพลาสติกกับถุงมือผ้าหลายคู่
+SPEECH|{captain}ยื่นแว่นให้ก่อนยื่นค้อน "ใครไม่ใส่ พี่ไม่ให้จับ ตาเรามีสองข้างแต่อะไหล่ไม่มี"
+ABSENT|ระหว่างที่คุณไม่อยู่ คนใหม่หัดชื่อเครื่องมือกันครบ {captain}แขวนแว่นคู่หนึ่งติดชื่อคุณไว้
+CHOICE|1|skill=sports|req=10|extra=0|label=ลองตอกตะปูลงเศษไม้โดยจับด้ามค้อนส่วนปลาย|desc=ใช้ร่างกาย
+PASS|npc={captain}เห็นตะปูลงตรงสามตัวติด "ข้อมือดีมาก ไม่ต้องใช้แรงทั้งแขนเลย"|fx=skill:sports+3,rel:captain+3,bond+3
+FAIL|npc=ตะปูงอพับตั้งแต่ตัวแรก {captain}สอนให้มองหัวตะปูไม่ใช่มองค้อน|fx=skill:sports+1,rel:captain+1
+CHOICE|2|skill=cunning|req=11|extra=0|label=ตรวจด้ามค้อนและสายสว่านว่ามีรอยหลวมหรือขาดไหม|desc=ใช้ไหวพริบ
+PASS|npc={captain}รับค้อนที่หัวคลอนออกจากตู้ "ถ้าเหวี่ยงตัวนี้ คงมีคนโดน ดีที่เจอ"|fx=skill:cunning+2,skill:sports+1,rel:captain+4|flag=a_safety_first
+FAIL|npc=คุณดูสายแค่ครึ่งเส้น พี่เจอรอยหุ้มแตกใกล้ปลั๊กเอง|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จัดตะปูและน็อตใส่กล่องตามขนาด|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าตอนรีบ ๆ กล่องแยกขนาดช่วยชีวิตได้เลย|fx=skill:sports+2,bond+2
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|เลื่อยไม้ให้ตรงเส้น
+SCENE|ไม้กระดานวางบนม้ารองสองตัว เส้นดินสอลากตรง แต่คนก่อนหน้าเลื่อยออกมาเป็นรูปคลื่น
+SPEECH|{senior}จับเลื่อยดันเบา ๆ "ปล่อยให้ฟันมันกินเอง กดแรงเมื่อไรมันพาออกนอกเส้น"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}สาธิตเลื่อยให้คนอื่น และตัดเศษไม้ฝึกไว้ให้คุณ
+CHOICE|1|skill=sports|req=12|extra=0|label=เลื่อยจังหวะยาวสม่ำเสมอโดยดึงเป็นแรงหลัก|desc=ใช้ร่างกาย
+PASS|npc={senior}ลูบรอยตัดที่เรียบเกือบไม่ต้องขัด "มาเลื่อยแทนพี่เถอะ"|fx=skill:sports+3,rel:senior+4,bond+2,health+1
+FAIL|npc=รอยเลื่อยเอียงลงใต้ไม้ ท่อนที่ได้เลยสั้นไปข้างหนึ่ง|fx=skill:sports+1,rel:senior+1
+CHOICE|2|skill=cunning|req=14|extra=0|label=วัดสองรอบและตีฉากรอบไม้ทั้งสี่ด้านก่อนตัด|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นเส้นรอบไม้บรรจบกันเป๊ะ "แบบนี้ตัดตรงไหนก็ฉาก"|fx=skill:cunning+3,skill:sports+1,rel:senior+3|flag=a_measured_twice
+FAIL|npc=อ่านตลับเมตรกลับหัว ตัวเลขหกเป็นเก้า|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จับปลายไม้ให้พี่เลื่อยไม่ให้บิด|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าคนจับดีงานเร็วขึ้นครึ่ง แล้วสอนดูมุมเลื่อยให้|fx=skill:sports+2,rel:senior+2
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|น็อตสนิมติดแน่น
+SCENE|ขาโต๊ะเหล็กยึดด้วยน็อตที่สนิมเกาะจนเป็นสีส้ม {buddy}ออกแรงขันจนหน้าแดงแต่ไม่ขยับ
+SPEECH|{buddy}ปล่อยประแจแล้วเป่ามือ "มันเชื่อมเป็นเนื้อเดียวกันแล้ว เราควรยอมแพ้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ขันจนหัวน็อตมน หมุนไม่ได้อีกเลย
+CHOICE|1|skill=cunning|req=13|extra=0|label=หยอดน้ำมันรอสนิมคลายแล้วเคาะเบา ๆ ก่อนขัน|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ร้องเฮตอนน็อตขยับ "ใจเย็นสิบนาทีดีกว่าแรงครึ่งชั่วโมง"|fx=skill:cunning+3,rel:buddy+4,bond+3
+FAIL|npc=ใจร้อนขันก่อนน้ำมันซึม หัวน็อตเริ่มมนไปข้างหนึ่ง|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=sports|req=14|extra=1|label=ต่อท่อยาวเป็นคานประแจแล้วขันด้วยจังหวะนิ่ง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ได้ยินเสียงเป๊าะแล้วน็อตหมุน "แรงของเธอบวกคาน คือเครื่องจักร"|fx=skill:sports+3,rel:buddy+4,bond+4,study-1
+FAIL|npc=ท่อหลุดจากด้ามกลางแรง ข้อศอกไปกระแทกขาโต๊ะ|fx=skill:sports+1,health-1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ทาน้ำมันทิ้งไว้ข้ามคืนแล้วค่อยมาขัน|desc=ทางปลอดภัย
+PASS|npc={buddy}บอกว่าได้พักแขนด้วย พรุ่งนี้ขันง่ายขึ้นเยอะ|fx=skill:sports+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=advisor
+TITLE|เก้าอี้โยกเพราะอะไร
+SCENE|{advisor}วางเก้าอี้ไม้สามตัวที่โยกเหมือนกันหมด แต่บอกว่าสาเหตุของแต่ละตัวไม่เหมือนกัน
+SPEECH|{advisor}กดพนักเก้าอี้ให้ดู "อย่าเพิ่งตอกอะไร ดูก่อนว่ามันโยกตรงไหน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้คนอื่นหาสาเหตุ และเก็บเก้าอี้ตัวหนึ่งไว้ให้คุณ
+CHOICE|1|skill=cunning|req=14|extra=0|label=วางบนพื้นเรียบแล้วสอดกระดาษใต้ขาทีละข้าง|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เห็นกระดาษลอดใต้ขาหลังซ้าย "ขานั้นสั้น ไม่ใช่ข้อต่อหลวม ดีที่ไม่ได้ตอกก่อน"|fx=skill:cunning+3,rel:advisor+4,bond+3|flag=a_measured_twice
+FAIL|npc=พื้นห้องไม่เรียบ ผลเลยบอกว่าสั้นทุกขา|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=sports|req=15|extra=0|label=จับเก้าอี้โยกทุกทิศเพื่อฟังว่าข้อไหนลั่น|desc=ใช้มือและแรง
+PASS|npc={advisor}ว่ามือเธอไวมาก ข้อต่อใต้ที่นั่งกาวเสื่อมจริง|fx=skill:sports+3,rel:advisor+3,bond+3
+FAIL|npc=โยกแรงเกินจนข้อที่หลวมอยู่แล้วหลุดออกจากกัน|fx=skill:sports+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ติดป้ายว่าตัวไหนอาการอะไรตามที่ครูชี้|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าป้ายช่วยให้คนซ่อมคนต่อไปไม่ต้องเริ่มดูใหม่|fx=skill:sports+2,bond+2
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|เจาะรูสกรูไม่ให้ไม้แตก
+SCENE|สกรูตัวยาวขันตรงลงปลายไม้ เสียงเปรี๊ยะดังขึ้นและรอยแตกวิ่งยาวตามเสี้ยน
+SPEECH|{captain}หยิบท่อนที่แตกขึ้นดู "ต้องเจาะนำก่อน เล็กกว่าสกรูนิดเดียว ใครอยากจับสว่าน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}สาธิตเจาะนำ และติดป้ายขนาดดอกสว่านไว้บนตู้
+CHOICE|1|skill=sports|req=16|extra=0|label=จับสว่านตั้งฉากและเจาะรวดเดียวโดยไม่ส่าย|desc=ใช้ร่างกาย
+PASS|npc={captain}ส่องรูแล้วเห็นตรงดิ่ง สกรูลงนิ่มไม่มีรอยแตกสักเส้น|fx=skill:sports+3,rel:captain+4,bond+3|flag=a_steady_drill
+FAIL|npc=สว่านเอียงจนปลายดอกโผล่ข้างไม้|fx=skill:sports+1,rel:captain+1
+CHOICE|2|skill=cunning|req=18|extra=0|label=ลองดอกสว่านสามขนาดบนเศษไม้ก่อนเลือก|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นเศษไม้สามชิ้นติดป้ายขนาด "เก็บแผ่นนี้ไว้เป็นตัวอย่างประจำตู้"|fx=skill:cunning+3,skill:sports+1,rel:captain+4|flag=a_safety_first
+FAIL|npc=ใช้เศษไม้คนละชนิดกับชิ้นจริง ผลที่ได้ใช้ไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้ตะปูเกลียวสั้นแทนและเลี่ยงปลายไม้|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าปลอดภัยดี ยึดได้ระดับหนึ่ง ถ้ารับน้ำหนักมากค่อยเจาะนำ|fx=skill:sports+2,bond+1
+
+EVENT|6|skippable=0|speaker=senior
+TITLE|กาวไม้กับปากกาจับ
+SCENE|ข้อต่อใต้เก้าอี้ที่ทากาวแล้วประกอบกลับ หลุดออกอีกในวันถัดมาเพราะไม่มีอะไรบีบไว้
+SPEECH|{senior}วางปากกาจับรูปตัวซีหลายตัว "กาวต้องมีแรงกดจนแห้ง ไม่ใช่ทาแล้วภาวนา"
+SPEECH_IF|a_safety_first|{senior}พยักหน้า "เธอระวังกว่าใครอยู่แล้ว คราวนี้ระวังปากกาจับหนีบนิ้วด้วยนะ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}บีบข้อต่อด้วยปากกาจับสองตัวและวางทิ้งให้แห้ง
+CHOICE|1|skill=sports|req=17|extra=0|label=ขูดกาวเก่าออกแล้วขันปากกาจับแน่นพอดี|desc=ใช้แรง
+PASS|npc={senior}ลองดึงวันถัดมาข้อต่อไม่ขยับ "เก้าอี้ตัวนี้แข็งแรงกว่าตัวใหม่แล้ว"|fx=skill:sports+3,rel:senior+4,bond+3
+FAIL|npc=ขันแรงจนกาวทะลักหมดและไม้เป็นรอยบุ๋ม|fx=skill:sports+1,rel:senior+1
+CHOICE|2|skill=arts|req=19|extra=0|label=รองเศษไม้ใต้ปากกาจับและเช็ดกาวล้นให้เรียบ|desc=ใช้ความประณีต
+PASS|npc={senior}ลูบรอยต่อแล้วหาไม่เจอว่าเคยหลุด|fx=skill:arts+3,skill:sports+1,rel:senior+3
+FAIL|npc=เศษไม้ติดกาวกับเก้าอี้ ต้องแงะออกจนเป็นรอย|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ตอกตะปูเสริมข้อต่อแล้วใช้เลย|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าอยู่ได้ แต่ถ้าโยกอีกครั้งจะแก้ยากกว่าเดิม|fx=skill:sports+2,bond+1
+
+EVENT|7|skippable=0|speaker=captain
+TITLE|ขัดสีเก่าก่อนทาใหม่
+SCENE|พนักเก้าอี้มีลายปากกาและหมากฝรั่งแห้งติดมาหลายรุ่น สีลอกเป็นหย่อม
+SPEECH|{captain}ยื่นกระดาษทรายสองเบอร์ "หยาบก่อน ละเอียดทีหลัง ข้ามขั้นเมื่อไรเห็นรอยทันที"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ทาสีทับของเก่าให้ดูว่าทำไมถึงไม่ควรทำ
+CHOICE|1|skill=sports|req=18|extra=0|label=ขัดตามเสี้ยนจนผิวเรียบเสมอกันทั้งแผ่น|desc=ใช้แรง
+PASS|npc={captain}หลับตาลูบแล้วว่าเนียนจนไม่อยากทาสีทับ|fx=skill:sports+3,rel:captain+4,bond+4,health+1
+FAIL|npc=ขัดวนเป็นวงจนเกิดรอยหมุน ต้องขัดใหม่ตามเสี้ยน|fx=skill:sports+1,rel:captain+1
+CHOICE|2|skill=sports|req=19|extra=1|label=ขัดเก้าอี้ครบสามตัวก่อนหมดคาบเพื่อทาพร้อมกัน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}เห็นฝุ่นเต็มเสื้อแต่เก้าอี้พร้อมสามตัว "อยากได้เธออีกสองคน"|fx=skill:sports+3,rel:captain+5,bond+5,study-1
+FAIL|npc=ได้สองตัวครึ่งก่อนแขนหมดแรง ตัวสุดท้ายค้างครึ่งพนัก|fx=skill:sports+1,study-1,health-1
+CHOICE|3|skill=cunning|req=20|extra=0|label=ใช้เศษไม้พันกระดาษทรายเป็นแท่นขัดมุม|desc=ใช้ไหวพริบ
+PASS|npc={captain}ลองจับแท่นของคุณแล้วบอกว่าขอทำใช้เองบ้าง|fx=skill:cunning+3,skill:sports+1,rel:captain+3|flag=a_safety_first
+FAIL|npc=กระดาษทรายหลุดจากแท่นตอนขัดแรง|fx=skill:cunning+1,hap-1
+CHOICE|4|skill=|req=0|extra=0|label=ขูดหมากฝรั่งออกและเช็ดลายปากกาก่อน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าสะอาดขึ้นมากแล้ว ขัดค่อยทำคาบหน้า|fx=skill:sports+2,bond+1
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|เก้าอี้ตัวแรกกลับห้อง
+SCENE|ปลายเทอม เก้าอี้ที่คุณซ่อมเองตั้งแต่ถอดจนทาสีตั้งอยู่กลางห้องช่าง {advisor}กำลังจะนั่งลง
+SPEECH|{advisor}ยกมือทำท่าจะทิ้งตัว "ครูหนักเจ็ดสิบกว่านะ เธอมั่นใจไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ทดสอบเก้าอี้ที่ซ่อมเสร็จ และเก็บของคุณไว้รอทาสี
+CHOICE|1|skill=sports|req=20|extra=0|label=ลองนั่งโยกเองสุดแรงก่อนส่งให้ครู|desc=ใช้ร่างกายทดสอบ
+PASS|npc={advisor}ทิ้งตัวลงเต็มแรง เก้าอี้ไม่ลั่นสักเสียง ครูยกไปคืนห้อง ม.2 ด้วยตัวเอง|fx=skill:sports+3,rel:advisor+5,bond+6,hap+3
+FAIL|npc=ข้อต่อหลังลั่นนิดหนึ่ง {advisor}ลุกขึ้นช้า ๆ แล้วว่าใกล้แล้ว แค่ตรงนี้|fx=skill:sports+1,rel:advisor+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=เล่าว่าเจออาการอะไรและแก้ยังไงทีละจุด|desc=ใช้วาทศิลป์
+PASS|npc={advisor}นั่งฟังจนจบโดยลืมว่าตั้งใจทดสอบ แล้วว่าเก้าอี้ตัวนี้ครูไว้ใจ|fx=skill:speech+3,skill:sports+1,rel:advisor+4,bond+5
+FAIL|npc=เล่าสลับขั้นจนครูถามว่าตกลงกาวหรือน็อต|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ขันน็อตตรวจรอบสุดท้ายแล้ววางให้ครูนั่ง|desc=ทางปลอดภัย
+PASS|npc={advisor}นั่งอย่างระวังแล้วว่าใช้ได้ ผ่านด่านแรก|fx=skill:sports+2,bond+3
+
+EVENT|9|skippable=0|speaker=captain
+TITLE|ของใหญ่กว่าเก้าอี้
+SCENE|เปิดเทอมสอง {captain}พาไปดูม้านั่งยาวหน้าอาคารเรียนที่ไม้ผุสามแผ่นและขาเหล็กบิด
+SPEECH|{captain}เตะขาม้านั่งเบา ๆ "ครูฝ่ายอาคารถามว่าชุมนุมเราทำได้ไหม พี่ตอบว่าขอดูคนก่อน เธอว่าไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}บอกครูฝ่ายอาคารว่าจะวางแผนก่อน ยังไม่รับปาก
+CHOICE|1|skill=sports|req=20|extra=0|label=อาสาถอดแผ่นผุและวัดทุกชิ้นด้วยตัวเอง|desc=ใช้แรง
+PASS|npc={captain}เห็นแผ่นเก่าเรียงติดเลขพร้อมระยะ "เอาแบบนี้ไปบอกครูได้เลย"|fx=skill:sports+3,rel:captain+5,bond+4|flag=a_measured_twice
+FAIL|npc=แผ่นกลางแตกเป็นชิ้นตอนงัด วัดขนาดเดิมไม่ได้|fx=skill:sports+1,rel:captain+1
+CHOICE|2|skill=cunning|req=22|extra=0|label=ทำรายการวัสดุและลำดับงานพร้อมความเสี่ยง|desc=ใช้ไหวพริบ
+PASS|npc={captain}อ่านข้อว่าเหล็กบิดต้องให้ผู้ใหญ่ดัดแล้วพยักหน้า "รู้ขอบเขตตัวเองด้วย ดี"|fx=skill:cunning+3,skill:sports+1,rel:captain+4|flag=a_safety_first
+FAIL|npc=รายการลืมน็อตกับสีรองพื้น ต้องขอเพิ่มภายหลัง|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เสนอให้ทำเป็นทีมใหญ่และรับส่วนขัดทาสี|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าส่วนขัดทาไม่เล็กเลย ขอบใจที่รับ|fx=skill:sports+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|ขาเหล็กบิดต้องดัด
+SCENE|ขาเหล็กม้านั่งบิดไปด้านใน ลองง้างด้วยมือไม่ขยับ {buddy}เอาท่อเหล็กมาสวมปลาย
+SPEECH|{buddy}จับท่อเตรียมเหยียบ "เราจะโดดทับเลยนะ นับสามพร้อมกันไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เหยียบท่อคนเดียวจนลื่นล้ม เข่าถลอก
+CHOICE|1|skill=cunning|req=22|extra=0|label=ห้ามโดดและตามลุงช่างมาช่วยจับยึดก่อนดัด|desc=ใช้ไหวพริบ
+PASS|npc=ลุงช่างยึดขาไว้กับปากกาใหญ่แล้วดัดทีละนิดจนตรง {buddy}ยอมรับว่าโดดคงหักแน่|fx=skill:cunning+3,rel:buddy+4,bond+3|flag=a_safety_first
+FAIL|npc=ลุงช่างไม่อยู่ตอนนั้น งานต้องเลื่อน {buddy}บ่นว่าเสียเวลา|fx=skill:cunning+1,rel:buddy+1
+CHOICE|2|skill=sports|req=23|extra=0|label=จับท่อออกแรงกดพร้อมกันทีละนิดและวัดทุกครั้ง|desc=ใช้ร่างกาย
+PASS|npc={buddy}เห็นระยะขาทั้งสองเท่ากันแล้วตีมือ "ช้าแต่ตรงเป๊ะ"|fx=skill:sports+3,rel:buddy+5,bond+3
+FAIL|npc=กดเกินจนขาบิดกลับไปอีกด้าน ต้องดัดคืน|fx=skill:sports+1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=จดรายงานให้ครูฝ่ายอาคารส่งช่างดัด|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าก็ได้ อย่างน้อยไม่มีใครเจ็บ|fx=skill:sports+2,rel:buddy+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|ประตูตู้บานพับหลุด
+SCENE|ครูห้องดนตรีแวะมาบอกว่าประตูตู้เก็บขิมห้อยอยู่บานเดียว ต้องการซ่อมวันนี้ก่อนซ้อม
+SPEECH|{senior}ยื่นกล่องบานพับเก่าให้ "งานด่วนแบบนี้พี่อยากเห็นเธอจัดเอง พี่ถือไฟฉายให้พอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ซ่อมให้ครูดนตรีเสร็จในครึ่งชั่วโมง
+CHOICE|1|skill=sports|req=23|extra=0|label=ยกบานประตูเทียบระดับแล้วขันบานพับด้วยมือเดียว|desc=ใช้แรง
+PASS|npc={senior}ปิดเปิดสามรอบไม่ฝืดไม่ห้อย ครูดนตรียิ้มโล่งใจ|fx=skill:sports+3,rel:senior+4,bond+4,pop+1
+FAIL|npc=บานหนักเกินแขนเดียว ตกกระแทกขาโต๊ะ|fx=skill:sports+1,health-1
+CHOICE|2|skill=cunning|req=25|extra=0|label=รองลิ่มไม้ใต้บานให้ได้ระดับก่อนขัน|desc=ใช้ไหวพริบ
+PASS|npc={senior}ว่าไม่ต้องใช้แรงยกเลย "ลิ่มสองอันแทนคนหนึ่งคน"|fx=skill:cunning+3,skill:sports+1,rel:senior+3|flag=a_measured_twice
+FAIL|npc=ลิ่มสูงไม่เท่ากัน บานติดตั้งแล้วเอียง|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ถอดบานออกวางพิงให้ปลอดภัยแล้วนัดซ่อมพรุ่งนี้|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าไม่ทันซ้อมแต่ไม่มีบานไหนตกใส่ใคร|fx=skill:sports+2,bond+1
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|ตัดแผ่นไม้ม้านั่ง
+SCENE|ไม้ท่อนใหม่ยาวสามเมตรมาถึง ต้องตัดสามแผ่นเท่ากันและไม่มีไม้เกิน
+SPEECH|{advisor}เคาะไม้ฟังเสียง "ผิดครั้งเดียวคือไม่มีของใช้ ครูไม่มีงบซื้อเพิ่ม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ตัดสองแผ่นไว้ แผ่นสุดท้ายยังรอคุณ
+CHOICE|1|skill=sports|req=24|extra=1|label=เลื่อยสามแผ่นต่อเนื่องให้ตรงโดยไม่พักระหว่างรอย|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}ซ้อนสามแผ่นเทียบกัน ปลายเสมอเป๊ะ "เกินครูแล้วนะ"|fx=skill:sports+3,rel:advisor+5,bond+5,study-1|flag=a_steady_drill
+FAIL|npc=แผ่นที่สามเอียงปลาย ต้องตัดสั้นลงจนวางไม่เต็มขา|fx=skill:sports+1,study-1,health-1
+CHOICE|2|skill=cunning|req=26|extra=0|label=เผื่อความกว้างรอยเลื่อยไว้ในทุกเส้นตัด|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เห็นสามแผ่นยาวเท่าตามต้องการและเศษเหลือพอทำลิ่ม|fx=skill:cunning+3,skill:sports+1,rel:advisor+4|flag=a_measured_twice
+FAIL|npc=เผื่อผิดข้าง แผ่นหนึ่งสั้นกว่าอีกสองเกือบเซนติเมตร|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ให้ครูตัดแล้วรับหน้าที่ขัดขอบ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าขอบมนดี คนนั่งไม่โดนเสี้ยน|fx=skill:sports+2,bond+2
+
+EVENT|13|skippable=1|speaker=captain
+TITLE|ฝนมาตอนสียังเปียก
+SCENE|สีรองพื้นบนม้านั่งยังเหนียว เมฆดำก่อตัวเหนือสนาม ลมเริ่มพัดใบไม้ใส่ผิวสี
+SPEECH|{captain}มองฟ้า "สิบนาทีคงมาแน่ ม้านั่งตัวนี้หนักกว่าสี่สิบกิโล ย้ายไหวไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}คลุมผ้าใบทับสีเปียก ลายผ้าติดผิวไม้ทั้งแถบ
+CHOICE|1|skill=sports|req=26|extra=0|label=ยกม้านั่งเข้าใต้อาคารกับคนอีกสองคนโดยไม่แตะสี|desc=ใช้แรง
+PASS|npc={captain}วางลงใต้ชายคาพอดีเม็ดแรกตก ไม่มีรอยนิ้วสักรอย|fx=skill:sports+3,rel:captain+4,bond+4,health+1
+FAIL|npc=จับพลาดมือเปื้อนสีและพนักมีรอยฝ่ามือชัดเจน|fx=skill:sports+1,hap-1
+CHOICE|2|skill=cunning|req=28|extra=0|label=ตั้งกรอบไม้สูงแล้วคลุมผ้าใบไม่ให้แตะผิว|desc=ใช้ไหวพริบ
+PASS|npc={captain}ว่าเหมือนเต็นท์เล็ก ฝนกระหน่ำแค่ไหนสีก็รอด|fx=skill:cunning+3,skill:sports+1,rel:captain+3
+FAIL|npc=กรอบล้มตามลม ผ้าใบแนบลงสีอยู่ดี|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ยอมให้เปียกแล้วค่อยขัดทาใหม่|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าเสียเวลาเพิ่ม แต่ไม่มีใครเสี่ยงยกของหนัก|fx=skill:sports+1,skill:cunning+1,bond+1
+
+EVENT|14|skippable=0|speaker=senior
+TITLE|ประกอบม้านั่งครั้งใหญ่
+SCENE|แผ่นไม้ทาสีแห้งสนิท ขาเหล็กตรงแล้ว เหลือยึดสกรูสิบสองตัวให้แน่นและได้ระดับ
+SPEECH|{senior}วางระดับน้ำบนแผ่นแรก "ถ้าแผ่นแรกเอียง สองแผ่นหลังเอียงตาม ตั้งใจแผ่นแรกให้ดี"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ประกอบกับคนอื่น และเว้นแผ่นสุดท้ายให้คุณ
+CHOICE|1|skill=sports|req=27|extra=1|label=คุมสว่านเจาะนำและขันครบสิบสองตัวอย่างนิ่ง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}ดูฟองน้ำระดับอยู่กลางทุกแผ่น "ไม่ต้องแก้สักตัวเลย"|fx=skill:sports+3,rel:senior+5,bond+6,study-1|flag=a_steady_drill
+FAIL|npc=ตัวที่เก้าเอียงจนหัวสกรูโผล่ ต้องถอนแล้วอุดรู|fx=skill:sports+1,study-1
+CHOICE|2|skill=leadership|req=29|extra=0|label=จัดคนจับ คนเจาะ และคนดูระดับให้พร้อมกัน|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}ว่าสามคนทำงานเหมือนคนเดียวหกมือ ม้านั่งได้ระดับครั้งเดียวผ่าน|fx=skill:leadership+3,rel:senior+4,bond+5
+FAIL|npc=คนดูระดับกับคนเจาะพูดทับกันจนเจาะก่อนตั้งเสร็จ|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ขันตามลำดับที่พี่ชี้ทีละตัว|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าครบแน่นดี ค่อยฝึกคุมเองรอบหน้า|fx=skill:sports+2,bond+2
+
+EVENT|15|skippable=0|speaker=buddy
+TITLE|ทดสอบน้ำหนักก่อนส่งมอบ
+SCENE|ม้านั่งประกอบเสร็จ {buddy}บอกว่าครูฝ่ายอาคารจะมาตรวจ ต้องรับคนนั่งพร้อมกันสี่คน
+SPEECH|{buddy}ชวนเพื่อนอีกสองคนมา "สี่คนขึ้นพร้อมกันเลยนะ ถ้าพังเราจะล้มเป็นแถว"
+SPEECH_IF|a_steady_drill|{buddy}เคาะหัวสกรูของเธอ "สกรูฝีมือเธอ เราไว้ใจ แต่ก็ขอลองก่อนครูมา"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ลองนั่งคนเดียวแล้วบอกว่าผ่าน
+CHOICE|1|skill=sports|req=29|extra=0|label=ให้ขึ้นทีละคนและคุณจับขาฟังเสียงลั่น|desc=ใช้ร่างกายตรวจ
+PASS|npc=คนที่สี่นั่งลง ขาไม่ขยับสักมิลลิเมตร {buddy}ลุกมาปรบมือก่อนครูถึง|fx=skill:sports+3,rel:buddy+5,bond+5
+FAIL|npc=คนที่สามนั่งแล้วมีเสียงลั่น เจอน็อตตัวหนึ่งลืมขัน ต้องแก้ด่วน|fx=skill:sports+1,rel:buddy+2
+CHOICE|2|skill=cunning|req=31|extra=0|label=ถ่วงถุงทรายแทนคนแล้วทิ้งไว้ครึ่งชั่วโมง|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ว่าไม่มีใครต้องเสี่ยงล้ม แผ่นไม้ไม่แอ่นเลย|fx=skill:cunning+3,skill:sports+1,rel:buddy+4|flag=a_safety_first
+FAIL|npc=ถุงทรายรั่วจนทรายเต็มพื้น ต้องกวาดก่อนครูมา|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=sports|req=30|extra=1|label=ตรวจน็อตและสกรูซ้ำทุกจุดก่อนใครนั่ง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}นับครบยี่สิบจุดไม่มีหลวม แล้วนั่งอย่างมั่นใจ|fx=skill:sports+3,rel:buddy+4,bond+5,study-1
+FAIL|npc=ตรวจจนครูมาถึงก่อน ยังไม่ครบจุดใต้ที่นั่ง|fx=skill:sports+1,study-1
+CHOICE|4|skill=|req=0|extra=0|label=ติดป้ายห้ามนั่งจนกว่าครูตรวจ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าปลอดภัยแน่ ครูจะลองเองก็ได้|fx=skill:sports+2,rel:buddy+2
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|ม้านั่งกลับหน้าอาคาร
+SCENE|จันทร์สุดท้ายของปี ม้านั่งสีเขียวสดต้องย้ายกลับหน้าอาคารเรียน ครูฝ่ายอาคารยืนรอ
+SPEECH|{advisor}วางกุญแจตู้เครื่องมือในมือคุณชั่วครู่ "ของใหญ่ชิ้นแรกของเธอ จะพากลับยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ม้านั่งกลับหน้าอาคาร มีนักเรียนนั่งเต็มตั้งแต่พักแรก {advisor}ถ่ายรูปมาให้
+CHOICE|1|skill=sports|req=31|extra=0|label=ยกไปตั้งและปรับขาให้ได้ระดับพื้นปูนด้วยตัวเอง|desc=ใช้แรง
+PASS|npc=ครูฝ่ายอาคารลองนั่งแล้วลุกขึ้นถามว่าปีหน้ามีบันไดไม้ให้ดูด้วยได้ไหม {advisor}พยักหน้าแทน|fx=skill:sports+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=พื้นปูนเอียงจนขาหนึ่งลอย คุณต้องรองแผ่นยางก่อนส่งมอบ แต่ครูยังชม|fx=skill:sports+1,rel:advisor+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=เล่าให้ครูฟังว่าซ่อมอะไรและควรดูแลยังไง|desc=ใช้วาทศิลป์
+PASS|npc=ครูฝ่ายอาคารจดตามทุกข้อแล้วว่าไม่เคยมีนักเรียนส่งงานพร้อมคู่มือแบบนี้|fx=skill:speech+3,skill:sports+2,pop+3,bond+6
+FAIL|npc=คุณลืมเรื่องเวลาทาสีใหม่ ครูถามกลับแล้วคุณต้องเดา|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=ช่วยยกกับ{buddy}แล้วนั่งพักคนแรก|desc=ทางปลอดภัย
+PASS|npc={buddy}นั่งข้างคุณแล้วเคาะแผ่นไม้ "ของเราเอง นั่งสบายกว่าตัวไหน ๆ"|fx=skill:sports+2,rel:buddy+4,bond+5,hap+2
+
+ROUTE|B|skill=arts
+SUMMARY|1|low|เทอมแรกใน{club} คุณรู้ว่าลุงภารโรงที่สอนงานช่างจะย้าย และช่วยทำของขวัญบ้างเป็นบางคาบ ของชิ้นนั้นเสร็จได้ด้วยหลายมือ
+SUMMARY|1|mid|เทอมแรกใน{club} คุณช่วยแกะ ขัด และเก็บเรื่องที่ลุงเล่า จนชุมนุมทำของขวัญจากงานช่างได้ทันก่อนปิดเทอม
+SUMMARY|1|high|เทอมแรกใน{club} คุณออกแบบของขวัญจากเรื่องที่ลุงเล่าเอง ลุงจับของชิ้นนั้นแล้วเงียบไปนานมาก
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยการส่งลุงอย่างเรียบง่าย คุณอยู่ในแถวหลังและยังจำวิธีจับกบไสไม้ที่ลุงสอนได้
+SUMMARY|2|mid|ปีแรกใน{club} คุณช่วยจัดวันส่งลุงในห้องช่างให้อบอุ่น มีของที่เด็กหลายรุ่นฝากมาและลุงยิ้มทั้งวัน
+SUMMARY|2|high|ปีแรกใน{club} ลุงกลับบ้านพร้อมสมุดเรื่องเล่ากับของที่คุณทำ และฝากสิ่วเล่มโปรดไว้ให้ชุมนุมโดยขอให้คุณดูแล
+FLAG_SUMMARY|b_kept_stories|สมุดบันทึกเรื่องของลุงที่คุณจดไว้ กลายเป็นของที่ชุมนุมเปิดอ่านให้คนใหม่
+FLAG_SUMMARY|b_carved_name|ลายแกะชื่อเด็กทุกรุ่นที่คุณเริ่ม ยังมีที่ว่างให้คนปีหน้าแกะต่อ
+FLAG_SUMMARY|b_kept_visiting|คุณหาโอกาสนั่งกับลุงบ่อยกว่าใคร ลุงจึงเล่าเรื่องที่ไม่เคยเล่าให้ใครฟัง
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|ลุงจะย้ายตอนสิ้นปี
+SCENE|{advisor}ขอให้ทุกคนหยุดมือกลางคาบ ลุงภารโรงที่กำลังลับสิ่วอยู่มุมห้องเงยหน้าขึ้นช้า ๆ
+SPEECH|{advisor}เสียงเบากว่าปกติ "สิ้นปีนี้ลุงจะย้ายไปอยู่บ้านลูกที่ต่างจังหวัด ครูอยากให้รู้ก่อนจะถึงวันจริง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ข่าวลุงย้ายแจ้งในชุมนุม หลายคนเงียบและลุงขอตัวกลับก่อน
+CHOICE|1|skill=speech|req=10|extra=0|label=ถามลุงว่าอยากทิ้งอะไรไว้ให้ห้องช่างบ้าง|desc=ใช้วาทศิลป์
+PASS|npc=ลุงวางสิ่วแล้วบอกว่าอยากให้เด็กลับคมเป็น อย่างอื่นไม่ต้องจำก็ได้|fx=skill:speech+3,rel:advisor+3,bond+3|flag=b_kept_visiting
+FAIL|npc=ลุงยักไหล่ว่าไม่มีอะไรหรอก แล้วกลับไปลับสิ่วต่อ|fx=skill:speech+1,hap-1
+CHOICE|2|skill=arts|req=11|extra=0|label=ร่างภาพลุงนั่งลับสิ่วเก็บไว้เงียบ ๆ|desc=ใช้ศิลปะ
+PASS|npc={advisor}เห็นภาพบนเศษกระดาษแล้วขอเก็บไว้ บอกว่าลุงคงอยากเห็นวันหนึ่ง|fx=skill:arts+3,rel:advisor+4,bond+2
+FAIL|npc=ลายเส้นออกมาเหมือนคนอื่น แต่คุณยังพับเก็บใส่กระเป๋า|fx=skill:arts+1,bond+1
+CHOICE|3|skill=|req=0|extra=0|label=ช่วยลุงเก็บเครื่องมือหลังคาบ|desc=ทางปลอดภัย
+PASS|npc=ลุงสอนวางสิ่วหันคมเข้าตู้โดยไม่พูดเรื่องย้าย|fx=skill:arts+2,bond+2
+
+EVENT|2|skippable=0|speaker=buddy
+TITLE|บ่ายวันกบไสไม้
+SCENE|ลุงวางกบไสไม้ตัวเก่าลงบนโต๊ะ ด้ามดำมันจากมือหลายสิบปี {buddy}ลองไสแล้วใบกบจิกไม้เป็นหลุม
+SPEECH|{buddy}ดันกบแล้วติด "ลุงทำเป็นเส้นยาวสวย เราทำเป็นหลุมอุกกาบาต ลุงทำยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ไสจนไม้เหลือครึ่ง ลุงต้องปรับใบกบให้ใหม่
+CHOICE|1|skill=sports|req=12|extra=0|label=ยืนตามท่าลุงและส่งน้ำหนักจากสะโพกตลอดเส้น|desc=ใช้ร่างกาย
+PASS|npc=ขี้กบออกมาเป็นม้วนยาวต่อเนื่อง ลุงพยักหน้าแล้วยื่นขี้กบให้เก็บเป็นที่ระลึก|fx=skill:sports+2,skill:arts+1,rel:buddy+3,bond+3
+FAIL|npc=ก้าวขาผิดข้างจนไสเป็นช่วง ลุงจับไหล่ขยับให้ใหม่|fx=skill:sports+1,rel:buddy+1
+CHOICE|2|skill=speech|req=14|extra=0|label=ขอให้ลุงเล่าว่าใครสอนลุงใช้กบตัวนี้|desc=ใช้วาทศิลป์
+PASS|npc=ลุงเล่าว่าพ่อให้ตอนอายุสิบห้า แล้วเงียบอยู่กับเรื่องนั้นนาน {buddy}วางกบเบา ๆ|fx=skill:speech+3,rel:buddy+3,bond+3|flag=b_kept_stories
+FAIL|npc=ลุงว่าถามเยอะ ไสก่อนแล้วค่อยถาม|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เก็บขี้กบและปัดโต๊ะให้ลุง|desc=ทางปลอดภัย
+PASS|npc=ลุงว่าเด็กที่ปัดโต๊ะก่อนกลับคือเด็กที่จะเป็นช่างได้|fx=skill:arts+2,bond+2
+
+EVENT|3|skippable=1|speaker=senior
+TITLE|เศษไม้ในกล่องของลุง
+SCENE|ใต้โต๊ะช่างมีกล่องเศษไม้สักและประดู่ที่ลุงเก็บสะสมมาหลายปี {senior}ดึงออกมาดู
+SPEECH|{senior}ชั่งชิ้นหนึ่งในมือ "ของดีทั้งนั้น ลุงบอกไว้ว่าจะใช้ตอนมีของสำคัญจะทำ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เอาเศษไม้บางชิ้นไปทำชั้นวางโดยยังไม่ได้ถามลุง
+CHOICE|1|skill=speech|req=13|extra=0|label=ไปถามลุงว่าขอใช้ไม้พวกนี้ทำของสำคัญได้ไหม|desc=ใช้วาทศิลป์
+PASS|npc=ลุงมองกล่องนานแล้วบอกว่าเอาไปเถอะ ถ้าทำของที่ใช้ได้จริง {senior}โล่งใจ|fx=skill:speech+3,rel:senior+3,bond+3|flag=b_kept_visiting
+FAIL|npc=ลุงยังหวงอยู่ ขอดูแบบก่อนค่อยว่ากัน|fx=skill:speech+1,rel:senior+1
+CHOICE|2|skill=arts|req=14|extra=0|label=จัดไม้ตามสีและลายเพื่อดูว่าทำอะไรได้บ้าง|desc=ใช้ศิลปะ
+PASS|npc={senior}เห็นไม้เรียงไล่สีเข้มอ่อนแล้วว่าเกิดความคิดหลายอย่างพร้อมกัน|fx=skill:arts+3,rel:senior+4,bond+2
+FAIL|npc=เรียงตามขนาดจนลายสวยปนอยู่ก้นกล่อง|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เก็บกล่องกลับที่เดิมไว้ก่อน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าดี รอถามเจ้าของก่อนค่อยแตะ|fx=skill:arts+2,rel:senior+2
+
+EVENT|4|skippable=0|speaker=captain
+TITLE|จะทำอะไรให้ลุง
+SCENE|ชุมนุมประชุมโดยลุงไม่อยู่ บนกระดานมีคำว่าเก้าอี้ กล่อง กรอบรูป และของใช้
+SPEECH|{captain}วงคำว่าของใช้ "ลุงไม่ชอบของวางโชว์ ต้องเป็นของที่เขาใช้ได้ที่บ้านใหม่ ใครมีความคิด"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}สรุปว่าจะทำกรอบรูป เพราะง่ายที่สุด
+CHOICE|1|skill=arts|req=14|extra=0|label=เสนอม้านั่งเตี้ยสำหรับนั่งปลูกผักที่บ้านลูก|desc=ใช้ศิลปะ
+PASS|npc={captain}จำได้ว่าลุงบ่นปวดเข่าตอนก้ม "คิดถึงตัวลุงจริง ๆ เอาอันนี้"|fx=skill:arts+3,rel:captain+4,bond+4
+FAIL|npc=แบบร่างสูงเกินเข่าลุง {captain}ให้ลดลงก่อนโหวต|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=cunning|req=15|extra=0|label=ย้อนนึกว่าลุงบ่นเรื่องอะไรบ่อยที่สุด|desc=ใช้ไหวพริบ
+PASS|npc={captain}ตาโตตอนคุณบอกว่าลุงบ่นว่าหาแว่นไม่เจอทุกเช้า กล่องใส่แว่นจึงชนะ|fx=skill:cunning+3,skill:arts+1,rel:captain+3|flag=b_kept_stories
+FAIL|npc=คุณนึกได้แต่เรื่องลุงบ่นฝน ซึ่งทำของขวัญไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ยกมือตามเสียงส่วนใหญ่|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าก็ดี จะได้ไม่ยืดเยื้อ|fx=skill:arts+2,bond+1
+
+EVENT|5|skippable=1|speaker=advisor
+TITLE|เรื่องที่ลุงไม่เล่าในห้อง
+SCENE|หลังเลิกเรียน {advisor}บอกว่าลุงนั่งคนเดียวใต้ต้นไม้หลังตึก และดูเหม่อกว่าปกติ
+SPEECH|{advisor}พยักพเยิดไปทางนั้น "ครูไปนั่งแล้วลุงคุยแต่เรื่องงาน บางทีกับเด็กอาจคุยเรื่องอื่น"
+ABSENT|ระหว่างที่คุณไม่อยู่ ลุงนั่งใต้ต้นไม้คนเดียวจนเย็นแล้วกลับบ้านพัก
+CHOICE|1|skill=speech|req=16|extra=0|label=นั่งข้างแล้วถามว่าอะไรในโรงเรียนที่จะคิดถึง|desc=ใช้วาทศิลป์
+PASS|npc=ลุงชี้ต้นจามจุรีที่ปลูกเองปีแรก แล้วเล่ายาวจนฟ้ามืด {advisor}รออยู่ไกล ๆ|fx=skill:speech+3,rel:advisor+4,bond+4|flag=b_kept_visiting
+FAIL|npc=ลุงว่าไม่คิดถึงอะไรหรอก แต่ยังไม่ลุกไปไหน|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=arts|req=18|extra=0|label=เอาไม้เล็กมาแกะเป็นนกข้าง ๆ ให้ลุงคอยติ|desc=ใช้ศิลปะ
+PASS|npc=ลุงแย่งมีดไปแกะปีกให้ดู ระหว่างนั้นก็เล่าเรื่องลูกที่รออยู่ต่างจังหวัด|fx=skill:arts+3,rel:advisor+3,bond+3|flag=b_kept_stories
+FAIL|npc=นกของคุณหัวหลุด ลุงหัวเราะแต่ยังไม่เล่าอะไร|fx=skill:arts+1,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=ยกน้ำเย็นไปให้แล้วกลับมาทำงาน|desc=ทางปลอดภัย
+PASS|npc=ลุงยกแก้วให้จากไกล ๆ แทนคำขอบใจ|fx=skill:arts+2,bond+1
+CHOICE|4|skill=|req=0|extra=0|label=ไม่กวน ปล่อยให้ลุงอยู่คนเดียว|desc=ไม่ต้องเจอเรื่องหนักใจ
+PASS|npc={advisor}พยักหน้าช้า ๆ แล้วว่าบางทีเราเสียโอกาสโดยไม่รู้ตัว|fx=skill:arts+1,bond-3,rel:advisor-2
+
+EVENT|6|skippable=0|speaker=buddy
+TITLE|แกะชื่อลุงผิดตัว
+SCENE|{buddy}สลักชื่อลุงลงฝากล่องไม้สัก ตัวอักษรตัวที่สามกลับหัว ไม้ชิ้นนี้มีชิ้นเดียว
+SPEECH|{buddy}ถือกล่องมือสั่น "ไม้ของลุงนะ ชิ้นดีที่สุดด้วย เราทำพังแล้วใช่ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ขัดตัวอักษรออกจนฝาบางกว่าด้านอื่น
+CHOICE|1|skill=arts|req=17|extra=0|label=เปลี่ยนตัวกลับหัวให้กลายเป็นลายใบจามจุรี|desc=ใช้ศิลปะ
+PASS|npc={buddy}มองลายใบที่กลืนเข้ากับชื่อแล้วหายใจออกยาว "ดูตั้งใจกว่าแบบแรกอีก"|fx=skill:arts+3,rel:buddy+5,bond+3
+FAIL|npc=ใบใหญ่เกินจนทับตัวอักษรข้าง ๆ|fx=skill:arts+1,rel:buddy+2
+CHOICE|2|skill=cunning|req=19|extra=0|label=ไสฝาออกหนึ่งชั้นบางแล้วสลักใหม่ด้วยแบบกระดาษ|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ทาบกระดาษแบบก่อนลงสิ่ว ชื่อออกมาตรงทุกตัว|fx=skill:cunning+3,skill:arts+1,rel:buddy+3
+FAIL|npc=ไสเอียงจนฝาปิดกล่องไม่สนิท|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกลุงตรง ๆ แล้วขอให้ช่วยดู|desc=ทางปลอดภัย
+PASS|npc=ลุงหัวเราะลั่นแล้วว่าแกะกลับหัวแบบนี้ลุงจะได้จำว่าเด็กคนไหนทำ|fx=skill:arts+2,rel:buddy+3,bond+2
+
+EVENT|7|skippable=0|speaker=senior
+TITLE|ทำของขวัญแข่งกับเวลา
+SCENE|ปลายเทอมเหลือสองคาบ กล่องใส่แว่นยังไม่มีบานพับ ลุงเดินเข้าออกห้องบ่อยกว่าปกติ
+SPEECH|{senior}บังโต๊ะด้วยตัว "เขาเกือบเห็นแล้วเมื่อกี้ จะทำยังไงให้เสร็จโดยไม่ให้ลุงรู้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ย้ายงานไปทำที่บ้าน แต่ลืมเอากาวไป
+CHOICE|1|skill=arts|req=18|extra=1|label=ทำบานพับไม้เดือยด้วยมือให้เปิดปิดเงียบ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เปิดปิดกล่องสามรอบโดยไม่มีเสียง "ลุงจะรู้ว่าไม่มีโลหะสักตัว"|fx=skill:arts+3,rel:senior+5,bond+5,study-1|flag=b_carved_name
+FAIL|npc=เดือยหลวมจนฝาเอียง ต้องใช้บานพับสำเร็จแทน|fx=skill:arts+1,study-1,hap-1
+CHOICE|2|skill=speech|req=20|extra=0|label=ชวนลุงไปคุยเรื่องต้นไม้ที่อีกฝั่งโรงเรียน|desc=ใช้วาทศิลป์
+PASS|npc=ลุงเดินตามคุณไปคุยจนลืมเวลา กลับมาของถูกเก็บเรียบร้อยแล้ว {senior}ส่งสัญญาณผ่าน|fx=skill:speech+3,rel:senior+4,bond+4
+FAIL|npc=ลุงว่าจะไปทีหลัง แล้วนั่งลงข้างโต๊ะของ{senior}พอดี|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ติดบานพับสำเร็จรูปให้ทัน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าใช้ได้ ลุงคงไม่ว่าเรื่องบานพับ|fx=skill:arts+2,bond+2
+
+EVENT|8|skippable=0|speaker=captain
+TITLE|ส่งกล่องใส่แว่น
+SCENE|คาบสุดท้ายของเทอม กล่องไม้ห่อผ้าขาววางบนโต๊ะ ลุงกำลังเช็ดแว่นกับชายเสื้อ
+SPEECH|{captain}ดันกล่องมาหาคุณ "พี่พูดไม่เป็น เธอเป็นคนส่งแทนพวกเรา"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ส่งกล่องให้ลุงเงียบ ๆ ลุงรับแล้วไม่พูดอะไร
+CHOICE|1|skill=arts|req=20|extra=0|label=เปิดฝาให้ดูลายแกะก่อนแล้วค่อยวางบนมือลุง|desc=ใช้ศิลปะ
+PASS|npc=ลุงลูบลายใบจามจุรีแล้วใส่แว่นลงกล่องช้า ๆ ก่อนจะหันหลังเช็ดตา|fx=skill:arts+3,rel:captain+5,bond+6,hap+3
+FAIL|npc=ฝาฝืดตอนเปิดจนลุงต้องช่วยดึง แต่ลุงยังยิ้มกว้าง|fx=skill:arts+1,rel:captain+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=บอกลุงว่าจะไม่ต้องหาแว่นตอนเช้าอีกแล้ว|desc=ใช้วาทศิลป์
+PASS|npc=ลุงหัวเราะทั้งน้ำตาแล้วว่าจำได้ด้วยเหรอเรื่องนั้น ทั้งห้องปรบมือ|fx=skill:speech+3,skill:arts+1,rel:captain+4,bond+5|flag=b_kept_stories
+FAIL|npc=เสียงคุณสั่นจนพูดไม่จบ {captain}ต่อให้อย่างงง ๆ|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=วางกล่องบนโต๊ะลุงแล้วถอยออกมา|desc=ทางปลอดภัย
+PASS|npc=ลุงเปิดเองตอนคนเริ่มกลับ แล้วเก็บใส่กระเป๋าเสื้อ|fx=skill:arts+2,bond+3
+
+EVENT|9|skippable=0|speaker=advisor
+TITLE|ลุงขอสอนให้ครบ
+SCENE|เปิดเทอมสอง ลุงวางรายการเทคนิคที่อยากสอนก่อนย้าย ยาวเต็มสองหน้าสมุด
+SPEECH|{advisor}อ่านรายการแล้วถอนใจ "เวลามีไม่พอสอนครบ ต้องช่วยลุงเลือก"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}เลือกสามหัวข้อให้ลุง ลุงดูเสียดายที่เหลือ
+CHOICE|1|skill=arts|req=20|extra=0|label=ทำแผ่นภาพขั้นตอนระหว่างลุงสอนเพื่อเก็บให้ครบ|desc=ใช้ศิลปะ
+PASS|npc={advisor}เห็นภาพมือลุงจับสิ่วครบทุกมุม "ข้อที่สอนไม่ทันก็เหลือภาพไว้ให้ลุงอธิบายสั้น ๆ"|fx=skill:arts+3,rel:advisor+5,bond+4|flag=b_kept_stories
+FAIL|npc=ภาพมือวาดผิดข้าง ลุงหัวเราะแล้วว่ามือไม่ได้กลับแบบนั้น|fx=skill:arts+1,rel:advisor+2
+CHOICE|2|skill=cunning|req=22|extra=0|label=จัดลำดับหัวข้อจากที่ใช้บ่อยในโรงเรียน|desc=ใช้ไหวพริบ
+PASS|npc=ลุงดูลำดับแล้วว่าคิดเป็น อันบนสุดคือที่คนมาตามลุงบ่อยที่สุดจริง|fx=skill:cunning+3,rel:advisor+4,study+1
+FAIL|npc=ข้อสำคัญเรื่องลับคมไปอยู่ท้ายสุด ลุงย้ายขึ้นเอง|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=นั่งเรียนตามที่ลุงเรียงมา|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าเรียนได้เท่าไรเอาเท่านั้น ก็ดีกว่าไม่ได้|fx=skill:arts+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|คู่หูไม่อยากให้ลุงไป
+SCENE|{buddy}ขันสกรูแรงจนไม้แตก แล้ววางไขควงกระแทกโต๊ะต่อหน้าลุง
+SPEECH|{buddy}พูดไม่มองหน้าใคร "จะสอนไปทำไม เดี๋ยวก็ไม่อยู่แล้ว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ไม่คุยกับลุงทั้งคาบ ลุงสอนคนอื่นเงียบ ๆ
+CHOICE|1|skill=speech|req=22|extra=0|label=พาไปนั่งข้างนอกแล้วบอกว่าโกรธแปลว่าคิดถึง|desc=ใช้วาทศิลป์
+PASS|npc={buddy}เงียบอยู่นานแล้วเดินกลับไปหยิบไม้ชิ้นใหม่ "ลุง สอนอีกทีได้ไหม"|fx=skill:speech+3,rel:buddy+7,bond+4|flag=b_kept_visiting
+FAIL|npc={buddy}ว่าอย่ามาแปลใจเรา แต่ก็ยังไม่กลับบ้าน|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=arts|req=23|extra=0|label=ชวนทำของฝากคู่กันให้ลุงเอาไปบ้านใหม่|desc=ใช้ศิลปะ
+PASS|npc={buddy}เลือกไม้เองแล้วเริ่มแกะเป็นรูปบ้าน หายหน้าบึ้งโดยไม่รู้ตัว|fx=skill:arts+3,rel:buddy+5,bond+4
+FAIL|npc={buddy}บอกว่าไม่อยากทำของให้คนที่จะไป|fx=skill:arts+1,rel:buddy+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=รับสกรูที่แตกมาแก้เองแล้วให้เขาพัก|desc=ทางปลอดภัย
+PASS|npc={buddy}นั่งดูคุณแก้ไม้เงียบ ๆ แล้วบอกว่าขอบใจ|fx=skill:arts+2,rel:buddy+3
+
+EVENT|11|skippable=1|speaker=captain
+TITLE|ศิษย์เก่าอยากฝากของ
+SCENE|พี่ที่จบไปแล้วสามคนติดต่อมาว่าอยากฝากอะไรให้ลุง แต่มาโรงเรียนไม่ได้
+SPEECH|{captain}ยื่นมือถือให้ดูข้อความ "จะรวมของจากคนที่ไม่อยู่ยังไงให้ลุงรู้ว่ามีคนเยอะ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}บอกพี่ ๆ ว่าส่งข้อความมาก็พอ
+CHOICE|1|skill=arts|req=23|extra=0|label=ทำแผ่นไม้ต้นจามจุรีมีใบให้แต่ละคนแกะชื่อ|desc=ใช้ศิลปะ
+PASS|npc=พี่ ๆ ส่งลายมือมาให้แกะตาม ต้นไม้มีใบเต็มภายในสองสัปดาห์ {captain}อึ้ง|fx=skill:arts+3,rel:captain+4,bond+5|flag=b_carved_name
+FAIL|npc=ใบแต่ละใบเล็กจนแกะชื่อยาวไม่ได้|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=speech|req=25|extra=0|label=รวบรวมคลิปเสียงสั้นจากทุกคนให้ลุงฟัง|desc=ใช้วาทศิลป์
+PASS|npc={captain}ได้คลิปมาสิบกว่าคน แต่ละคนเล่าเรื่องที่ลุงสอน|fx=skill:speech+3,rel:captain+3,pop+2,bond+3
+FAIL|npc=หลายคนส่งช้าหรือเสียงเบาจนฟังไม่ได้|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดข้อความจากทุกคนลงการ์ดใบเดียว|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าครบทุกคน อ่านง่ายดี|fx=skill:arts+2,bond+2
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|ของใช้จากลุงที่แตก
+SCENE|ด้ามค้อนไม้ที่ลุงใช้มาหลายสิบปีหักกลางตอนสาธิต ลุงยืนมองสองท่อนในมือ
+SPEECH|{advisor}กระซิบกับคุณ "ด้ามนั้นลุงใช้ตั้งแต่ก่อนครูมาสอน ช่วยอะไรได้บ้างไหม"
+SPEECH_IF|b_kept_stories|{advisor}เปิดสมุดของเธอ "ในนี้มีว่าพ่อลุงเหลาด้ามนี้ให้ ครูว่าเราควรรักษาท่อนเก่าไว้ด้วย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ซื้อด้ามใหม่จากร้านให้ ลุงรับแล้ววางไว้เฉย ๆ
+CHOICE|1|skill=arts|req=24|extra=1|label=เหลาด้ามใหม่ทรงเดิมและฝังแผ่นไม้เก่าไว้ปลายด้าม|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=ลุงจับด้ามใหม่แล้วนิ้วโป้งลูบแผ่นไม้เก่า ไม่พูดอะไรแต่ไม่ยอมวาง {advisor}ปาดตา|fx=skill:arts+3,rel:advisor+5,bond+6,study-1|flag=b_carved_name
+FAIL|npc=ด้ามใหม่หนาไปนิด ลุงขอเหลาเองต่อและขอบใจ|fx=skill:arts+1,study-1
+CHOICE|2|skill=cunning|req=26|extra=0|label=ต่อด้ามเก่าด้วยเดือยกับกาวให้ใช้ต่อได้|desc=ใช้ไหวพริบ
+PASS|npc=ลุงเหวี่ยงลองแรง ๆ รอยต่อไม่ขยับ แล้วว่าฝีมือต่อแบบนี้ลุงสอนใครไว้เนี่ย|fx=skill:cunning+3,skill:arts+1,rel:advisor+4
+FAIL|npc=รอยต่อลั่นตอนลองตี ลุงส่ายหน้าแต่ยิ้ม|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ห่อสองท่อนเก็บใส่กล่องให้ลุงเอากลับ|desc=ทางปลอดภัย
+PASS|npc=ลุงรับกล่องไปเก็บใต้โต๊ะอย่างระวัง|fx=skill:arts+2,bond+2
+
+EVENT|13|skippable=1|speaker=senior
+TITLE|ลุงสอนลับสิ่ว
+SCENE|ลุงวางหินลับสองเนื้อกับถ้วยน้ำ บอกว่าคาบนี้จะสอนเรื่องที่สำคัญกว่าทุกอย่าง
+SPEECH|{senior}ส่งสิ่วทื่อให้ "ลุงบอกว่าถ้าลับเป็น ที่เหลือหาเอาเองได้ ลองดู"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ลับตามจนคมบิ่น ลุงต้องเจียใหม่
+CHOICE|1|skill=sports|req=26|extra=0|label=ล็อกข้อมือรักษามุมเดิมตลอดการเสือกใบสิ่ว|desc=ใช้ร่างกาย
+PASS|npc=ลุงลองคมกับขนแขนตัวเองแล้วพยักหน้าช้า ๆ ซึ่ง{senior}บอกว่าลุงไม่เคยทำให้ใคร|fx=skill:sports+3,skill:arts+1,rel:senior+4,bond+3
+FAIL|npc=ข้อมือกระดกจนคมกลมมน ต้องกลับไปหินหยาบใหม่|fx=skill:sports+1,hap-1
+CHOICE|2|skill=arts|req=28|extra=0|label=สังเกตเงาสะท้อนบนคมแล้วลับจนเป็นเส้นเดียว|desc=ใช้ความประณีต
+PASS|npc={senior}ส่องคมกับแสงเห็นเป็นเส้นเงินเรียบ "ตาแบบนี้เป็นช่างได้เลย"|fx=skill:arts+3,rel:senior+4,bond+4|flag=b_kept_visiting
+FAIL|npc=มองนานจนลับเลยด้านเดียว อีกด้านเกิดครีบ|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดลำดับหินและมุมลับไว้ฝึกที่บ้าน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าจดไว้ดี มุมสามสิบองศาจำไว้ก็พอ|fx=skill:arts+2,study+1
+
+EVENT|14|skippable=0|speaker=captain
+TITLE|เตรียมห้องช่างวันส่ง
+SCENE|เหลือสองสัปดาห์ก่อนลุงย้าย ห้องช่างยังเต็มด้วยขี้เลื่อยและเศษไม้
+SPEECH|{captain}ปัดขี้เลื่อยออกจากเก้าอี้ "อยากให้วันนั้นเป็นแบบไหน จัดใหญ่ลุงก็เขิน จัดเล็กก็เสียดาย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}วางแผนเชิญครูเกือบทั้งโรงเรียน ลุงรู้ข่าวแล้วว่าไม่อยากมา
+CHOICE|1|skill=arts|req=27|extra=1|label=จัดห้องช่างตามปกติแต่แขวนของที่ลุงเคยสอนทำ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}แขวนม้านั่ง กล่อง และของเด็กหลายรุ่น "เหมือนลุงเดินอยู่ในปีทั้งหมดของตัวเอง"|fx=skill:arts+3,rel:captain+5,bond+6,study-1
+FAIL|npc=ของบางชิ้นแขวนไม่อยู่หล่นตอนตั้งห้อง ต้องเอาลงวาง|fx=skill:arts+1,study-1
+CHOICE|2|skill=leadership|req=29|extra=0|label=แบ่งคนเก็บห้อง เชิญศิษย์เก่า และเตรียมของกินพื้นบ้าน|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}ดูตารางที่ครบทุกคนแล้วว่าพี่ไม่ต้องวิ่งเองอีกแล้ว|fx=skill:leadership+3,rel:captain+4,bond+5
+FAIL|npc=คนเตรียมของกินกับคนเชิญคนมาเลยจำนวนไม่ตรงกัน|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=กวาดและเช็ดห้องให้สะอาดที่สุด|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าลุงชอบห้องสะอาด แค่นี้ก็ได้ใจแล้ว|fx=skill:arts+2,bond+2
+
+EVENT|15|skippable=0|speaker=buddy
+TITLE|คำที่อยากบอกลุง
+SCENE|คืนก่อนวันส่ง {buddy}นั่งบนม้านั่งหลังตึกพร้อมกระดาษขยำสามแผ่น
+SPEECH|{buddy}คลี่กระดาษแผ่นสุดท้าย "เราเขียนไม่ออกเลย ถ้าพูดไม่ออกจะเอาอะไรให้เขา"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ทิ้งกระดาษทั้งหมดและบอกว่าไม่พูดดีกว่า
+CHOICE|1|skill=speech|req=29|extra=0|label=ชวนเล่าเรื่องแรกที่ลุงสอนแล้วจดตามคำพูดเขา|desc=ใช้วาทศิลป์
+PASS|npc={buddy}อ่านคำของตัวเองที่คุณจดแล้วน้ำตาซึม "นี่แหละที่อยากบอก"|fx=skill:speech+3,rel:buddy+6,bond+4|flag=b_kept_stories
+FAIL|npc={buddy}บอกว่าเรื่องเล่ากับคำอำลามันคนละอย่าง|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=arts|req=31|extra=0|label=ช่วยเขาแกะรูปสิ่วเล็กแทนคำที่พูดไม่ออก|desc=ใช้ศิลปะ
+PASS|npc={buddy}ถือสิ่วจิ๋วในมือแน่น "ลุงจะรู้เองว่าเราอยากบอกอะไร"|fx=skill:arts+3,rel:buddy+5,bond+4|flag=b_carved_name
+FAIL|npc=สิ่วจิ๋วหักตรงคอ เหลือเวลาแกะใหม่ไม่พอ|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกว่ายืนข้างลุงก็พอแล้วไม่ต้องพูด|desc=ทางปลอดภัย
+PASS|npc={buddy}พยักหน้า เก็บกระดาษใส่กระเป๋าแล้วเดินกลับด้วยกัน|fx=skill:arts+2,rel:buddy+3
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|สิ่วเล่มโปรดของลุง
+SCENE|จันทร์สุดท้ายของปี ห้องช่างเต็มด้วยเด็กหลายรุ่น ลุงนั่งบนม้านั่งเตี้ยกลางห้องพร้อมกระเป๋าเดินทาง
+SPEECH|{advisor}ยื่นไมค์เล็กให้คุณ "ก่อนลุงจะกลับ ครูอยากให้มีใครพูดแทนห้องช่าง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ลุงลาทุกคน และฝากสิ่วเล่มโปรดไว้กับ{advisor}ให้คุณ
+CHOICE|1|skill=arts|req=31|extra=0|label=ยกแผ่นไม้ต้นจามจุรีที่มีชื่อทุกคนให้ลุง|desc=ใช้ศิลปะ
+PASS|npc=ลุงอ่านชื่อทีละใบจนครบ แล้วดึงสิ่วเล่มโปรดจากกระเป๋าเสื้อวางในมือคุณ "ดูแลมันนะ"|fx=skill:arts+3,rel:advisor+6,bond+8,hap+3
+FAIL|npc=แผ่นไม้หนักจนเกือบหลุดมือ ลุงช่วยประคองแล้วหัวเราะทั้งห้อง|fx=skill:arts+1,rel:advisor+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=เล่าว่าลุงสอนอะไรที่ไม่ได้อยู่ในสมุดวิชาช่าง|desc=ใช้วาทศิลป์
+PASS|npc=ลุงก้มหน้าอยู่นาน แล้วบอกว่าไม่รู้เลยว่ามีใครจำได้ขนาดนี้ เด็กรุ่นก่อนเช็ดตากันเป็นแถว|fx=skill:speech+3,skill:arts+2,bond+7,pop+3
+FAIL|npc=คุณพูดได้ครึ่งก็สะอึก {buddy}ลุกมาพูดต่อจนจบ|fx=skill:speech+1,rel:buddy+3,bond+4
+CHOICE|3|skill=|req=0|extra=0|label=ยกกระเป๋าลุงไปส่งที่ประตูโรงเรียน|desc=ทางปลอดภัย
+PASS|npc=ลุงหยุดที่ประตูแล้วลูบหัวคุณเบา ๆ "ลับคมไว้นะ"|fx=skill:arts+2,bond+5,hap+2
+
+ROUTE|C|skill=sports
+SUMMARY|1|low|เทอมแรกใน{club} คุณช่วยขนโต๊ะเข้าออกและขันน็อตบ้าง ครึ่งห้องกลับมาใช้ได้แล้ว แม้จะมีโต๊ะของคุณปนอยู่ไม่กี่ตัว
+SUMMARY|1|mid|เทอมแรกใน{club} คุณยก ขัด และขันจนครึ่งห้องแรกนั่งเรียนได้ เด็กห้องนั้นเริ่มแวะมาดูงาน
+SUMMARY|1|high|เทอมแรกใน{club} คุณเป็นคนที่ยกโต๊ะมากที่สุดและแก้ขาโยกได้แม่น {captain}ให้คุณคุมแถวซ่อมของเทอมหน้า
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยห้องเรียนที่โต๊ะครบใช้ได้ คุณช่วยในช่วงที่ว่าง และยังจำโต๊ะตัวที่ขันเองได้
+SUMMARY|2|mid|ปีแรกใน{club} คุณช่วยซ่อมจนห้องครบทุกที่นั่ง ไม่มีใครต้องยืมเก้าอี้ห้องอื่นอีก
+SUMMARY|2|high|ปีแรกใน{club} ห้องเรียนที่คุณคุมซ่อมใช้ได้ครบทุกตัวและได้ระดับ ครูฝ่ายอาคารขอให้รับอีกห้องปีหน้า
+FLAG_SUMMARY|c_tag_system|วิธีแปะเลขโต๊ะตามอาการของคุณ ทำให้ไม่มีใครซ่อมซ้ำตัวเดิม
+FLAG_SUMMARY|c_room_kids|เด็กห้องนั้นช่วยดูแลโต๊ะของตัวเอง เพราะคุณชวนเขามาลงมือด้วย
+FLAG_SUMMARY|c_saved_parts|กล่องอะไหล่จากโต๊ะเสียที่คุณเก็บ ทำให้ไม่ต้องซื้อน็อตใหม่ทั้งปี
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|ห้องที่นั่งเรียนไม่ครบ
+SCENE|ห้อง ม.1/6 มีโต๊ะหักพิงผนังเกือบครึ่ง บางคนนั่งเรียนบนเก้าอี้พลาสติกยืมจากโรงอาหาร
+SPEECH|{advisor}นับด้วยนิ้ว "สามสิบสองที่นั่ง ใช้ได้แค่สิบเจ็ด ปีนี้ชุมนุมเรารับทั้งห้องได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ชุมนุมรับงานห้อง ม.1/6 และแบ่งทีมโดยยังไม่มีชื่อคุณ
+CHOICE|1|skill=sports|req=10|extra=0|label=อาสายกโต๊ะเสียทั้งหมดมารวมที่ห้องช่าง|desc=ใช้แรง
+PASS|npc={advisor}เห็นโต๊ะเรียงเป็นแถวหน้าห้องช่างก่อนคาบหมด "แรงดีมาก เริ่มเร็วกว่าที่ครูคิด"|fx=skill:sports+3,rel:advisor+3,bond+3,health+1
+FAIL|npc=ยกพลาดจนลิ้นชักหลุดกระจายตามบันได|fx=skill:sports+1,health-1
+CHOICE|2|skill=cunning|req=11|extra=0|label=เดินตรวจทีละตัวแล้วแปะเลขพร้อมอาการ|desc=ใช้ไหวพริบ
+PASS|npc={advisor}อ่านแผ่นสรุปว่าขาหลวมกี่ตัว พื้นโต๊ะแตกกี่ตัว แล้วว่าครูสั่งของได้เลย|fx=skill:cunning+2,skill:sports+1,rel:advisor+4|flag=c_tag_system
+FAIL|npc=เทปกาวหลุดจากโต๊ะฝุ่นเยอะ เลขสลับกันหมด|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ปัดฝุ่นและเช็ดโต๊ะที่จะซ่อม|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าโต๊ะสะอาดแล้วเห็นรอยร้าวชัดขึ้นเยอะ|fx=skill:sports+2,bond+2
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|ขาโต๊ะเหล็กกับน็อตหลุด
+SCENE|โต๊ะเหล็กหลายตัวขาโยกเพราะน็อตหายหรือคลาย กล่องน็อตของชุมนุมมีแต่ขนาดผิด
+SPEECH|{senior}เทกล่องลงพื้น "หาตัวที่เกลียวตรงกันให้เจอ ไม่งั้นฝืนขันแล้วเกลียวพังทั้งขา"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ฝืนขันน็อตผิดขนาดลงไปสองตัว
+CHOICE|1|skill=cunning|req=12|extra=0|label=ใช้น็อตตัวดีเป็นแบบเทียบแล้วคัดกองตามเกลียว|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นกองแยกขนาดติดป้าย "เก็บแบบนี้ไปเลย ไม่ต้องเทพื้นอีก"|fx=skill:cunning+3,rel:senior+4,bond+2|flag=c_saved_parts
+FAIL|npc=เกลียวคล้ายกันมากจนคัดปนกันอยู่ดี|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=sports|req=14|extra=0|label=พลิกโต๊ะหงายแล้วขันแน่นสลับมุมทีละรอบ|desc=ใช้ร่างกาย
+PASS|npc={senior}ตั้งโต๊ะกลับแล้วเขย่าสุดแรง ไม่มีเสียงกุกกักเลย|fx=skill:sports+3,rel:senior+3,bond+3
+FAIL|npc=ขันข้างเดียวจนสุดก่อน โต๊ะเลยบิดเบี้ยว|fx=skill:sports+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดจำนวนน็อตที่ขาดให้ครูสั่ง|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าดี ไม่ต้องฝืนใช้ของผิด|fx=skill:sports+2,study+1
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|พื้นโต๊ะลอกเป็นเส้น
+SCENE|พื้นโต๊ะไม้อัดลอกเป็นริ้วขอบคม {buddy}ลูบผ่านแล้วสะดุ้งดูดนิ้ว
+SPEECH|{buddy}ชูนิ้วที่เสี้ยนตำ "นั่งเรียนโต๊ะแบบนี้ได้ยังไง เด็กน่าจะเลือดออกทุกคาบ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}แปะเทปใสทับเสี้ยนทุกโต๊ะ
+CHOICE|1|skill=sports|req=13|extra=0|label=ดึงแผ่นลอกออกและขัดขอบจนลูบแล้วไม่สะดุด|desc=ใช้แรง
+PASS|npc={buddy}เอานิ้วที่เจ็บลูบทุกมุม "รอบนี้ผ่าน ไม่เสี้ยนเลย"|fx=skill:sports+3,rel:buddy+4,bond+2
+FAIL|npc=ดึงแรงจนผิวลอกยาวถึงกลางโต๊ะ|fx=skill:sports+1,health-1
+CHOICE|2|skill=arts|req=14|extra=0|label=ติดคิ้วขอบไม้รอบโต๊ะให้ปิดรอยลอก|desc=ใช้ความประณีต
+PASS|npc={buddy}ว่าโต๊ะดูใหม่เกินกว่าจะอยู่ในห้อง ม.1|fx=skill:arts+3,rel:buddy+3,bond+3
+FAIL|npc=คิ้วต่อมุมไม่สนิท เกิดช่องเก็บเศษยางลบ|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ทำเครื่องหมายโต๊ะอันตรายไว้ก่อน|desc=ทางปลอดภัย
+PASS|npc={buddy}ติดป้ายตัวโตว่าเสี้ยน ไม่มีใครเผลอลูบอีก|fx=skill:sports+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=captain
+TITLE|สายพานงานซ่อม
+SCENE|ทุกคนซ่อมโต๊ะตัวเองตั้งแต่ต้นจนจบ ผ่านครึ่งคาบมีโต๊ะเสร็จแค่ตัวเดียว
+SPEECH|{captain}เป่านกหวีดให้หยุด "ทำแบบนี้ถึงปลายปีก็ได้ไม่ถึงครึ่งห้อง ใครคิดวิธีใหม่ได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}แบ่งสถานีเอง แต่สถานีขันน็อตมีคนแออัด
+CHOICE|1|skill=leadership|req=14|extra=0|label=แบ่งสถานีถอด ขัด ขัน และตรวจ ส่งโต๊ะต่อกัน|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}นับโต๊ะที่ผ่านด่านตรวจได้ห้าตัวภายในคาบ "เร็วขึ้นห้าเท่า"|fx=skill:leadership+3,rel:captain+4,bond+4
+FAIL|npc=สถานีขัดช้าจนโต๊ะกองรอเป็นภูเขา|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=sports|req=15|extra=0|label=รับเป็นคนขนโต๊ะระหว่างสถานีไม่ให้ใครต้องลุก|desc=ใช้แรง
+PASS|npc={captain}เห็นทุกคนมีงานตรงหน้าตลอดโดยไม่ต้องรอ|fx=skill:sports+3,rel:captain+3,health+1,bond+3
+FAIL|npc=ขนสลับสถานีจนโต๊ะที่ยังไม่ขัดไปถึงด่านตรวจ|fx=skill:sports+1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=ซ่อมโต๊ะตัวเองให้เสร็จเร็วขึ้น|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าได้อีกตัวก็ยังดี แต่คงต้องคิดวิธีใหม่ทั้งหมดกันอีกที|fx=skill:sports+2,bond+1
+
+EVENT|5|skippable=1|speaker=advisor
+TITLE|เด็กห้องนั้นแวะมาดู
+SCENE|เด็ก ม.1/6 สามคนเกาะหน้าต่างห้องช่าง มองหาโต๊ะตัวเองในกองที่รอซ่อม
+SPEECH|{advisor}โบกมือเรียก "เขาอยากรู้ว่าตัวไหนของใคร จะให้เข้ามาไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ไล่เด็กกลับห้องเพราะกลัวเครื่องมือโดน
+CHOICE|1|skill=speech|req=16|extra=0|label=ชวนเข้ามาเลือกโต๊ะตัวเองพร้อมอธิบายกติกาความปลอดภัย|desc=ใช้วาทศิลป์
+PASS|npc=เด็กใส่แว่นแล้วชี้โต๊ะตัวเองได้ครบ แถมอาสามาขัดตอนพัก {advisor}ยิ้ม|fx=skill:speech+3,rel:advisor+4,pop+2|flag=c_room_kids
+FAIL|npc=เด็กวิ่งเข้ามาจับสว่าน ครูต้องรีบดึงออก|fx=skill:speech+1,rel:advisor-1,hap-1
+CHOICE|2|skill=cunning|req=18|extra=0|label=ติดป้ายชื่อเจ้าของบนโต๊ะแต่ละตัว|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เห็นเด็กจากหน้าต่างชี้โต๊ะตัวเองอย่างดีใจ โดยไม่ต้องเข้าใกล้เครื่องมือ|fx=skill:cunning+3,rel:advisor+3,bond+3|flag=c_room_kids
+FAIL|npc=ป้ายปลิวตกตอนขัด เจ้าของสลับกันหมด|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกว่าอีกสองสัปดาห์จะส่งคืนแถวแรก|desc=ทางปลอดภัย
+PASS|npc=เด็กนับวันแล้วเดินกลับอย่างพอใจ|fx=skill:sports+2,bond+1
+
+EVENT|6|skippable=0|speaker=senior
+TITLE|โต๊ะสูงไม่เท่ากัน
+SCENE|โต๊ะที่ซ่อมเสร็จสองแถวเรียงกันเป็นคลื่น ตัวหนึ่งเตี้ยกว่าเพื่อนเกือบสองนิ้ว
+SPEECH|{senior}วางไม้ยาวพาดบนสามตัว "ช่องว่างนี่คือโต๊ะที่เด็กจะเขียนหนังสือเอียง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}รองกระดาษใต้ขาโต๊ะทุกตัว
+CHOICE|1|skill=cunning|req=17|extra=0|label=วัดขาทุกข้างแล้วเปลี่ยนจุกยางให้พอดี|desc=ใช้ไหวพริบ
+PASS|npc={senior}ลากไม้ผ่านทั้งแถวไม่มีช่องว่างเลย|fx=skill:cunning+3,rel:senior+4,bond+3
+FAIL|npc=จุกยางที่มีหนาไม่เท่ากัน แก้ตัวหนึ่งไปเอียงอีกตัว|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=sports|req=19|extra=0|label=ตะไบปลายขาที่ยาวกว่าให้เสมอทีละข้าง|desc=ใช้แรง
+PASS|npc={senior}จับเวลาว่าตะไบตัวละสองนาทีได้ระดับพอดี "มือแม่นมาก"|fx=skill:sports+3,rel:senior+3,bond+3,health+1
+FAIL|npc=ตะไบเกินจนข้างยาวกลายเป็นข้างสั้น|fx=skill:sports+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จัดโต๊ะเตี้ยไว้ให้คนตัวเล็กในห้อง|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าคิดเอาตัวรอดแบบมีเหตุผล ใช้ได้ไปก่อน|fx=skill:sports+2,bond+1
+
+EVENT|7|skippable=0|speaker=buddy
+TITLE|อะไหล่ไม่พอ
+SCENE|เหลือโต๊ะรอซ่อมอีกสามตัวก่อนครบครึ่งห้อง แต่ไม่มีขาสำรองและงบสั่งของยังไม่ออก
+SPEECH|{buddy}เคาะโต๊ะตัวที่พังหนักสุด "ตัวนี้ขาหายสองข้าง ซ่อมไม่ได้แล้วมั้ง เราทิ้งเลยไหม"
+SPEECH_IF|c_saved_parts|{buddy}เปิดกล่องอะไหล่ของเธอ "ยังดีที่เธอเก็บของจากตัวพังไว้ มีอะไรเอามาประกอบได้บ้าง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ทิ้งโต๊ะตัวนั้นไปที่กองขยะ
+CHOICE|1|skill=sports|req=18|extra=1|label=ถอดชิ้นดีจากตัวพังหนักมาประกอบให้สองตัว|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}เห็นโต๊ะสองตัวเกิดจากซากสามตัว "นี่ไม่ใช่ซ่อมแล้ว นี่ปลุกชีพ"|fx=skill:sports+3,rel:buddy+5,bond+5,study-1|flag=c_saved_parts
+FAIL|npc=ขาจากคนละรุ่นสวมไม่เข้า เสียแรงถอดไปฟรี|fx=skill:sports+1,study-1,hap-1
+CHOICE|2|skill=cunning|req=20|extra=0|label=ดัดแปลงเหล็กฉากจากชั้นเก่าเป็นขาชั่วคราว|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เคาะขาใหม่แล้วว่าแข็งกว่าขาเดิมอีก|fx=skill:cunning+3,skill:sports+1,rel:buddy+3
+FAIL|npc=เหล็กฉากบางจนโต๊ะแอ่นตอนวางหนังสือ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เก็บตัวนั้นไว้รองบประมาณก่อน|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าก็ได้ ไม่ทิ้งของแต่ยังไม่ครบครึ่ง|fx=skill:sports+2,rel:buddy+2
+
+EVENT|8|skippable=0|speaker=captain
+TITLE|ครึ่งห้องกลับที่
+SCENE|ปลายเทอม ชุมนุมขนโต๊ะสิบหกตัวแรกกลับห้อง ม.1/6 เด็กห้องนั้นลุกยืนรอ
+SPEECH|{captain}ชี้บันไดสามชั้น "โต๊ะสิบหกตัว บันไดสามชั้น พักเที่ยงมีครึ่งชั่วโมง จัดยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ขนกันเองจนเลยคาบบ่าย
+CHOICE|1|skill=sports|req=20|extra=0|label=ยกคู่ขึ้นบันไดต่อเนื่องและวางให้ตรงแนว|desc=ใช้แรง
+PASS|npc={captain}วางตัวสุดท้ายก่อนออดห้านาที เด็กปรบมือแล้วนั่งทันที|fx=skill:sports+3,rel:captain+5,bond+6,health+1
+FAIL|npc=แขนล้าตอนตัวที่สิบสอง ต้องให้เด็กช่วยยกส่วนที่เหลือ|fx=skill:sports+1,rel:captain+2,bond+3
+CHOICE|2|skill=leadership|req=21|extra=0|label=ตั้งแถวส่งต่อมือบนบันไดแต่ละชั้น|desc=ใช้ภาวะผู้นำ
+PASS|npc=โต๊ะไหลขึ้นบันไดเหมือนสายพาน ครูห้องข้าง ๆ ออกมายืนดู {captain}ยกนิ้ว|fx=skill:leadership+3,rel:captain+4,bond+5,pop+2|flag=c_room_kids
+FAIL|npc=ชั้นกลางมีคนน้อยจนโต๊ะค้างกองตรงหัวบันได|fx=skill:leadership+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ถือเก้าอี้ตามหลังคนยกโต๊ะ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าเก้าอี้ครบทุกตัว ไม่มีใครต้องยืนรอ|fx=skill:sports+2,bond+3
+
+EVENT|9|skippable=0|speaker=advisor
+TITLE|ครึ่งหลังยากกว่า
+SCENE|เปิดเทอมสอง โต๊ะที่เหลือสิบห้าตัวคือตัวที่พังหนักที่สุด บางตัวพื้นแตกเป็นสองท่อน
+SPEECH|{advisor}ยกครึ่งพื้นโต๊ะขึ้น "ครึ่งแรกเราเก็บของง่ายก่อน ทีนี้ของจริง จะเริ่มตัวไหน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}เริ่มจากตัวหนักสุด ติดอยู่ตัวเดียวทั้งคาบ
+CHOICE|1|skill=cunning|req=20|extra=0|label=จัดกลุ่มตามอาการแล้วซ่อมชนิดเดียวกันต่อกัน|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เห็นว่าพื้นแตกหกตัวใช้วิธีเดียวกัน ทีมเดินเครื่องเร็วทันที|fx=skill:cunning+3,rel:advisor+5,bond+4|flag=c_tag_system
+FAIL|npc=จัดกลุ่มผิดตัว พอซ่อมถึงรู้ว่าอาการอีกอย่าง|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=sports|req=22|extra=0|label=รับตัวพังหนักสองตัวมาถอดโครงทั้งหมด|desc=ใช้แรง
+PASS|npc={advisor}ว่าโครงเหล็กยังดี เหลือแค่เปลี่ยนพื้นใหม่ ง่ายกว่าที่คิดเยอะ|fx=skill:sports+3,rel:advisor+4,bond+4,health+1
+FAIL|npc=ถอดแล้วลืมว่าชิ้นไหนอยู่ตรงไหน ประกอบกลับไม่ได้|fx=skill:sports+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ซ่อมตัวง่ายก่อนให้ได้จำนวน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าได้เพิ่มสามตัว แต่ตัวยากยังรออยู่|fx=skill:sports+2,bond+2
+
+EVENT|10|skippable=0|speaker=senior
+TITLE|ตัดพื้นโต๊ะใหม่
+SCENE|ไม้อัดแผ่นใหญ่หนึ่งแผ่นต้องได้พื้นโต๊ะหกชิ้นพอดี ใครตัดผิดคือขาดไปหนึ่งที่นั่ง
+SPEECH|{senior}จับปลายแผ่นไว้ "แผ่นนี้ครูควักเงินเอง พี่ไม่กล้าตัดเองเลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ตัดได้ห้าชิ้น ชิ้นที่หกสั้นเกินไป
+CHOICE|1|skill=cunning|req=22|extra=0|label=วางผังหกชิ้นเผื่อรอยเลื่อยก่อนลงดินสอ|desc=ใช้ไหวพริบ
+PASS|npc={senior}วัดชิ้นสุดท้ายได้ครบขนาดพอดีเป๊ะ "ขาดไม่ได้เลยจริง ๆ"|fx=skill:cunning+3,rel:senior+4,bond+4|flag=c_saved_parts
+FAIL|npc=ผังหันลายไม้ขวางสองชิ้น พื้นโต๊ะจะแอ่นง่าย|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=sports|req=23|extra=0|label=คุมเลื่อยให้ตรงแนวตลอดความยาวแผ่น|desc=ใช้แรง
+PASS|npc={senior}ซ้อนหกชิ้นดูขอบเสมอเหมือนตัดจากโรงงาน|fx=skill:sports+3,rel:senior+4,bond+3
+FAIL|npc=รอยตัดแผ่นที่สี่เบี้ยว ต้องไสแก้จนแคบกว่าเพื่อน|fx=skill:sports+1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=จับแผ่นไม้ให้ครูตัดแทน|desc=ทางปลอดภัย
+PASS|npc={advisor}ตัดครบหกชิ้น ว่ามีคนจับมั่นแบบนี้ครูตัดสบาย|fx=skill:sports+2,rel:advisor+2
+
+EVENT|11|skippable=1|speaker=buddy
+TITLE|มีคนเขียนบนโต๊ะใหม่
+SCENE|โต๊ะที่เพิ่งส่งคืนเมื่อเทอมก่อนตัวหนึ่งมีลายปากกาเต็มพื้น {buddy}เห็นตอนไปส่งโต๊ะเพิ่ม
+SPEECH|{buddy}ชี้ลายขีดอย่างหงุดหงิด "เราขัดกันแขนแทบหลุด เขาเขียนเหมือนของฟรี ไปฟ้องครูเลยไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}โวยใส่ทั้งห้อง เด็กห้องนั้นไม่กล้าคุยกับชุมนุมอีก
+CHOICE|1|skill=speech|req=23|extra=0|label=เล่าให้ห้องฟังว่าโต๊ะนี้ผ่านมือกี่คนกว่าจะกลับมา|desc=ใช้วาทศิลป์
+PASS|npc=เจ้าของลายยกมือยอมรับแล้วขอกระดาษทรายมาขัดเอง {buddy}อึ้ง|fx=skill:speech+3,rel:buddy+4,pop+2,bond+3|flag=c_room_kids
+FAIL|npc=ห้องฟังแล้วเงียบ ไม่มีใครรับ|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=sports|req=25|extra=0|label=ยกลงมาขัดและเคลือบกันหมึกใหม่|desc=ใช้แรง
+PASS|npc={buddy}ลองขีดบนผิวเคลือบแล้วเช็ดออกได้ "คราวหน้าเขียนก็ไม่ติด"|fx=skill:sports+3,rel:buddy+4,bond+4
+FAIL|npc=เคลือบหนาจนผิวเหนียวติดสมุด|fx=skill:sports+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ติดป้ายเล็กขอให้ใช้อย่างทะนุถนอม|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าอ่อนไปหน่อย แต่ไม่ทำให้ใครโกรธกัน|fx=skill:sports+2,rel:buddy+2
+
+EVENT|12|skippable=0|speaker=captain
+TITLE|สอบสวนความแข็งแรง
+SCENE|ครูฝ่ายอาคารแจ้งว่าจะตรวจโต๊ะทุกตัวก่อนรับห้องคืน โต๊ะไหนโยกจะส่งกลับหมด
+SPEECH|{captain}ถอนหายใจ "พี่ไม่อยากเสียเวลาแก้ตอนท้าย คิดด่านตรวจของเราเองก่อนได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ลองเขย่าด้วยมือผ่าน ๆ และจดว่าผ่านทุกตัว
+CHOICE|1|skill=sports|req=24|extra=1|label=ทดสอบนั่งกดทุกตัวและซ่อมจุดที่ลั่นทันที|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}เห็นคุณนั่งครบทุกตัวและจดอาการสามจุดที่แก้แล้ว "ครูมาตรวจก็ไม่มีอะไรให้เจอ"|fx=skill:sports+3,rel:captain+5,bond+6,study-1
+FAIL|npc=ตรวจได้ครึ่งห้องก่อนหมดแรง โต๊ะที่เหลือยังไม่รู้ผล|fx=skill:sports+1,study-1,health-1
+CHOICE|2|skill=cunning|req=26|extra=0|label=ทำรายการตรวจห้าข้อให้ใครก็ทำได้|desc=ใช้ไหวพริบ
+PASS|npc={captain}ให้เด็กใหม่ลองตรวจตามรายการ เจอขาหลวมที่พี่ข้ามไป|fx=skill:cunning+3,rel:captain+4,bond+4|flag=c_tag_system
+FAIL|npc=รายการไม่มีข้อลิ้นชัก ครูเปิดแล้วลิ้นชักหลุด|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ตรวจเฉพาะตัวที่ซ่อมหนัก|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าประหยัดเวลา ถ้าตัวง่ายมีปัญหาค่อยแก้|fx=skill:sports+2,bond+1
+
+EVENT|13|skippable=1|speaker=senior
+TITLE|เก้าอี้ขาดสี่ตัว
+SCENE|นับครบแล้วโต๊ะมีสามสิบสอง แต่เก้าอี้มีแค่ยี่สิบแปด อีกสี่ตัวหายไปไหนไม่มีใครรู้
+SPEECH|{senior}เกาหัว "เมื่อต้นปีนับแล้วว่าครบนี่นา ใครยืมไปแล้วไม่คืนหรือเปล่า"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ขอเก้าอี้พลาสติกจากโรงอาหารเพิ่มอีกรอบ
+CHOICE|1|skill=cunning|req=26|extra=0|label=เดินตามหาเก้าอี้ที่มีเลขห้องติดใต้ที่นั่ง|desc=ใช้ไหวพริบ
+PASS|npc={senior}เจอสามตัวในห้องซ้อมดนตรีและอีกตัวในป้อมยาม เลขห้องชัดเจน|fx=skill:cunning+3,rel:senior+4,bond+3|flag=c_tag_system
+FAIL|npc=เลขใต้ที่นั่งซีดจนอ่านไม่ออก เดินหาไปเปล่า|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=sports|req=28|extra=0|label=ซ่อมเก้าอี้จากกองเศษให้ได้สี่ตัวใหม่|desc=ใช้แรง
+PASS|npc={senior}นั่งลองสี่ตัวรวด "ของกองขยะกลายเป็นที่นั่งเรียนแล้ว"|fx=skill:sports+3,rel:senior+4,bond+5
+FAIL|npc=ได้แค่สองตัว ชิ้นส่วนไม่พอ|fx=skill:sports+1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=ประกาศในกลุ่มครูว่าใครยืมไว้ขอคืน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าได้คืนสองตัว อีกสองค่อยตาม|fx=skill:sports+2,bond+1
+
+EVENT|14|skippable=0|speaker=advisor
+TITLE|ทาสีพื้นโต๊ะรอบสุดท้าย
+SCENE|พื้นโต๊ะใหม่และเก่าสีต่างกันชัด ถ้าส่งแบบนี้ห้องจะดูเหมือนยืมของหลายที่มารวมกัน
+SPEECH|{advisor}วางกระป๋องสีเคลือบใส "มีสีเดียวและเวลาสองคาบ ใครคุมคิวตากได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ทาทีละตัวจนไม่ทันแห้งก่อนเก็บ
+CHOICE|1|skill=sports|req=27|extra=0|label=ทารวดเร็วเป็นแถวตามเสี้ยนไม่ให้มีรอยแปรง|desc=ใช้ความคล่อง
+PASS|npc={advisor}มองจากประตูเห็นสีเสมอทั้งแถว แยกไม่ออกว่าตัวไหนใหม่|fx=skill:sports+3,rel:advisor+5,bond+5
+FAIL|npc=ทาหนาตรงขอบจนเป็นหยดแข็ง ต้องขัดแก้|fx=skill:sports+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=29|extra=0|label=จัดทางตากให้ลมผ่านและหมุนเวียนคิวแห้ง|desc=ใช้ไหวพริบ
+PASS|npc={advisor}จับตัวแรกแห้งพอดีตอนทาตัวสุดท้ายเสร็จ ลงตัวเหมือนนาฬิกา|fx=skill:cunning+3,skill:sports+1,rel:advisor+4
+FAIL|npc=ตากใกล้ผนังจนอับ ตัวด้านในไม่แห้ง|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ทาเฉพาะตัวที่สีต่างมาก|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าดูดีขึ้นพอใช้ ประหยัดสีด้วย|fx=skill:sports+2,bond+2
+
+EVENT|15|skippable=0|speaker=buddy
+TITLE|ยกกลับก่อนฝน
+SCENE|เมฆดำก่อตัวหลังคาบ โต๊ะสิบหกตัวยังตั้งนอกอาคารรอยกขึ้นชั้นสาม
+SPEECH|{buddy}ถกแขนเสื้อ "ฝนมาในยี่สิบนาที สีใหม่โดนน้ำคือจบ ลุยไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}คลุมผ้าใบทับ สีบางตัวเป็นรอยด่าง
+CHOICE|1|skill=sports|req=29|extra=1|label=ยกคู่กับ{buddy}ไม่พักจนครบก่อนเม็ดแรก|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=ตัวสุดท้ายถึงชั้นสามพร้อมเสียงฟ้าร้อง {buddy}นอนแผ่บนพื้นหัวเราะจนไอ|fx=skill:sports+3,rel:buddy+6,bond+6,study-1
+FAIL|npc=สองตัวสุดท้ายโดนฝนก่อนถึงบันได ต้องเช็ดและตากใหม่|fx=skill:sports+1,rel:buddy+3,study-1
+CHOICE|2|skill=speech|req=31|extra=0|label=เรียกเด็ก ม.1/6 ลงมาช่วยยกของตัวเอง|desc=ใช้วาทศิลป์
+PASS|npc=เด็กทั้งห้องวิ่งลงมายกโต๊ะตัวเอง ครบในห้านาที {buddy}ยืนงง|fx=skill:speech+3,rel:buddy+3,pop+3,bond+4|flag=c_room_kids
+FAIL|npc=เด็กติดคาบเรียนลงมาไม่ได้|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ย้ายเข้าใต้ถุนตึกใกล้ที่สุดก่อน|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่ารอดฝนแน่ พรุ่งนี้ค่อยยกขึ้น|fx=skill:sports+2,rel:buddy+2
+
+EVENT|16|skippable=0|speaker=captain
+TITLE|นั่งครบทุกที่
+SCENE|จันทร์สุดท้ายของปี ห้อง ม.1/6 โต๊ะสามสิบสองตัวเรียงตรง เก้าอี้พลาสติกยืมมาถูกกองคืนหน้าห้อง
+SPEECH|{captain}ยืนหน้าห้อง "ครูประจำชั้นจะให้เด็กนั่งพร้อมกัน เธอคุมงานนี้ อยากให้เริ่มยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ เด็กห้องนั้นนั่งครบทุกที่ และเขียนการ์ดขอบคุณฝาก{captain}ให้คุณ
+CHOICE|1|skill=sports|req=31|extra=0|label=จัดแถวให้ได้ระดับและลองนั่งตัวสุดท้ายด้วยตัวเอง|desc=ใช้ร่างกาย
+PASS|npc=เด็กสามสิบสองคนนั่งลงพร้อมกันไม่มีเสียงลั่นสักตัว ครูฝ่ายอาคารเดินมาขอจองปีหน้า|fx=skill:sports+3,rel:captain+6,bond+8,pop+3
+FAIL|npc=ตัวหนึ่งโยกตอนเด็กนั่ง คุณขันแก้ตรงนั้นทันทีและเด็กปรบมือให้|fx=skill:sports+1,rel:captain+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=สอนเด็กวิธีดูแลโต๊ะและบอกวิธีแจ้งซ่อม|desc=ใช้วาทศิลป์
+PASS|npc=เด็กจดวิธีแจ้งไว้บนกระดาน ครูประจำชั้นว่าห้องนี้จะไม่ปล่อยโต๊ะพังอีก|fx=skill:speech+3,skill:sports+2,bond+7,pop+3
+FAIL|npc=เด็กตื่นเต้นกับโต๊ะใหม่จนไม่ค่อยฟัง|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=เก็บเก้าอี้พลาสติกไปคืนโรงอาหาร|desc=ทางปลอดภัย
+PASS|npc=แม่ครัวยิ้มรับเก้าอี้ครบทุกตัว แล้วแจกน้ำหวานให้ทีมช่าง|fx=skill:sports+2,bond+5,hap+2

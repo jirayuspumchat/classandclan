@@ -164,7 +164,11 @@ namespace ClassAndClan.Dev
             yield return Shot("07-difficulty");
             school.Select("hard"); school.Advance();
             yield return new WaitForSecondsRealtime(0.6f);
-            Check(school.AtEnd && school.Settings.Complete, "All choices reach review");
+            // ความรักในวัยเรียน เปิด/ปิด (Romances.md #272) อยู่ท้ายกลุ่มกติกาของรอบการเล่น
+            yield return Shot("07b-romance");
+            school.Select("off"); school.Advance();
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(school.AtEnd && school.Settings.Complete && school.Settings.romance == "off", "All choices reach review");
             CheckLayout(school);
             yield return Shot("08-ready");
             Activate(school.Root.Q("school-checkpoint-2"));

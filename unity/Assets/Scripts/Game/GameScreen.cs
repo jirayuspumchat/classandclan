@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using ClassAndClan.Creation;
 using ClassAndClan.Localization;
@@ -10,20 +11,18 @@ using static ClassAndClan.Creation.Ui;
 namespace ClassAndClan.Game
 {
     /// <summary>
-    /// หน้าเกมหลักแบบเรียบง่ายตามจอ R13-Main (แท็บฉัน): การ์ดวันนี้ · เรื่องราว · ปุ่ม "ต่อไป" · แถบแท็บ 5 แท็บ
-    /// แท็บอื่นยังเป็นหน้าว่าง · เดินวันแล้วเซฟอัตโนมัติทุกเทิร์น
+    /// หน้าเกมหลักตามจอ R13-Main: การ์ดวันนี้ · เรื่องราว · ปุ่ม "ต่อไป" · แถบ 4 สถานะหลัก · แถบแท็บ 5 แท็บ
+    /// เชื่อมระบบพลังงานคู่ (สุขภาพ → ⚡ พลังงานหลัก / ความสุข → 📘 พลังงานการเรียน) และเปิดดูครู/เพื่อนข้ามแท็บได้
     /// </summary>
     public sealed class GameScreen
     {
-        const int WarnBelow = 35;   // ค่าต่ำกว่านี้ใช้สีส้มเตือน (#201)
-
         static readonly (string id, LineIconKind icon)[] Tabs =
         {
             ("phone", LineIconKind.Phone),
             ("me", LineIconKind.User),
             ("people", LineIconKind.Users),
+            ("study", LineIconKind.Book),
             ("school", LineIconKind.School),
-            ("calendar", LineIconKind.Calendar),
         };
 
         readonly GameState _state;
@@ -33,7 +32,13 @@ namespace ClassAndClan.Game
         string _tab = "me";
         ScrollView _feed;
         VisualElement _gear;
+        PeopleView _peopleView;
+        StudyView _studyView;
+        VisualElement _statPopup;
         bool _busy, _animateToday, _closed;
+        bool _meMounted, _peopleMounted, _studyMounted;
+        bool _meDirty, _studyDirty;
+        int _clearanceShownTurn = -1;
 
         public VisualElement Root { get; }
         public GameState State => _state;
@@ -42,6 +47,8 @@ namespace ClassAndClan.Game
         {
             _state = state;
             _onExit = onExit;
+            StudyPlan.Ensure(_state);
+            SocialSystem.Ensure(_state);
             Root = Box("gm-screen");
             Root.name = "game-screen";
             Root.styleSheets.Add(Resources.Load<StyleSheet>("UI/CharacterCreation"));
@@ -58,15 +65,105 @@ namespace ClassAndClan.Game
             });
         }
 
+        PeopleView EnsurePeopleView() => _peopleView ?? (_peopleView = new PeopleView(_state, Root, ShowActivityFeed, ShowPeopleTab));
+
+        // ปุ่ม "ไปดูห้อง" ในการ์ดคนที่เปิดจากแท็บอื่น ต้องสลับมาแท็บผู้คนด้วย
+        void ShowPeopleTab()
+        {
+            _studyView?.CloseOverlay();
+            SelectTab("people");
+        }
+
+        void ShowActivityFeed()
+        {
+            _studyView?.CloseOverlay();
+            SelectTab("me");
+        }
+
+        StudyView EnsureStudyView() => _studyView ?? (_studyView = new StudyView(
+            _state,
+            Root,
+            t => EnsurePeopleView().OpenTeacherProfile(t, SyncViews),
+            s => EnsurePeopleView().OpenStudentProfile(s, SyncViews),
+            Toast,
+            SyncMeIfNeeded));
+
+        void SyncViews()
+        {
+            if (_studyMounted && _tab == "study")
+            {
+                _studyView?.Refresh();
+                _studyDirty = false;
+            }
+            else _studyDirty = true;
+
+            if (_meMounted && _tab == "me")
+                SyncMeIfNeeded();
+            else
+                _meDirty = true;
+        }
+
+        void SyncMeIfNeeded()
+        {
+            int meIdx = Array.FindIndex(Tabs, t => t.id == "me");
+            if (meIdx < 0 || meIdx >= _pageList.Count || _pageList[meIdx].parent == null) return;
+            if (_tab != "me")
+            {
+                _meDirty = true;
+                return;
+            }
+            var pages = _pageList[meIdx].parent;
+            int idx = pages.IndexOf(_pageList[meIdx]);
+            var fresh = BuildMe();
+            fresh.name = "gm-page-me";
+            fresh.EnableInClassList("hidden", _tab != "me");
+            pages.RemoveAt(idx);
+            pages.Insert(idx, fresh);
+            _pageList[meIdx] = fresh;
+            _meMounted = true;
+            _meDirty = false;
+        }
+
         void Build()
         {
+            _statPopup = null;
+            _studyView?.CloseOverlay();
             Root.Clear();
             _pageList.Clear();
             _tabList.Clear();
+            _meMounted = false;
+            _peopleMounted = false;
+            _studyMounted = false;
+            _meDirty = false;
+            _studyDirty = false;
             var pages = Box("gm-pages");
             foreach (var (id, _) in Tabs)
             {
-                var page = id == "me" ? BuildMe() : Placeholder(id);
+                VisualElement page;
+                if (id == "me" && _tab == "me")
+                {
+                    page = BuildMe();
+                    _meMounted = true;
+                }
+                else if (id == "people" && _tab == "people")
+                {
+                    page = EnsurePeopleView().Build();
+                    _peopleMounted = true;
+                }
+                else if (id == "study" && _tab == "study")
+                {
+                    page = EnsureStudyView().Build();
+                    _studyMounted = true;
+                }
+                else if (id == "me" || id == "people" || id == "study")
+                {
+                    // สร้างเฉพาะแท็บที่เปิดอยู่ ลดการวาดตัวละครและจัดเลย์เอาต์ของแท็บที่ซ่อนไว้ทุกเทิร์น
+                    page = Box("gm-page");
+                }
+                else
+                {
+                    page = Placeholder(id);
+                }
                 page.name = "gm-page-" + id;
                 page.EnableInClassList("hidden", id != _tab);
                 _pageList.Add(page);
@@ -75,6 +172,97 @@ namespace ClassAndClan.Game
             Root.Add(pages);
             Root.Add(BuildTabs());
             SafeArea();
+            CheckPendingExamOrReport();
+        }
+
+        void CheckPendingExamOrReport()
+        {
+            var st = _state?.study;
+            if (st == null) return;
+            if (_state.player != null && _state.player.ended)
+            {
+                SocialModals.OpenEndingModal(Root, _state, Exit);
+            }
+            else if (InvestigationSystem.HasPending(_state))
+            {
+                SocialModals.OpenInvestigationModal(Root, _state, () => Build());
+            }
+            else if (st.unseenReportTerm > 0 && st.reports != null && st.reports.Count > 0)
+            {
+                int targetTerm = st.unseenReportTerm;
+                st.unseenReportTerm = 0;
+                try { GameSave.Save(_state); } catch (Exception e) { Debug.LogException(e); }
+                var rep = st.reports.FindLast(r => r.term == targetTerm) ?? st.reports[st.reports.Count - 1];
+                EnsureStudyView().OpenReportCardModal(rep);
+            }
+            else if (ClubStorySystem.HasPendingTermSummary(_state))
+            {
+                EnsureStudyView().OpenClubTermSummaryModal(CheckPendingExamOrReport);
+            }
+            else if (st.graduated)
+            {
+                // บทสรุปหัวใจวันจบ ม.6 (คู่ที่จับมือรอด · แฟนเก่า · ความลับในใจตลอดหลายปี) ก่อนหน้าจอจบการศึกษา
+                if (RomanceSystem.HasPendingScene(_state) || RomanceSystem.TryQueueGraduationFinale(_state))
+                {
+                    try { GameSave.Save(_state); } catch (Exception e) { Debug.LogException(e); }
+                    SocialModals.OpenRomanceSceneModal(Root, _state, CheckPendingExamOrReport);
+                }
+                else EnsureStudyView().OpenGraduationModal(Exit);
+            }
+            else if (st.pendingPromotion != null && st.pendingPromotion.active)
+            {
+                EnsureStudyView().OpenPromotionModal();
+            }
+            else if (st.clearance != null && st.clearance.active && _clearanceShownTurn != _state.clock.Turn)
+            {
+                _clearanceShownTurn = _state.clock.Turn;
+                EnsureStudyView().OpenClearanceModal();
+            }
+            else if (st.pendingExamKind != StudyPlan.ExamNone)
+            {
+                EnsureStudyView().OpenExamSessionModal();
+            }
+            else if (ClassroomEventSystem.Pending(_state) != null)
+            {
+                EnsureStudyView().OpenClassEventModal(DoAdvance);
+            }
+            else if (RomanceSystem.HasPendingScene(_state))
+            {
+                // ฉากหัวใจที่เกิดตอนเดินเทิร์น (NPC สารภาพ หึง เลิก อกหัก ฯลฯ) ตอบทีละฉาก
+                SocialModals.OpenRomanceSceneModal(Root, _state, () => Build());
+            }
+            else if (NpcInviteSystem.HasPending(_state))
+            {
+                // คำชวนจาก NPC ตอนเริ่มเทิร์น (การ์ดเด้ง ตอบทีละใบ แล้วค่อยต่อเหตุการณ์หลังกดเทิร์น)
+                SocialModals.OpenInviteModal(Root, _state, () => Build());
+            }
+            else if (SocialSystem.HasPendingEvent(_state))
+            {
+                SocialModals.OpenPostTurnEventModal(Root, _state, () => Build());
+            }
+        }
+
+        /// <summary>ปุ่มย้อนกลับของ Android และ Esc: ปิดหน้าต่างซ้อนก่อน ถ้าไม่ได้เปิดอยู่ค่อยกลับหน้าเปิดเกม</summary>
+        public void Back()
+        {
+            // ปิดชั้นบนสุดก่อนเสมอ: เมนูลอย → หน้าต่างเลือก → หน้าย่อยในการ์ดคน → หน้าต่างสังคม → การ์ดคน
+            var floatMenu = Root.Query(className: "cc-float-root").ToList().LastOrDefault();
+            var pickSheet = Root.Query(className: "cc-sheet-root").ToList().LastOrDefault();
+            var socialPage = Root.Query("gm-social-page").ToList().LastOrDefault();
+            var resultCard = Root.Query(className: "soc-result-scrim").ToList().LastOrDefault();
+            var notice = Root.Q("gm-notice");
+            if (notice != null) notice.RemoveFromHierarchy();
+            else if (_statPopup != null) CloseStatPopup();
+            else if (floatMenu != null) floatMenu.RemoveFromHierarchy();
+            else if (pickSheet != null) pickSheet.RemoveFromHierarchy();
+            else if (Root.Q("gm-ending-modal") != null) return;
+            // การ์ดผลลัพธ์: ย้อนกลับ = กดไปต่อ ขั้นถัดไปของคิว (เหตุการณ์ คำชวน) จึงไม่หลุด
+            else if (resultCard != null) { if (resultCard.userData is Action go) go(); else resultCard.RemoveFromHierarchy(); }
+            else if (socialPage != null) socialPage.RemoveFromHierarchy();
+            else if (Root.Q("gm-social-modal") != null && !SocialSystem.HasPendingEvent(_state) && !NpcInviteSystem.HasPending(_state) && !RomanceSystem.HasPendingScene(_state) && !InvestigationSystem.HasPending(_state)) Root.Q("gm-social-modal").RemoveFromHierarchy();
+            else if (Root.Q("gm-people-modal") != null) Root.Q("gm-people-modal").RemoveFromHierarchy();
+            else if (_studyView != null && _studyView.CloseOverlay()) return;
+            else Exit();
         }
 
         // ================= แท็บฉัน =================
@@ -96,16 +284,17 @@ namespace ClassAndClan.Game
             var next = Box("gm-next");
             next.name = "gm-next";
             next.Add(Text(Loc.Get("game.next"), "gm-next-label", "bold"));
-            Tap(next, Advance);
+            Tap(next, Advance, SfxId.None);
             page.Add(next);
+            page.Add(BuildStatsBar());
             return page;
         }
 
-        /// <summary>การ์ดวันนี้ (#204 #205 #211 #212) · ยังไม่มีปุ่มข่าว เพราะยังไม่มีฉากเปลี่ยนวัน</summary>
         VisualElement BuildCard()
         {
             var c = _state.character;
             var p = _state.player;
+            var impact = TurnEngine.EvaluateEffects(_state);
             var card = Box("gm-card");
             card.name = "gm-today";
 
@@ -125,6 +314,22 @@ namespace ClassAndClan.Game
             who.Add(Text(Loc.Format("game.status.student", GameText.RoomLabel(_state.MyRoom)), "gm-status"));
             top.Add(who);
 
+            _gear = Box("gm-round-button");
+            _gear.name = "gm-settings";
+            _gear.tooltip = Loc.Get("game.menu.settings");
+            _gear.Add(Icon(LineIconKind.Gear, "gm-round-icon"));
+            Tap(_gear, OpenMenu);
+            top.Add(_gear);
+            card.Add(top);
+
+            var dayRow = Box("gm-day-row");
+            var day = Box("gm-day");
+            day.Add(Text(Loc.Format("game.week_label", _state.clock.week), "gm-week-label", "medium"));
+            day.Add(Text(Loc.Get("game.day." + _state.clock.day), "gm-day-title", "bold"));
+            string countdown = GameText.Countdown(_state.clock);
+            if (countdown.Length > 0) day.Add(Text(countdown, "gm-countdown"));
+            dayRow.Add(day);
+
             var purse = Box("gm-purse");
             var money = Box("gm-purse-row");
             money.Add(Icon(LineIconKind.Coin, "gm-money-icon"));
@@ -132,58 +337,241 @@ namespace ClassAndClan.Game
             money.Add(Text(Loc.Get("game.baht"), "gm-unit"));
             purse.Add(money);
             var energy = Box("gm-purse-row", "energy");
+            energy.EnableInClassList("warn", impact.EnergyPenalty > 0 && impact.HealthTier <= 1);
+            energy.EnableInClassList("crit", impact.EnergyPenalty > 0 && impact.HealthTier >= 2);
             energy.Add(Icon(LineIconKind.Bolt, "gm-energy-icon"));
             energy.Add(Text(p.energy.ToString(), "gm-energy", "bold"));
             energy.Add(Text(Loc.Format("game.energy_max", p.energyMax), "gm-unit"));
+            Tap(energy, OpenEnergyDetail);
             purse.Add(energy);
-            top.Add(purse);
-            card.Add(top);
-
-            card.Add(Box("gm-rule"));
-            var dayRow = Box("gm-day-row");
-            var day = Box("gm-day");
-            day.Add(Text(GameText.DayTitle(_state.clock.week, _state.clock.day), "gm-day-title", "bold"));
-            string countdown = GameText.Countdown(_state.clock);
-            if (countdown.Length > 0) day.Add(Text(countdown, "gm-countdown"));
-            dayRow.Add(day);
-            _gear = Box("gm-round-button");
-            _gear.name = "gm-settings";
-            _gear.tooltip = Loc.Get("game.menu.settings");
-            _gear.Add(Icon(LineIconKind.Gear, "gm-round-icon"));
-            Tap(_gear, OpenMenu);
-            dayRow.Add(_gear);
+            dayRow.Add(purse);
             card.Add(dayRow);
 
-            card.Add(Box("gm-rule"));
-            var stats = Box("gm-stats");
-            stats.Add(Stat("study", LineIconKind.Book, p.study));
-            stats.Add(Stat("happiness", LineIconKind.Smile, p.happiness));
-            stats.Add(Stat("popularity", LineIconKind.Star, TurnEngine.Popularity(_state)));
-            stats.Add(Stat("health", LineIconKind.Heart, p.health));
-            card.Add(stats);
+            // สถานะที่กำลังติดตัว (กักตัวซ่อม งดเที่ยว คำสัญญา ฯลฯ): บรรทัดละเรื่องในการ์ดวันนี้ ไม่ใช่ป้ายลอย (ผู้ออกแบบเลือก 2026-11-30)
+            // เรื่องที่เป็นโทษหรือน่ากังวลใช้ส้มเข้มเตือน (#201 · #247) เรื่องอื่นใช้ตัวอักษรรอง
+            var badges = SocialSystem.ActivePressureBadges(_state);
+            if (badges.Count > 0)
+            {
+                var lines = Box("gm-status-lines");
+                foreach (var b in badges)
+                {
+                    if (string.IsNullOrEmpty(b.Line)) continue;
+                    var line = Box("gm-status-line", b.Tone == "bad" || b.Tone == "warn" ? "warn" : "plain");
+                    line.Add(Icon(b.Icon, "gm-status-line-icon"));
+                    line.Add(Text(b.Line, "gm-status-line-txt", "medium"));
+                    lines.Add(line);
+                }
+                card.Add(lines);
+            }
             return card;
         }
 
-        static VisualElement Stat(string id, LineIconKind icon, int value)
+        VisualElement BuildStatsBar()
         {
+            var p = _state.player;
+            var bar = Box("gm-stats-bar");
+            bar.name = "gm-stats-bar";
+            var stats = Box("gm-stats");
+            stats.Add(Stat("study", p.study));
+            stats.Add(Stat("happiness", p.happiness));
+            stats.Add(Stat("popularity", TurnEngine.Popularity(_state)));
+            stats.Add(Stat("health", p.health));
+            bar.Add(stats);
+            return bar;
+        }
+
+        public static LineIconKind StatIcon(string id, int value) =>
+            StatIconForTier(id, TurnEngine.TierOf(value));
+
+        public static LineIconKind StatIconForTier(string id, int tier)
+        {
+            switch (id)
+            {
+                case "study": return tier == 0 ? LineIconKind.Book : tier == 1 ? LineIconKind.BookWarn : LineIconKind.BookCrit;
+                case "happiness": return tier == 0 ? LineIconKind.Smile : tier == 1 ? LineIconKind.FaceWarn : LineIconKind.FaceCrit;
+                case "popularity": return tier == 0 ? LineIconKind.Star : tier == 1 ? LineIconKind.StarWarn : LineIconKind.StarCrit;
+                case "health": return tier == 0 ? LineIconKind.Heart : tier == 1 ? LineIconKind.HeartWarn : LineIconKind.HeartCrit;
+                default: return LineIconKind.Info;
+            }
+        }
+
+        static void AddEffectRow(VisualElement host, int tier, string statId)
+        {
+            if (tier <= 0) return;
+            string level = tier >= 2 ? "crit" : "warn";
+            var row = Box("gm-effect-row", level);
+            row.Add(Icon(StatIconForTier(statId, tier), "gm-effect-icon"));
+            row.Add(Text(Loc.Get("game.effect." + statId + "." + level), "gm-effect-text", "medium"));
+            host.Add(row);
+        }
+
+        VisualElement Stat(string id, int value)
+        {
+            int tier = TurnEngine.TierOf(value);
             var item = Box("gm-stat", id);
-            item.EnableInClassList("warn", value < WarnBelow);
+            item.EnableInClassList("warn", tier == 1);
+            item.EnableInClassList("crit", tier >= 2);
             var ring = new StatRing { Value = value };
-            ring.Add(Icon(icon, "gm-stat-icon"));
+            ring.Add(Icon(StatIconForTier(id, tier), "gm-stat-icon"));
             item.Add(ring);
-            var text = Box("gm-stat-text");
-            text.Add(Text(value.ToString(), "gm-stat-value", "bold"));
-            text.Add(Text(Loc.Get("game.stat." + id), "gm-stat-label"));
-            item.Add(text);
+            item.Add(Text(value.ToString(), "gm-stat-value", "bold"));
+            string labelKey = tier == 0
+                ? "game.stat." + id
+                : "game.stat_state." + id + (tier >= 2 ? ".crit" : ".warn");
+            var label = Text(Loc.Get(labelKey), "gm-stat-label");
+            if (tier > 0) label.AddToClassList("medium");
+            item.Add(label);
+            Tap(item, () => OpenStatDetail(id, value));
             return item;
         }
 
-        /// <summary>เรื่องราวเรียงจากเก่าไปใหม่ คั่นด้วยชื่อวัน · วันนี้เป็นเส้นมิ้นต์ (#206) · เปิดมาเลื่อนไปท้ายสุด</summary>
+        void CloseStatPopup()
+        {
+            if (_statPopup == null) return;
+            _statPopup.RemoveFromHierarchy();
+            _statPopup = null;
+        }
+
+        void OpenStatDetail(string id, int value)
+        {
+            CloseStatPopup();
+            SfxPlayer.Play(SfxId.SheetOpen);
+            int tier = TurnEngine.TierOf(value);
+            string tierClass = tier >= 2 ? "crit" : tier == 1 ? "warn" : "ok";
+
+            var scrim = Box("gm-stat-scrim");
+            Tap(scrim, CloseStatPopup, SfxId.SheetClose);
+            var popup = Box("gm-stat-popup");
+            popup.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
+
+            var head = Box("gm-stat-popup-head");
+            var ringWrap = Box("gm-stat", id, tierClass);
+            ringWrap.AddToClassList("popup-icon");
+            var ring = new StatRing { Value = value };
+            ring.Add(Icon(StatIconForTier(id, tier), "gm-stat-icon"));
+            ringWrap.Add(ring);
+            head.Add(ringWrap);
+
+            var titleCol = Box("gm-stat-popup-titles");
+            var titleRow = Box("gm-stat-popup-title-row");
+            titleRow.Add(Text(Loc.Get("game.stat." + id), "gm-stat-popup-title", "bold"));
+            titleRow.Add(Text(Loc.Get("game.stat_info.tier." + tier), "gm-stat-popup-badge", tierClass, "medium"));
+            titleCol.Add(titleRow);
+            titleCol.Add(Text(value + "/100", "gm-stat-popup-val", "medium"));
+            head.Add(titleCol);
+
+            var close = Box("gm-stat-popup-close");
+            close.Add(Icon(LineIconKind.Close, "gm-stat-popup-close-icon"));
+            Tap(close, CloseStatPopup, SfxId.SheetClose);
+            head.Add(close);
+            popup.Add(head);
+
+            var body = Box("gm-stat-popup-box", tierClass);
+            string descKey = tier == 0
+                ? "game.stat_info.ok." + id
+                : "game.effect." + id + (tier >= 2 ? ".crit" : ".warn");
+            var desc = Text(Loc.Get(descKey), "gm-stat-popup-desc");
+            if (tier > 0) desc.AddToClassList("medium");
+            body.Add(desc);
+            popup.Add(body);
+
+            scrim.Add(popup);
+            Root.Add(scrim);
+            _statPopup = scrim;
+            popup.style.opacity = 0;
+            Tween.Run(popup, 0.18f, t => 1 - (1 - t) * (1 - t), t =>
+            {
+                popup.style.opacity = t;
+                popup.style.translate = new Translate(0, 8 * (1 - t));
+            });
+        }
+
+        void OpenEnergyDetail()
+        {
+            CloseStatPopup();
+            SfxPlayer.Play(SfxId.SheetOpen);
+            var p = _state.player;
+            var impact = TurnEngine.EvaluateEffects(_state);
+            var b = TurnEngine.BreakdownMainEnergy(_state, _state.clock.day);
+            string tierClass = impact.EnergyPenalty > 0 ? (impact.HealthTier >= 2 ? "crit" : "warn") : "ok";
+
+            var scrim = Box("gm-stat-scrim");
+            Tap(scrim, CloseStatPopup, SfxId.SheetClose);
+            var popup = Box("gm-stat-popup");
+            popup.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
+
+            var head = Box("gm-stat-popup-head");
+            var boltBox = Box("gm-stat-popup-bolt", tierClass);
+            boltBox.Add(Icon(LineIconKind.Bolt, "gm-stat-popup-bolt-icon"));
+            head.Add(boltBox);
+
+            var titleCol = Box("gm-stat-popup-titles");
+            titleCol.Add(Text(Loc.Get("game.stat_info.energy_title"), "gm-stat-popup-title", "bold"));
+            titleCol.Add(Text(p.energy + " / " + p.energyMax, "gm-stat-popup-val", "medium"));
+            head.Add(titleCol);
+
+            var close = Box("gm-stat-popup-close");
+            close.Add(Icon(LineIconKind.Close, "gm-stat-popup-close-icon"));
+            Tap(close, CloseStatPopup, SfxId.SheetClose);
+            head.Add(close);
+            popup.Add(head);
+
+            var body = Box("gm-stat-popup-box", tierClass);
+            string summary = impact.EnergyPenalty > 0
+                ? Loc.Format("game.stat_info.energy_cut", impact.EnergyPenalty)
+                : Loc.Get("game.stat_info.energy_ok");
+            var desc = Text(summary, "gm-stat-popup-desc");
+            if (impact.EnergyPenalty > 0) desc.AddToClassList("medium");
+            body.Add(desc);
+            popup.Add(body);
+
+            var list = Box("st-breakdown-list");
+            AddMainRow(list, Loc.Get("game.study.src.base_day"), "+" + b.Base, false);
+            if (b.HealthDelta != 0)
+                AddMainRow(list, Loc.Get("game.stat.health"), Signed(b.HealthDelta), b.HealthDelta < 0);
+            if (b.FatigueDelta != 0)
+                AddMainRow(list, Loc.Get("game.study.src.fatigue"), Signed(b.FatigueDelta), true);
+            if (b.TraitDelta != 0)
+                AddMainRow(list, Loc.Get("game.study.src.traits"), Signed(b.TraitDelta), b.TraitDelta < 0);
+            if (b.ClassBonus > 0)
+                AddMainRow(list, Loc.Get("game.study.src.class_rest"), "+" + b.ClassBonus, false);
+            popup.Add(list);
+
+            if (impact.HealthTier >= 1)
+            {
+                var effList = Box("gm-stat-popup-list");
+                AddEffectRow(effList, impact.HealthTier, "health");
+                popup.Add(effList);
+            }
+
+            scrim.Add(popup);
+            Root.Add(scrim);
+            _statPopup = scrim;
+            popup.style.opacity = 0;
+            Tween.Run(popup, 0.18f, t => 1 - (1 - t) * (1 - t), t =>
+            {
+                popup.style.opacity = t;
+                popup.style.translate = new Translate(0, 8 * (1 - t));
+            });
+        }
+
+        static void AddMainRow(VisualElement host, string label, string value, bool warn)
+        {
+            var row = Box("st-breakdown-row");
+            row.Add(Text(label, "st-breakdown-label"));
+            var val = Text(value, "st-breakdown-val", "bold");
+            if (warn) val.AddToClassList("warn");
+            row.Add(val);
+            host.Add(row);
+        }
+
+        static string Signed(int v) => v > 0 ? "+" + v : v.ToString();
+
         void FillFeed()
         {
             _feed.Clear();
             int lastTurn = -1, today = _state.clock.Turn;
-            foreach (var entry in _state.feed)
+            foreach (var entry in OrderedFeed())
             {
                 int turn = (entry.week - 1) * 3 + entry.day;
                 if (turn != lastTurn)
@@ -191,10 +579,16 @@ namespace ClassAndClan.Game
                     _feed.Add(Divider(entry.week, entry.day, turn == today));
                     lastTurn = turn;
                 }
-                var row = Box("gm-entry");
-                var kind = Enum.TryParse(entry.icon, out LineIconKind parsed) ? parsed : LineIconKind.Info;
-                row.Add(Icon(kind, "gm-entry-icon"));
-                row.Add(Text(GameText.Feed(_state, entry), "gm-entry-text"));
+                VisualElement row;
+                if (entry.key == "game.feed.class.learned")
+                {
+                    var cardData = StudyPlan.ParseLearnedNote(_state, entry);
+                    row = cardData != null ? BuildLearnedNoteEntry(cardData) : BuildPlainFeedEntry(entry);
+                }
+                else
+                {
+                    row = BuildPlainFeedEntry(entry);
+                }
                 if (_animateToday && turn == today)
                     Tween.Run(row, 0.4f, t => 1 - (1 - t) * (1 - t), t =>
                     {
@@ -206,6 +600,61 @@ namespace ClassAndClan.Game
             if (lastTurn != today) _feed.Add(Divider(_state.clock.week, _state.clock.day, true));
             _feed.Add(Box("gm-feed-end"));
             _feed.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => ScrollToEnd());
+        }
+
+        /// <summary>
+        /// ฟีดเรียงตามความสำคัญในแต่ละวัน (ผู้ออกแบบเลือก 2026-12-02): เรื่องของเพื่อนสนิทขึ้นก่อน → เรื่องของผู้เล่นเอง
+        /// → เพื่อนร่วมห้องหรือคนรู้จักไม่เกินวันละ 3 เรื่อง · ลำดับเดิมภายในระดับเดียวกันคงไว้
+        /// </summary>
+        IEnumerable<FeedEntry> OrderedFeed()
+        {
+            int Rank(FeedEntry e) => e.prio == TurnEngine.FeedTierCloseFriend ? 0 : e.prio == TurnEngine.FeedTierPlayer ? 1 : 2;
+            var day = new List<FeedEntry>();
+            int curTurn = int.MinValue;
+            IEnumerable<FeedEntry> Flush()
+            {
+                int known = 0;
+                foreach (var e in day.Select((e, i) => (e, i)).OrderBy(x => Rank(x.e)).ThenBy(x => x.i).Select(x => x.e))
+                {
+                    if (Rank(e) == 2 && ++known > TurnEngine.FeedKnownPerDay) continue;
+                    yield return e;
+                }
+            }
+            foreach (var entry in _state.feed)
+            {
+                int turn = (entry.week - 1) * 3 + entry.day;
+                if (turn != curTurn && day.Count > 0)
+                {
+                    foreach (var e in Flush()) yield return e;
+                    day = new List<FeedEntry>();
+                }
+                curTurn = turn;
+                day.Add(entry);
+            }
+            foreach (var e in Flush()) yield return e;
+        }
+
+        VisualElement BuildPlainFeedEntry(FeedEntry entry)
+        {
+            var row = Box("gm-entry");
+            var kind = Enum.TryParse(entry.icon, out LineIconKind parsed) ? parsed : LineIconKind.Info;
+            row.Add(Icon(kind, "gm-entry-icon"));
+            row.Add(Text(GameText.Feed(_state, entry), "gm-entry-text"));
+            return row;
+        }
+
+        VisualElement BuildLearnedNoteEntry(StudyPlan.LearnedNoteCard note)
+        {
+            var row = Box("gm-entry");
+            row.Add(Icon(LineIconKind.GraduationCap, "gm-entry-icon"));
+
+            string nick = _state.Me != null ? GameText.Nick(_state.Me) : (_state.character?.nickname ?? "");
+            string text = !string.IsNullOrEmpty(nick)
+                ? Loc.Format("game.feed.class.learned_short", nick, note.SubjectName, note.Prompt)
+                : Loc.Format("game.feed.class.learned", note.SubjectName, note.Prompt);
+
+            row.Add(Text(text, "gm-entry-text"));
+            return row;
         }
 
         void ScrollToEnd()
@@ -230,28 +679,110 @@ namespace ClassAndClan.Game
         public void Advance()
         {
             if (_busy || _closed) return;
+            if (_state?.player != null && _state.player.ended)
+            {
+                SocialModals.OpenEndingModal(Root, _state, Exit);
+                return;
+            }
+            // จบ ม.6 แล้วเกมจบ ไม่เดินวันต่อ
+            if (_state?.study != null && _state.study.graduated)
+            {
+                EnsureStudyView().OpenGraduationModal(Exit);
+                return;
+            }
+            // เหตุการณ์ในห้องเรียน: ให้ผู้เล่นตัดสินใจก่อนสรุปผลเทิร์น แล้วค่อยเดินวันต่อ
+            if (ClassroomEventSystem.TryRoll(_state))
+            {
+                try { GameSave.Save(_state); }
+                catch (Exception e) { Debug.LogException(e); }
+                EnsureStudyView().OpenClassEventModal(DoAdvance);
+                return;
+            }
+            DoAdvance();
+        }
+
+        void DoAdvance()
+        {
+            if (_busy || _closed || (_state?.player != null && _state.player.ended) || (_state?.study != null && _state.study.graduated)) return;
             _busy = true;
+            SfxPlayer.Play(SfxId.PageFlip);
             TurnEngine.Advance(_state);
             try { GameSave.Save(_state); }
             catch (Exception e) { Debug.LogException(e); }
             _animateToday = true;
             Build();
             _animateToday = false;
-            Root.schedule.Execute(() => _busy = false).StartingIn(350);
+            Root.schedule.Execute(() => _busy = false).StartingIn(120);
         }
 
         // ================= ตั้งค่าและออก =================
 
-        /// <summary>💡 การ์ดตั้งค่าเต็ม (#236) ยังไม่ได้สร้าง ตอนนี้เมนูลอยมีแค่กลับหน้าเปิดเกม</summary>
         void OpenMenu()
         {
             FloatMenu.Open(Root, _gear, new List<(string, string, bool, Action)>
             {
+                (Loc.Get("game.menu.save"), Loc.Get("game.menu.save_sub"), false, SaveCopy),
                 (Loc.Get("game.menu.exit"), Loc.Get("game.menu.exit_sub"), false, Exit),
             });
         }
 
-        /// <summary>กลับหน้าเปิดเกม (เซฟไว้แล้วทุกเทิร์น) · ใช้กับปุ่ม Esc และปุ่มย้อนกลับของ Android ด้วย</summary>
+        public void SaveCopy()
+        {
+            if (_closed) return;
+            bool ok = true;
+            try { SaveSlots.SaveManual(_state); }
+            catch (Exception e) { Debug.LogException(e); ok = false; }
+            if (ok) SfxPlayer.Play(SfxId.CameraShutter);
+            Toast(Loc.Get(ok ? "game.saved" : "game.save_failed"));
+        }
+
+        /// <summary>
+        /// การ์ดแจ้งเตือนเล็กด้านล่าง (ผู้ออกแบบสั่ง 2026-12-11 แทนแถบดำที่จางหายเอง)
+        /// ลอยเหนือขอบล่าง มุมโค้งรอบด้าน ไอคอนวงกลมสีอ่อน ข้อความ และปุ่ม "ตกลง" สีอ่อน
+        /// ปิดได้ด้วยปุ่ม แตะพื้นหลัง หรือปุ่มย้อนกลับของเครื่อง · ทุกหน้าที่เคยใช้แถบดำ (การเรียน ชมรม บันทึกเกม) ใช้การ์ดนี้
+        /// </summary>
+        void Toast(string message)
+        {
+            if (string.IsNullOrEmpty(message)) return;
+            Root.Q("gm-notice")?.RemoveFromHierarchy();
+            var scrim = Box("gm-notice-scrim");
+            scrim.name = "gm-notice";
+            var card = Box("gm-notice-card");
+            card.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
+            var row = Box("gm-notice-row");
+            var badge = Box("gm-notice-badge");
+            badge.Add(Icon(LineIconKind.Info, "gm-notice-icon"));
+            row.Add(badge);
+            row.Add(Text(message, "gm-notice-txt", "medium"));
+            card.Add(row);
+            var ok = Box("gm-notice-ok");
+            ok.Add(Text(Loc.Get("game.placement.ok"), "gm-notice-ok-txt", "bold"));
+            card.Add(ok);
+            scrim.Add(card);
+            Root.Add(scrim);
+
+            bool closing = false;
+            void Close()
+            {
+                if (closing) return;
+                closing = true;
+                Tween.Run(card, 0.18f, t => t, t =>
+                {
+                    scrim.style.opacity = 1f - t;
+                    card.style.translate = new Translate(0, 40f * t);
+                }, scrim.RemoveFromHierarchy);
+            }
+            Tap(ok, Close);
+            Tap(scrim, Close);
+
+            scrim.style.opacity = 0;
+            Tween.Run(card, 0.26f, UnityEngine.UIElements.Experimental.Easing.OutCubic, t =>
+            {
+                scrim.style.opacity = Mathf.Clamp01(t * 1.6f);
+                card.style.translate = new Translate(0, 60f * (1f - t));
+            });
+        }
+
         public void Exit()
         {
             if (_closed) return;
@@ -274,16 +805,64 @@ namespace ClassAndClan.Game
                 tabIcon.emphasized = id == _tab;
                 tab.Add(tabIcon);
                 tab.Add(Text(Loc.Get("game.tab." + id), "gm-tab-label"));
-                Tap(tab, () => SelectTab(id));
+                Tap(tab, () => SelectTab(id), SfxId.Tab);
                 _tabList.Add(tab);
                 bar.Add(tab);
             }
             return bar;
         }
 
+        void MountPage(string id, VisualElement fresh)
+        {
+            int tabIdx = Array.FindIndex(Tabs, t => t.id == id);
+            if (tabIdx < 0 || tabIdx >= _pageList.Count || _pageList[tabIdx].parent == null) return;
+            var pages = _pageList[tabIdx].parent;
+            int idx = pages.IndexOf(_pageList[tabIdx]);
+            fresh.name = "gm-page-" + id;
+            pages.RemoveAt(idx);
+            pages.Insert(idx, fresh);
+            _pageList[tabIdx] = fresh;
+        }
+
         public void SelectTab(string id)
         {
             _tab = id;
+            if (id == "me")
+            {
+                if (!_meMounted || _meDirty) SyncMeIfNeeded();
+            }
+            else if (id == "study")
+            {
+                if (!_studyMounted)
+                {
+                    MountPage("study", EnsureStudyView().Build());
+                    _studyMounted = true;
+                    _studyDirty = false;
+                }
+                else if (_studyDirty)
+                {
+                    _studyView?.Refresh();
+                    _studyDirty = false;
+                }
+                else
+                {
+                    _studyView?.Refresh();
+                }
+            }
+            // แท็บผู้คนสร้างครั้งแรกเมื่อเปิด และอัปเดตเฉพาะตอนข้อมูลเปลี่ยน
+            else if (id == "people")
+            {
+                if (!_peopleMounted)
+                {
+                    MountPage("people", EnsurePeopleView().Build());
+                    _peopleMounted = true;
+                }
+                else
+                {
+                    _peopleView?.RefreshIfStale();
+                }
+            }
+
             for (int i = 0; i < Tabs.Length; i++)
             {
                 _pageList[i].EnableInClassList("hidden", Tabs[i].id != id);
@@ -308,7 +887,6 @@ namespace ClassAndClan.Game
             Root.style.paddingBottom = Mathf.Max(8, Screen.safeArea.yMin * scale);
         }
 
-        /// <summary>วงแหวนค่าสถานะ: color = ส่วนที่เต็ม · border-color = ราง (กำหนดใน Game.uss)</summary>
         sealed class StatRing : VisualElement
         {
             const float Width = 4f;

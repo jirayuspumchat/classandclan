@@ -21,6 +21,7 @@ namespace ClassAndClan.EditorTools
         const string UiDir = "Assets/UI";
         const string ThemePath = UiDir + "/RuntimeTheme.tss";
         const string PanelPath = UiDir + "/PanelSettings.asset";
+        const string TextSettingsPath = UiDir + "/PanelTextSettings.asset";
         const string MenuUxmlPath = UiDir + "/MainMenu/MainMenu.uxml";
         const string ScenePath = "Assets/Scenes/MainMenu.unity";
         static readonly string[] Weights = { "Regular", "Medium", "Bold" };
@@ -124,8 +125,54 @@ namespace ClassAndClan.EditorTools
             ps.match = 0f;
             ps.clearColor = true;
             ps.colorClearValue = Color.white;
+            ps.textSettings = EnsureTextSettings();
             EditorUtility.SetDirty(ps);
             return ps;
+        }
+
+        /// <summary>
+        /// ให้ PanelSettings ใช้ Text Settings ของโปรเจกต์เอง แทนของในตัว Unity
+        /// (ของในตัวทำให้ Console ขึ้น "Deleting invalid font reference." ทุกครั้งที่เปิด Editor) ไม่แตะฉาก
+        /// </summary>
+        [MenuItem("Class and Clan/Setup Text Settings")]
+        public static void SetupTextSettings()
+        {
+            var ps = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelPath);
+            if (ps == null)
+            {
+                Debug.LogError($"[MainMenuSetup] Missing {PanelPath}");
+                return;
+            }
+            ps.textSettings = EnsureTextSettings();
+            EditorUtility.SetDirty(ps);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[MainMenuSetup] Text settings ready");
+        }
+
+        static PanelTextSettings EnsureTextSettings()
+        {
+            var ts = AssetDatabase.LoadAssetAtPath<PanelTextSettings>(TextSettingsPath);
+            if (ts == null)
+            {
+                ts = ScriptableObject.CreateInstance<PanelTextSettings>();
+                AssetDatabase.CreateAsset(ts, TextSettingsPath);
+            }
+
+            // ฟอนต์ตั้งต้นเป็น Google Sans Regular (USS ยังกำหนดน้ำหนักเองผ่าน -unity-font-definition)
+            var regular = AssetDatabase.LoadAssetAtPath<FontAsset>($"{FontDir}/GoogleSans-Regular SDF.asset");
+            var so = new SerializedObject(ts);
+            var def = so.FindProperty("m_DefaultFontAsset");
+            if (def != null && regular != null)
+            {
+                def.objectReferenceValue = regular;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            else
+            {
+                Debug.LogWarning("[MainMenuSetup] Could not set default font on text settings");
+            }
+            EditorUtility.SetDirty(ts);
+            return ts;
         }
 
         static void BuildScene(PanelSettings panel)

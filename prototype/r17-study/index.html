@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R17 หน้าการเรียน แบบ A กับ B</title>
+<link rel="stylesheet" href="../design/tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  @font-face { font-family: "Google Sans"; src: url(fonts/GoogleSans-Regular.ttf); font-weight: 400; }
+  @font-face { font-family: "Google Sans"; src: url(fonts/GoogleSans-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: "Google Sans"; src: url(fonts/GoogleSans-Bold.ttf); font-weight: 700; }
+
+  /* 💡 ข้อเสนอ: ชุดสีวิชาแบบสด (ตัวอักษรขาวตัดกันอย่างน้อย 4.7:1 ภาษาไทยใช้ตัวอักษรน้ำเงินดำ 10.3:1) */
+  :root {
+    --subj-thai: #FFB800;    --subj-thai-on: #0F172A;
+    --subj-math: #2563EB;    --subj-math-on: #FFFFFF;
+    --subj-science: #047857; --subj-science-on: #FFFFFF;
+    --subj-social: #7C3AED;  --subj-social-on: #FFFFFF;
+    --subj-english: #0E7490; --subj-english-on: #FFFFFF;
+    --subj-health: #E11D48;  --subj-health-on: #FFFFFF;
+    --subj-arts: #C026D3;    --subj-arts-on: #FFFFFF;
+    --subj-career: #C2410C;  --subj-career-on: #FFFFFF;
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+    --font-th: "Google Sans", "Noto Sans Thai", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-th); color: var(--ink); background: var(--track);
+    display: flex; gap: 48px; justify-content: center; align-items: flex-start;
+    padding: 32px 24px 48px; flex-wrap: wrap; -webkit-font-smoothing: antialiased;
+  }
+  .col { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+  .col-title { font-size: 17px; font-weight: 700; }
+  .col-sub { font-size: 13px; color: var(--ink-2); margin-top: -10px; }
+
+  .phone {
+    width: 390px; height: 844px; background: var(--bg); border-radius: 44px;
+    border: 10px solid var(--ink); position: relative; overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .scroll { flex: 1; overflow-y: auto; padding: 44px 16px 24px; scrollbar-width: none; }
+  .scroll::-webkit-scrollbar { display: none; }
+
+  .tap { transition: transform 120ms var(--ease-out); cursor: pointer; user-select: none; }
+  .tap:active { transform: scale(.97); }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  /* ===== หัวหน้า: พลังงาน + ที่นั่ง ===== */
+  .hero { background: var(--surface); border-radius: var(--r-card); padding: 16px; }
+  .hero-top { display: flex; align-items: center; gap: 12px; }
+  .hero-tile { width: 44px; height: 44px; border-radius: 14px; background: var(--sea-soft); color: var(--sea-deep); display: grid; place-items: center; }
+  .hero-text { flex: 1; min-width: 0; }
+  .hero-label { font-size: 13px; color: var(--ink-2); }
+  .hero-num { display: flex; align-items: baseline; gap: 4px; margin-top: 1px; }
+  .hero-num b { font-size: 28px; line-height: 1.1; color: var(--sea-deep); font-variant-numeric: tabular-nums; }
+  .hero-num span { font-size: 15px; color: var(--ink-2); }
+  .hero-num em { font-style: normal; font-size: 13px; color: var(--ink-2); margin-left: 6px; }
+  .main-energy { display: flex; align-items: center; gap: 4px; background: var(--surface-on); border-radius: var(--r-choice); padding: 0 12px; height: 44px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .main-energy svg { width: 18px; height: 18px; color: var(--ink); }
+  .seat { margin-top: 12px; display: flex; align-items: center; gap: 10px; background: var(--surface-on); border-radius: var(--r-choice); height: 48px; padding: 0 12px; }
+  .seat-label { flex: 1; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seat-bonus { font-size: 13px; font-weight: 700; color: var(--sea-deep); }
+  .seat .chev { width: 16px; height: 16px; color: var(--ink-2); }
+
+  /* ===== หัวข้อส่วน ===== */
+  .sec-head { display: flex; justify-content: space-between; align-items: baseline; margin: 24px 4px 10px; }
+  .sec-title { font-size: 17px; font-weight: 700; }
+  .sec-title small { font-size: 15px; color: var(--ink-2); font-weight: 500; margin-left: 4px; }
+  .sec-meta { font-size: 13px; color: var(--ink-2); }
+  .sec-meta b { color: var(--ink); }
+  .sub-head { font-size: 13px; color: var(--ink-2); margin: 16px 4px 8px; }
+
+  /* ===== งานของคุณ ===== */
+  .tasks { background: var(--surface); border-radius: var(--r-card); padding: 0 14px; }
+  .task { display: flex; align-items: center; gap: 12px; padding: 12px 0; min-height: 64px; }
+  .task + .task { border-top: 1px solid var(--track); }
+  .task-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; flex-shrink: 0; }
+  .task-text { flex: 1; min-width: 0; }
+  .task-title { font-size: 15px; font-weight: 500; }
+  .task-meta { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+  .task-meta.near { color: var(--warn-text); font-weight: 500; }
+  .tag-done { display: flex; align-items: center; gap: 4px; background: var(--mint-soft); color: var(--mint-deep); border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .tag-done svg { width: 14px; height: 14px; stroke-width: 2.4; }
+  .task .chev { width: 16px; height: 16px; color: var(--ink-2); }
+
+  /* ===== แถววิชา: ส่วนกลาง ===== */
+  .subj { display: flex; align-items: center; gap: 12px; position: relative; }
+  .subj-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 21px; position: relative; flex-shrink: 0; }
+  .dot { position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--bg); }
+  .dot.d-task { background: var(--ink); }
+  .dot.d-warn { background: var(--warn); }
+  .subj-main { flex: 1; min-width: 0; }
+  .subj-line1 { display: flex; align-items: center; gap: 6px; }
+  .subj-name { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .subj-tag { font-size: 11px; font-weight: 700; border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+  .subj-score { margin-left: auto; display: flex; align-items: baseline; gap: 2px; font-variant-numeric: tabular-nums; padding: 0 2px; border-radius: 8px; }
+  .subj-score b { font-size: 22px; line-height: 1; }
+  .subj-score i { font-style: normal; font-size: 11px; width: 10px; text-align: center; }
+  .subj-line2 { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .bar { flex: 1; height: 6px; border-radius: 3px; overflow: hidden; }
+  .bar > div { height: 100%; border-radius: 3px; width: 0; transition: width 500ms var(--ease-out); }
+  .subj-mastery { font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .stance-chip { width: 56px; height: 52px; border-radius: 14px; background: var(--surface-on); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; flex-shrink: 0; color: var(--ink); }
+  .stance-chip .emo { font-size: 18px; line-height: 1; }
+  .cost { display: flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cost svg { width: 13px; height: 13px; stroke-width: 2.2; }
+  .cost.study { color: var(--sea-deep); }
+  .cost.rest { color: var(--ink); }
+  .pop { animation: pop 260ms var(--ease-out); }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
+
+  /* ===== แบบ A: สีวิชาเต็มแถว ===== */
+  .va .subj-list { display: flex; flex-direction: column; gap: 8px; }
+  .va .subj { background: var(--c); color: var(--on); border-radius: var(--r-card); padding: 12px 12px 12px 14px; }
+  .va .subj-icon { background: rgba(255,255,255,.24); }
+  .va .subj.light .subj-icon { background: rgba(255,255,255,.5); }
+  .va .dot { border-color: var(--c); }
+  .va .dot.d-task { background: var(--surface-on); }
+  .va .subj.light .dot.d-task { background: var(--ink); }
+  .va .subj-tag { background: rgba(255,255,255,.24); }
+  .va .subj.light .subj-tag { background: rgba(255,255,255,.55); }
+  .va .bar { background: rgba(255,255,255,.3); }
+  .va .subj.light .bar { background: rgba(15,23,42,.14); }
+  .va .bar > div { background: var(--on); }
+  .va .subj-score.low { background: var(--surface-on); color: var(--warn-text); padding: 3px 6px; }
+
+  /* ===== แบบ B: สีวิชาเฉพาะไอคอนกับแถบ ===== */
+  .vb .subj-list { background: var(--surface); border-radius: var(--r-card); padding: 0 12px 0 14px; }
+  .vb .subj { padding: 12px 0; }
+  .vb .subj + .subj { border-top: 1px solid var(--track); }
+  .vb .subj-icon { background: var(--c); }
+  .vb .dot { border-color: var(--surface); }
+  .vb .subj-tag { background: var(--sea-soft); color: var(--sea-deep); }
+  .vb .subj-tag.weak { background: var(--surface-on); color: var(--ink-2); }
+  .vb .bar { background: var(--track); }
+  .vb .bar > div { background: var(--c); }
+  .vb .subj-mastery { color: var(--ink-2); }
+  .vb .subj-score.low { color: var(--warn-text); }
+
+  /* ===== แถบแท็บ ===== */
+  .tabbar { display: flex; justify-content: space-around; padding: 8px 10px 22px; background: var(--bg); box-shadow: 0 -1px 0 var(--track); }
+  .tab { width: 66px; height: 54px; border-radius: var(--r-choice); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; color: var(--ink-2); }
+  .tab.on { background: var(--mint); color: var(--ink); font-weight: 700; }
+  .tab svg { width: 22px; height: 22px; }
+
+  /* ===== หน้าต่างวิชา ===== */
+  .dim { position: absolute; inset: 0; background: rgba(15,23,42,.4); opacity: 0; pointer-events: none; transition: opacity 240ms ease; z-index: 5; }
+  .dim.open { opacity: 1; pointer-events: auto; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 92%; background: var(--bg); border-radius: var(--r-sheet) var(--r-sheet) 0 0; transform: translateY(100%); transition: transform 320ms var(--ease-out); z-index: 6; display: flex; flex-direction: column; overflow: hidden; }
+  .sheet.open { transform: translateY(0); }
+  .sheet-body { overflow-y: auto; padding: 0 16px 28px; scrollbar-width: none; }
+  .sheet-body::-webkit-scrollbar { display: none; }
+  .sh-head { display: flex; align-items: center; gap: 12px; padding: 20px 16px 16px; }
+  .va .sh-head { background: var(--c); color: var(--on); }
+  .sh-head .subj-icon { width: 52px; height: 52px; font-size: 26px; border-radius: 16px; }
+  .va .sh-head .subj-icon { background: rgba(255,255,255,.24); }
+  .va .sh-head.light .subj-icon { background: rgba(255,255,255,.5); }
+  .vb .sh-head .subj-icon { background: var(--c); }
+  .sh-title { flex: 1; min-width: 0; }
+  .sh-title h2 { font-size: 20px; font-weight: 700; }
+  .sh-title p { font-size: 13px; margin-top: 2px; }
+  .vb .sh-title p { color: var(--ink-2); }
+  .close { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
+  .va .close { background: rgba(255,255,255,.24); }
+  .va .sh-head.light .close { background: rgba(255,255,255,.55); }
+  .vb .close { background: var(--surface); }
+
+  .box { background: var(--surface); border-radius: var(--r-card); }
+  .row-btn { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 60px; margin-top: 10px; }
+  .row-btn .t { flex: 1; min-width: 0; }
+  .row-btn .t small { display: block; font-size: 12px; color: var(--ink-2); }
+  .row-btn .t span { font-size: 15px; font-weight: 500; }
+  .row-btn .chev { width: 16px; height: 16px; color: var(--ink-2); }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--surface-on); display: grid; place-items: center; font-size: 22px; flex-shrink: 0; }
+  .costs { display: flex; gap: 6px; }
+  .costs .cost { background: var(--surface-on); border-radius: 8px; padding: 4px 7px; }
+
+  .buckets { display: grid; grid-template-columns: repeat(4, 1fr); padding: 14px 6px; margin-top: 16px; }
+  .bucket { text-align: center; }
+  .bucket + .bucket { border-left: 1px solid var(--track); }
+  .bucket small { display: block; font-size: 11px; color: var(--ink-2); }
+  .bucket b { font-size: 17px; font-variant-numeric: tabular-nums; }
+  .bucket span { font-size: 12px; color: var(--ink-2); }
+
+  .stances { display: flex; flex-direction: column; gap: 8px; }
+  .stance { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 64px; background: var(--surface); border-radius: 16px; transition: background-color 200ms ease, transform 120ms var(--ease-out); }
+  .stance .avatar { font-size: 20px; }
+  .stance .t { flex: 1; min-width: 0; }
+  .stance .t b { font-size: 15px; display: block; }
+  .stance .t small { font-size: 12px; color: var(--ink-2); display: block; margin-top: 1px; }
+  .stance.sel { background: var(--mint-soft); }
+  .stance.off { opacity: .45; cursor: default; }
+  .stance.off:active { transform: none; }
+  .stance .check { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
+  .stance.sel .check { background: var(--mint-deep); color: var(--surface-on); }
+  .stance .check svg { width: 14px; height: 14px; stroke-width: 2.6; }
+  .no-class { padding: 16px 14px; font-size: 14px; color: var(--ink-2); text-align: center; }
+</style>
+</head>
+<body>
+  <div class="col">
+    <div class="col-title">A สีวิชาเต็มแถว</div>
+    <div class="col-sub">แบบที่คุณเลือก</div>
+    <div class="phone va" id="phoneA"></div>
+  </div>
+  <div class="col">
+    <div class="col-title">B สีวิชาเฉพาะไอคอนกับแถบ</div>
+    <div class="col-sub">ต่างจาก A เรื่องเดียว คือที่ลงสีวิชา</div>
+    <div class="phone vb" id="phoneB"></div>
+  </div>
+
+<script>
+const IC = {
+  book: '<path d="M12 6.5C10 5 7.5 4.5 3 4.5v14c4.5 0 7 .5 9 2 2-1.5 4.5-2 9-2v-14c-4.5 0-7 .5-9 2z"/><path d="M12 6.5v14"/>',
+  bolt: '<path d="M13 2.5 4.5 13.5h6.5l-1 8 8.5-11h-6.5z"/>',
+  seat: '<path d="M7 11V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6"/><path d="M5 11h14v3H5z"/><path d="M7 14v7M17 14v7"/>',
+  chev: '<path d="m9 6 6 6-6 6"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
+  phone: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/>',
+  me: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/>',
+  people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.6 3.5 6"/>',
+  school: '<path d="M3 21h18M5 21V10l7-5 7 5v11M10 21v-5h4v5"/><path d="M12 9.5v.01"/>',
+};
+const svg = (k, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24">${IC[k]}</svg>`;
+
+// รูปแบบการเรียน (ค่าตามเกมจริง)
+const STANCES = [
+  { id: 'focus',  name: 'ตั้งใจเรียน', emo: '🔥', cost: 4, bonus: 0, desc: 'คะแนนวิชาเพิ่มขึ้นเร็ว และครูประทับใจมากขึ้น' },
+  { id: 'normal', name: 'เรียนปกติ',  emo: '📖', cost: 2, bonus: 0, desc: 'คะแนนวิชาคงที่ตามปกติ' },
+  { id: 'chat',   name: 'คุยในคาบ',   emo: '💬', cost: 1, bonus: 0, desc: 'สนิทกับเพื่อนข้างโต๊ะมากขึ้น แต่คะแนนค่อยๆ ลดลง' },
+  { id: 'nap',    name: 'หลับในคาบ',  emo: '😴', cost: 0, bonus: 2, desc: 'หายเหนื่อยและได้พลังงานหลักเพิ่ม แต่คะแนนวิชาลดลง' },
+  { id: 'skip',   name: 'ขาดเรียน',   emo: '🚪', cost: 0, bonus: 4, desc: 'ได้พลังงานหลักเพิ่ม แต่คะแนนลดลงและนับเป็นการขาดเรียน' },
+];
+const ST = Object.fromEntries(STANCES.map(s => [s.id, s]));
+
+// ข้อมูลตัวอย่างชั่วคราว
+const SUBJECTS = [
+  { id: 'thai',    name: 'ภาษาไทย',            emo: '✍️', score: 45, trend: 0,  mastery: 44, today: true,  stance: 'chat',   teacher: ['👩🏻‍🏫', 'ครูอรทัย', 'ใจเย็น ตรวจงานละเอียด'], unit: 'การอ่านจับใจความ', b: [11, 18, 0, 16] },
+  { id: 'math',    name: 'คณิตศาสตร์',          emo: '🧮', score: 44, trend: -1, mastery: 51, today: true,  stance: 'normal', teacher: ['👨🏽‍🏫', 'ครูภาวี', 'เข้มงวด สั่งการบ้านเยอะ'], unit: 'จำนวนเต็ม', b: [12, 14, 0, 18], dot: 'task', tag: ['แพ้ทาง', 'weak'] },
+  { id: 'science', name: 'วิทยาศาสตร์',         emo: '🔬', score: 49, trend: 0,  mastery: 84, today: true,  stance: 'normal', teacher: ['👩🏾‍🏫', 'ครูชาลิสา', 'สอนสนุก เป็นกันเอง'], unit: 'เทคโนโลยีในชีวิตประจำวัน', b: [13, 18, 0, 18], tag: ['ถนัด', ''] },
+  { id: 'social',  name: 'สังคมศึกษา',          emo: '🌏', score: 56, trend: 1,  mastery: 70, today: true,  stance: 'focus',  teacher: ['👴🏽', 'ครูปิยพงษ์', 'เล่าเรื่องเก่ง'], unit: 'ภูมิศาสตร์ประเทศไทย', b: [15, 20, 0, 21] },
+  { id: 'english', name: 'ภาษาอังกฤษ',          emo: '🔤', score: 39, trend: 0,  mastery: 50, today: true,  stance: 'focus',  teacher: ['👩🏼‍🏫', 'ครูแพรวา', 'ชอบให้พูดหน้าห้อง'], unit: 'Daily Routines', b: [10, 15, 0, 14] },
+  { id: 'health',  name: 'สุขศึกษาและพลศึกษา',  emo: '🏀', score: 41, trend: 0,  mastery: 64, today: true,  stance: 'focus',  teacher: ['👨🏻‍🏫', 'ครูธนา', 'ชอบกีฬาเป็นทีม'], unit: 'การเจริญเติบโต', b: [12, 15, 0, 14] },
+  { id: 'arts',    name: 'ศิลปะ',               emo: '🎨', score: 52, trend: 1,  mastery: 66, today: false, stance: 'normal', teacher: ['👩🏻‍🎨', 'ครูมณี', 'ใจดี ให้อิสระ'], unit: 'ทัศนธาตุ', b: [14, 20, 0, 18], dot: 'warn' },
+  { id: 'career',  name: 'การงานอาชีพ',         emo: '🛠️', score: 31, trend: -1, mastery: 30, today: false, stance: 'normal', teacher: ['👨🏽‍🔧', 'ครูสมชาย', 'เน้นลงมือทำ'], unit: 'งานบ้าน', b: [9, 12, 0, 10] },
+];
+const STUDY_MAX = 29, MAIN_BASE = 30, MAIN_MAX = 40;
+
+function costOf(s) { return s.today ? ST[s.stance].cost : 0; }
+function studyLeft(list) { return STUDY_MAX - list.reduce((a, s) => a + costOf(s), 0); }
+function mainNow(list) { return Math.min(MAIN_MAX, MAIN_BASE + list.reduce((a, s) => a + (s.today ? ST[s.stance].bonus : 0), 0)); }
+
+function costHTML(st) {
+  return st.bonus > 0
+    ? `<span class="cost rest">${svg('bolt')}+${st.bonus}</span>`
+    : `<span class="cost study">${svg('book')}${st.cost}</span>`;
+}
+
+function animateNum(el, from, to) {
+  const token = (el._anim = (el._anim || 0) + 1);
+  if (from === to) { el.textContent = to; return; }
+  const t0 = performance.now(), dur = 320;
+  // กันกรณีเฟรมถูกพัก (แท็บซ่อน) ให้ค่าสุดท้ายถูกเสมอ
+  setTimeout(() => { if (el._anim === token) el.textContent = to; }, dur + 60);
+  const step = now => {
+    if (el._anim !== token) return;
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(from + (to - from) * e);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function mount(phone) {
+  const data = SUBJECTS.map(s => ({ ...s }));
+  const varA = phone.classList.contains('va');
+  phone.innerHTML = `
+    <div class="screen">
+      <div class="scroll">
+        <div class="hero">
+          <div class="hero-top">
+            <div class="hero-tile">${svg('book')}</div>
+            <div class="hero-text">
+              <div class="hero-label">พลังงานการเรียน</div>
+              <div class="hero-num"><b data-k="study">0</b><span>/${STUDY_MAX}</span><em>วันนี้ ${data.filter(s => s.today).length} วิชา</em></div>
+            </div>
+            <div class="main-energy">${svg('bolt')}<span data-k="main">0</span><span style="color:var(--ink-2);font-weight:500">/${MAIN_MAX}</span></div>
+          </div>
+          <div class="seat tap">${svg('seat')}<span class="seat-label">หน้าห้อง ข้างปลายฟ้า</span><span class="seat-bonus">+2</span>${svg('chev', 'i chev')}</div>
+        </div>
+
+        <div class="sec-head"><div class="sec-title">งานของคุณ<small>2</small></div></div>
+        <div class="tasks">
+          <div class="task tap">
+            <div class="task-icon" style="background:var(--subj-math)">🧮</div>
+            <div class="task-text"><div class="task-title">การบ้านคณิตศาสตร์ เรื่องจำนวนเต็ม</div><div class="task-meta near">ส่งพรุ่งนี้</div></div>
+            ${svg('chev', 'i chev')}
+          </div>
+          <div class="task tap">
+            <div class="task-icon" style="background:var(--subj-health)">🏀</div>
+            <div class="task-text"><div class="task-title">โครงงานสุขศึกษาและพลศึกษา</div><div class="task-meta">ทำครบ 3 ขั้นแล้ว</div></div>
+            <span class="tag-done">${svg('check')}รอตรวจ</span>
+          </div>
+        </div>
+
+        <div class="sec-head"><div class="sec-title">วิชาเรียน</div><div class="sec-meta">เฉลี่ย <b>${Math.round(data.reduce((a, s) => a + s.score, 0) / data.length)}</b>/100</div></div>
+        <div class="subj-list" data-k="today"></div>
+        <div class="sub-head">ไม่มีคาบวันนี้</div>
+        <div class="subj-list" data-k="off"></div>
+      </div>
+      <div class="tabbar">
+        <div class="tab tap">${svg('phone')}มือถือ</div>
+        <div class="tab tap">${svg('me')}ฉัน</div>
+        <div class="tab tap">${svg('people')}ผู้คน</div>
+        <div class="tab on">${svg('book')}การเรียน</div>
+        <div class="tab tap">${svg('school')}โรงเรียน</div>
+      </div>
+    </div>
+    <div class="dim"></div>
+    <div class="sheet"></div>`;
+
+  const $ = k => phone.querySelector(`[data-k="${k}"]`);
+  const dim = phone.querySelector('.dim'), sheet = phone.querySelector('.sheet');
+  let shown = { study: 0, main: 0 };
+
+  function rowHTML(s) {
+    const st = ST[s.stance];
+    const light = s.id === 'thai' ? ' light' : '';
+    const arrow = s.trend > 0 ? '▲' : s.trend < 0 ? '▼' : '';
+    const low = s.score < 35 ? ' low' : '';
+    const tag = s.tag ? `<span class="subj-tag ${s.tag[1]}">${s.tag[0]}</span>` : '';
+    const chip = s.today
+      ? `<div class="stance-chip" data-chip="${s.id}"><span class="emo">${st.emo}</span>${costHTML(st)}</div>` : '';
+    return `
+      <div class="subj tap${light}" data-id="${s.id}" style="--c:var(--subj-${s.id});--on:var(--subj-${s.id}-on)">
+        <div class="subj-icon">${s.emo}${s.dot ? `<span class="dot d-${s.dot}"></span>` : ''}</div>
+        <div class="subj-main">
+          <div class="subj-line1"><span class="subj-name">${s.name}</span>${tag}
+            <span class="subj-score${low}"><b>${s.score}</b><i>${arrow}</i></span></div>
+          <div class="subj-line2"><div class="bar"><div data-bar="${s.id}"></div></div><span class="subj-mastery">ความเข้าใจ ${s.mastery}%</span></div>
+        </div>
+        ${chip}
+      </div>`;
+  }
+
+  function renderList() {
+    $('today').innerHTML = data.filter(s => s.today).map(rowHTML).join('');
+    $('off').innerHTML = data.filter(s => !s.today).map(rowHTML).join('');
+    phone.querySelectorAll('.subj').forEach(el => el.addEventListener('click', () => openSheet(el.dataset.id)));
+    setTimeout(() =>
+      data.forEach(s => { phone.querySelector(`[data-bar="${s.id}"]`).style.width = s.score + '%'; }), 60);
+  }
+
+  function updateEnergy() {
+    const study = studyLeft(data), main = mainNow(data);
+    animateNum($('study'), shown.study, study);
+    animateNum($('main'), shown.main, main);
+    shown = { study, main };
+    const sheetLeft = sheet.querySelector('[data-k="sheetLeft"]');
+    if (sheetLeft) animateNum(sheetLeft, +sheetLeft.textContent, study);
+  }
+
+  function updateChip(s) {
+    const chip = phone.querySelector(`[data-chip="${s.id}"]`);
+    if (!chip) return;
+    const st = ST[s.stance];
+    chip.innerHTML = `<span class="emo">${st.emo}</span>${costHTML(st)}`;
+    chip.classList.remove('pop'); void chip.offsetWidth; chip.classList.add('pop');
+  }
+
+  function stancesHTML(s) {
+    if (!s.today) return `<div class="box no-class">วันนี้ไม่มีคาบวิชานี้ เลือกรูปแบบการเรียนได้ในวันที่มีคาบ</div>`;
+    const left = studyLeft(data) + costOf(s);
+    return `<div class="stances">${STANCES.map(st => {
+      const sel = st.id === s.stance, off = !sel && st.cost > left;
+      return `<div class="stance tap${sel ? ' sel' : ''}${off ? ' off' : ''}" data-st="${st.id}">
+        <div class="avatar">${st.emo}</div>
+        <div class="t"><b>${st.name}</b><small>${off ? 'พลังงานการเรียนไม่พอ' : st.desc}</small></div>
+        ${costHTML(st)}
+        <div class="check">${sel ? svg('check') : ''}</div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  function openSheet(id) {
+    const s = data.find(x => x.id === id);
+    const light = s.id === 'thai' ? ' light' : '';
+    sheet.style.setProperty('--c', `var(--subj-${s.id})`);
+    sheet.style.setProperty('--on', `var(--subj-${s.id}-on)`);
+    const B = [['คะแนนในคาบ', 20], ['การบ้าน', 30], ['โครงงาน', 10], ['การสอบ', 40]];
+    sheet.innerHTML = `
+      <div class="sh-head${light}">
+        <div class="subj-icon">${s.emo}</div>
+        <div class="sh-title"><h2>${s.name}</h2><p>คะแนนสะสม ${s.score}/100 ความเข้าใจ ${s.mastery}%</p></div>
+        <div class="close tap">${svg('close')}</div>
+      </div>
+      <div class="sheet-body">
+        <div class="box buckets">${B.map((b, i) => `<div class="bucket"><small>${b[0]}</small><b>${s.b[i]}</b><span>/${b[1]}</span></div>`).join('')}</div>
+        <div class="box row-btn tap"><div class="t"><small>หน่วยการเรียนรู้ปัจจุบัน</small><span>${s.unit}</span></div>${svg('chev', 'i chev')}</div>
+        <div class="box row-btn tap"><div class="avatar">${s.teacher[0]}</div><div class="t"><span>${s.teacher[1]}</span><small>${s.teacher[2]}</small></div>${svg('chev', 'i chev')}</div>
+        <div class="box row-btn tap"><div class="t"><span>ขอให้เพื่อนช่วยติว</span></div><div class="costs">${costHTML({ bonus: 0, cost: 2 })}<span class="cost rest">${svg('bolt')}6</span></div>${svg('chev', 'i chev')}</div>
+        <div class="sec-head"><div class="sec-title">รูปแบบการเรียน</div>${s.today ? `<div class="sec-meta">พลังงานการเรียนเหลือ <b data-k="sheetLeft">${studyLeft(data)}</b>/${STUDY_MAX}</div>` : ''}</div>
+        <div data-k="stances">${stancesHTML(s)}</div>
+      </div>`;
+    if (varA) sheet.querySelector('.sh-head').style.borderRadius = '0';
+    sheet.querySelector('.close').addEventListener('click', closeSheet);
+    bindStances(s);
+    dim.classList.add('open'); sheet.classList.add('open');
+  }
+
+  function bindStances(s) {
+    sheet.querySelectorAll('.stance:not(.off)').forEach(el => el.addEventListener('click', () => {
+      if (el.dataset.st === s.stance) return;
+      s.stance = el.dataset.st;
+      sheet.querySelector('[data-k="stances"]').innerHTML = stancesHTML(s);
+      bindStances(s);
+      updateChip(s);
+      updateEnergy();
+    }));
+  }
+
+  function closeSheet() { dim.classList.remove('open'); sheet.classList.remove('open'); }
+  dim.addEventListener('click', closeSheet);
+
+  renderList();
+  updateEnergy();
+}
+
+mount(document.getElementById('phoneA'));
+mount(document.getElementById('phoneB'));
+</script>
+</body>
+</html>

@@ -247,21 +247,27 @@ namespace ClassAndClan.Creation
         // ---------- ปุ่มสุ่ม ----------
 
         /// <summary>
-        /// สุ่มของในช่องที่ใส่ได้ชิ้นเดียว: ไม่สุ่มของที่มีคำเตือนเบาหรือผิดระเบียบ แล้วเลือกจากกลุ่มที่คะแนนสูงสุดเท่านั้น
-        /// โอกาสที่จะใส่ขึ้นกับคะแนนสูงสุดนั้น: ถึง SuggestMin = strong · +1 = mild · 0 หรือต่ำกว่า = plain
-        /// ช่องที่ต้องมีของเสมอ (ทรงผม เสื้อนักเรียน) ให้ทุกค่าเป็น 1 และไม่มี "none" ในรายการ
+        /// สุ่มของในช่องที่ใส่ได้ชิ้นเดียว: ไม่สุ่มของที่มีคำเตือนเบา (และไม่สุ่มของผิดระเบียบ เว้นแต่ allowBreaksRule = true)
+        /// โอกาสที่จะใส่ขึ้นกับคะแนนสูงสุดในกลุ่ม: ถึง SuggestMin = strong · +1 = mild · 0 หรือต่ำกว่า = plain
+        /// จากนั้นสุ่มแบบถ่วงน้ำหนักตามคะแนน (คะแนนสูงขึ้นบ่อยกว่า แต่ไม่ล็อกแค่คะแนนสูงสุดตัวเดียว)
         /// </summary>
         public static string PickItem(CharacterData c, string slot, IEnumerable<string> ids, Func<string, bool> breaksRule,
-            Random rng, double strong, double mild, double plain)
+            Random rng, double strong, double mild, double plain, bool allowBreaksRule = false)
         {
             var v = For(c, slot);
-            var cands = ids.Where(id => id != "none" && v.WarnKey(id) == null && !breaksRule(id)).ToList();
+            var cands = ids.Where(id => id != "none" && v.WarnKey(id) == null && (allowBreaksRule || !breaksRule(id))).ToList();
             if (cands.Count == 0) return "none";
             int best = cands.Max(v.Score);
             double chance = best >= SuggestMin ? strong : best >= 1 ? mild : plain;
             if (chance < 1.0 && rng.NextDouble() >= chance) return "none";
-            var pool = cands.Where(id => v.Score(id) == best).ToList();
-            return pool[rng.Next(pool.Count)];
+            var weights = cands.Select(id => Math.Pow(4.5, Math.Max(-2, Math.Min(4, v.Score(id))))).ToList();
+            double roll = rng.NextDouble() * weights.Sum();
+            for (int i = 0; i < cands.Count; i++)
+            {
+                roll -= weights[i];
+                if (roll <= 0) return cands[i];
+            }
+            return cands[cands.Count - 1];
         }
 
         /// <summary>สุ่มนิสัยหนึ่งอย่าง: ไม่ซ้ำ ไม่ตรงข้ามกับที่มีอยู่ · โอกาส ∝ RandomBase ^ คะแนน (นิสัยจากตัวช่วยและนิสัยที่ไปด้วยกันขึ้นบ่อยกว่า)</summary>
@@ -336,7 +342,7 @@ namespace ClassAndClan.Creation
         static CreationMatch()
         {
             // 5.1 ศาสนาและเพศ → เครื่องประดับศีรษะ
-            Add(2, "head.hijab", "religion.islam", "look.fem");
+            Add(3, "head.hijab", "religion.islam", "look.fem");   // 3 ให้ฮิญาบชนะที่คาดผมและกิ๊บตอนสุ่มแบบถ่วงน้ำหนัก
             Add(2, "head.kopiah", "religion.islam", "look.masc");
             Add(1, "head.hijab", "religion.islam", "look.open");
             Add(1, "head.kopiah", "religion.islam", "look.open");
@@ -351,7 +357,6 @@ namespace ClassAndClan.Creation
 
             // 5.2 ศาสนา → สร้อยคอ
             Add(2, "neck.amulet", "religion.buddhism");
-            Add(1, "neck.mala", "religion.buddhism");
             Add(2, "neck.cross", "religion.christianity");
             Add(1, "neck.mala", "religion.christianity");
             Add(2, "neck.mala", "religion.hinduism");
@@ -360,6 +365,8 @@ namespace ClassAndClan.Creation
             Warn(-2, "neck.amulet", "match.why.amulet", "religion.christianity");
             Warn(-2, "neck.cross", "match.why.cross", "religion.islam");
             foreach (var r in new[] { "buddhism", "sikhism", "hinduism", "jainism" }) Add(-1, "neck.cross", "religion." + r);
+            Add(-1, "neck.mala", "religion.islam");
+            Add(-1, "neck.mala", "religion.buddhism");
             // ไม่นับถือศาสนา ศาสนาล้อเลียน และศาสนาอื่นที่ไม่มีกฎสร้อยคอของตัวเอง
             var loose = new[] { "none" }.Concat(ParodyReligions)
                 .Concat(C.OtherReligions.Where(r => r != "jainism" && !ParodyReligions.Contains(r)));
@@ -372,8 +379,8 @@ namespace ClassAndClan.Creation
             // 5.3 ศาสนาและเพศ → เสื้อนักเรียน
             foreach (var s in new[] { "sailor_short", "sailor_long" }) Add(1, "shirt." + s, "look.fem");
             foreach (var s in new[] { "shirt_short", "shirt_long" }) Add(1, "shirt." + s, "look.masc");
-            // แขนสั้นเป็นแบบปกติ แขนยาวขึ้นก่อนสำหรับอิสลามและซิกข์ (ตาม Suggested เดิม)
-            foreach (var s in new[] { "shirt_short", "sailor_short" }) Add(1, "shirt." + s, "!religion.islam", "!religion.sikhism");
+            // แขนสั้นเป็นแบบปกติในโรงเรียนไทย แขนยาวขึ้นก่อนสำหรับอิสลามและซิกข์
+            foreach (var s in new[] { "shirt_short", "sailor_short" }) Add(3, "shirt." + s, "!religion.islam", "!religion.sikhism");
             Add(2, "shirt.sailor_long", "religion.islam", "look.fem");
             Add(1, "shirt.shirt_long", "religion.islam", "look.masc");
             Add(1, "shirt.shirt_long", "religion.sikhism");

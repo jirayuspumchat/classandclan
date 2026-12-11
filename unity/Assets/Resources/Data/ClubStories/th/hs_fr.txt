@@ -1,0 +1,717 @@
+// hs_fr|th
+ROUTE|A|skill=speech
+SUMMARY|1|low|เทอมแรกใน{club} เสียงอาร์ในคอของคุณยังฟังเหมือนกลั้วคออยู่บ้าง แต่ก็ได้ทักครูชาวฝรั่งเศสจนครูทักตอบ
+SUMMARY|1|mid|เทอมแรกใน{club} คุณออกเสียงสระจมูกได้ต่างกันชัดขึ้น และคุยกับครูชาวฝรั่งเศสได้หลายประโยคโดยไม่หนีไปใช้อังกฤษ
+SUMMARY|1|high|เทอมแรกใน{club} คุณคุยกับครูชาวฝรั่งเศสจนครูลืมพูดช้า {captain}ขอให้คุณเปิดบทสนทนาในคาบ
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยสอบจำลองที่ผ่านแบบเฉียดเส้น คุณรู้แล้วว่าช่วงสัมภาษณ์คือตอนที่ต้องหายใจ
+SUMMARY|2|mid|ปีแรกใน{club} คุณสอบจำลองวัดระดับของชุมนุมผ่าน และสั่งอาหารเป็นภาษาฝรั่งเศสได้โดยไม่เปิดบท
+SUMMARY|2|high|ปีแรกใน{club} คุณผ่านสอบจำลองด้วยคะแนนพูดสูงสุดของห้อง ครูชาวฝรั่งเศสให้หนังสือเล่มเล็กของตัวเองเป็นของขวัญ
+FLAG_SUMMARY|a_mirror_mouth|การฝึกรูปปากหน้ากระจกทำให้คนฟังแยกคำที่เสียงใกล้กันของคุณได้โดยไม่ต้องถามซ้ำ
+FLAG_SUMMARY|a_ask_back|คุณถามกลับเป็นเมื่อฟังไม่ทัน บทสนทนาจึงไม่เคยตายกลางทาง
+FLAG_SUMMARY|a_small_talk|นิสัยทักครูทุกเช้าด้วยเรื่องเล็ก ๆ ทำให้วันสอบพูดไม่ใช่เรื่องแปลกหน้า
+
+EVENT|1|skippable=0|speaker=captain
+TITLE|เสียงอาร์จากในคอ
+SCENE|{captain}ให้คนใหม่ยืนเรียงแล้วพูดคำว่า merci ทีละคน เสียงที่ออกมามีตั้งแต่ไอจนถึงกรน
+SPEECH|{captain}แตะคอตัวเอง "อาร์ฝรั่งเศสไม่ได้อยู่ที่ปลายลิ้น มันอยู่ตรงนี้ ลองกลั้วน้ำเปล่าก่อนก็ได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทุกคนกลั้วน้ำซ้อมกันจนมีคนสำลัก
+CHOICE|1|skill=speech|req=10|extra=0|label=เริ่มจากกลั้วน้ำจริงแล้วค่อยตัดน้ำออก|desc=ใช้วาทศิลป์
+PASS|npc={captain}ฟังรอบที่ห้าแล้วทำตาโต "อันนี้แหละ จำตำแหน่งคอไว้ให้ดี"|fx=skill:speech+3,rel:captain+4,bond+2|flag=a_mirror_mouth
+FAIL|npc=เสียงออกมาเหมือนมีก้างติดคอ {captain}ยื่นขวดน้ำให้ด้วยความห่วง|fx=skill:speech+1,rel:captain+1
+CHOICE|2|skill=cunning|req=11|extra=0|label=เทียบกับเสียงเสมหะกับกรนว่าใช้กล้ามเนื้อส่วนไหน|desc=ใช้ไหวพริบ
+PASS|npc={captain}หัวเราะที่คุณวิเคราะห์ละเอียด "พี่เรียนมาสามปีไม่เคยคิดแบบนี้"|fx=skill:cunning+2,skill:speech+1,rel:captain+3
+FAIL|npc=ทดลองกรนหน้าห้องจนครูที่ผ่านมาคิดว่ามีคนหลับ|fx=skill:cunning+1,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=พูดเป็นอาร์แบบไทยไปก่อน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าคนฝรั่งเศสเข้าใจอยู่ แค่จะรู้ว่าเธอมาใหม่|fx=skill:speech+2,bond+1
+
+EVENT|2|skippable=0|speaker=advisor
+TITLE|ตัวท้ายที่ไม่ออกเสียง
+SCENE|ครูเขียนคำยาวเจ็ดตัวอักษรบนกระดาน แล้วอ่านออกมาเสียงเดียวสั้น ๆ
+SPEECH|{advisor}ขีดฆ่าตัวท้ายสามตัว "พวกนี้อยู่ไว้สวย ๆ เด็กใหม่อ่านครบทุกตัวทุกปี ปีนี้ใครจะรอด"
+ABSENT|ระหว่างที่คุณไม่อยู่ ห้องอ่านคำว่าปารีสมีเสียงเอสท้ายพร้อมกันหมด
+CHOICE|1|skill=speech|req=12|extra=0|label=ฟังครูอ่านแล้วพูดตามโดยปิดตาไม่ดูตัวสะกด|desc=ใช้วาทศิลป์
+PASS|npc={advisor}ว่าหูเธอซื่อกว่าตา สามคำติดไม่มีตัวเกินหลุดออกมาเลย|fx=skill:speech+3,rel:advisor+4,bond+2
+FAIL|npc=พอลืมตาเห็นตัวเอสก็อ่านออกมาอย่างภูมิใจ|fx=skill:speech+1,hap+1
+CHOICE|2|skill=cunning|req=14|extra=0|label=หากฎว่าตัวไหนท้ายคำมักเงียบ|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เห็นคุณเจอกฎซีอาร์เอฟแอลที่ยังออกเสียง ครูให้เขียนติดกระดานไว้ให้ทั้งห้อง|fx=skill:cunning+3,rel:advisor+3,study+1
+FAIL|npc=กฎของคุณพังตั้งแต่คำที่สองที่ครูยกมา|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ขีดฆ่าตัวเงียบลงในสมุดทุกคำ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าสมุดเลอะแต่ใช้ได้ผล|fx=skill:speech+2,study+1
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|สั่งกาแฟสมมติ
+SCENE|บทสนทนาร้านกาแฟ {buddy}รับบทพนักงานเสิร์ฟ ผูกผ้ากันเปื้อนจากผ้าม่านเก่า
+SPEECH|{buddy}โค้งเกินเรื่อง "บงฌูร์ คุณลูกค้าจะรับอะไรดี เราจำได้แค่ประโยคนี้ ที่เหลือด้นสดนะ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}รับออร์เดอร์จากเก้าอี้ว่างอย่างจริงจัง
+CHOICE|1|skill=speech|req=13|extra=0|label=สั่งตามบทแล้วเติมคำขอพิเศษที่ไม่มีในหนังสือ|desc=ใช้วาทศิลป์
+PASS|npc={buddy}อึ้งกับคำว่าไม่ใส่น้ำตาล ต้องด้นสดจริง ๆ และรอดแบบงดงาม|fx=skill:speech+3,rel:buddy+4,bond+3|flag=a_ask_back
+FAIL|npc=คำขอพิเศษกลายเป็นขอพนักงานแทนน้ำตาล {buddy}หน้าแดง|fx=skill:speech+1,hap+1
+CHOICE|2|skill=arts|req=15|extra=1|label=ทำเมนูฝรั่งเศสมีรูปวาดและราคาให้เล่นได้จริง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ถือเมนูเดินรับแขกทั้งคาบ จนคนอื่นเลิกใช้หนังสือมาใช้เมนูของคุณ|fx=skill:arts+3,rel:buddy+4,pop+2,study-1
+FAIL|npc=ครัวซองต์ที่วาดออกมาเหมือนกุ้งแห้ง|fx=skill:arts+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=อ่านบทตามบรรทัดจนจบ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าไม่ตื่นเต้นแต่ครบ เก็บถ้วยพลาสติกอย่างมืออาชีพ|fx=skill:speech+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=senior
+TITLE|เพศของสิ่งของ
+SCENE|โต๊ะเป็นเพศหญิง หนังสือเป็นเพศชาย {senior}แจกบัตรคำสองสีให้จัดกอง
+SPEECH|{senior}ยักไหล่ "อย่าถามว่าทำไม คนฝรั่งเศสก็ตอบไม่ได้ ถามว่าจะจำยังไงดีกว่า"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}จับคนอื่นท่องคำนำหน้าคู่คำนามจนครบกล่อง
+CHOICE|1|skill=speech|req=14|extra=0|label=ท่องคำพร้อมคำนำหน้าเป็นเสียงเดียวติดกัน|desc=ใช้วาทศิลป์
+PASS|npc={senior}ถามคำว่าเก้าอี้ คุณตอบพร้อมคำนำหน้าโดยไม่ต้องคิด "เข้าเนื้อแล้ว"|fx=skill:speech+3,rel:senior+4,bond+2
+FAIL|npc=ท่องติดกันเกินจนคิดว่าคำนำหน้าเป็นส่วนของคำ|fx=skill:speech+1,rel:senior+1
+CHOICE|2|skill=arts|req=16|extra=0|label=วาดของแต่ละอย่างใส่หมวกคนละแบบตามเพศคำ|desc=ใช้ศิลปะ
+PASS|npc={senior}เห็นโต๊ะใส่หมวกดอกไม้แล้วขอยืมบัตรไปถ่ายเอกสารแจก|fx=skill:arts+3,rel:senior+3,pop+2
+FAIL|npc=หมวกเล็กมากมองไม่ออกว่าใส่หมวกอะไร|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เดาแล้วค่อยแก้จากคำตอบ|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าเดาผิดครึ่งหนึ่งตามสถิติ แต่ครั้งที่ผิดจะจำได้แม่น|fx=skill:speech+2,bond+1
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|ครูฝรั่งเศสเดินผ่าน
+SCENE|ครูชาวฝรั่งเศสของโรงเรียนถือแก้วกาแฟเดินผ่านหน้าห้อง {captain}ผลักหลังคุณเบา ๆ
+SPEECH|{captain}กระซิบ "ทักเลย แค่บงฌูร์กับถามสบายดีไหม เกินสองประโยคเป็นกำไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ทักเองคล่องจนคนใหม่ไม่กล้าแทรก
+CHOICE|1|skill=speech|req=16|extra=0|label=ทักแล้วถามว่ากาแฟแก้วนั้นอร่อยไหม|desc=ใช้วาทศิลป์
+PASS|npc=ครูหยุดยืนตอบยาวพร้อมชูแก้ว คุณจับคำว่าขมได้และหัวเราะถูกจังหวะ|fx=skill:speech+3,rel:captain+4,pop+2|flag=a_small_talk
+FAIL|npc=ครูตอบเร็วจนคุณพยักหน้าทุกคำ ครูเลยยื่นกาแฟให้ถือ|fx=skill:speech+1,hap+1
+CHOICE|2|skill=cunning|req=18|extra=0|label=เตรียมประโยคปิดบทสนทนาไว้ก่อนเข้าไปทัก|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นคุณจบด้วยแล้วพบกันอย่างสง่า "เข้าได้ออกได้ เก่ง"|fx=skill:cunning+3,rel:captain+3,bond+2
+FAIL|npc=ใช้ประโยคลาก่อนตั้งแต่ครูยังตอบไม่จบ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ยิ้มและยกมือไหว้|desc=ทางปลอดภัย
+PASS|npc=ครูไหว้ตอบอย่างคล่องแคล่ว แล้วพูดภาษาไทยว่าสวัสดีจ้า|fx=skill:speech+2,bond+1
+
+EVENT|6|skippable=0|speaker=advisor
+TITLE|ฟังไม่ทันแล้วทำยังไง
+SCENE|ครูเปิดเสียงประกาศสถานีรถไฟจริง เร็วและก้อง ทั้งห้องนั่งหน้าว่าง
+SPEECH|{advisor}กดหยุด "ของจริงไม่มีปุ่มกรอกลับ ถ้าคนตรงหน้าพูดเร็วแบบนี้ เธอจะพูดอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูสอนประโยคขอให้พูดช้าลงและมีคนจำเป็นขอให้พูดดังขึ้น
+CHOICE|1|skill=speech|req=17|extra=0|label=ฝึกประโยคขอทวนและถามเฉพาะคำที่พลาด|desc=ใช้วาทศิลป์
+PASS|npc={advisor}สวมบทนายสถานีพูดรัว คุณถามกลับว่าชานชาลาอะไรนะ แล้วได้คำตอบช้าชัด|fx=skill:speech+3,rel:advisor+5,study+1|flag=a_ask_back
+FAIL|npc=ขอให้พูดซ้ำทั้งประโยคสามรอบจนนายสถานีสมมติถอดหมวก|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=19|extra=0|label=จับแค่ตัวเลขกับชื่อเมืองแล้วเดาส่วนที่เหลือ|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ว่านักเดินทางตัวจริงก็ทำแบบนี้ จับสิ่งที่ต้องใช้ก่อน|fx=skill:cunning+3,rel:advisor+3,study+1
+FAIL|npc=ได้ยินเลขเจ็ดเป็นเลขหก ขึ้นรถไฟสมมติผิดขบวน|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ฟังซ้ำพร้อมอ่านบทประกาศ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าตาช่วยหูได้ตอนเริ่ม ค่อยถอดบทออกทีหลัง|fx=skill:speech+2,study+1
+
+EVENT|7|skippable=0|speaker=buddy
+TITLE|สระจมูกสามเสียง
+SCENE|คำว่าไวน์องุ่น ลม และยี่สิบ ฟังแทบเหมือนกันหมด {buddy}พูดสลับจนความหมายมั่ว
+SPEECH|{buddy}บีบจมูกตัวเอง "เราบอกครูว่าอายุยี่สิบแปลว่าอายุลม ครูถามว่าเป็นพายุหรือเปล่า"
+SPEECH_IF|a_mirror_mouth|{buddy}ลากกระจกมา "เธอฝึกรูปปากหน้ากระจกจนอาร์ได้ สามเสียงนี้ทำแบบเดียวกันได้ไหม สอนเราที"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ตัดสินใจเลี่ยงทุกคำที่มีเสียงจมูก
+CHOICE|1|skill=speech|req=18|extra=1|label=ผลัดกันทายคำจากเสียงที่อีกคนพูดจนแยกได้|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ทายถูกเก้าจากสิบ "รูปปากเธอชัดจนไม่ต้องฟังก็รู้"|fx=skill:speech+3,rel:buddy+5,bond+3,study-1|flag=a_mirror_mouth
+FAIL|npc=ทายผิดกันทั้งคู่จนไม่รู้ว่าคนพูดหรือคนฟังที่เพี้ยน|fx=skill:speech+1,study-1
+CHOICE|2|skill=cunning|req=20|extra=0|label=อัดเสียงเทียบต้นฉบับแล้วดูคลื่นว่าต่างตรงไหน|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นกราฟสามรูปต่างกันจริง "อ้อ หูเราโกหก จอไม่โกหก"|fx=skill:cunning+3,rel:buddy+3,study+1
+FAIL|npc=อัดติดเสียงพัดลม กราฟทุกคำหน้าตาเหมือนกัน|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ท่องเป็นประโยคเต็มให้บริบทช่วย|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าในประโยคคนเดาได้ ถึงเสียงจะยังเบลอ|fx=skill:speech+2,rel:buddy+2
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|สิบนาทีกับครูชาวฝรั่งเศส
+SCENE|ปลายเทอม ครูชาวฝรั่งเศสนั่งตรงข้ามคุณที่โต๊ะกลมหลังห้อง ไม่มีบท ไม่มีคนช่วย
+SPEECH|{advisor}วางนาฬิกาไว้กลางโต๊ะ "ครูจะไปนั่งไกล ๆ สิบนาทีนี้เป็นของเธอกับเขา"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูชาวฝรั่งเศสคุยกับคนอื่นและถามหาคุณ
+CHOICE|1|skill=speech|req=19|extra=1|label=เล่าเรื่องครอบครัวและถามกลับทุกครั้งที่เขาตอบ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=นาฬิกาดังแล้วยังคุยต่ออีกห้านาที ครูชาวฝรั่งเศสบอก{advisor}ว่าเด็กคนนี้ฟังเป็น|fx=skill:speech+3,rel:advisor+6,bond+7,study-1|flag=a_ask_back
+FAIL|npc=คำหมดตอนนาทีที่หก ที่เหลือชี้รูปบนผนังคุยกัน แต่ก็ครบสิบนาที|fx=skill:speech+1,rel:advisor+3,bond+3,study-1
+CHOICE|2|skill=cunning|req=21|extra=0|label=เตรียมของจากบ้านหนึ่งชิ้นไว้เปิดเรื่อง|desc=ใช้ไหวพริบ
+PASS|npc=ตะกร้าสานของย่าทำให้ครูเล่าถึงตะกร้าของคุณยายเขาเอง บทสนทนาไหลไม่หยุด|fx=skill:cunning+3,skill:speech+1,bond+5,hap+2|flag=a_small_talk
+FAIL|npc=ของที่เอามาคือยางรัดผม คุยได้สองประโยคก็จบ|fx=skill:cunning+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ใช้ประโยคจากบทที่เรียนมาเรียงกัน|desc=ทางปลอดภัย
+PASS|npc=ครูชาวฝรั่งเศสตอบทุกข้ออย่างใจดี สิบนาทีผ่านไปโดยไม่มีใครอึดอัด|fx=skill:speech+2,bond+3
+
+EVENT|9|skippable=0|speaker=captain
+TITLE|ใบสมัครสอบจำลอง
+SCENE|เปิดเทอมสอง {captain}อธิบายข้อสอบจำลองวัดระดับสี่ส่วน ฟัง อ่าน เขียน และพูดกับกรรมการตัวต่อตัว
+SPEECH|{captain}วงคำว่าพูดสองรอบ "เธอคุยกับครูได้แล้ว แต่คุยกับกรรมการที่จดไปด้วยมันอีกเรื่อง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เก็บใบสมัครไว้ให้หนึ่งใบ
+CHOICE|1|skill=speech|req=20|extra=0|label=ซ้อมพูดโดยมีคนนั่งจดตรงหน้าทุกครั้ง|desc=ใช้วาทศิลป์
+PASS|npc={captain}จดขยุกขยิกใส่หน้า คุณพูดต่อได้โดยไม่เหลือบดูกระดาษพี่เลย|fx=skill:speech+3,rel:captain+4,bond+2
+FAIL|npc=พี่ขีดฆ่าหนึ่งครั้ง คุณหยุดพูดทันที|fx=skill:speech+1,rel:captain+1
+CHOICE|2|skill=cunning|req=22|extra=0|label=ดูเกณฑ์ให้คะแนนแล้ววางแผนว่าจะเก็บตรงไหน|desc=ใช้ไหวพริบ
+PASS|npc={captain}ว่ารู้ว่าความต่อเนื่องได้คะแนนมากกว่าความหรู ครึ่งหนึ่งของชัยชนะแล้ว|fx=skill:cunning+3,rel:captain+3,study+1
+FAIL|npc=อ่านเกณฑ์ผิดระดับ เตรียมเรื่องยากเกินจำเป็น|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ลงชื่อแล้วเริ่มจากส่วนอ่านที่ถนัด|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าอุ่นเครื่องจากของถนัดก็ได้ แค่อย่าทิ้งส่วนพูด|fx=skill:speech+2,study+1
+
+EVENT|10|skippable=0|speaker=senior
+TITLE|เล่าเรื่องเมื่อวาน
+SCENE|พอต้องเล่าอดีต คุณต้องเลือกกริยาช่วยสองตัวและผันตาม ประโยคเดียวคิดนานครึ่งนาที
+SPEECH|{senior}นับวินาทีดัง ๆ "สามสิบเอ็ด สามสิบสอง คนฟังไปซื้อขนมกลับมาแล้ว ทำยังไงให้ปากไวกว่าหัว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}แจกตารางกริยาผันสองหน้าเต็ม
+CHOICE|1|skill=speech|req=22|extra=1|label=เล่าวันเมื่อวานให้พี่ฟังทุกเย็นแบบห้ามหยุดคิด|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=สัปดาห์ที่สองคุณเล่าเรื่องรถเมล์มาสายได้รวดเดียว {senior}ถามว่าแล้วทันเข้าแถวไหม|fx=skill:speech+3,rel:senior+5,bond+3,study-1|flag=a_small_talk
+FAIL|npc=เล่าเมื่อวานเป็นปัจจุบันหมด พี่คิดว่ายังติดอยู่บนรถเมล์|fx=skill:speech+1,study-1
+CHOICE|2|skill=cunning|req=24|extra=0|label=จำกลุ่มกริยาเคลื่อนที่เป็นรูปบ้านหนึ่งหลัง|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นคุณชี้เข้าออกขึ้นลงในอากาศแล้วผันถูก "บ้านหลังนี้พี่ขอเช่า"|fx=skill:cunning+3,rel:senior+3,study+2
+FAIL|npc=จำรูปบ้านได้แต่ลืมว่าห้องไหนคือกริยาอะไร|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ท่องตารางวันละกลุ่ม|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าน่าเบื่อที่สุดแต่ได้ผลแน่นอน|fx=skill:speech+2,study+1
+
+EVENT|11|skippable=1|speaker=buddy
+TITLE|เพลงที่ร้องผิดมาตลอด
+SCENE|{buddy}เปิดเพลงฝรั่งเศสโปรดแล้วร้องตามเสียงดัง ก่อนครูเดินมาหยุดหน้าประตูด้วยหน้าประหลาด
+SPEECH|{buddy}หยุดกลางท่อน "ครูมองแบบนั้นแปลว่าเราร้องผิดใช่ไหม ช่วยฟังทีว่าเราร้องว่าอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ร้องต่อด้วยความมั่นใจเต็มร้อย
+CHOICE|1|skill=speech|req=23|extra=0|label=ฟังทีละวรรคแล้วออกเสียงให้เพื่อนตาม|desc=ใช้วาทศิลป์
+PASS|npc=ท่อนที่{buddy}ร้องว่าฉันกินแมว ที่จริงคือฉันคิดถึงเธอ เขาอายจนเอาสมุดปิดหน้า|fx=skill:speech+3,rel:buddy+4,hap+2
+FAIL|npc=คุณแกะผิดอีกแบบ ได้ว่าฉันกินหมวก|fx=skill:speech+1,hap+1
+CHOICE|2|skill=arts|req=25|extra=0|label=จับจังหวะเพลงแล้วใช้ฝึกการเชื่อมเสียงระหว่างคำ|desc=ใช้ศิลปะ
+PASS|npc={buddy}ร้องลื่นขึ้นและพูดประโยคปกติก็เชื่อมเสียงเป็นเองโดยไม่รู้ตัว|fx=skill:arts+3,rel:buddy+3,bond+3|flag=a_mirror_mouth
+FAIL|npc=ร้องเชื่อมทุกคำรวดเดียวจนไม่มีที่หายใจ|fx=skill:arts+1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=เปิดเนื้อเพลงให้ดูเอง|desc=ทางปลอดภัย
+PASS|npc={buddy}อ่านแล้วร้องใหม่ถูกครึ่งหนึ่ง อีกครึ่งยังกินแมวอยู่|fx=skill:speech+2,rel:buddy+2
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|เขียนอีเมลสุภาพ
+SCENE|ส่วนเขียนให้ส่งอีเมลปฏิเสธคำเชิญวันเกิด คุณเขียนว่าไม่ ฉันไม่มา แล้วลงชื่อ
+SPEECH|{advisor}อ่านแล้ววางแว่น "เพื่อนอ่านแล้วคงถามว่าโกรธกันเรื่องอะไร ลองใหม่ให้เขายังชวนอีก"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูอ่านอีเมลห้วนของคนอื่นให้ฟังเป็นตัวอย่างโดยไม่บอกชื่อ
+CHOICE|1|skill=speech|req=24|extra=0|label=เรียงเป็นขอบคุณ เสียใจ เหตุผล และนัดใหม่|desc=ใช้วาทศิลป์
+PASS|npc={advisor}ว่าอ่านแล้วอยากเลื่อนวันเกิดให้เลย|fx=skill:speech+3,rel:advisor+4,study+1
+FAIL|npc=เหตุผลยาวหกบรรทัดจนฟังเหมือนแก้ตัว|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=26|extra=0|label=สะสมประโยคสำเร็จรูปไว้ประกอบตามสถานการณ์|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ลองเปลี่ยนโจทย์สามแบบ คุณประกอบได้ทันทุกแบบ|fx=skill:cunning+3,rel:advisor+3,study+2
+FAIL|npc=ประกอบผิดชุด ลงท้ายอีเมลหาเพื่อนแบบจดหมายถึงผู้ว่าการ|fx=skill:cunning+1,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=ลอกโครงจากตัวอย่างในหนังสือ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าถูกต้องดี แค่ชื่อเพื่อนในตัวอย่างยังติดมาด้วย|fx=skill:speech+2,study+1
+
+EVENT|13|skippable=1|speaker=captain
+TITLE|โต้วาทีขนมปัง
+SCENE|{captain}ตั้งหัวข้อเล่น ๆ ว่าครัวซองต์ควรใส่ช็อกโกแลตหรือไม่ และแบ่งฝั่งโดยไม่ถามความชอบ
+SPEECH|{captain}ชี้ฝั่งซ้าย "เธออยู่ฝั่งไม่ใส่ ถึงในใจจะรักช็อกโกแลตก็ตาม สองนาที ภาษาฝรั่งเศสล้วน"
+ABSENT|ระหว่างที่คุณไม่อยู่ ฝั่งใส่ช็อกโกแลตชนะขาดเพราะอีกฝั่งไม่มีคนพูด
+CHOICE|1|skill=speech|req=26|extra=0|label=ยกเหตุผลสามข้อด้วยคำเชื่อมที่เพิ่งเรียน|desc=ใช้วาทศิลป์
+PASS|npc={captain}ฟังคำว่ายิ่งไปกว่านั้นของคุณแล้วกุมอก "พี่เกือบเลิกใส่ช็อกโกแลตแล้ว"|fx=skill:speech+3,rel:captain+4,pop+2
+FAIL|npc=มีเหตุผลข้อเดียวพูดวนสามรอบ|fx=skill:speech+1,rel:captain+1
+CHOICE|2|skill=cunning|req=28|extra=0|label=ถามคำถามให้อีกฝั่งติดกับคำตอบตัวเอง|desc=ใช้ไหวพริบ
+PASS|npc=อีกฝั่งยอมรับว่าถ้าใส่ทุกอย่างได้ก็คงไม่ใช่ครัวซองต์ แล้วเงียบกันทั้งแถว|fx=skill:cunning+3,rel:captain+3,bond+3|flag=a_ask_back
+FAIL|npc=คำถามผันผิดจนอีกฝั่งตอบเรื่องอื่น|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกว่าไม่ใส่เพราะไม่ใส่|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าสั้นแต่หนักแน่น คะแนนสไตล์ให้หนึ่ง|fx=skill:speech+2,hap+1
+
+EVENT|14|skippable=0|speaker=senior
+TITLE|สอบพูดซ้อมกับคนแปลกหน้า
+SCENE|{senior}เชิญเพื่อนต่างโรงเรียนของพี่สาวมาเล่นบทกรรมการผ่านจอ คุณไม่เคยเจอหน้าเขา
+SPEECH|{senior}ปรับกล้อง "เขาจะไม่ยิ้มให้เลย พี่ขอไว้เอง ถ้าตัวแข็งก็ให้แข็งตอนนี้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ให้คนอื่นซ้อมแทนคิว มีคนปิดกล้องหนี
+CHOICE|1|skill=speech|req=27|extra=1|label=ตอบด้วยจังหวะของตัวเองโดยไม่ไล่ตามสีหน้าเขา|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}ว่าเขาหลุดยิ้มตอนคุณเล่าเรื่องครัวซองต์ ทั้งที่รับปากว่าจะไม่ยิ้ม|fx=skill:speech+3,rel:senior+5,bond+4,study-1|flag=a_small_talk
+FAIL|npc=จอค้างพร้อมหน้าบึ้งของเขา คุณพูดเสียงสั่นจนหลุดการเชื่อม|fx=skill:speech+1,study-1
+CHOICE|2|skill=cunning|req=29|extra=0|label=มีแผนสำรองเมื่อสัญญาณหลุดหรือฟังไม่ออก|desc=ใช้ไหวพริบ
+PASS|npc=สัญญาณหลุดจริง คุณกลับมาด้วยประโยคเมื่อครู่ขอโทษนะ ได้ยินถึงตรงไหน {senior}ปรบมือ|fx=skill:cunning+3,rel:senior+4,bond+3|flag=a_ask_back
+FAIL|npc=แผนสำรองเขียนไว้ในมือถือที่กำลังใช้เป็นกล้อง|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=นั่งดูคนอื่นซ้อมก่อนหนึ่งรอบ|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าดูแล้วก็รู้ว่ากรรมการหน้านิ่งไม่กัดใคร|fx=skill:speech+2,bond+1
+CHOICE|4|skill=|req=0|extra=0|label=บอกว่าไมค์เสียแล้วข้ามคิว|desc=ไม่ต้องเจอหน้าบึ้ง
+PASS|npc={senior}ลองกดทดสอบไมค์ต่อหน้าและมันดังปกติ พี่ไม่พูดอะไร แค่ปิดจอ|fx=skill:speech+1,rel:senior-5,bond-3,study-1
+
+EVENT|15|skippable=0|speaker=buddy
+TITLE|คืนก่อนสอบจำลอง
+SCENE|{buddy}ส่งข้อความตอนค่ำว่านอนไม่หลับ และถามว่าคุณยังท่องอยู่หรือเปล่า
+SPEECH|{buddy}โทรมาเป็นเสียงเบา "เราฝันว่ากรรมการถามเรื่องวิธีเลี้ยงหอยทาก ถ้าเจอจริงจะทำไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ท่องคำศัพท์หอยทากจนตีสอง
+CHOICE|1|skill=speech|req=29|extra=0|label=ผลัดกันถามคำถามประหลาดและตอบแบบไม่รู้ก็บอก|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ตอบว่าไม่เคยเลี้ยงแต่เคยเหยียบได้อย่างคล่อง แล้วหัวเราะจนง่วง|fx=skill:speech+3,rel:buddy+5,bond+3|flag=a_ask_back
+FAIL|npc=คำถามประหลาดยิ่งทำให้สองคนตาสว่าง|fx=skill:speech+1,health-1
+CHOICE|2|skill=cunning|req=31|extra=0|label=สรุปหัวข้อที่เจอบ่อยเหลือห้าข้อแล้ววางมือ|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ว่าห้าข้อจำไหว ที่เหลือใช้ประโยคถามกลับ แล้ววางสายไปนอน|fx=skill:cunning+3,rel:buddy+4,health+1
+FAIL|npc=ห้าข้อกลายเป็นสิบห้าข้อก่อนวางสาย|fx=skill:cunning+1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกเพื่อนให้นอนแล้วนอนเองด้วย|desc=ทางปลอดภัย
+PASS|npc={buddy}บ่นว่าใจร้าย แต่เช้ามาหน้าสดใสกว่าใคร|fx=skill:speech+2,health+2,rel:buddy+1
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|ห้องสอบพูด
+SCENE|คาบสุดท้ายของปี หลังส่วนเขียนเสร็จ เหลือประตูห้องสอบพูดบานเดียว ครูชาวฝรั่งเศสนั่งเป็นกรรมการ
+SPEECH|{advisor}จับไหล่หน้าประตู "ต้นปีเธอกลั้วน้ำฝึกอาร์อยู่เลย เข้าไปคุยกับเขาเหมือนวันที่โต๊ะกลมก็พอ"
+SPEECH_IF|a_small_talk|{advisor}จับไหล่ "เธอทักเขามาเกือบทั้งปีแล้ว เก้าอี้ตัวนั้นแค่ย้ายที่คุยกันเฉย ๆ"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูขอเลื่อนคิวสอบพูดของคุณไปสัปดาห์ถัดไปให้
+CHOICE|1|skill=speech|req=31|extra=0|label=ทักก่อน ตอบให้ครบ และถามกลับหนึ่งข้ออย่างเป็นธรรมชาติ|desc=ใช้วาทศิลป์
+PASS|npc=กรรมการวางปากกาคุยต่อเกินเวลา ผลออกมาคะแนนพูดสูงสุดของห้อง ครูหยิบหนังสือเล่มเล็กจากกระเป๋าให้คุณ|fx=skill:speech+3,rel:advisor+7,bond+8,pop+3
+FAIL|npc=ผันกริยาพลาดสองจุดแล้วแก้เอง ผ่านเส้นมาได้และครูว่าแก้เองคือของดี|fx=skill:speech+1,rel:advisor+3,bond+4
+CHOICE|2|skill=cunning|req=33|extra=0|label=พาหัวข้อสุ่มกลับมาหาเรื่องที่เล่าได้ลึก|desc=ใช้ไหวพริบ
+PASS|npc=หัวข้อสภาพอากาศกลายเป็นเรื่องฝนกับตะกร้าของย่า กรรมการจดยาวและให้ผ่านด้วยคะแนนดีมาก|fx=skill:cunning+3,skill:speech+2,bond+7,pop+3
+FAIL|npc=เลี้ยวช้าไปจนหมดเวลากลางเรื่องย่า แต่ยังผ่านเกณฑ์|fx=skill:cunning+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=ตอบตรงคำถามทีละข้ออย่างใจเย็น|desc=ทางปลอดภัย
+PASS|npc=ผ่านเรียบร้อย {buddy}ที่รอหน้าประตูชูนิ้วก่อนจะถามว่ามีหอยทากไหม|fx=skill:speech+2,bond+5,hap+2
+
+ROUTE|B|skill=leadership
+SUMMARY|1|low|เทอมแรกใน{club} คุณรู้ว่าชุมนุมเหลือคนไม่ถึงเกณฑ์ และช่วยแจกใบเชิญอยู่ข้างหลัง สุดท้ายก็มีเพื่อนมาลองบ้าง
+SUMMARY|1|mid|เทอมแรกใน{club} คุณคิดกิจกรรมลองหนึ่งคาบที่คนไม่รู้ภาษาก็สนุกได้ จนมีหน้าใหม่ยอมเข้ามานั่ง
+SUMMARY|1|high|เทอมแรกใน{club} คุณเป็นคนรวมคนที่เหลือให้เลิกถอดใจและเปิดห้องรับเพื่อนได้จริง
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยชุมนุมที่รอดมาแบบคนพอดีเกณฑ์ คุณยังมาทุกจันทร์
+SUMMARY|2|mid|ปีแรกใน{club} ชุมนุมไม่ถูกยุบ และคนใหม่เรียกที่นี่ว่าที่นั่งสบาย
+SUMMARY|2|high|ปีแรกใน{club} ชุมนุมรอดและอุ่นจนมีคนมารอเข้าปีหน้า {captain}บอกว่าส่งต่อได้อย่างไม่ห่วง
+FLAG_SUMMARY|b_why_left|คุณไปถามคนที่เลิกมาว่าเพราะอะไร ชุมนุมจึงแก้ถูกจุดแทนที่จะเดา
+FLAG_SUMMARY|b_no_pressure|การไม่บังคับให้คนลองต้องสมัคร ทำให้คนกลับมาเองโดยไม่รู้สึกติดหนี้
+FLAG_SUMMARY|b_roles_for_all|การให้ทุกคนมีหน้าที่เล็ก ๆ ของตัวเอง ทำให้คนใหม่รู้สึกว่าห้องนี้ขาดตัวเองไม่ได้
+
+EVENT|1|skippable=0|speaker=captain
+TITLE|เก้าอี้สิบสองตัวกับคนสี่คน
+SCENE|จันทร์แรก ห้องจัดเก้าอี้สิบสองตัว มีคนนั่งแค่สี่รวมคุณ โปสเตอร์หอไอเฟลซีดจนเป็นสีฟ้า
+SPEECH|{captain}ยิ้มฝืน "บอกตรง ๆ เลยนะ ถ้าปลายเทอมยังไม่ถึงสิบคน ชุมนุมนี้จะถูกยุบ"
+ABSENT|ระหว่างที่คุณไม่อยู่ อีกสามคนนั่งเงียบกันจนหมดคาบ
+CHOICE|1|skill=leadership|req=10|extra=0|label=เสนอให้นั่งล้อมวงแล้วคุยกันว่าอยากรักษาอะไรไว้|desc=ใช้ภาวะผู้นำ
+PASS|npc=ได้คำตอบว่าขนม เพลง และที่ที่ไม่มีใครรีบ {captain}จดลงฝากล่อง "มีของให้สู้แล้ว"|fx=skill:leadership+3,rel:captain+4,bond+4
+FAIL|npc=ทุกคนมองหน้ากันรอคนอื่นพูดก่อน|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=cunning|req=11|extra=0|label=ถามประธานชมรมว่าเกณฑ์นับใครบ้างและนับเมื่อไร|desc=ใช้ไหวพริบ
+PASS|npc={captain}เปิดประกาศดูและพบว่านับปลายเทอมสอง ไม่ใช่เทอมแรก หายใจกันโล่ง|fx=skill:cunning+3,rel:captain+3,study+1
+FAIL|npc={captain}จำเกณฑ์ไม่ได้แน่ชัด ได้แต่ว่าไม่รอดถ้าน้อยแบบนี้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ช่วยเก็บเก้าอี้ว่างซ้อนไว้มุมห้อง|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าห้องดูเต็มขึ้นทันทีแม้คนเท่าเดิม|fx=skill:leadership+2,bond+2
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|คนที่หายไปเมื่อปีก่อน
+SCENE|สมุดเช็กชื่อปีก่อนมีสิบห้าคน ชื่อค่อย ๆ หายไปทีละคนตั้งแต่กลางเทอม
+SPEECH|{senior}ลากนิ้วผ่านช่องว่าง "พี่ไม่เคยถามเลยว่าเขาไปเพราะอะไร กลัวคำตอบมั้ง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ปิดสมุดแล้วบอกว่าคนมันก็แค่เบื่อ
+CHOICE|1|skill=leadership|req=12|extra=0|label=แบ่งกันไปถามคนละสองชื่อแบบไม่ชวนกลับ|desc=ใช้ภาวะผู้นำ
+PASS|npc=คำตอบซ้ำกันคือคาบมีแต่ท่องกริยาและคนใหม่ตามไม่ทัน {senior}รับฟังจนจบแม้หน้าเสีย|fx=skill:leadership+3,rel:senior+4,bond+3|flag=b_why_left
+FAIL|npc=คนที่ถามเกรงใจบอกว่าแค่ย้ายตามเพื่อน|fx=skill:leadership+1,hap-1
+CHOICE|2|skill=speech|req=14|extra=0|label=ไปคุยกับคนหนึ่งที่เลิกมาจนเขากล้าพูดตรง|desc=ใช้วาทศิลป์
+PASS|npc=เขาบอกว่าเคยออกเสียงผิดแล้วมีคนหัวเราะ ไม่กล้ากลับ {senior}นึกออกว่าคนหัวเราะคือใคร|fx=skill:speech+3,rel:senior+3,bond+3|flag=b_why_left
+FAIL|npc=เขาตอบว่าลืมไปแล้ว แล้วขอตัวไปซ้อมวง|fx=skill:speech+1,rel:senior+1
+CHOICE|3|skill=|req=0|extra=0|label=จดชื่อเก็บไว้และเริ่มจากคนที่เหลือ|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าก็จริง ดูแลคนที่ยังอยู่ก่อน|fx=skill:leadership+2,rel:senior+2
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|ใบเชิญที่ไม่มีใครอ่าน
+SCENE|{buddy}พิมพ์ใบเชิญภาษาฝรั่งเศสล้วนหนึ่งร้อยแผ่น แปะทั่วตึก
+SPEECH|{buddy}ยืนข้างแผ่นของตัวเอง "คนผ่านไปห้าสิบ ไม่มีใครหยุด เราว่าสวยแล้วนะ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}พิมพ์เพิ่มอีกร้อยแผ่นเป็นสีชมพู
+CHOICE|1|skill=leadership|req=13|extra=0|label=ชวนคู่หูเก็บแผ่นคืนแล้วออกแบบคำถามให้คนอยากรู้|desc=ใช้ภาวะผู้นำ
+PASS|npc=แผ่นใหม่ถามว่ารู้ไหมครัวซองต์ไม่ได้เกิดที่ฝรั่งเศส มีคนมาถามคำตอบที่ห้องสามคน|fx=skill:leadership+3,rel:buddy+4,bond+3
+FAIL|npc=คำถามยากเกินจนคนคิดว่าเป็นประกาศสอบ|fx=skill:leadership+1,hap-1
+CHOICE|2|skill=arts|req=15|extra=0|label=วาดการ์ตูนคนทำหน้างงกับเมนูฝรั่งเศส|desc=ใช้ศิลปะ
+PASS|npc={buddy}เห็นคนถ่ายรูปแผ่นการ์ตูนส่งกัน แล้วยอมว่าแบบนี้ดีกว่าชมพู|fx=skill:arts+3,rel:buddy+3,pop+3
+FAIL|npc=ตัวการ์ตูนดูเศร้ามากจนใบเชิญเหมือนใบประกาศหาย|fx=skill:arts+1,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=เติมคำแปลไทยใต้ทุกแผ่น|desc=ทางปลอดภัย
+PASS|npc={buddy}เขียนด้วยปากกาจนมือเมื่อย แต่อย่างน้อยอ่านออกแล้ว|fx=skill:leadership+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=advisor
+TITLE|ครูเสนอให้ยุบรวม
+SCENE|ครูบอกว่ามีข้อเสนอให้รวมกับชุมนุมภาษาอังกฤษ จะได้ไม่ต้องลุ้นเรื่องจำนวนคน
+SPEECH|{advisor}นั่งลงกับพื้นข้างพวกคุณ "ครูไม่อยากตัดสินแทน ใครอยากพูดแทนห้องนี้บ้าง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูถาม ไม่มีใครตอบ ครูเลยขอคิดต่อด้วยหน้าหนักใจ
+CHOICE|1|skill=leadership|req=14|extra=0|label=ขอเวลาถึงปลายเทอมพร้อมบอกว่าจะลองอะไรบ้าง|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}พยักหน้ารับพร้อมขอแผนเป็นลายลักษณ์อักษรหนึ่งหน้า "ครูจะถือไปคุยให้"|fx=skill:leadership+3,rel:advisor+4,bond+4
+FAIL|npc={advisor}ถามว่าจะลองอะไร คุณตอบได้แค่ว่าจะพยายาม|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=speech|req=16|extra=0|label=เล่าว่าห้องนี้ให้อะไรที่ห้องรวมให้ไม่ได้|desc=ใช้วาทศิลป์
+PASS|npc={advisor}เงียบฟังถึงเรื่องเพลงตอนฝนตก แล้วบอกว่าครูก็คิดถึงถ้ามันหายไป|fx=skill:speech+3,rel:advisor+5,bond+3
+FAIL|npc=คำพูดฟังเหมือนว่าชุมนุมอังกฤษไม่ดี ครูเตือนเบา ๆ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ให้ประธานชมรมตอบ|desc=ทางปลอดภัย
+PASS|npc={captain}รับตอบเอง เสียงสั่นแต่ยืนยันว่าขอลองก่อน|fx=skill:leadership+2,rel:captain+2
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|ประธานชมรมเริ่มถอดใจ
+SCENE|{captain}มาช้าและบอกว่าสัปดาห์นี้ไม่มีกิจกรรม ใครจะกลับก่อนก็ได้
+SPEECH|{captain}ฟุบกับโต๊ะ "พี่คิดมาสามคืนแล้ว บางทีที่มันจะจบก็เพราะพี่ทำไม่เป็นเอง"
+ABSENT|ระหว่างที่คุณไม่อยู่ คนที่เหลือกลับบ้านหมด {captain}นั่งคนเดียวในห้องมืด
+CHOICE|1|skill=leadership|req=16|extra=0|label=รับคาบนี้ไปทำเองและให้พี่นั่งเป็นแค่คนร่วมเกม|desc=ใช้ภาวะผู้นำ
+PASS|npc=เกมทายชื่อขนมของคุณทำให้พี่หลุดตอบก่อนใคร แล้วเงยหน้าขึ้นว่ายังสนุกอยู่นี่|fx=skill:leadership+3,rel:captain+5,bond+4
+FAIL|npc=เกมจบในสามนาที ที่เหลือเงียบกว่าเดิม|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=speech|req=18|extra=0|label=บอกว่าสี่คนที่ยังมาคือหลักฐานว่าพี่ทำบางอย่างถูก|desc=ใช้วาทศิลป์
+PASS|npc={captain}นับหัวช้า ๆ แล้วยกหน้าขึ้น "สี่คนมาจันทร์เว้นจันทร์ไม่ขาดเลยเนอะ"|fx=skill:speech+3,rel:captain+5,bond+3|flag=b_no_pressure
+FAIL|npc={captain}ว่าสี่ก็ยังไม่ถึงสิบอยู่ดี|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=นั่งอยู่เป็นเพื่อนจนหมดคาบ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าขอบใจที่ไม่กลับ แล้วเปิดเพลงเก่าให้ฟัง|fx=skill:leadership+2,rel:captain+3
+CHOICE|4|skill=|req=0|extra=0|label=ดีใจที่เลิกเร็วและกลับบ้าน|desc=ได้ว่างหนึ่งบ่าย
+PASS|npc={captain}มองคุณสะพายกระเป๋าโดยไม่พูด สัปดาห์ต่อมาห้องเปิดช้าครึ่งชั่วโมง|fx=skill:leadership+1,rel:captain-4,bond-6,hap+2
+
+EVENT|6|skippable=0|speaker=buddy
+TITLE|คิดคาบลองเรียน
+SCENE|ต้องมีหนึ่งคาบที่คนนอกเข้ามาแล้วอยากกลับมา กระดาษปรู๊ฟกางอยู่กลางพื้น
+SPEECH|{buddy}ถือปากกาจ่อ "ห้ามมีคำว่าผันกริยาในคาบนั้น เราขอข้อเดียว ที่เหลือเธอคิด"
+SPEECH_IF|b_why_left|{buddy}ถือปากกา "เรารู้แล้วว่าคนเก่าหนีเพราะตามไม่ทันกับโดนหัวเราะ คาบนี้ต้องแก้สองข้อนั้น เริ่มเลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เขียนแผนว่าดูหนังสามชั่วโมงซับฝรั่งเศส
+CHOICE|1|skill=leadership|req=17|extra=1|label=วางสามมุมชิมขนม ฟังเพลง และเรียนคำเดียวกลับบ้าน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ลองเดินครบสามมุมแล้วว่าไม่มีตรงไหนต้องเก่งมาก่อน "เราเองยังอยากมา"|fx=skill:leadership+3,rel:buddy+5,bond+4,study-1|flag=b_no_pressure
+FAIL|npc=สามมุมต้องใช้คนดูแลหกคน ซึ่งมีอยู่สี่|fx=skill:leadership+1,study-1
+CHOICE|2|skill=arts|req=19|extra=0|label=ทำหนังสือเดินทางเล่มจิ๋วให้ประทับตราตามมุม|desc=ใช้ศิลปะ
+PASS|npc={buddy}ประทับตราตัวเองครบทุกหน้าก่อนใคร แล้วหวงไม่ให้ใครยืม|fx=skill:arts+3,rel:buddy+4,pop+2
+FAIL|npc=ตราแกะจากยางลบเลือนจนทุกประเทศหน้าตาเหมือนกัน|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เปิดเพลงและวางขนมไว้เฉย ๆ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าง่ายสุด คนเข้ามาแล้วอย่างน้อยได้กิน|fx=skill:leadership+2,rel:buddy+2
+
+EVENT|7|skippable=0|speaker=senior
+TITLE|จะชวนใครก่อน
+SCENE|มีรายชื่อคนที่น่าจะสนใจอยู่หยิบมือ แต่ทุกคนในห้องเขินที่จะเดินไปชวน
+SPEECH|{senior}แจกกระดาษคนละแผ่น "ใครรู้จักคนแบบไหน พี่ชวนคนวาดรูปได้ แต่ไม่กล้าชวนคนแปลกหน้า"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ประกาศเสียงตามสายครั้งเดียวด้วยเสียงเบาจนไม่มีใครได้ยิน
+CHOICE|1|skill=leadership|req=18|extra=0|label=จับคู่คนชวนกับคนที่คุยเรื่องเดียวกันได้|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}ได้ชวนรุ่นน้องที่ชอบเบเกอรี่และคุยกันครึ่งชั่วโมง "ง่ายกว่าที่คิดเยอะ"|fx=skill:leadership+3,rel:senior+4,bond+3|flag=b_roles_for_all
+FAIL|npc=จับคู่ผิด คนชอบเงียบถูกส่งไปหาวงเชียร์|fx=skill:leadership+1,hap-1
+CHOICE|2|skill=speech|req=20|extra=0|label=ชวนด้วยประโยคว่ามาลองหนึ่งคาบ ไม่ต้องสมัคร|desc=ใช้วาทศิลป์
+PASS|npc=คนที่ถูกชวนตอบว่าถ้าไม่ต้องสมัครก็ได้ {senior}ว่าประโยคนี้แจกให้ทุกคนใช้|fx=skill:speech+3,rel:senior+3,pop+2|flag=b_no_pressure
+FAIL|npc=พูดว่าไม่ต้องสมัครแต่แอบยื่นใบสมัครตาม|fx=skill:speech+1,pop-1
+CHOICE|3|skill=|req=0|extra=0|label=ชวนแค่เพื่อนร่วมห้องของตัวเอง|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าได้มาสองคนก็ยังดี|fx=skill:leadership+2,bond+2
+
+EVENT|8|skippable=0|speaker=captain
+TITLE|วันเปิดห้อง
+SCENE|ปลายเทอม วันลองเรียนมาถึง นาฬิกาเลยเวลานัดห้านาที ยังไม่มีเงาคนที่หน้าประตู
+SPEECH|{captain}ยืนจัดจานขนมใหม่เป็นรอบที่สี่ "ถ้าไม่มีใครมา เธอจะยังเปิดคาบตามแผนไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ มีคนมาหกคน {captain}ดีใจจนลืมลำดับกิจกรรม
+CHOICE|1|skill=leadership|req=19|extra=1|label=เปิดเพลง เปิดประตูกว้าง และเริ่มเล่นกันเองก่อน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=เสียงหัวเราะลอดออกไปจนคนเดินผ่านโผล่หน้าเข้ามา ครบคาบมีหน้าใหม่แปดคน|fx=skill:leadership+3,rel:captain+6,bond+7,hap+3|flag=b_no_pressure
+FAIL|npc=เล่นกันเองเสียงดังจนคนใหม่ที่มาไม่กล้าแทรก แต่สองคนก็ยืนดูจนจบ|fx=skill:leadership+1,rel:captain+2,bond+3,study-1
+CHOICE|2|skill=speech|req=21|extra=0|label=ออกไปยืนหน้าตึกชวนคนเดินผ่านด้วยคำว่ามีขนม|desc=ใช้วาทศิลป์
+PASS|npc=คนเดินตามคำว่าขนมมาเต็มห้อง หลายคนอยู่ต่อเพราะเพลง|fx=skill:speech+3,rel:captain+4,bond+5,pop+3
+FAIL|npc=คนมาหยิบขนมแล้วออกเป็นแถว เหลืออยู่นั่งจริงหนึ่งคน|fx=skill:speech+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=รอตามแผนและต้อนรับคนที่มาให้ดี|desc=ทางปลอดภัย
+PASS|npc=มีคนมาสามคนและอยู่จนจบ {captain}ว่าสามคนที่ยิ้มกลับไปก็ถือว่าเริ่มแล้ว|fx=skill:leadership+2,bond+3
+
+EVENT|9|skippable=0|speaker=advisor
+TITLE|มาลองแล้วจะอยู่ไหม
+SCENE|เปิดเทอมสอง มีชื่อใหม่ในสมุดห้าชื่อ ครูบอกว่าต้องอยู่ครบสิบจนวันนับปลายปี
+SPEECH|{advisor}วางสมุดเปิดค้าง "ชวนเข้าได้แล้ว ทำยังไงไม่ให้ชื่อหายแบบปีก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ คาบแรกกลับไปท่องกริยา คนใหม่สองคนมองนาฬิกาตลอด
+CHOICE|1|skill=leadership|req=20|extra=0|label=ให้คนใหม่รับหน้าที่เล็กคนละอย่างตั้งแต่คาบแรก|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}เห็นคนใหม่แย่งกันเป็นคนเลือกเพลง "ของตัวเองแล้ว ทิ้งยากขึ้น"|fx=skill:leadership+3,rel:advisor+4,bond+4|flag=b_roles_for_all
+FAIL|npc=หน้าที่ที่ให้คือกวาดห้อง คนใหม่ทำหน้างง|fx=skill:leadership+1,hap-1
+CHOICE|2|skill=cunning|req=22|extra=0|label=จัดคาบสลับยากง่ายและดูว่าใครเริ่มหลุด|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เห็นคุณจดว่าใครเงียบลงตอนไหน ครูว่าตาแบบนี้ครูยังต้องฝึก|fx=skill:cunning+3,rel:advisor+4,study+1
+FAIL|npc=ตารางสลับซับซ้อนจนคนนำคาบเองหลง|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ขอให้มีช่วงพักคุยกันสิบนาทีทุกคาบ|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าคนอยู่เพราะเพื่อนมากกว่าบทเรียนเสมอ|fx=skill:leadership+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|เก่ากับใหม่แยกโต๊ะ
+SCENE|คนเก่าสี่คนนั่งโต๊ะหน้าต่าง คนใหม่นั่งโต๊ะประตู ตรงกลางเป็นทางเดินว่าง
+SPEECH|{buddy}ยืนตรงกลาง "ดูเหมือนสองชุมนุมแชร์ห้องกันเลย เราก็ดันนั่งฝั่งเก่าด้วย แย่แล้ว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ลากโต๊ะมาติดกัน ทุกคนลากเก้าอี้ออกห่างตามเดิม
+CHOICE|1|skill=leadership|req=21|extra=0|label=จับฉลากคู่ทำครัวสมมติโดยปนเก่าใหม่|desc=ใช้ภาวะผู้นำ
+PASS|npc=คู่ที่จับได้เถียงกันเรื่องใส่เนยเท่าไรจนกลายเป็นเพื่อน {buddy}ว่าเนยเชื่อมใจ|fx=skill:leadership+3,rel:buddy+4,bond+5|flag=b_roles_for_all
+FAIL|npc=มีคนแลกฉลากกันใต้โต๊ะจนได้คู่เดิม|fx=skill:leadership+1,hap-1
+CHOICE|2|skill=speech|req=23|extra=0|label=เป็นคนแรกที่ย้ายไปนั่งโต๊ะใหม่และชวนคุย|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ตามมาติด ๆ ไม่นานคนใหม่ก็เป็นฝ่ายลุกไปดูของฝั่งหน้าต่างบ้าง|fx=skill:speech+3,rel:buddy+3,pop+2
+FAIL|npc=คุณนั่งกลางวงที่คุยเรื่องเกมที่ไม่รู้จักและเงียบไป|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ปล่อยไว้ให้คุ้นกันเอง|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าก็ได้ ขอแค่ใครยืมกรรไกรข้ามโต๊ะได้ก็พอ|fx=skill:leadership+2,rel:buddy+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|งบเป็นศูนย์
+SCENE|กล่องเงินชุมนุมมีเหรียญบาทสองเหรียญกับคูปองหมดอายุ ขนมที่คนติดใจต้องควักกันเอง
+SPEECH|{senior}เขย่ากล่องเสียงกรุ๋งกริ๋ง "พี่ไม่อยากให้คนต้องจ่ายถึงจะอยู่ได้ มีทางอื่นไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ซื้อขนมเองทั้งเดือนจนค่าข้าวไม่พอ
+CHOICE|1|skill=leadership|req=23|extra=0|label=ตั้งวันของบ้านฉัน ใครมีอะไรก็เอามาแบ่ง|desc=ใช้ภาวะผู้นำ
+PASS|npc=ได้กล้วยบวชชีมานั่งข้างขนมปังฝรั่งเศส คนใหม่เล่าถึงบ้านตัวเองเป็นครั้งแรก|fx=skill:leadership+3,rel:senior+4,bond+4|flag=b_roles_for_all
+FAIL|npc=ทุกคนคิดว่าคนอื่นจะเอามา โต๊ะว่างทั้งโต๊ะ|fx=skill:leadership+1,hap-1
+CHOICE|2|skill=speech|req=25|extra=1|label=ไปคุยกับครูคหกรรมขอวัตถุดิบเหลือจากคาบ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=ครูคหกรรมให้แป้งกับไข่ทุกบ่ายพุธ แลกกับสอนชื่อขนมเป็นฝรั่งเศส|fx=skill:speech+3,rel:senior+5,pop+2,study-1
+FAIL|npc=ครูคหกรรมบอกว่าเหลือแต่ผักชี|fx=skill:speech+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ลดขนมเหลือเดือนละครั้ง|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าได้ กล่องเงินจะได้ไม่ร้องไห้|fx=skill:leadership+2,rel:senior+2
+
+EVENT|12|skippable=0|speaker=captain
+TITLE|คนใหม่น้อยใจ
+SCENE|คนใหม่คนหนึ่งขาดสองคาบ เพราะคาบก่อนคนเก่าคุยมุกภายในกันจนเขาตามไม่ได้
+SPEECH|{captain}ถือข้อความที่เขาส่งมา "เขาว่าไม่ได้โกรธ แค่รู้สึกเป็นแขกตลอด พี่เองแหละที่เล่ามุกนั้น"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ส่งสติกเกอร์ขอโทษแล้วรอ ไม่มีคำตอบ
+CHOICE|1|skill=leadership|req=24|extra=1|label=ชวนพี่ไปหาเขาด้วยกันและขอให้เขาคุมคาบหน้าครึ่งหนึ่ง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=เขาสอนเกมจากบ้านตัวเอง ได้มุกใหม่ที่ทุกคนอยู่ในนั้นตั้งแต่ต้น {captain}โล่งอก|fx=skill:leadership+3,rel:captain+6,bond+6,study-1|flag=b_roles_for_all
+FAIL|npc=เขารับปากจะมาแต่ขอไม่คุมอะไร นั่งมุมเดิมเงียบ ๆ|fx=skill:leadership+1,study-1
+CHOICE|2|skill=speech|req=26|extra=0|label=เล่าที่มาของมุกให้เขาฟังจนกลายเป็นคนในด้วย|desc=ใช้วาทศิลป์
+PASS|npc=เขาฟังเรื่องแมวกินบาแก็ตแล้วขำจนสำลัก วันจันทร์มาพร้อมรูปแมวของตัวเอง|fx=skill:speech+3,rel:captain+4,bond+4
+FAIL|npc=มุกพอต้องอธิบายก็ไม่ขำ เขายิ้มสุภาพ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เก็บที่นั่งไว้และทักเมื่อเจอ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าไม่เร่งเขา เก้าอี้ยังอยู่ตรงนั้น|fx=skill:leadership+2,rel:captain+2|flag=b_no_pressure
+
+EVENT|13|skippable=1|speaker=advisor
+TITLE|คืนดูหนังเลิกค่ำ
+SCENE|ชุมนุมอยากดูหนังฝรั่งเศสหลังเลิกเรียน ครูให้ได้ถ้าทุกคนมีใบอนุญาตผู้ปกครองและเลิกก่อนห้าโมงครึ่ง
+SPEECH|{advisor}ยื่นปึกแบบฟอร์ม "ครูอยู่ด้วยได้วันเดียว เก็บใบให้ครบเป็นเรื่องของพวกเธอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ ใบอนุญาตกลับมาครึ่งเดียว กิจกรรมเลื่อนไม่มีกำหนด
+CHOICE|1|skill=leadership|req=26|extra=0|label=ตั้งคนตามใบเป็นคู่และมีวันเส้นตายของกลุ่ม|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}ได้ใบครบก่อนกำหนดสองวัน ครูทำป๊อปคอร์นมาให้เองหนึ่งถุงใหญ่|fx=skill:leadership+3,rel:advisor+5,bond+4
+FAIL|npc=คู่หนึ่งต่างคิดว่าอีกคนเก็บแล้ว|fx=skill:leadership+1,hap-1
+CHOICE|2|skill=cunning|req=28|extra=0|label=เลือกหนังและตัดตอนให้จบทันเวลาครูกำหนด|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ว่าจบห้าโมงยี่สิบพร้อมเวลาเก็บเก้าอี้ ครูอนุญาตอีกแน่|fx=skill:cunning+3,rel:advisor+4,study+1
+FAIL|npc=หนังยาวกว่าที่เช็ก ต้องหยุดก่อนรู้ว่าพระเอกรอดไหม|fx=skill:cunning+1,hap-2
+CHOICE|3|skill=|req=0|extra=0|label=ดูตอนสั้นช่วงพักเที่ยงแทน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าไม่ต้องใช้ใบสักแผ่น และได้ดูจบจริง|fx=skill:leadership+2,bond+2
+
+EVENT|14|skippable=0|speaker=buddy
+TITLE|คู่หูได้ชวนไปที่อื่น
+SCENE|ชุมนุมดนตรีรับ{buddy}เป็นมือคีย์บอร์ด ซ้อมวันจันทร์เวลาเดียวกัน
+SPEECH|{buddy}ไม่กล้าสบตา "เราอยากเล่นดนตรีมาก แต่ถ้าออก ที่นี่จะเหลือเก้า เราควรทำยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ตัดสินใจอยู่ต่อเพราะรู้สึกผิด และหน้าหงอยทั้งคาบ
+CHOICE|1|skill=leadership|req=27|extra=1|label=บอกให้ไปตามที่รักและรับหน้าที่หาคนที่สิบเอง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ย้ายไปแต่ขอเป็นสมาชิกรองมาพักเที่ยง และพามือกลองที่อยากเรียนฝรั่งเศสมาแทน|fx=skill:leadership+3,rel:buddy+6,bond+5,study-1|flag=b_no_pressure
+FAIL|npc={buddy}ย้ายไปพร้อมความกังวล คุณยังหาคนที่สิบไม่เจอ|fx=skill:leadership+1,study-1
+CHOICE|2|skill=speech|req=29|extra=0|label=ไปคุยกับประธานชมรมดนตรีเรื่องเวลาซ้อม|desc=ใช้วาทศิลป์
+PASS|npc=ฝั่งดนตรีย้ายซ้อมคีย์บอร์ดไปวันพุธ {buddy}อยู่ได้ทั้งสองที่และกอดคอคุณแน่น|fx=skill:speech+3,rel:buddy+5,pop+2
+FAIL|npc=ฝั่งดนตรีบอกว่าย้ายไม่ได้ ห้องซ้อมจองเต็ม|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกว่าตัดสินใจยังไงก็ได้|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าขอคิดอีกสัปดาห์ แล้วเดินไปเปิดเพลงฝรั่งเศสเบา ๆ|fx=skill:leadership+2,rel:buddy+3
+
+EVENT|15|skippable=0|speaker=senior
+TITLE|สัปดาห์ก่อนวันนับ
+SCENE|สมุดมีสิบเอ็ดชื่อ แต่สามคนบอกว่าวันนับตรงกับติวสอบ มาไม่แน่
+SPEECH|{senior}กัดเล็บ "ถ้ามาไม่ครบวันนั้น ทั้งปีที่ทำมาจะเหลือแค่ความทรงจำ จะทำอะไรได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ส่งข้อความกดดันทุกคน มีคนอ่านแล้วไม่ตอบ
+CHOICE|1|skill=leadership|req=29|extra=0|label=ถามครูเรื่องเช็กชื่อล่วงหน้าและแจ้งเพื่อนตามจริง|desc=ใช้ภาวะผู้นำ
+PASS|npc=ครูอนุญาตให้เซ็นชื่อช่วงพักเที่ยงได้ สามคนมาเซ็นพร้อมขนมติดมือ|fx=skill:leadership+3,rel:senior+4,bond+5
+FAIL|npc=ครูบอกว่าต้องมาในคาบจริงเท่านั้น ต้องคิดใหม่|fx=skill:leadership+1,hap-1
+CHOICE|2|skill=speech|req=31|extra=0|label=บอกทั้งสามว่าติวสำคัญ และขอแค่ห้านาทีถ้าได้|desc=ใช้วาทศิลป์
+PASS|npc=ทั้งสามตอบว่าห้านาทีให้ได้ {senior}ว่าขอน้อยแล้วเขาให้ด้วยใจ|fx=skill:speech+3,rel:senior+3,bond+4|flag=b_no_pressure
+FAIL|npc=สองคนตอบว่าจะลองดู อีกคนเงียบ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ปลอบพี่และเตรียมห้องให้น่ามา|desc=ทางปลอดภัย
+PASS|npc={senior}แขวนโปสเตอร์หอไอเฟลใหม่ "ถ้าจะจบก็ขอจบแบบห้องสวย"|fx=skill:leadership+2,rel:senior+2
+
+EVENT|16|skippable=0|speaker=captain
+TITLE|นับหัววันสุดท้าย
+SCENE|คาบสุดท้ายของปี ครูฝ่ายกิจกรรมถือใบรายชื่อมายืนหน้าประตู ในห้องมีกลิ่นขนมและเสียงเพลงเก่า
+SPEECH|{captain}กระซิบข้างหูคุณ "พี่ไม่กล้านับ เธอเป็นคนเปิดห้องนี้ให้พวกเขา ช่วยนับแทนพี่ที"
+SPEECH_IF|b_roles_for_all|{captain}กระซิบ "ดูสิ ทุกคนทำงานของตัวเองโดยพี่ไม่ได้สั่งสักคำ เธอช่วยนับแทนพี่ที พี่มือสั่น"
+ABSENT|ระหว่างที่คุณไม่อยู่ นับได้ครบเกณฑ์ {captain}เก็บขนมชิ้นหนึ่งไว้ให้บนจานติดชื่อคุณ
+CHOICE|1|skill=leadership|req=31|extra=0|label=ชวนทุกคนขานชื่อตัวเองเป็นภาษาฝรั่งเศสเรียงวง|desc=ใช้ภาวะผู้นำ
+PASS|npc=ขานครบสิบสองเสียง ครูฝ่ายกิจกรรมวงเลขแล้วนั่งลงกินขนมต่อ {captain}ร้องไห้ทั้งยิ้ม|fx=skill:leadership+3,rel:captain+7,bond+8,pop+3
+FAIL|npc=มีคนลืมคำตัวเลขกลางวง ทุกคนช่วยบอกพร้อมกัน ครบเกณฑ์พอดีและอุ่นมาก|fx=skill:leadership+1,rel:captain+3,bond+6
+CHOICE|2|skill=speech|req=33|extra=0|label=เล่าให้ครูฟังว่าห้องนี้เกือบหายและอะไรดึงกลับมา|desc=ใช้วาทศิลป์
+PASS|npc=ครูฟังจนจบแล้วเขียนหมายเหตุว่าควรสนับสนุนต่อ พร้อมงบก้อนแรกในรอบสามปี|fx=skill:speech+3,skill:leadership+2,bond+7,pop+3
+FAIL|npc=ครูต้องรีบไปห้องอื่นก่อนเล่าจบ แต่ใบรายชื่อถูกเซ็นรับรองแล้ว|fx=skill:speech+1,bond+4
+CHOICE|3|skill=|req=0|extra=0|label=ส่งจานขนมให้ครูและให้ใบชื่อเล่าเอง|desc=ทางปลอดภัย
+PASS|npc=สิบเอ็ดชื่อ เกินเกณฑ์หนึ่ง ครูบอกว่าปีหน้าเจอกันแล้วหยิบขนมติดมือไป|fx=skill:leadership+2,bond+6,hap+2
+
+ROUTE|C|skill=arts
+SUMMARY|1|low|เทอมแรกใน{club} คุณช่วยล้างพิมพ์และตอกไข่เป็นหลัก มาเดอแลนถาดแรกที่นูนสวยก็ออกจากเตาจนได้
+SUMMARY|1|mid|เทอมแรกใน{club} คุณพักแป้งและคุมเตาเป็น สูตรแรกของชุมนุมสำเร็จโดยมีลายมือคุณจดแก้หลายจุด
+SUMMARY|1|high|เทอมแรกใน{club} ขนมที่คุณจัดหน้าตาออกมาจนครูไม่กล้ากัด {captain}ยกสูตรแรกให้คุณดูแล
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยโต๊ะขายหน้าห้องที่หมดบ้างเหลือบ้าง คุณยังยืนห่อกระดาษอยู่ท้ายโต๊ะ
+SUMMARY|2|mid|ปีแรกใน{club} โต๊ะหน้าห้องขายหมดเกือบทุกครั้ง คนจำกลิ่นเนยวันจันทร์ได้
+SUMMARY|2|high|ปีแรกใน{club} ขายหมดทุกครั้งจนต้องมีบัตรจอง หน้าตาร้านที่คุณออกแบบกลายเป็นภาพจำของชุมนุม
+FLAG_SUMMARY|c_rest_batter|ความอดทนพักแป้งข้ามคืน คือความลับเล็ก ๆ ที่ทำให้ขนมของคุณนูนทุกถาด
+FLAG_SUMMARY|c_clean_hands|กติกาครัวสะอาดที่คุณยึดตั้งแต่ต้น ทำให้ครูกล้าอนุญาตให้ขายต่อ
+FLAG_SUMMARY|c_pretty_pack|ห่อกระดาษลายมือของคุณ ทำให้คนเก็บถุงไว้แม้ขนมหมดแล้ว
+
+EVENT|1|skippable=0|speaker=captain
+TITLE|พิมพ์หอยในตู้
+SCENE|ในตู้ใต้อ่างมีพิมพ์โลหะรูปเปลือกหอยสนิมจับสองอัน กับเตาอบเล็กที่ปุ่มหลุดหนึ่งปุ่ม
+SPEECH|{captain}ชูพิมพ์ขึ้นส่องไฟ "นี่พิมพ์มาเดอแลน พี่อยากให้โต๊ะหน้าห้องมีของนี้ขาย แต่ไม่มีใครเคยทำสำเร็จ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ขัดสนิมจนมือแดง พิมพ์เหลือใช้ได้อันเดียว
+CHOICE|1|skill=arts|req=10|extra=0|label=ขัดและทาน้ำมันพิมพ์ตามร่องเปลือกทีละเส้น|desc=ใช้ศิลปะ
+PASS|npc={captain}เห็นร่องหอยกลับมาชัดทุกเส้น "ลายแบบนี้ขนมออกมาต้องสวยแน่"|fx=skill:arts+3,rel:captain+4,bond+3|flag=c_clean_hands
+FAIL|npc=ขัดแรงจนสารเคลือบลอกเป็นแผ่น ต้องใช้แม่พิมพ์ที่เหลือ|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=cunning|req=11|extra=0|label=วัดความร้อนจริงของเตาเทียบกับปุ่มที่เหลือ|desc=ใช้ไหวพริบ
+PASS|npc={captain}รู้ว่าเลขร้อยแปดสิบบนปุ่มร้อนจริงสองร้อยสิบ "ที่ไหม้กันมาตลอดก็เพราะนี่"|fx=skill:cunning+3,rel:captain+3,study+1
+FAIL|npc=วางเทอร์โมมิเตอร์ติดผนังเตา ตัวเลขเพี้ยนไปอีกแบบ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ล้างตู้และจัดอุปกรณ์เข้าที่|desc=ทางปลอดภัย
+PASS|npc={captain}เจอตะกร้อมือที่หายไปปีกว่าอยู่หลังกระป๋องแป้ง|fx=skill:arts+2,bond+2
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|เนยไหม้สีน้ำตาล
+SCENE|สูตรบอกให้เคี่ยวเนยจนหอมถั่ว ระหว่างยืนเถียงกันว่าถั่วชนิดไหน กระทะก็เริ่มควันขึ้น
+SPEECH|{senior}ยกกระทะหนี "สีน้ำตาลทองคือเก่ง สีน้ำตาลเข้มคือเริ่มใหม่ มองฟองให้เป็น"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ไหม้เนยไปสองก้อนก่อนได้สีที่พอใจ
+CHOICE|1|skill=arts|req=12|extra=0|label=จับตาสีและกลิ่น ยกลงเมื่อฟองเงียบ|desc=ใช้ศิลปะ
+PASS|npc={senior}ดมกระทะแล้วหลับตา "กลิ่นแบบนี้คนเดินผ่านต้องหยุด"|fx=skill:arts+3,rel:senior+4,bond+2
+FAIL|npc=ยกลงเร็วเกิน กลิ่นยังเป็นเนยเฉย ๆ|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=cunning|req=14|extra=0|label=จับเวลาและจดสีเป็นแถบเทียบไว้ใช้ครั้งหน้า|desc=ใช้ไหวพริบ
+PASS|npc={senior}แปะแถบสีไว้ข้างเตา คนใหม่ไม่ต้องเดาอีก|fx=skill:cunning+3,rel:senior+3,study+1
+FAIL|npc=จับเวลาโดยลืมว่าไฟรอบนี้แรงกว่า ตัวเลขใช้ซ้ำไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ละลายเนยธรรมดาโดยไม่เคี่ยว|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าไม่ไหม้แน่ แค่หอมน้อยลงครึ่งหนึ่ง|fx=skill:arts+2,bond+1
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|ชื่อขนมที่อ่านไม่ออก
+SCENE|{buddy}จะทำป้ายราคา แต่เขียนคำว่ามาเดอแลนเป็นภาษาฝรั่งเศสผิดสามแบบในแผ่นเดียว
+SPEECH|{buddy}ชูป้าย "แบบไหนดูถูกที่สุด เราว่าแบบที่มีตัวอีเยอะสุดดูแพงสุด"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เลือกแบบตัวอีเยอะ ครูภาษาเดินมาแก้ด้วยปากกาแดง
+CHOICE|1|skill=arts|req=13|extra=0|label=เปิดพจนานุกรมแล้วเขียนป้ายด้วยลายมือโค้งสวย|desc=ใช้ศิลปะ
+PASS|npc={buddy}เห็นตัวอักษรหางยาวแล้วว่าเหมือนป้ายร้านในหนัง "ขอให้เธอเขียนทุกป้าย"|fx=skill:arts+3,rel:buddy+4,bond+2|flag=c_pretty_pack
+FAIL|npc=หางตัวอักษรพันกันจนอ่านเป็นคำอื่น|fx=skill:arts+1,hap+1
+CHOICE|2|skill=speech|req=15|extra=0|label=ฝึกออกเสียงชื่อขนมจนบอกคนซื้อได้คล่อง|desc=ใช้วาทศิลป์
+PASS|npc={buddy}พูดตามจนได้สำเนียง แล้วซ้อมตะโกนขายใส่พัดลมไปสิบรอบ|fx=skill:speech+3,rel:buddy+3,study+1
+FAIL|npc={buddy}พูดว่ามะเดื่อแลนจนติดปาก|fx=skill:speech+1,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=เขียนชื่อเป็นภาษาไทยไปก่อน|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าคนอ่านออกแน่ แม้จะดูไม่แพงเท่า|fx=skill:arts+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=advisor
+TITLE|แป้งต้องนอนก่อน
+SCENE|สูตรเขียนให้พักแป้งในตู้เย็นข้ามคืน ทุกคนอยากอบเดี๋ยวนี้เพราะคาบมีชั่วโมงเดียว
+SPEECH|{advisor}อ่านบรรทัดนั้นซ้ำ "ครูไม่รู้ว่าข้ามได้ไหม พวกเธอเป็นคนทำ จะลองพิสูจน์หรือจะเชื่อ"
+ABSENT|ระหว่างที่คุณไม่อยู่ ชุมนุมอบเลยทันที ได้ขนมแบนเป็นเหรียญ
+CHOICE|1|skill=cunning|req=14|extra=0|label=แบ่งแป้งครึ่งอบเลย ครึ่งพักข้ามคืน แล้วเทียบ|desc=ใช้ไหวพริบ
+PASS|npc=ถาดข้ามคืนนูนเป็นโหนก อีกถาดแบน {advisor}ว่าไม่ต้องเถียงกันแล้ว|fx=skill:cunning+3,rel:advisor+4,study+1|flag=c_rest_batter
+FAIL|npc=ลืมติดป้ายว่าถาดไหนเป็นถาดไหน|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=arts|req=16|extra=1|label=ตื่นแต่เช้ามาบีบแป้งที่พักไว้ลงพิมพ์ให้พอดีทุกช่อง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}มาถึงเจอกลิ่นเนยเต็มตึกก่อนเข้าแถว และได้ชิมชิ้นแรกของโรงเรียน|fx=skill:arts+3,rel:advisor+5,bond+3,study-1|flag=c_rest_batter
+FAIL|npc=บีบล้นช่อง ขนมติดกันเป็นแผ่นเดียว|fx=skill:arts+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ทำตามสูตรพักแป้งโดยไม่ถาม|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าเชื่อสูตรก่อนในครั้งแรกก็เป็นวิธีที่ดี|fx=skill:arts+2,bond+1|flag=c_rest_batter
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|ครัวชั่วคราวกับผมร่วง
+SCENE|ครูพยาบาลแวะมาดูแล้วพบว่าคนบีบแป้งปล่อยผมยาว และแหวนวางข้างชามส่วนผสม
+SPEECH|{captain}หน้าซีด "ถ้าครูเขียนรายงาน เราจะไม่ได้ขายเลย ทำกติกาครัวด่วน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}สั่งทุกคนใส่ถุงพลาสติกคลุมหัว
+CHOICE|1|skill=arts|req=16|extra=0|label=ทำป้ายกติกาเป็นภาพสวยติดข้างอ่างล้างมือ|desc=ใช้ศิลปะ
+PASS|npc=ครูพยาบาลกลับมาดูเห็นทุกคนรวบผมถอดแหวนตามภาพ ชมว่าป้ายนี้ขอไปติดโรงอาหาร|fx=skill:arts+3,rel:captain+4,bond+3|flag=c_clean_hands
+FAIL|npc=ป้ายสวยจนติดสูงเกินไปไม่มีใครมอง|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=leadership|req=18|extra=0|label=ตั้งคนตรวจก่อนเข้าครัวแบบหมุนเวียน|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}โดนคนตรวจรุ่นน้องไล่ไปล้างมือใหม่ และยอมแต่โดยดี|fx=skill:leadership+3,rel:captain+3,bond+3|flag=c_clean_hands
+FAIL|npc=คนตรวจเกรงใจพี่จนปล่อยผ่านทุกคน|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=แจกยางรัดผมและกล่องฝากแหวน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าแค่นี้ก็ตอบครูได้แล้ว|fx=skill:arts+2,bond+2
+
+EVENT|6|skippable=0|speaker=senior
+TITLE|โหนกที่ไม่ขึ้น
+SCENE|มาเดอแลนที่ดีต้องมีโหนกกลางหลัง ถาดนี้แบนเรียบทุกชิ้นอีกแล้ว
+SPEECH|{senior}ผ่าครึ่งดูเนื้อ "ผงฟูก็ใส่ แป้งก็พัก เหลืออะไรที่เรายังไม่ได้คิด"
+SPEECH_IF|c_rest_batter|{senior}ผ่าครึ่ง "แป้งพักครบตามที่เธอพิสูจน์แล้ว เนื้อดีด้วย งั้นปัญหาอยู่ตอนเข้าเตา คิดต่อเลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ใส่ผงฟูเพิ่มสองเท่า ได้ขนมรสสบู่
+CHOICE|1|skill=cunning|req=17|extra=1|label=ทดลองเอาแป้งเย็นเข้าเตาร้อนจัดแล้วค่อยลดไฟ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=โหนกดันขึ้นต่อหน้าต่อตาผ่านกระจกเตา {senior}กรี๊ดจนครูห้องข้างเปิดประตูมาดู|fx=skill:cunning+3,rel:senior+5,bond+4,study-1
+FAIL|npc=ลดไฟช้าไป ก้นไหม้ดำแต่โหนกขึ้นจริง|fx=skill:cunning+1,study-1
+CHOICE|2|skill=arts|req=19|extra=0|label=บีบแป้งกองตรงกลางช่องโดยไม่เกลี่ย|desc=ใช้ศิลปะ
+PASS|npc=โหนกขึ้นกลางพอดีทุกชิ้น {senior}ว่ามือเบาของเธอคือส่วนผสมที่หาย|fx=skill:arts+3,rel:senior+3,bond+2
+FAIL|npc=กองไม่ตรงกลาง โหนกเอียงไปข้างเดียว|fx=skill:arts+1,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=ขายแบบแบนในชื่อคุกกี้นุ่ม|desc=ทางปลอดภัย
+PASS|npc={senior}หัวเราะว่าเอาเถอะ รสยังดีอยู่|fx=skill:arts+2,hap+1
+
+EVENT|7|skippable=0|speaker=buddy
+TITLE|ราคาต่อชิ้น
+SCENE|เนยแท้กับไข่แพงกว่าที่คิด {buddy}ตั้งราคาชิ้นละห้าบาทเพราะอยากให้ขายออก
+SPEECH|{buddy}ดีดเครื่องคิดเลข "ขายหมดถาดแต่เงินซื้อเนยรอบหน้าไม่พอ แบบนี้เรียกว่าแจกใช่ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ขายห้าบาทหมดเกลี้ยงและขาดทุนร้อยกว่า
+CHOICE|1|skill=cunning|req=18|extra=0|label=คิดต้นทุนทีละอย่างและตั้งราคาให้ทำรอบหน้าได้|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ได้ราคาสิบบาทพร้อมเหตุผลติดป้าย คนซื้อไม่บ่นเพราะรู้ว่าใช้เนยแท้|fx=skill:cunning+3,rel:buddy+4,study+1
+FAIL|npc=ลืมคิดค่าถุง กำไรหายไปกับกระดาษ|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=arts|req=20|extra=0|label=ทำกล่องคู่สองชิ้นผูกเชือกให้ดูคุ้มค่าราคา|desc=ใช้ศิลปะ
+PASS|npc={buddy}ว่าพอผูกเชือกแล้วยี่สิบบาทดูถูกไปเลย|fx=skill:arts+3,rel:buddy+3,pop+2|flag=c_pretty_pack
+FAIL|npc=ผูกเชือกชิ้นละสามนาที ทำไม่ทันขาย|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ถามครูคหกรรมว่าร้านทั่วไปตั้งยังไง|desc=ทางปลอดภัย
+PASS|npc=ครูบอกสูตรคูณต้นทุนง่าย ๆ {buddy}จดลงหลังมือ|fx=skill:arts+2,study+1
+
+EVENT|8|skippable=0|speaker=captain
+TITLE|ถาดแรกที่สมบูรณ์
+SCENE|ปลายเทอม ทุกคนล้อมเตาเล็ก มองผ่านกระจกฝ้า ถาดนี้คือถาดตัดสินว่าสูตรใช้ได้หรือยัง
+SPEECH|{captain}กุมนาฬิกาจับเวลา "พี่ทำพังมาสองปี ถ้าถาดนี้ขึ้นสวย พี่จะเรียกมันว่าสูตรของชุมนุม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ถาดออกมาสวยแปดจากสิบสอง {captain}เก็บชิ้นหนึ่งใส่ถุงให้คุณ
+CHOICE|1|skill=arts|req=19|extra=1|label=คุมตั้งแต่บีบแป้งจนเคาะออกจากพิมพ์เอง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=สิบสองชิ้นโหนกนูนสีทองลายหอยชัด {captain}เคี้ยวคำแรกแล้วหันหลังเช็ดตา|fx=skill:arts+3,rel:captain+6,bond+7,study-1
+FAIL|npc=เคาะแรงจนสามชิ้นหัก แต่รสที่เหลือใช่มาก สูตรนับว่าผ่าน|fx=skill:arts+1,rel:captain+2,bond+4,study-1
+CHOICE|2|skill=cunning|req=21|extra=0|label=จดเวลา ความร้อน และน้ำหนักช่องไว้ระหว่างอบ|desc=ใช้ไหวพริบ
+PASS|npc=ถาดสองที่คนอื่นอบตามสมุดออกมาเหมือนกันเป๊ะ {captain}ว่านี่แหละคำว่าสูตร|fx=skill:cunning+3,rel:captain+4,bond+5
+FAIL|npc=จดครบแต่หน้ากระดาษโดนไข่จนอ่านไม่ออกครึ่งหนึ่ง|fx=skill:cunning+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ยืนเฝ้าเตาและเตือนเมื่อสีได้|desc=ทางปลอดภัย
+PASS|npc={captain}ดึงถาดออกตามเสียงคุณพอดี ไม่ไหม้สักชิ้น|fx=skill:arts+2,bond+3
+
+EVENT|9|skippable=0|speaker=advisor
+TITLE|ขออนุญาตตั้งโต๊ะ
+SCENE|เปิดเทอมสอง ครูถือแบบฟอร์มขายของในโรงเรียน มีข้อกำหนดเรื่องเวลา ความสะอาด และเงินเข้ากองไหน
+SPEECH|{advisor}วางแบบฟอร์ม "ขายได้เฉพาะหน้าห้องชุมนุมหลังเลิกเรียน และต้องตอบได้ว่าเงินไปไหน"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูกรอกแบบฟอร์มแทน โดยเว้นช่องผังโต๊ะไว้
+CHOICE|1|skill=arts|req=20|extra=0|label=วาดผังโต๊ะ จุดวางถาด จุดรับเงิน และฝาครอบกันฝุ่น|desc=ใช้ศิลปะ
+PASS|npc={advisor}ว่าครูฝ่ายอนามัยดูภาพแล้วเซ็นเลยโดยไม่ถามสักข้อ|fx=skill:arts+3,rel:advisor+5,bond+4|flag=c_clean_hands
+FAIL|npc=ผังสวยแต่โต๊ะบังทางหนีไฟ ต้องย้าย|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=speech|req=22|extra=0|label=ไปอธิบายครูฝ่ายอนามัยเรื่องวัตถุดิบและการเก็บ|desc=ใช้วาทศิลป์
+PASS|npc=ครูฝ่ายอนามัยถามเรื่องไข่และได้คำตอบครบ ให้อนุญาตทั้งเทอม|fx=skill:speech+3,rel:advisor+4,study+1|flag=c_clean_hands
+FAIL|npc=ตอบเรื่องวันหมดอายุเนยไม่ได้ ครูขอให้กลับมาใหม่|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ช่วยกรอกส่วนเงินให้ชัด|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าช่องเงินคือช่องที่คนข้ามบ่อยที่สุด ดีที่ทำ|fx=skill:arts+2,rel:advisor+2
+
+EVENT|10|skippable=0|speaker=senior
+TITLE|โต๊ะแรกเงียบกริบ
+SCENE|ตั้งโต๊ะครั้งแรก ขนมเรียงในกล่องปิดฝาขุ่น คนเดินผ่านนึกว่าชุมนุมกำลังเก็บของ
+SPEECH|{senior}นั่งปัดแมลง "รสไม่มีปัญหา ปัญหาคือไม่มีใครรู้ว่านี่ของกิน ทำให้เขาเห็นสิ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เปิดฝากล่องทิ้งไว้ ครูอนามัยเดินมาให้ปิด
+CHOICE|1|skill=arts|req=22|extra=0|label=จัดเรียงเป็นชั้นบันไดใต้ฝาใสกับผ้าลายตาราง|desc=ใช้ศิลปะ
+PASS|npc=คนหยุดมองกันตั้งแต่ปลายทางเดิน ถาดหมดก่อนรถรับส่งออก|fx=skill:arts+3,rel:senior+4,pop+3|flag=c_pretty_pack
+FAIL|npc=ชั้นบันไดจากกล่องรองเท้าทรุดกลางวัน|fx=skill:arts+1,hap-1
+CHOICE|2|skill=speech|req=24|extra=0|label=ยืนเชิญชิมชิ้นเล็กพร้อมเล่าว่ากินคู่กับอะไร|desc=ใช้วาทศิลป์
+PASS|npc=ครูคนหนึ่งชิมแล้วเหมาแปดชิ้นไปห้องพักครู คนอื่นเลยตามมา|fx=skill:speech+3,rel:senior+3,pop+2
+FAIL|npc=คนชิมฟรีวนสามรอบแล้วไม่ซื้อ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เขียนคำว่าขายขนมตัวโตติดหน้าโต๊ะ|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าตรงไปตรงมา ขายได้ครึ่งถาด|fx=skill:arts+2,bond+1
+
+EVENT|11|skippable=1|speaker=buddy
+TITLE|ทาร์ตมะนาวทดลอง
+SCENE|{buddy}เบื่อทำของเดิม แอบอบทาร์ตมะนาวมาให้ชิม ก้นแป้งแฉะเป็นโจ๊ก
+SPEECH|{buddy}ตักด้วยช้อนเพราะยกไม่ขึ้น "รสเทพมากนะ แค่ทรงเป็นซุป ช่วยกู้ได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ใส่ถ้วยขายในชื่อซุปมะนาว
+CHOICE|1|skill=arts|req=23|extra=0|label=อบเปล่าแป้งก่อนและเคลือบไข่กันซึม|desc=ใช้ศิลปะ
+PASS|npc={buddy}ยกทาร์ตชูขึ้นได้ทั้งชิ้นโดยไม่หยด "ของเราโตเป็นผู้ใหญ่แล้ว"|fx=skill:arts+3,rel:buddy+5,bond+3
+FAIL|npc=อบเปล่านานจนขอบแข็งเคาะโต๊ะมีเสียง|fx=skill:arts+1,hap+1
+CHOICE|2|skill=cunning|req=25|extra=0|label=หาว่าความชื้นมาจากไส้หรือเตาแล้วแก้ที่ต้นทาง|desc=ใช้ไหวพริบ
+PASS|npc=ตัวการคือไส้ยังร้อนตอนเท {buddy}จดไว้ตัวโตว่ารอเย็น|fx=skill:cunning+3,rel:buddy+4,study+1
+FAIL|npc=โทษเตาแล้วย้ายชั้นไปมา ก้นก็ยังแฉะ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกให้เก็บไว้ลองตอนปิดเทอม|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าก็ได้ แล้วกินซุปมะนาวคนเดียวจนหมด|fx=skill:arts+2,rel:buddy+2
+
+EVENT|12|skippable=0|speaker=captain
+TITLE|แพ้ถั่ว
+SCENE|น้องคนหนึ่งซื้อแล้วถามว่ามีถั่วไหม ในสูตรใหม่มีอัลมอนด์ป่น และไม่มีป้ายบอก
+SPEECH|{captain}ดึงกล่องกลับทัน "เมื่อกี้เกือบแย่ ถ้าเขาไม่ถาม เราจะรู้ตอนไหน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}หยุดขายทั้งวันและนั่งตัวสั่นอยู่หลังโต๊ะ
+CHOICE|1|skill=arts|req=24|extra=1|label=ออกแบบป้ายสัญลักษณ์ส่วนผสมติดทุกถาดและถุง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=น้องคนเดิมชี้สัญลักษณ์เลือกเองได้โดยไม่ต้องถาม ครูพยาบาลขอแบบไปใช้ต่อ|fx=skill:arts+3,rel:captain+6,bond+5,study-1|flag=c_clean_hands
+FAIL|npc=สัญลักษณ์ถั่วกับไข่หน้าตาใกล้กันเกิน คนถามซ้ำอยู่ดี|fx=skill:arts+1,study-1
+CHOICE|2|skill=speech|req=26|extra=0|label=ตั้งกติกาถามทุกคนก่อนยื่นขนมและฝึกกันจนติดปาก|desc=ใช้วาทศิลป์
+PASS|npc={captain}ว่าถามทุกคนจนเป็นเอกลักษณ์ของโต๊ะ คนซื้อบอกว่ารู้สึกถูกใส่ใจ|fx=skill:speech+3,rel:captain+4,pop+2
+FAIL|npc=พอคนแน่นก็ลืมถาม ต้องเตือนกันทุกห้านาที|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ตัดสูตรที่มีถั่วออกจากโต๊ะ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าเสียดายรสแต่นอนหลับได้|fx=skill:arts+2,bond+2
+CHOICE|4|skill=|req=0|extra=0|label=บอกว่าคนแพ้ต้องถามเอง|desc=ไม่ต้องแก้อะไร
+PASS|npc={captain}นิ่งไปนาน แล้วเก็บโต๊ะเองโดยไม่ให้คุณช่วย|fx=skill:arts+1,rel:captain-6,bond-6
+
+EVENT|13|skippable=1|speaker=advisor
+TITLE|ฝนกับขนมแฉะ
+SCENE|ฝนตกพรำทั้งบ่าย ผิวขนมเยิ้ม ถุงกระดาษนิ่มจนก้นทะลุ
+SPEECH|{advisor}หยิบถุงที่ก้นขาด "หน้าฝนอีกยาว ครูอยากรู้ว่าจะเก็บความกรอบไว้ยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูให้เก็บโต๊ะ ขนมแบ่งกันกินในห้อง
+CHOICE|1|skill=cunning|req=26|extra=0|label=ใส่กล่องปิดมีซองกันชื้นและหยิบออกทีละน้อย|desc=ใช้ไหวพริบ
+PASS|npc={advisor}บิชิ้นสุดท้ายของวันได้ยินเสียงกรอบ ครูยกนิ้ว|fx=skill:cunning+3,rel:advisor+4,study+1
+FAIL|npc=ใส่ตอนขนมยังอุ่น ไอน้ำเกาะเต็มฝา|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=arts|req=28|extra=0|label=พับถุงกระดาษเคลือบเองให้หนาและสวย|desc=ใช้ศิลปะ
+PASS|npc={advisor}เอาถุงตากฝนสามนาทีก็ยังไม่ซึม แถมคนขอซื้อถุงเปล่า|fx=skill:arts+3,rel:advisor+3,pop+2|flag=c_pretty_pack
+FAIL|npc=กระดาษเคลือบหนาเกินพับไม่อยู่ เด้งกางออกเอง|fx=skill:arts+1,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=ย้ายโต๊ะเข้าใต้ชายคาและอบน้อยลง|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าทำน้อยในวันฝนก็ฉลาดแล้ว|fx=skill:arts+2,bond+2
+
+EVENT|14|skippable=0|speaker=senior
+TITLE|อบไม่ทันคิว
+SCENE|คิวยาวถึงบันได แต่เตาเล็กอบได้ทีละสิบสองชิ้น รอบหนึ่งสิบห้านาที
+SPEECH|{senior}มองคิวแล้วมองเตา "ขายดีแล้วก็มีปัญหาแบบขายดี จะบอกคนที่รอว่าอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เร่งไฟจนขนมไหม้สองถาดติด
+CHOICE|1|skill=cunning|req=27|extra=1|label=วางตารางอบตั้งแต่พักเที่ยงและเก็บอุ่นอย่างถูกวิธี|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=เลิกเรียนปุ๊บมีขนมรอแล้วสี่ถาด คิวไหลไม่มีใครรอเกินห้านาที {senior}ปรบมือรัว|fx=skill:cunning+3,rel:senior+5,bond+5,study-1|flag=c_rest_batter
+FAIL|npc=ตารางชนคาบเรียนของคนอบรอบสอง|fx=skill:cunning+1,study-1
+CHOICE|2|skill=arts|req=29|extra=0|label=ทำบัตรจองลายหอยให้มารับรอบถัดไป|desc=ใช้ศิลปะ
+PASS|npc=คนถือบัตรอวดกันและกลับมาตรงเวลา บางคนไม่ยอมคืนบัตรเพราะสวย|fx=skill:arts+3,rel:senior+4,pop+3|flag=c_pretty_pack
+FAIL|npc=เขียนเลขบัตรซ้ำ สองคนถือเลขเจ็ด|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ประกาศว่าหมดแล้วหมดเลยตามจำนวน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าชัดดี คนที่พลาดมาเร็วขึ้นสัปดาห์หน้าเอง|fx=skill:arts+2,bond+1
+
+EVENT|15|skippable=0|speaker=buddy
+TITLE|ก่อนโต๊ะสุดท้าย
+SCENE|เงินกองกลางพอซื้อวัตถุดิบก้อนใหญ่ครั้งเดียว ต้องเลือกว่าจะทำอะไรในวันสุดท้าย
+SPEECH|{buddy}กางใบสั่งของ "จะเพิ่มชนิดให้อลังการ หรือทำมาเดอแลนอย่างเดียวให้สุด เราโหวตข้อแรกแต่ใจสั่น"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}สั่งวัตถุดิบห้าชนิดจนไม่มีใครรู้วิธีทำสามอย่าง
+CHOICE|1|skill=arts|req=29|extra=0|label=ทำชนิดเดียวสามหน้าตาให้ดูหลากหลายจากสูตรเดิม|desc=ใช้ศิลปะ
+PASS|npc={buddy}เห็นชิ้นจุ่มช็อกโกแลต โรยน้ำตาล และราดมะนาว "สามร้านในสูตรเดียว เก่งเว่อร์"|fx=skill:arts+3,rel:buddy+5,bond+4
+FAIL|npc=ช็อกโกแลตไม่เซ็ตตัว ชิ้นติดกันเป็นกลุ่ม|fx=skill:arts+1,rel:buddy+1
+CHOICE|2|skill=cunning|req=31|extra=0|label=ใช้สมุดยอดทั้งเทอมคำนวณจำนวนที่จะขายหมดพอดี|desc=ใช้ไหวพริบ
+PASS|npc={buddy}สั่งตามตัวเลขแล้วเหลือเงินพอซื้อเชือกผูกกล่อง|fx=skill:cunning+3,rel:buddy+4,study+1
+FAIL|npc=คิดจากวันฝนปนเข้าไป ตัวเลขต่ำกว่าจริง|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ทำแบบเดิมที่รู้ว่าขายได้|desc=ทางปลอดภัย
+PASS|npc={buddy}ถอนใจโล่ง ว่าใจไม่สั่นแล้ว|fx=skill:arts+2,rel:buddy+2
+
+EVENT|16|skippable=0|speaker=captain
+TITLE|ถาดเปล่าใบสุดท้าย
+SCENE|จันทร์สุดท้ายของปี กลิ่นเนยลอยลงไปถึงชั้นล่าง คนมายืนรอก่อนโต๊ะจะกางเสร็จ
+SPEECH|{captain}ยื่นผ้ากันเปื้อนตัวที่พี่ใส่มาสามปี "โต๊ะนี้หน้าตาเป็นของเธอแล้ว เปิดร้านเลย"
+SPEECH_IF|c_pretty_pack|{captain}ชูถุงยับที่เก็บไว้ "มีคนถือถุงลายมือเธอมาต่อคิว บอกว่าเก็บตั้งแต่เทอมก่อน ใส่ผ้ากันเปื้อนพี่แล้วเปิดร้านเลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ โต๊ะขายหมดในครึ่งชั่วโมง {captain}พับผ้ากันเปื้อนวางไว้บนเก้าอี้คุณ
+CHOICE|1|skill=arts|req=31|extra=0|label=จัดโต๊ะเป็นหน้าร้านขนมเล็ก ๆ พร้อมป้ายลายมือครบ|desc=ใช้ศิลปะ
+PASS|npc=ครูหลายคนถ่ายรูปหน้าโต๊ะก่อนซื้อ ถาดเปล่าก่อนห้าโมง {captain}ว่าปีหน้าฝากสูตรด้วย|fx=skill:arts+3,rel:captain+7,bond+8,pop+3
+FAIL|npc=ลมตีป้ายปลิวครึ่งทาง คนซื้อช่วยกันเก็บและแปะกลับ ขายหมดเช่นเดิม|fx=skill:arts+1,rel:captain+3,bond+5
+CHOICE|2|skill=speech|req=33|extra=0|label=เล่าเรื่องถาดแบนถาดแรกให้คนในคิวฟังระหว่างรอ|desc=ใช้วาทศิลป์
+PASS|npc=คิวหัวเราะกับเรื่องขนมเหรียญและซุปมะนาว คนที่ซื้อแล้วยังยืนฟังต่อจนหมดถาด|fx=skill:speech+3,skill:arts+2,bond+7,pop+3
+FAIL|npc=เล่าเพลินจนทอนเงินผิด แต่คนซื้อชี้บอกเอง|fx=skill:speech+1,bond+4
+CHOICE|3|skill=|req=0|extra=0|label=ประจำจุดห่อกระดาษให้เรียบร้อยทุกชิ้น|desc=ทางปลอดภัย
+PASS|npc=ห่อไปเจ็ดสิบถุง ถุงสุดท้ายว่างพอดีกับขนมชิ้นสุดท้าย ทุกคนในชุมนุมร้องเฮ|fx=skill:arts+2,bond+6,hap+2

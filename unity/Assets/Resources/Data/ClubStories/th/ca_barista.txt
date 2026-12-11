@@ -1,0 +1,717 @@
+// ca_barista|th
+ROUTE|A|skill=arts
+SUMMARY|1|low|เทอมแรกใน{club} คุณชงชาไทยหวานเกินและกาแฟขมจนต้องเติมนมช่วย แก้วที่ครูซื้อซ้ำในที่สุดเป็นแก้วที่คุณทำตามสูตรอย่างระวังสุดชีวิต
+SUMMARY|1|mid|เทอมแรกใน{club} คุณสกัดช็อตและตีฟองนมได้ใกล้เคียงมาตรฐาน มีครูกลับมาสั่งแก้วของคุณอีกรอบ
+SUMMARY|1|high|เทอมแรกใน{club} แก้วของคุณทำให้ครูกลับมาสั่งซ้ำและพาเพื่อนครูมาด้วย {captain}ยกให้คุณคุมเครื่องช็อตตอนคนแน่น
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยสูตรเครื่องดื่มของคุณที่ได้ลงแข่ง แม้ไม่ติดอันดับ คุณจำอัตราส่วนพื้นฐานได้โดยไม่ต้องเปิดสมุด
+SUMMARY|2|mid|ปีแรกใน{club} สูตรของคุณได้เสียงชมเรื่องรสกลมกล่อม มีคนขอให้ใส่ในเมนูชุมนุมปีหน้า
+SUMMARY|2|high|ปีแรกใน{club} คุณชนะแข่งสูตรเครื่องดื่มในชุมนุม {advisor}เขียนชื่อสูตรของคุณขึ้นกระดานเมนูถาวร
+FLAG_SUMMARY|a_ratio_book|สมุดอัตราส่วนที่เปื้อนคราบกาแฟของคุณ ทำให้แก้วเดิมรสเท่ากันทุกครั้ง
+FLAG_SUMMARY|a_clean_wand|คุณเช็ดก้านสตีมทุกครั้งจนคนใหม่ทำตามโดยไม่ต้องสั่ง
+FLAG_SUMMARY|a_own_recipe|โซดามะขามบ๊วยเกลือของคุณกลายเป็นแก้วที่คนนึกถึงเวลาอยากสดชื่น
+
+EVENT|1|skippable=0|speaker=captain
+TITLE|ช็อตแรกจากเครื่อง
+SCENE|เครื่องชงสีเงินตัวเดียวของชุมนุมส่งเสียงฟู่ เกรนเดอร์บดเมล็ดกลิ่นฟุ้ง {captain}ยื่นด้ามชงให้คุณ
+SPEECH|{captain}กดแทมป์ให้ดู "กดตรง แรงเท่ากันทุกครั้ง ถ้าเอียงน้ำจะหาทางลัด แล้วกาแฟจะเปรี้ยวใส่เรา"
+ABSENT|ระหว่างที่คุณไม่อยู่ คนใหม่หัดแทมป์กันคนละหลายรอบ ใบสูตรช็อตของคุณถูกเหน็บข้างเครื่อง
+CHOICE|1|skill=arts|req=10|extra=0|label=เกลี่ยผงให้เรียบก่อนแทมป์ในแนวตั้งตรง|desc=ใช้ศิลปะ
+PASS|npc={captain}ดูน้ำกาแฟไหลเป็นเส้นสีคาราเมลสองสายเท่ากัน "ครั้งแรกได้ขนาดนี้ ใช้ได้เลย"|fx=skill:arts+3,rel:captain+3,bond+3
+FAIL|npc=น้ำไหลข้างเดียวพุ่งเหมือนก๊อกรั่ว {captain}ให้เคาะทิ้งแล้วกดใหม่|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=cunning|req=11|extra=0|label=จับเวลาสกัดและชั่งน้ำหนักช็อตจดลงสมุด|desc=ใช้ไหวพริบ
+PASS|npc={buddy}อ่านเลขยี่สิบเจ็ดวินาทีสามสิบหกกรัม "นี่เราจะเปิดแล็บกาแฟกันเหรอ"|fx=skill:cunning+2,skill:arts+1,rel:buddy+4|flag=a_ratio_book
+FAIL|npc=กดจับเวลาช้าไปครึ่งช็อต ตัวเลขใช้ไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ช่วยล้างด้ามชงและเช็ดถาดรองน้ำ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าครัวกาแฟที่สะอาดคือครึ่งหนึ่งของรสชาติ|fx=skill:arts+2,bond+2|flag=a_clean_wand
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|ฟองนมเป็นฟองสบู่
+SCENE|เหยือกนมใต้ก้านสตีมร้องเสียงแหลม ฟองขึ้นเป็นลูกโตเหมือนน้ำล้างจาน
+SPEECH|{senior}วางมือใต้เหยือก "ให้อากาศเข้าแค่ช่วงแรก พอเหยือกอุ่นเท่ามือแล้วจมหัวลง ให้นมหมุน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}สอนตีนมคนอื่นและดื่มลาเต้ที่ล้มเหลวหมดสามแก้ว
+CHOICE|1|skill=arts|req=12|extra=0|label=ฟังเสียงฉีกกระดาษแล้วจมหัวสตีมให้นมวน|desc=ใช้ศิลปะ
+PASS|npc={senior}เทดูแล้วผิวเงาเหมือนสีทาบ้าน "นี่ไมโครโฟมของจริง"|fx=skill:arts+3,rel:senior+4,bond+3
+FAIL|npc=จมช้าเกินจนฟองหนาเป็นก้อนครีมโกนหนวด|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=cunning|req=14|extra=0|label=วัดอุณหภูมินมแล้วหาว่ากี่องศารสหวานที่สุด|desc=ใช้ไหวพริบ
+PASS|npc={senior}ชิมสามแก้วแล้วยอมรับว่าหกสิบองศาหวานกว่าจริง ไม่ต้องเติมอะไร|fx=skill:cunning+3,skill:arts+1,rel:senior+3|flag=a_ratio_book
+FAIL|npc=เทอร์โมมิเตอร์จุ่มติดก้นเหยือก อ่านได้ร้อนกว่าจริง|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เช็ดและพ่นไอล้างก้านสตีมหลังใช้ทุกครั้ง|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าคนทำสิ่งนี้ทุกครั้งคือคนที่พี่ฝากเครื่องได้|fx=skill:arts+2,rel:senior+2|flag=a_clean_wand
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|ชาไทยสีซีด
+SCENE|ชาไทยที่{buddy}ชงออกมาสีจางเหมือนน้ำล้างแก้ว ดื่มแล้วรู้แต่รสนมข้น
+SPEECH|{buddy}ยกแก้วส่องไฟ "ใส่ชาเยอะแล้วนะ ทำไมมันไม่ส้มเหมือนร้านหน้าโรงเรียน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เติมผงชาเพิ่มในแก้วที่ชงแล้ว กลายเป็นตะกอน
+CHOICE|1|skill=cunning|req=13|extra=0|label=ลองแช่ชาสามเวลาแล้วเทียบสีเรียงกัน|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นแก้วห้านาทีส้มสวยที่สุด "แค่รอเองเหรอ เราใจร้อนทุกรอบ"|fx=skill:cunning+3,rel:buddy+4,bond+2|flag=a_ratio_book
+FAIL|npc=ใช้น้ำคนละอุณหภูมิ สีที่ต่างเลยบอกอะไรไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=arts|req=14|extra=1|label=ชงชาเข้มแบบถุงกรองแล้วดึงสูงให้มีฟอง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ปรบมือตอนชาตกจากความสูงเป็นเส้นไม่หก "ขอถ่ายคลิปได้ไหม"|fx=skill:arts+3,rel:buddy+3,bond+4,study-1
+FAIL|npc=ดึงสูงแล้วหกเต็มเคาน์เตอร์ ต้องถูกันทั้งคู่|fx=skill:arts+1,study-1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้อัตราส่วนบนถุงชาตรง ๆ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าสีพอใช้ อย่างน้อยไม่จืด|fx=skill:arts+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=advisor
+TITLE|ครูสั่งหวานน้อย
+SCENE|{advisor}นั่งหน้าเคาน์เตอร์สั่งลาเต้เย็นหวานน้อย แล้วเปิดแฟ้มตรวจงานรอ
+SPEECH|{advisor}ไม่เงยหน้า "หวานน้อยจริง ๆ นะ ครูไม่ได้พูดเอาใจตัวเอง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูได้ลาเต้หวานตามสูตรปกติและวางไว้ครึ่งแก้ว
+CHOICE|1|skill=arts|req=14|extra=0|label=ลดไซรัปครึ่งและเพิ่มความหอมด้วยช็อตสกัดพอดี|desc=ใช้ศิลปะ
+PASS|npc={advisor}ดูดอึกแรกแล้วเงยหน้าจากแฟ้ม "หอมโดยไม่ต้องหวาน ครูชอบ"|fx=skill:arts+3,rel:advisor+5,bond+3
+FAIL|npc=ลดหวานแต่ช็อตขมไหม้ ครูจิบแล้วเติมน้ำแข็งเอง|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=speech|req=15|extra=0|label=ถามว่าหวานน้อยของครูคือไซรัปกี่ปั๊ม|desc=ใช้วาทศิลป์
+PASS|npc={advisor}ยิ้ม "ไม่เคยมีใครถาม ครึ่งปั๊มพอ" แล้วจิบอย่างพอใจ|fx=skill:speech+3,skill:arts+1,rel:advisor+4|flag=a_ratio_book
+FAIL|npc=ครูตอบว่าแล้วแต่ฝีมือ คุณต้องเดาอยู่ดี|fx=skill:speech+1,rel:advisor+1
+CHOICE|3|skill=|req=0|extra=0|label=ชงตามสูตรหวานน้อยของชุมนุม|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าใช้ได้ ดื่มหมดพร้อมตรวจสมุดเล่มสุดท้าย|fx=skill:arts+2,bond+2
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|ลาเต้อาร์ตเป็นก้อนเมฆ
+SCENE|เทฟองนมลงแก้วหวังได้รูปหัวใจ ผลออกมาเป็นก้อนขาวกลม ๆ ไม่มีปลาย
+SPEECH|{captain}เอียงแก้วให้ดู "ใกล้ผิวตอนจะวาด แล้วลากผ่านตรงกลางตอนจบ อย่ากลัว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}วาดหัวใจให้คนอื่นดูหลายแก้ว
+CHOICE|1|skill=arts|req=16|extra=0|label=ฝึกด้วยน้ำสบู่กับน้ำสีจนได้จังหวะลากปลาย|desc=ใช้ศิลปะ
+PASS|npc={captain}เห็นหัวใจมีปลายแหลมในแก้วจริง "ฝึกด้วยน้ำสบู่ ฉลาดและประหยัดนม"|fx=skill:arts+3,rel:captain+4,bond+3
+FAIL|npc=หัวใจกลายเป็นรูปมันฝรั่ง แต่มีปลายแล้วข้างหนึ่ง|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=sports|req=18|extra=0|label=ยกแขนค้างฝึกให้ข้อมือไม่สั่นตอนเท|desc=ใช้ร่างกาย
+PASS|npc={captain}วางแก้วน้ำบนข้อศอกคุณทดสอบ มันไม่ไหวเลย "มือนิ่งขนาดนี้ได้เปรียบ"|fx=skill:sports+3,skill:arts+1,rel:captain+3
+FAIL|npc=ยกนานจนล้า เทแก้วถัดไปสั่นกว่าเดิม|fx=skill:sports+1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=โรยผงโกโก้ผ่านแม่แบบรูปดาว|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าดาวก็น่ารัก ลูกค้าไม่ได้ต้องการหัวใจทุกคน|fx=skill:arts+2,bond+1
+
+EVENT|6|skippable=0|speaker=senior
+TITLE|เมล็ดล็อตใหม่รสเพี้ยน
+SCENE|เมล็ดถุงใหม่บดค่าเดิมแต่น้ำไหลเร็วกว่าครึ่ง กาแฟเปรี้ยวจี๊ดจนคนจิบแล้วขมวดคิ้ว
+SPEECH|{senior}บี้ผงระหว่างนิ้ว "เมล็ดใหม่ไม่เหมือนเมล็ดเก่า จะไปปรับตรงไหน"
+SPEECH_IF|a_ratio_book|{senior}เปิดสมุดอัตราส่วนของเธอ "มีค่าของเมล็ดเก่าครบ เทียบเลยว่าเวลาต่างกันกี่วินาที"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}บดละเอียดสุดจนน้ำไม่ไหลเลย
+CHOICE|1|skill=cunning|req=17|extra=0|label=บดละเอียดขึ้นทีละขั้นจนเวลาสกัดกลับมา|desc=ใช้ไหวพริบ
+PASS|npc={senior}ชิมช็อตที่สามแล้วพยักหน้า "กลับมาแล้ว หวานติดลิ้นด้วย"|fx=skill:cunning+3,rel:senior+4,bond+3|flag=a_ratio_book
+FAIL|npc=ปรับข้ามขั้นจนขมจัด ต้องถอยกลับ|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=arts|req=19|extra=0|label=เปลี่ยนเมนูใช้เปรี้ยวของเมล็ดคู่กับน้ำส้ม|desc=ใช้ศิลปะ
+PASS|npc={senior}ดูดกาแฟส้มแล้วตาเป็นประกาย "ความผิดพลาดที่อร่อยที่สุดของเดือน"|fx=skill:arts+3,rel:senior+3,bond+4,pop+1
+FAIL|npc=ส้มกับกาแฟตีกันจนคนจิบแล้วส่ายหน้า|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้เมล็ดนี้เฉพาะเมนูใส่นม|desc=ทางปลอดภัย
+PASS|npc={senior}ว่านมกลบเปรี้ยวได้พอดี ไม่ต้องเสียเมล็ด|fx=skill:arts+2,bond+1
+
+EVENT|7|skippable=0|speaker=captain
+TITLE|ครูสามคนสั่งพร้อมกัน
+SCENE|ครูสามคนมายืนหน้าเคาน์เตอร์พร้อมกัน สั่งคนละเมนูคนละระดับหวาน คิวเริ่มยาวไปถึงประตู
+SPEECH|{captain}ดึงผ้ากันเปื้อนมาให้ "รับมือคนเดียวได้ไหม พี่จะยืนดูอยู่ข้างหลัง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ทำให้ครูทั้งสามเอง ครูคนหนึ่งได้หวานผิดแก้ว
+CHOICE|1|skill=cunning|req=18|extra=0|label=เรียงลำดับชงตามที่รอได้และที่น้ำแข็งละลายเร็ว|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นแก้วร้อนออกก่อน เย็นออกท้าย ครบสามคนในสามนาที|fx=skill:cunning+3,rel:captain+4,bond+4|flag=a_ratio_book
+FAIL|npc=ทำแก้วเย็นก่อนจนน้ำแข็งละลายหมดตอนส่ง|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=speech|req=20|extra=0|label=ทวนออเดอร์ดัง ๆ และบอกเวลารอแต่ละคน|desc=ใช้วาทศิลป์
+PASS|npc=ครูทั้งสามนั่งรออย่างใจเย็น ครูคนหนึ่งชมว่าบริการเหมือนร้านจริง|fx=skill:speech+3,skill:arts+1,rel:captain+3,pop+2
+FAIL|npc=ทวนผิดแก้วหนึ่ง ครูรีบแก้ก่อนคุณชง|fx=skill:speech+1,hap-1
+CHOICE|3|skill=arts|req=19|extra=1|label=ซ้อมชงสามแก้วต่อเนื่องหลังเลิกเรียนจนมือจำได้|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}จับเวลารอบล่าสุดได้สองนาทีสี่สิบ "ครูมาห้าคนก็ไหว"|fx=skill:arts+3,rel:captain+5,bond+5,study-1|flag=a_clean_wand
+FAIL|npc=ซ้อมจนนมหมดตู้ ยังจับจังหวะสามแก้วไม่ได้|fx=skill:arts+1,study-1
+CHOICE|4|skill=|req=0|extra=0|label=ขอให้{captain}ช่วยแก้วหนึ่ง|desc=ทางปลอดภัย
+PASS|npc={captain}รับแก้วร้อนไป ทุกคนได้ของครบอย่างสบาย|fx=skill:arts+2,rel:captain+2
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|ครูกลับมาสั่งซ้ำ
+SCENE|ปลายเทอม {advisor}วางเหรียญบนเคาน์เตอร์ บอกว่าอยากได้แก้วเดิมกับเมื่อวาน
+SPEECH|{advisor}เคาะนิ้วรอ "เมื่อวานครูตรวจข้อสอบจบเพราะแก้วนั้น ทำให้เหมือนได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}สั่งจากคนอื่นและบอกว่าไม่เหมือนที่เคยได้
+CHOICE|1|skill=arts|req=20|extra=0|label=ชงตามอัตราส่วนเดิมแล้ววาดหัวใจเล็ก|desc=ใช้ศิลปะ
+PASS|npc={advisor}จิบแล้วถอนหายใจอย่างสุขใจ "ใช่แล้ว" ครูจองแก้วนี้ทุกจันทร์|fx=skill:arts+3,rel:advisor+5,bond+6,hap+3
+FAIL|npc=รสใกล้เคียงแต่ฟองหนาไป {advisor}ว่าเกือบแล้ว พรุ่งนี้ขออีกแก้ว|fx=skill:arts+1,rel:advisor+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=ถามว่าอะไรในแก้วเมื่อวานที่ครูชอบที่สุด|desc=ใช้วาทศิลป์
+PASS|npc={advisor}ตอบว่ากลิ่นคั่วตอนเปิดฝา คุณเสิร์ฟแบบเปิดฝา ครูยิ้มกว้าง|fx=skill:speech+3,skill:arts+1,rel:advisor+4,bond+5
+FAIL|npc=ครูตอบว่าทุกอย่าง ซึ่งไม่ช่วยอะไร|fx=skill:speech+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=เปิดสมุดแล้วทำตามทีละขั้น|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าเหมือนพอ ครูดื่มหมดและวางเงินพร้อมทิป|fx=skill:arts+2,bond+3,hap+1
+
+EVENT|9|skippable=0|speaker=captain
+TITLE|ประกาศแข่งสูตร
+SCENE|เปิดเทอมสอง {captain}ติดกระดาษว่าปลายปีจะแข่งสูตรเครื่องดื่มในชุมนุม ต้องเป็นรสที่ไม่มีในเมนู
+SPEECH|{captain}ยิ้มท้าทาย "ใส่อะไรก็ได้ที่กินได้ แต่ต้องอธิบายได้ว่าทำไม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทุกคนจองวัตถุดิบเด่นกันแล้ว {captain}เว้นช่องของคุณไว้
+CHOICE|1|skill=arts|req=20|extra=0|label=ลองโซดามะขามเปียกกับบ๊วยและเกลือปลายช้อน|desc=ใช้ศิลปะ
+PASS|npc={captain}ดูดแล้วหน้าเบ้ก่อนจะยิ้ม "เปรี้ยวนำ หวานตาม เค็มปิด ครบมาก"|fx=skill:arts+3,rel:captain+4,bond+4|flag=a_own_recipe
+FAIL|npc=เกลือเยอะจนเหมือนน้ำยาบ้วนปาก {captain}ให้ลดลงครึ่ง|fx=skill:arts+1,rel:captain+2
+CHOICE|2|skill=speech|req=22|extra=0|label=เดินถามเพื่อนว่าวันร้อน ๆ อยากดื่มรสอะไร|desc=ใช้วาทศิลป์
+PASS|npc={captain}ฟังว่าคนอยากได้เปรี้ยวมากกว่าหวาน "ข้อมูลนี้ไม่มีใครคิดจะหา"|fx=skill:speech+3,skill:arts+1,rel:captain+3,pop+1
+FAIL|npc=คำตอบมีแต่โกโก้กับชาเย็น|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ต่อยอดชาไทยใส่นมสดเมนูเดิม|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าต่อยอดได้ แต่ต้องมีอะไรที่ทำให้เป็นของเธอ|fx=skill:arts+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|มะขามจากตลาดไม่เท่ากัน
+SCENE|มะขามเปียกถุงใหม่เปรี้ยวกว่าถุงเดิมมาก แก้วที่เคยอร่อยกลายเป็นหน้าเหยเก
+SPEECH|{buddy}ดื่มแล้วตัวสั่น "โอย เปรี้ยวจนหูตึง เราจะแข่งด้วยแก้วนี้จริงเหรอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เติมน้ำตาลจนกลายเป็นน้ำเชื่อมมะขาม
+CHOICE|1|skill=cunning|req=22|extra=0|label=ทำน้ำมะขามเข้มข้นแล้วตวงปรับตามรสทุกล็อต|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ชิมล็อตสามถุงแล้วรสเท่ากันหมด "ถุงไหนก็ไม่กลัวแล้ว"|fx=skill:cunning+3,rel:buddy+5,bond+3|flag=a_ratio_book
+FAIL|npc=คั้นเข้มแล้วตวงผิดครึ่ง รสแกว่งกว่าเดิม|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=arts|req=23|extra=0|label=เติมน้ำผึ้งและเปลือกส้มให้เปรี้ยวกลมขึ้น|desc=ใช้ศิลปะ
+PASS|npc={buddy}ว่าเปรี้ยวยังอยู่แต่ไม่ทิ่มแทง ขอสูตรไปทำที่บ้าน|fx=skill:arts+3,rel:buddy+4,bond+3|flag=a_own_recipe
+FAIL|npc=เปลือกส้มขมติดคอ|fx=skill:arts+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=ซื้อจากร้านเดิมเท่านั้น|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าแก้ที่ต้นทางง่ายดี แค่ต้องจำร้าน|fx=skill:arts+2,rel:buddy+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|น้ำแข็งละลายเร็ว
+SCENE|แก้วโซดาของคุณจืดลงครึ่งภายในห้านาที ถ้ากรรมการชิมช้าคือจบ
+SPEECH|{senior}ยกแก้วที่หยดน้ำเกาะ "คิดว่าคนชิมคนที่สามจะได้รสเดียวกับคนแรกยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ลองใส่น้ำแข็งน้อยลง แก้วอุ่นจนไม่สดชื่น
+CHOICE|1|skill=cunning|req=23|extra=1|label=ทำน้ำแข็งก้อนจากน้ำมะขามเจือจางไว้แช่ในแก้ว|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}ทิ้งแก้วไว้สิบนาทีแล้วชิม รสยังเข้ม "ละลายแล้วอร่อยขึ้นด้วย"|fx=skill:cunning+3,rel:senior+5,bond+4,study-1|flag=a_own_recipe
+FAIL|npc=ลืมถาดน้ำแข็งนอกช่องแช่ ละลายหมดก่อนใช้|fx=skill:cunning+1,study-1,hap-1
+CHOICE|2|skill=arts|req=25|extra=0|label=ใช้ก้อนน้ำแข็งใหญ่ก้อนเดียวทรงสูง|desc=ใช้ศิลปะ
+PASS|npc={senior}ว่าก้อนใหญ่ละลายช้าและดูแพงด้วย|fx=skill:arts+3,rel:senior+3,bond+3
+FAIL|npc=ก้อนใหญ่เกินปากแก้ว ต้องทุบจนแตก|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เสิร์ฟให้กรรมการทันทีทีละแก้ว|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าได้ผลถ้ากรรมการไม่คุยกันยาว|fx=skill:arts+2,bond+1
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|ตั้งชื่อแก้ว
+SCENE|{advisor}ว่าเครื่องดื่มที่ชื่อดีคนจำได้ก่อนชิม และให้แต่ละคนเขียนชื่อสูตรลงกระดาน
+SPEECH|{advisor}ยื่นปากกา "สามถึงสี่คำ ได้ยินแล้วอยากรู้ว่ารสเป็นยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูเขียนสูตรของคุณว่าโซดามะขามไว้ก่อน
+CHOICE|1|skill=speech|req=24|extra=0|label=ตั้งชื่อว่าฝนหลังเลิกเรียนแล้วเล่าที่มา|desc=ใช้วาทศิลป์
+PASS|npc={advisor}ทวนชื่อสองรอบ "ครูได้กลิ่นดินหลังฝน แล้วก็อยากดื่มเลย"|fx=skill:speech+3,rel:advisor+4,bond+4|flag=a_own_recipe
+FAIL|npc=คนอื่นเดาว่าเป็นน้ำฝนจริง ๆ ครูหัวเราะ|fx=skill:speech+1,hap+1
+CHOICE|2|skill=arts|req=26|extra=0|label=วาดฉลากแก้วรูปหยดน้ำกับฝักมะขาม|desc=ใช้ศิลปะ
+PASS|npc={advisor}ว่าฉลากนี้ครูจะแปะข้างเครื่องชงเลย|fx=skill:arts+3,rel:advisor+3,bond+4
+FAIL|npc=ฝักมะขามดูเหมือนฝักถั่ว คนถามว่าใส่ถั่วหรือ|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้ชื่อตรง ๆ ตามส่วนผสม|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าตรงดี คนแพ้บ๊วยรู้ทันที|fx=skill:speech+2,bond+2
+
+EVENT|13|skippable=1|speaker=captain
+TITLE|เครื่องชงน้ำรั่ว
+SCENE|มีน้ำร้อนหยดออกจากหัวกรุ๊ปเป็นสายตลอดเวลา ถาดรองเต็มภายในสิบนาที
+SPEECH|{captain}ดึงปลั๊กแล้วรอให้เย็น "ยางหัวชงน่าจะเสื่อม ซ่อมเองได้ไหมหรือต้องเรียกช่าง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ใช้ผ้าพันและใช้ต่อทั้งคาบ
+CHOICE|1|skill=cunning|req=26|extra=0|label=เปิดคู่มือหาเบอร์อะไหล่ยางแล้วเปลี่ยนตามขั้นตอนตอนเครื่องเย็น|desc=ใช้ไหวพริบ
+PASS|npc={captain}ลองช็อตแรกไม่รั่วสักหยด "ประหยัดค่าช่างไปหลายร้อย"|fx=skill:cunning+3,rel:captain+4,bond+4|flag=a_clean_wand
+FAIL|npc=ยางเบอร์ใกล้เคียงใส่ไม่สนิท ยังหยดอยู่|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=speech|req=28|extra=0|label=อธิบายอาการให้ครูเพื่อเรียกช่างทันที|desc=ใช้วาทศิลป์
+PASS|npc={advisor}ฟังชัดจนบอกช่างได้ครบ ช่างมาพร้อมอะไหล่ถูกชิ้น|fx=skill:speech+3,rel:advisor+3,rel:captain+2
+FAIL|npc=คำอธิบายไม่ครบ ช่างต้องมาดูสองรอบ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ปิดเครื่องแล้วชงดริปมือไปก่อน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าดริปก็หอมดี ถึงจะช้ากว่า|fx=skill:arts+2,bond+2
+
+EVENT|14|skippable=0|speaker=buddy
+TITLE|ซ้อมเสิร์ฟให้กรรมการจำลอง
+SCENE|{buddy}นั่งวางท่ากรรมการ กอดอก ใส่แว่นกันแดดยืมใครมาไม่รู้
+SPEECH|{buddy}ดัดเสียงเข้ม "เสิร์ฟมาเถิด เราผู้พิพากษารสชาติ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เป็นกรรมการให้คนอื่นจนท้องอืด
+CHOICE|1|skill=arts|req=27|extra=0|label=จัดแก้วบนถาดไม้พร้อมใบสะระแหน่และเสิร์ฟทันที|desc=ใช้ศิลปะ
+PASS|npc={buddy}ลืมทำเสียงกรรมการแล้วร้องว้าวด้วยเสียงปกติ|fx=skill:arts+3,rel:buddy+4,bond+4
+FAIL|npc=สะระแหน่ช้ำเหี่ยวจากมือ กรรมการทำหน้าไม่ถูก|fx=skill:arts+1,rel:buddy+1
+CHOICE|2|skill=speech|req=29|extra=0|label=เล่าที่มาของรสสามประโยคระหว่างวางแก้ว|desc=ใช้วาทศิลป์
+PASS|npc={buddy}จิบตามจังหวะคำที่สามพอดีแล้วพยักหน้าจริงจัง|fx=skill:speech+3,rel:buddy+4,bond+3|flag=a_own_recipe
+FAIL|npc=เล่ายาวจนน้ำแข็งละลาย กรรมการบ่นว่าจืด|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เสิร์ฟเงียบ ๆ แล้วรอคำติ|desc=ทางปลอดภัย
+PASS|npc={buddy}ให้คะแนนเจ็ดเต็มสิบพร้อมคำว่าอย่าเปลี่ยนรส|fx=skill:arts+2,rel:buddy+2
+
+EVENT|15|skippable=0|speaker=senior
+TITLE|คืนก่อนแข่ง
+SCENE|พรุ่งนี้แข่งแล้ว วัตถุดิบเรียงในตู้ น้ำมะขามเข้มข้นยังไม่ได้เคี่ยว
+SPEECH|{senior}เช็ดเคาน์เตอร์รอ "อะไรทำคืนนี้ได้ อะไรต้องทำพรุ่งนี้เช้า แยกให้ถูก"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เก็บของของทุกคนเข้าตู้และเขียนชื่อให้
+CHOICE|1|skill=cunning|req=29|extra=0|label=เคี่ยวน้ำเข้มข้นคืนนี้ ส่วนใบและน้ำแข็งไว้เช้า|desc=ใช้ไหวพริบ
+PASS|npc={senior}ว่าแบ่งถูกเป๊ะ พรุ่งนี้เช้าเธอจะเหลือเวลาหายใจ|fx=skill:cunning+3,rel:senior+4,bond+3|flag=a_ratio_book
+FAIL|npc=หั่นสะระแหน่ไว้ด้วย พรุ่งนี้คงดำหมด|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=arts|req=30|extra=1|label=ซ้อมชงสิบแก้วคืนนี้จนรสนิ่งทุกแก้ว|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}ชิมแก้วที่สิบเทียบแก้วแรกแยกไม่ออก "ไปนอนได้แล้ว"|fx=skill:arts+3,rel:senior+5,bond+5,study-1
+FAIL|npc=ดึกจนลิ้นชา แก้วท้าย ๆ เค็มขึ้นโดยไม่รู้ตัว|fx=skill:arts+1,study-1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=จดรายการของพรุ่งนี้แล้วกลับบ้านนอน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าคนนอนพอมือนิ่งกว่าคนซ้อมโต้รุ่ง|fx=skill:arts+2,health+2
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|ฝนหลังเลิกเรียนต่อหน้ากรรมการ
+SCENE|จันทร์สุดท้ายของปี โต๊ะกรรมการมีครูสามคน แก้วน้ำเปล่าล้างปาก แก้วของคุณเป็นลำดับสุดท้าย
+SPEECH|{advisor}จิบน้ำเปล่าแล้วเงยหน้า "แก้วสุดท้ายต้องปลุกลิ้นครูที่ชิมมาหกแก้วแล้ว พร้อมไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ การแข่งจบแล้ว {advisor}เก็บสูตรของคุณจากใบที่ฝากไว้ไปติดกระดาน
+CHOICE|1|skill=arts|req=31|extra=0|label=ชงต่อหน้าและวางแก้วพร้อมน้ำแข็งมะขาม|desc=ใช้ศิลปะ
+PASS|npc=ครูทั้งสามดูดพร้อมกันแล้วตาสว่าง {advisor}ประกาศให้คุณชนะและเขียนชื่อสูตรขึ้นกระดานเมนู|fx=skill:arts+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=บ๊วยก้อนหนึ่งหลุดลงก้นแก้วแรกทำรสเข้มไม่เท่า คุณได้ที่สอง|fx=skill:arts+1,rel:advisor+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=เล่าว่ารสนี้มาจากวันฝนตกที่เคาน์เตอร์นี้|desc=ใช้วาทศิลป์
+PASS|npc=ครูฟังแล้วจิบช้า ๆ ราวกับกำลังรอฝน ผลออกมาคุณชนะด้วยคะแนนเรื่องราว|fx=skill:speech+3,skill:arts+2,pop+3,bond+7
+FAIL|npc=เล่าเลยเวลาจนน้ำแข็งละลาย กรรมการบอกว่าคราวหน้าให้ชิมก่อน|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=เสิร์ฟตามสูตรที่ซ้อมมาไม่เปลี่ยนอะไร|desc=ทางปลอดภัย
+PASS|npc=คุณได้อันดับสาม {buddy}ยกมือถือถ่ายรูปแก้วกับใบประกาศให้|fx=skill:arts+2,bond+5,hap+3
+
+ROUTE|B|skill=speech
+SUMMARY|1|low|เทอมแรกใน{club} คุณเห็น{buddy}ชงเก่งแต่พูดกับลูกค้าไม่ออก และช่วยรับหน้าแทนบางครั้ง การแบ่งหน้าที่เกิดขึ้นได้ในที่สุด
+SUMMARY|1|mid|เทอมแรกใน{club} คุณช่วยหาประโยคสั้นให้{buddy}ใช้ และเสนอให้แบ่งงานตามถนัดจนเคาน์เตอร์ลื่นขึ้น
+SUMMARY|1|high|เทอมแรกใน{club} คุณทำให้{buddy}ไม่ต้องฝืนเป็นคนอื่น คุณรับหน้าร้าน เขาคุมเครื่อง และลูกค้าเริ่มจำร้านได้
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยร้านที่มีลูกค้าประจำสองสามคน {buddy}ยังเขินอยู่แต่ไม่หนีเคาน์เตอร์แล้ว
+SUMMARY|2|mid|ปีแรกใน{club} ร้านมีคนกลับมาซ้ำเพราะแก้วของ{buddy}และคำทักของคุณ ทั้งคู่ทำงานเข้าจังหวะกัน
+SUMMARY|2|high|ปีแรกใน{club} ลูกค้ากลับมาซ้ำจนต้องทำสมุดสะสมแต้ม และ{buddy}เป็นคนยื่นแก้วพร้อมบอกชื่อเมนูด้วยเสียงตัวเอง
+FLAG_SUMMARY|b_cue_cards|บัตรคำพูดสามใบที่คุณเขียน ยังเสียบอยู่หลังเครื่องคิดเงิน แม้{buddy}ไม่ค่อยต้องดูแล้ว
+FLAG_SUMMARY|b_buddy_spoke|วันที่{buddy}กล้าพูดกับลูกค้าเอง เป็นวันที่ทั้งชุมนุมยังเล่าถึง
+FLAG_SUMMARY|b_remember_names|คุณจำชื่อและความชอบลูกค้าประจำได้ จนเขารู้สึกว่าร้านนี้เป็นของเขาด้วย
+
+EVENT|1|skippable=0|speaker=captain
+TITLE|ลูกค้ารอคำตอบ
+SCENE|ลูกค้าถามว่าวันนี้มีอะไรแนะนำ {buddy}ที่ยืนหน้าเคาน์เตอร์เม้มปาก มือกำผ้าเช็ดแก้วแน่น เงียบไปนานจนคนถามขยับจะเดินออก
+SPEECH|{captain}กระซิบข้างหูคุณ "ชงเก่งที่สุดในรุ่นเลยนะ แต่พอมีคนถามปุ๊บ หายไปทั้งคน ช่วยหน่อยได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ลูกค้าเดินออกไป {buddy}ก้มเช็ดแก้วใบเดิมซ้ำอยู่นาน
+CHOICE|1|skill=speech|req=10|extra=0|label=เข้าไปรับหน้าแล้วชมว่าแก้วลาเต้ของคู่หูเด็ดมาก|desc=ใช้วาทศิลป์
+PASS|npc=ลูกค้าสั่งลาเต้ทันที {buddy}หันไปทำเครื่องอย่างโล่งอกและคล่องเหมือนคนละคน|fx=skill:speech+3,rel:buddy+4,bond+3
+FAIL|npc=คุณพูดเมนูยาวจนลูกค้าสั่งน้ำเปล่าให้จบ ๆ|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=leadership|req=11|extra=0|label=สลับให้เขาอยู่หลังเครื่องและคุณยืนหน้าแทนวันนี้|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}เห็นแถวเดินเร็วขึ้นทันที "สลับแค่ตำแหน่ง ร้านกลายเป็นคนละร้าน"|fx=skill:leadership+2,skill:speech+1,rel:captain+4
+FAIL|npc={buddy}บอกว่าถ้าหนีแบบนี้ตลอดก็ไม่มีวันพูดเป็น|fx=skill:leadership+1,rel:buddy-1
+CHOICE|3|skill=|req=0|extra=0|label=ยื่นเมนูให้ลูกค้าดูเองระหว่างรอ|desc=ทางปลอดภัย
+PASS|npc=ลูกค้าชี้เลือกเอง {buddy}พยักหน้ารับโดยไม่ต้องพูด|fx=skill:speech+2,bond+2
+
+EVENT|2|skippable=0|speaker=buddy
+TITLE|ทำไมปากมันแข็ง
+SCENE|หลังเก็บร้าน {buddy}นั่งบนลังนมคว่ำ คนล้างแก้วไปหมดแล้วเหลือแค่เสียงน้ำหยด
+SPEECH|{buddy}มองพื้น "ในหัวเรามีคำตอบนะ แต่พอมีคนมองมันหายหมด เธอไม่เคยเป็นใช่ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}นั่งคนเดียวจนภารโรงมาปิดไฟ
+CHOICE|1|skill=speech|req=12|extra=0|label=เล่าว่าเคยลืมคำหน้าชั้นเหมือนกันและผ่านมาได้ยังไง|desc=ใช้วาทศิลป์
+PASS|npc={buddy}หัวเราะเบา ๆ "เธอก็เป็นเหรอ งั้นเราไม่ได้พังคนเดียว"|fx=skill:speech+3,rel:buddy+5,bond+2
+FAIL|npc={buddy}บอกว่าของเธอแค่ครั้งเดียว ของเราคือทุกครั้ง|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=cunning|req=14|extra=0|label=ถามว่าช่วงไหนของการคุยที่คำหายบ่อยที่สุด|desc=ใช้ไหวพริบ
+PASS|npc={buddy}คิดแล้วว่าคำแรกเลย ถ้ามีคำแรกให้พร้อม ที่เหลือไหลได้|fx=skill:cunning+3,rel:buddy+3,study+1
+FAIL|npc=ยิ่งถามละเอียดเขายิ่งเกร็ง บอกว่าเหมือนสอบสัมภาษณ์|fx=skill:cunning+1,rel:buddy-1
+CHOICE|3|skill=|req=0|extra=0|label=ชงแก้วหนึ่งให้เขาดื่มแล้วนั่งเงียบด้วย|desc=ทางปลอดภัย
+PASS|npc={buddy}จิบแล้วบอกว่าหวานไป แต่ยิ้มออกแล้ว|fx=skill:speech+1,skill:arts+1,rel:buddy+3
+
+EVENT|3|skippable=1|speaker=senior
+TITLE|บัตรคำสามใบ
+SCENE|{senior}ว่าตอนทำงานใหม่ ๆ พี่ก็พกกระดาษคำพูดไว้ในกระเป๋าผ้ากันเปื้อน
+SPEECH|{senior}ดึงกระดาษยับออกมา "ไม่ต้องจำทั้งร้าน จำสามประโยคพอ ทัก ถาม ส่ง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เขียนประโยคยาวเต็มแผ่นให้{buddy}ท่อง
+CHOICE|1|skill=speech|req=13|extra=0|label=เขียนสามประโยคด้วยคำที่เขาพูดเองในชีวิตจริง|desc=ใช้วาทศิลป์
+PASS|npc={buddy}อ่านออกเสียงแล้วไม่สะดุดสักคำ "นี่มันคำของเราเลย ไม่ใช่คำคนขาย"|fx=skill:speech+3,rel:buddy+4,rel:senior+2|flag=b_cue_cards
+FAIL|npc=ประโยคฟังเป็นทางการจนเขาอ่านเหมือนประกาศสนามบิน|fx=skill:speech+1,hap-1
+CHOICE|2|skill=arts|req=14|extra=1|label=ทำบัตรมีรูปแก้วแต่ละเมนูพร้อมคำสั้นหลังบัตร|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}พลิกบัตรชี้ให้ลูกค้าดูได้แทนพูด {senior}ว่าได้ทั้งเมนูและบทพูด|fx=skill:arts+3,rel:senior+3,bond+4,study-1|flag=b_cue_cards
+FAIL|npc=บัตรสวยแต่ใหญ่จนเก็บในกระเป๋าไม่ได้|fx=skill:arts+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=จดประโยคของ{senior}ติดข้างเครื่อง|desc=ทางปลอดภัย
+PASS|npc={buddy}ชำเลืองดูได้ตอนจำเป็น แม้ยังไม่กล้าอ่านดัง|fx=skill:speech+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=advisor
+TITLE|ออเดอร์ผิดแก้ว
+SCENE|ลูกค้าสั่งโกโก้ปั่นแต่ได้ชาเขียว {buddy}รู้ตัวแล้วแต่ไม่กล้าทัก ปล่อยให้เดินออกไปครึ่งทาง
+SPEECH|{advisor}พยักหน้าไปที่หลังลูกค้า "เรียกกลับตอนนี้ยังทัน ใครจะพูด"
+ABSENT|ระหว่างที่คุณไม่อยู่ ลูกค้ากลับมาเองพร้อมชาเขียวครึ่งแก้ว หน้าไม่ค่อยดี
+CHOICE|1|skill=speech|req=14|extra=0|label=เรียกอย่างสุภาพ ขอโทษ และบอกว่าทำใหม่ให้เลย|desc=ใช้วาทศิลป์
+PASS|npc=ลูกค้ายิ้มรับโกโก้แก้วใหม่ แล้วได้ชาเขียวแถมไปด้วย {advisor}พยักหน้า|fx=skill:speech+3,rel:advisor+4,pop+1
+FAIL|npc=คุณตะโกนดังจนลูกค้าสะดุ้งแก้วหกใส่เสื้อ|fx=skill:speech+1,hap-2
+CHOICE|2|skill=sports|req=15|extra=0|label=วิ่งเอาแก้วที่ถูกไปส่งถึงบันได|desc=ใช้ความไว
+PASS|npc=ลูกค้ารับแก้วที่บันไดชั้นสองอย่างทึ่ง บอกว่าร้านนี้ใส่ใจจริง|fx=skill:sports+3,health+1,pop+2,bond+3
+FAIL|npc=ลูกค้าเลี้ยวเข้าห้องเรียนไปก่อน หาไม่เจอ|fx=skill:sports+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดไว้ว่าต้องทวนออเดอร์ทุกครั้ง|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าแก้ครั้งหน้าก็ได้ ครั้งนี้คงต้องยอม|fx=skill:speech+1,skill:cunning+1,study+1
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|ลูกค้าประจำคนแรก
+SCENE|มีรุ่นน้องคนหนึ่งมาซื้อสามจันทร์ติดกัน ยืนที่เดิม สั่งเมนูเดิม
+SPEECH|{captain}สะกิดคุณ "เขามาอีกแล้ว ถ้าทักได้ถูก เขาจะมาอีกสิบรอบ"
+ABSENT|ระหว่างที่คุณไม่อยู่ น้องมายืนรอและสั่งเหมือนคนแปลกหน้า
+CHOICE|1|skill=speech|req=16|extra=0|label=ทักว่าแก้วเดิมใช่ไหมแล้วถามชื่อไว้|desc=ใช้วาทศิลป์
+PASS|npc=น้องยิ้มกว้างบอกชื่อ แล้วถามว่าจำได้จริงเหรอ {captain}ว่าได้ลูกค้าตลอดปีแล้ว|fx=skill:speech+3,rel:captain+4,pop+2|flag=b_remember_names
+FAIL|npc=คุณจำเมนูสลับกับคนอื่น น้องแก้ให้เสียงเบา|fx=skill:speech+1,rel:captain+1
+CHOICE|2|skill=cunning|req=18|extra=0|label=ทำสมุดจดเมนูประจำของลูกค้าหลังเคาน์เตอร์|desc=ใช้ไหวพริบ
+PASS|npc={captain}เปิดสมุดแล้วว่าคนยืนหน้าคนไหนก็บริการได้เหมือนกัน|fx=skill:cunning+3,rel:captain+3,bond+3|flag=b_remember_names
+FAIL|npc=สมุดจดแต่หน้าตาไม่มีชื่อ คนอื่นอ่านแล้วเดาไม่ได้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ยิ้มให้และทำแก้วตามที่สั่ง|desc=ทางปลอดภัย
+PASS|npc=น้องรับแก้วแล้วยิ้มกลับ พรุ่งนี้ก็ยังมา|fx=skill:speech+2,bond+1
+
+EVENT|6|skippable=0|speaker=buddy
+TITLE|คำแรกของคู่หู
+SCENE|พักเที่ยงคนน้อย {buddy}ยืนถือบัตรคำ มองคนที่กำลังเดินมาเหมือนมองข้อสอบ
+SPEECH|{buddy}กลืนน้ำลาย "คนนี้เราจะลองเอง อย่าช่วยนะ แต่อย่าไปไหน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ถอยไปหลังเครื่องก่อนคนเดินถึง
+CHOICE|1|skill=speech|req=17|extra=0|label=ยืนข้างและทวนคำแรกให้เบา ๆ ตอนเขาอ้าปาก|desc=ใช้วาทศิลป์
+PASS|npc={buddy}พูดว่าสวัสดี วันนี้มีโกโก้เย็น ได้ครบประโยค ลูกค้าสั่งตามทันที เขาตัวสั่นอย่างดีใจ|fx=skill:speech+3,rel:buddy+7,bond+4|flag=b_buddy_spoke
+FAIL|npc=เสียงทวนของคุณดังไปจนลูกค้าหันมาตอบคุณแทน|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=leadership|req=19|extra=0|label=จัดให้มีลูกค้าสมมติจากชุมนุมซ้อมก่อนสามคน|desc=ใช้ภาวะผู้นำ
+PASS|npc=ผ่านซ้อมสามคน คนจริงคนที่สี่{buddy}พูดได้โดยไม่รู้ตัว|fx=skill:leadership+2,skill:speech+1,rel:buddy+5|flag=b_buddy_spoke
+FAIL|npc=คนซ้อมแกล้งถามยาก {buddy}ยิ่งใจฝ่อ|fx=skill:leadership+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=ถอยไปล้างแก้วให้เขามีพื้นที่|desc=ทางปลอดภัย
+PASS|npc={buddy}พูดได้ครึ่งประโยค แต่ลูกค้าเข้าใจและยิ้มให้|fx=skill:speech+2,rel:buddy+3
+
+EVENT|7|skippable=0|speaker=senior
+TITLE|เถียงเรื่องใครควรยืนหน้า
+SCENE|คนในชุมนุมบางคนว่าถ้า{buddy}พูดไม่ได้ก็ไม่ควรได้ยืนร้าน {buddy}ได้ยินเต็มสองหู
+SPEECH|{senior}ลดเสียง "พี่ว่าประโยคนั้นใจร้าย แต่เขาพูดเรื่องจริงครึ่งหนึ่ง เอาไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}บอกให้{buddy}ไปล้างแก้วถาวร
+CHOICE|1|skill=speech|req=18|extra=1|label=เสนอว่าร้านดีต้องมีคนชงเก่งเท่ากับคนคุยเก่ง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=คนที่พูดเงียบไป แล้วยอมรับว่าแก้วของ{buddy}คือแก้วที่เขากินเอง {senior}พยักหน้า|fx=skill:speech+3,rel:buddy+6,rel:senior+3,study-1
+FAIL|npc=เสียงเถียงดังขึ้น {buddy}ขอร้องให้หยุด|fx=skill:speech+1,rel:buddy+2,study-1
+CHOICE|2|skill=leadership|req=20|extra=0|label=ทำตารางตำแหน่งตามงาน ไม่ใช่ตามใครอยากยืน|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}ดูตารางที่มีช่องชง ช่องคุย ช่องคิดเงิน แล้วว่าทุกคนมีที่ของตัวเอง|fx=skill:leadership+3,rel:senior+4,bond+4
+FAIL|npc=ตารางยังเขียนให้{buddy}อยู่หลังตลอด เขาเงียบกว่าเดิม|fx=skill:leadership+1,rel:buddy-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกให้{buddy}ทำที่ถนัดไปก่อน|desc=ทางปลอดภัย
+PASS|npc={buddy}พยักหน้า กลับไปหาเครื่องอย่างสบายใจชั่วคราว|fx=skill:speech+2,rel:buddy+2
+CHOICE|4|skill=|req=0|extra=0|label=ปล่อยให้เขาเถียงกันเอง|desc=ไม่ต้องเลือกข้าง
+PASS|npc={buddy}ถอดผ้ากันเปื้อนวางบนเคาน์เตอร์แล้วเดินออกไปเงียบ ๆ|fx=skill:speech+1,rel:buddy-5,bond-3
+
+EVENT|8|skippable=0|speaker=captain
+TITLE|ประชุมแบ่งหน้าที่
+SCENE|ปลายเทอม {captain}กางกระดาษว่างบนเคาน์เตอร์ ให้ทีมแบ่งงานร้านใหม่ก่อนปิดเทอม
+SPEECH|{captain}ส่งปากกาให้คุณ "เธอรู้ว่าใครถนัดอะไรดีที่สุดตอนนี้ เขียนก่อนเลย"
+SPEECH_IF|b_buddy_spoke|{captain}ยิ้มมองคู่หู "เขาพูดกับลูกค้าได้แล้วนะ ถามเจ้าตัวก่อนว่าอยากอยู่ตรงไหน แล้วเขียน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}แบ่งเองโดยให้{buddy}ล้างแก้วทุกกะ
+CHOICE|1|skill=speech|req=20|extra=0|label=ถามทุกคนว่าอยากทำอะไร แล้วเขียนตามจุดแข็ง|desc=ใช้วาทศิลป์
+PASS|npc={buddy}เลือกคุมเครื่องและเสิร์ฟพร้อมบอกชื่อเมนู ตารางลงตัวจนไม่มีใครค้าน|fx=skill:speech+3,rel:captain+5,rel:buddy+3,bond+6
+FAIL|npc=ถามยาวจนหมดคาบ ได้ตารางครึ่งเดียว|fx=skill:speech+1,bond+2
+CHOICE|2|skill=leadership|req=21|extra=0|label=จับคู่คนชงกับคนคุยทุกกะแบบคุณกับเขา|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}เห็นทุกกะมีสองแบบคนครบ "ร้านจะไม่มีวันเงียบหรือชงช้าอีก"|fx=skill:leadership+3,rel:captain+4,bond+5
+FAIL|npc=บางกะมีคนคุยสองคนแต่ไม่มีคนชง|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=รับหน้าร้านเองทุกกะที่ว่าง|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าขอบใจ แต่ระวังเหนื่อยเกินนะ|fx=skill:speech+2,health-1,bond+3
+
+EVENT|9|skippable=0|speaker=advisor
+TITLE|ลูกค้าต้องกลับมา
+SCENE|เปิดเทอมสอง {advisor}บอกว่าครูอยากเห็นร้านนี้มีคนกลับมา ไม่ใช่แค่ซื้อครั้งเดียวแล้วหาย
+SPEECH|{advisor}วางสมุดสะสมแต้มเปล่า "คิดอะไรที่ทำให้เขารู้สึกว่าร้านนี้รู้จักเขา"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}แจกสมุดแต้มแบบเดียวกับร้านในห้าง ไม่มีใครเก็บ
+CHOICE|1|skill=speech|req=20|extra=0|label=เสนอให้ลูกค้าตั้งชื่อแก้วประจำของตัวเอง|desc=ใช้วาทศิลป์
+PASS|npc={advisor}ชอบมาก สัปดาห์เดียวมีแก้วชื่อสอบตกแต่ไม่ยอมแพ้กับแก้วง่วงบ่ายสอง|fx=skill:speech+3,rel:advisor+5,pop+2,bond+4|flag=b_remember_names
+FAIL|npc=ลูกค้าเขินไม่กล้าตั้งชื่อ|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=arts|req=22|extra=0|label=ให้{buddy}วาดลายพิเศษบนฟองสำหรับลูกค้าประจำ|desc=ใช้ศิลปะ
+PASS|npc={advisor}เห็นลูกค้าอุทานแล้วถ่ายรูปก่อนดื่ม ครูว่าได้ผลแน่|fx=skill:arts+3,rel:advisor+3,rel:buddy+3,bond+3
+FAIL|npc=ลายใช้เวลานานจนแถวติด|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้สมุดแต้มสิบแก้วแถมหนึ่ง|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าใช้ได้ คนชอบของแถมเสมอ|fx=skill:speech+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|คู่หูคิดเมนูเงียบ ๆ
+SCENE|{buddy}ดันแก้วสีชมพูอ่อนมาตรงหน้าคุณโดยไม่พูดอะไร กลิ่นกุหลาบกับลิ้นจี่ลอยขึ้นมา
+SPEECH|{buddy}กระซิบ "เราคิดเองทั้งแก้ว แต่เราไม่รู้จะบอกคนอื่นยังไง ช่วยได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เททิ้งเพราะไม่มีใครได้ชิม
+CHOICE|1|skill=speech|req=22|extra=0|label=ชิมแล้วช่วยเขาหาคำของตัวเองมาบรรยายรส|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ได้คำว่าหวานแบบดอกไม้หลังฝน แล้วฝึกพูดจนคล่องก่อนขายจริง|fx=skill:speech+3,rel:buddy+6,bond+4|flag=b_cue_cards
+FAIL|npc=คำที่คุณเสนอหรูเกินจนเขาบอกว่าพูดไม่ออก|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=leadership|req=23|extra=0|label=ให้ทั้งทีมชิมและโหวตขึ้นเมนูโดยให้เขาเล่า|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}เล่าต่อหน้าเจ็ดคนได้สามประโยค โหวตผ่านเป็นเอกฉันท์|fx=skill:leadership+2,skill:speech+1,rel:buddy+5|flag=b_buddy_spoke
+FAIL|npc={buddy}เงียบตอนทีมรอฟัง คุณต้องเล่าแทน|fx=skill:leadership+1,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=ขึ้นเมนูให้แล้วคุณเป็นคนแนะนำ|desc=ทางปลอดภัย
+PASS|npc={buddy}มองลูกค้าดื่มจากหลังเครื่องอย่างมีความสุข|fx=skill:speech+2,rel:buddy+3
+
+EVENT|11|skippable=1|speaker=captain
+TITLE|ลูกค้าบ่นเสียงดัง
+SCENE|รุ่นพี่ต่างชมรมโวยว่ารอนานเกินและแก้วหวานเกิน เสียงดังจนคนในแถวหันมอง
+SPEECH|{captain}ตั้งใจจะเดินออกมา แต่หยุดถามคุณก่อน "จะให้พี่จัดการ หรือพวกเธอรับเอง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}คืนเงินและปิดร้านครึ่งชั่วโมง
+CHOICE|1|skill=speech|req=23|extra=0|label=ฟังจนจบ ขอโทษเรื่องรอ แล้วเสนอแก้วใหม่หวานน้อย|desc=ใช้วาทศิลป์
+PASS|npc=รุ่นพี่เบาเสียงลงทันที รับแก้วใหม่แล้วว่าโอเค พรุ่งนี้จะมาลองอีก|fx=skill:speech+3,rel:captain+5,pop+2
+FAIL|npc=คุณอธิบายเรื่องคิวยาวจนเขาโกรธกว่าเดิม|fx=skill:speech+1,hap-2
+CHOICE|2|skill=leadership|req=25|extra=0|label=ให้{buddy}ทำแก้วด่วนและคุณคุมแถว|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}ยื่นแก้วใหม่เร็วจนรุ่นพี่ลืมโกรธ แถวเดินต่ออย่างเรียบ|fx=skill:leadership+3,rel:buddy+4,rel:captain+3
+FAIL|npc={buddy}มือสั่นเพราะโดนจ้อง แก้วหกรอบสอง|fx=skill:leadership+1,rel:buddy-1
+CHOICE|3|skill=|req=0|extra=0|label=ให้ประธานชมรมคุยแทน|desc=ทางปลอดภัย
+PASS|npc={captain}คุยจนรุ่นพี่ใจเย็นลง ร้านเปิดต่อได้|fx=skill:speech+1,rel:captain+2
+
+EVENT|12|skippable=0|speaker=senior
+TITLE|คู่หูอยากยืนหน้าเอง
+SCENE|{buddy}ผูกผ้ากันเปื้อนใหม่และเดินมายืนตรงจุดที่คุณยืนประจำ
+SPEECH|{senior}เลิกคิ้ว "เขาขอเองนะวันนี้ พี่ว่าเธอควรรู้ว่าจะช่วยแค่ไหน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ให้{buddy}ยืนคนเดียว เขาหน้าซีดตลอดพัก
+CHOICE|1|skill=speech|req=24|extra=1|label=ซ้อมสถานการณ์ยากกับเขาก่อนเปิดร้าน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=มีลูกค้าถามเรื่องแพ้นม {buddy}ตอบชัดตามที่ซ้อม {senior}ปรบมือเบา ๆ จากหลังร้าน|fx=skill:speech+3,rel:buddy+6,rel:senior+2,study-1|flag=b_buddy_spoke
+FAIL|npc=ซ้อมแต่คำถามง่าย พอเจอเรื่องแพ้นมจริงเขาหันมาหา|fx=skill:speech+1,study-1
+CHOICE|2|skill=leadership|req=26|extra=0|label=ยืนคิดเงินข้าง ๆ เป็นที่พึ่งเงียบ ๆ|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}คุยกับลูกค้าสิบคนโดยไม่เรียกคุณสักครั้ง แต่ชำเลืองหาเป็นระยะ|fx=skill:leadership+2,skill:speech+1,rel:buddy+5,bond+3
+FAIL|npc=คุณเผลอตอบแทนลูกค้าคนที่สองจนเขาถอยไป|fx=skill:leadership+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=สลับกลับถ้าเขาส่งสัญญาณ|desc=ทางปลอดภัย
+PASS|npc={buddy}ยืนได้ครึ่งพักแล้วสลับ บอกว่าครึ่งพักคือสถิติใหม่|fx=skill:speech+2,rel:buddy+3
+
+EVENT|13|skippable=1|speaker=advisor
+TITLE|ครูต่างชาติมาสั่ง
+SCENE|ครูสอนภาษาอังกฤษยืนหน้าร้าน ถามเมนูเป็นภาษาอังกฤษ {buddy}หันมามองด้วยตาโต
+SPEECH|{advisor}ยิ้มจากโต๊ะข้าง ๆ "โอกาสเลยนะ ลองดูสิว่าร้านเรารับได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ชี้เมนูและยิ้มอย่างเดียว ครูได้แก้วที่ชี้ผิดช่อง
+CHOICE|1|skill=speech|req=26|extra=0|label=อธิบายเมนูของคู่หูเป็นภาษาอังกฤษง่าย ๆ|desc=ใช้วาทศิลป์
+PASS|npc=ครูสั่งแก้วลิ้นจี่กุหลาบแล้วชม {buddy}หน้าบานแม้ฟังไม่ครบ|fx=skill:speech+3,rel:advisor+3,rel:buddy+3,study+1
+FAIL|npc=คุณแปลหวานเป็นเค็ม ครูทำหน้างงแต่ใจดีสั่งอยู่|fx=skill:speech+1,hap+1
+CHOICE|2|skill=arts|req=28|extra=0|label=ทำการ์ดเมนูภาพสองภาษาไว้หน้าเคาน์เตอร์|desc=ใช้ศิลปะ
+PASS|npc={advisor}ว่าการ์ดนี้ครูต่างชาติชี้สั่งได้เองไปอีกนาน|fx=skill:arts+3,rel:advisor+4,bond+4|flag=b_cue_cards
+FAIL|npc=คำแปลในการ์ดผิดสองคำ ครูแก้ให้ด้วยปากกา|fx=skill:arts+1,study+1
+CHOICE|3|skill=|req=0|extra=0|label=ให้ชิมสองถ้วยเล็กให้เลือก|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าลิ้นพูดภาษาได้ทุกภาษา ครูเลือกได้เอง|fx=skill:speech+2,bond+2
+
+EVENT|14|skippable=0|speaker=buddy
+TITLE|วันที่คู่หูไม่อยากมา
+SCENE|{buddy}ส่งข้อความว่าวันนี้อาจไม่ไหว เมื่อคืนฝันว่าพูดไม่ออกต่อหน้าคนทั้งโรงอาหาร
+SPEECH|{buddy}มาจริงแต่ยืนหน้าประตู "เรามาแค่บอกว่าจะกลับ เธอไม่โกรธใช่ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}กลับบ้าน ร้านเปิดโดยไม่มีคนชงหลัก
+CHOICE|1|skill=speech|req=27|extra=0|label=บอกว่ามาถึงประตูได้ก็เก่งแล้ว จะอยู่แค่หลังเครื่องก็ได้|desc=ใช้วาทศิลป์
+PASS|npc={buddy}หายใจลึกแล้วเดินเข้ามา "หลังเครื่องอย่างเดียวนะ" แต่ตอนบ่ายก็ออกมาเสิร์ฟเอง|fx=skill:speech+3,rel:buddy+7,bond+4
+FAIL|npc={buddy}ยิ้มอ่อนแต่ยังกลับ บอกว่าพรุ่งนี้จะมา|fx=skill:speech+1,rel:buddy+3
+CHOICE|2|skill=leadership|req=29|extra=0|label=จัดทีมรับหน้าแทนแล้วเก็บเครื่องไว้ให้เขา|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}เห็นทุกคนจัดตำแหน่งรอ ก็ถอดกระเป๋าแล้วจับด้ามชง|fx=skill:leadership+2,skill:speech+1,rel:buddy+5,bond+5
+FAIL|npc=ทีมจัดกันวุ่นจนเขาคิดว่าเป็นภาระ|fx=skill:leadership+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=บอกให้กลับได้ แล้วเจอกันจันทร์หน้า|desc=ทางปลอดภัย
+PASS|npc={buddy}ขอบใจที่ไม่บังคับ จันทร์ถัดมาเขามาก่อนใคร|fx=skill:speech+2,rel:buddy+4
+
+EVENT|15|skippable=0|speaker=captain
+TITLE|สมุดลูกค้าเต็มเล่ม
+SCENE|สมุดจดแก้วประจำเต็มหน้าสุดท้าย {captain}ถามว่าจะส่งต่อให้รุ่นหน้ายังไง
+SPEECH|{captain}พลิกดูชื่อแก้วตลก ๆ "ของพวกนี้คือร้านเรา ไม่ใช่แค่สูตร ใครจะสอนคนใหม่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เก็บสมุดเข้าตู้โดยไม่มีคนรับต่อ
+CHOICE|1|skill=speech|req=29|extra=0|label=ชวนคู่หูเล่าให้น้องฟังว่าทักลูกค้าแบบคนเขินยังไง|desc=ใช้วาทศิลป์
+PASS|npc={buddy}สอนน้องว่าคำแรกต้องพกไว้ น้องจดอย่างตั้งใจ {captain}ยิ้มกว้าง|fx=skill:speech+3,rel:buddy+4,rel:captain+4,bond+4|flag=b_buddy_spoke
+FAIL|npc={buddy}พูดสั้นจนน้องยังงง คุณต้องช่วยเติม|fx=skill:speech+1,bond+2
+CHOICE|2|skill=leadership|req=31|extra=1|label=เขียนคู่มือร้านครบทั้งชง คุย และจำลูกค้า|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}เปิดอ่านแล้วว่านี่คือของขวัญให้รุ่นต่อไปที่ดีที่สุด|fx=skill:leadership+3,rel:captain+5,bond+6,study-1
+FAIL|npc=คู่มือหนาจนไม่มีใครเปิดอ่านจบ|fx=skill:leadership+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ถ่ายสำเนาสมุดเก็บในห้อง|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าอย่างน้อยไม่หายไปกับใคร|fx=skill:speech+2,bond+2
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|แก้วสุดท้ายของปี
+SCENE|จันทร์สุดท้าย ลูกค้าประจำเข้าแถวพร้อมสมุดแต้ม บางคนถือรูปแก้วที่ตั้งชื่อไว้
+SPEECH|{advisor}เป็นคนสุดท้ายในแถว "ครูอยากได้แก้วที่บอกว่าปีนี้ร้านเป็นยังไง ใครจะทำ ใครจะบอก"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ทำแก้วสุดท้ายและบอกชื่อเมนูให้ครูเอง
+CHOICE|1|skill=speech|req=31|extra=0|label=ให้{buddy}เสิร์ฟแล้วคุณเล่าเรื่องคู่หูหนึ่งประโยค|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ต่อประโยคเองจนจบ ลูกค้าปรบมือ ครูบอกว่าจะเป็นลูกค้าปีหน้าคนแรก|fx=skill:speech+3,rel:buddy+8,rel:advisor+4,bond+8
+FAIL|npc=คุณพูดยาวจนคู่หูไม่มีช่องพูด เขายิ้มให้ครูแทน|fx=skill:speech+1,rel:buddy+2,bond+3
+CHOICE|2|skill=leadership|req=33|extra=0|label=เรียกทั้งทีมเสิร์ฟพร้อมกันคนละตำแหน่ง|desc=ใช้ภาวะผู้นำ
+PASS|npc=คนชง คนคุย คนคิดเงินส่งแก้วพร้อมกัน ลูกค้าประจำถ่ายรูปร้านเก็บ|fx=skill:leadership+3,skill:speech+2,pop+3,bond+7
+FAIL|npc=คนยืนแน่นหลังเคาน์เตอร์จนแก้วชนกัน แต่ทุกคนหัวเราะ|fx=skill:leadership+1,bond+3,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=ทำตามหน้าที่ของตัวเองจนแถวหมด|desc=ทางปลอดภัย
+PASS|npc={buddy}ตีมือคุณตอนแก้วสุดท้ายออก "ครบแล้ว ไม่หนีสักครั้ง"|fx=skill:speech+2,rel:buddy+4,bond+5
+
+ROUTE|C|skill=speech
+SUMMARY|1|low|เทอมแรกใน{club} คุณช่วยยกถังน้ำแข็งและเช็ดโต๊ะในวันทดลองเปิดร้าน ร้านผ่านหนึ่งวันมาได้โดยมีเรื่องให้จดแก้เต็มหน้า
+SUMMARY|1|mid|เทอมแรกใน{club} คุณช่วยคิดเมนู ราคา และเรียกลูกค้าจนวันทดลองขายได้เกินครึ่ง
+SUMMARY|1|high|เทอมแรกใน{club} คุณเป็นคนทำให้วันทดลองมีแถวยาว {captain}ให้คุณเป็นผู้จัดการร้านของเทอมหน้า
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยร้านที่เปิดได้เกือบทุกจันทร์ คุณช่วยเท่าที่ว่างและจำราคาได้ทุกเมนู
+SUMMARY|2|mid|ปีแรกใน{club} ร้านขายได้สม่ำเสมอทั้งเทอม คุณช่วยแก้คิวและของหมดจนคนเลิกบ่น
+SUMMARY|2|high|ปีแรกใน{club} ร้านขายดีตลอดเทอมจนครูมาสั่งจองล่วงหน้า และกำไรพอซื้อเครื่องบดตัวใหม่ให้ชุมนุม
+FLAG_SUMMARY|c_clear_price|ป้ายราคาที่คุณทำให้อ่านจบในสามวินาที ยังใช้อยู่ทุกวันจันทร์
+FLAG_SUMMARY|c_less_waste|โปรเอาแก้วมาเองของคุณทำให้ถังขยะหน้าร้านเบาลงมาก
+FLAG_SUMMARY|c_queue_system|บัตรคิวกระดาษแข็งของคุณทำให้พักเที่ยงไม่มีใครแซงกันอีก
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|ขอเปิดร้านหน้าห้อง
+SCENE|{advisor}ถือใบขออนุญาตที่ยังว่าง บอกว่าจะเปิดร้านเครื่องดื่มช่วงพักเที่ยงต้องมีแผนส่งครูฝ่ายกิจการ
+SPEECH|{advisor}เคาะช่องวัตถุประสงค์ "ถ้าเขียนแค่หาเงิน คงไม่ผ่าน ต้องมีมากกว่านั้น"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูกรอกว่าเพื่อฝึกทักษะ ยังรอฝ่ายกิจการตอบ
+CHOICE|1|skill=speech|req=10|extra=0|label=เขียนว่าฝึกชง ฝึกบริการ และมีเครื่องดื่มหวานน้อยให้เลือก|desc=ใช้วาทศิลป์
+PASS|npc={advisor}อ่านแล้วว่าข้อหวานน้อยจะทำให้ฝ่ายกิจการยิ้ม ใบผ่านในสามวัน|fx=skill:speech+3,rel:advisor+4,bond+3
+FAIL|npc=ข้อความยาวจนล้นช่อง ครูต้องตัดเหลือครึ่ง|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=11|extra=0|label=แนบแผนความสะอาดและเวลาเปิดปิดชัดเจน|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ว่าฝ่ายกิจการกังวลเรื่องนี้ที่สุด เธอตอบก่อนถูกถาม|fx=skill:cunning+2,skill:speech+1,rel:advisor+3
+FAIL|npc=เวลาปิดร้านชนกับคาบบ่าย ครูให้แก้ก่อนส่ง|fx=skill:cunning+1,rel:advisor+1
+CHOICE|3|skill=|req=0|extra=0|label=ช่วยครูเรียงรายการอุปกรณ์ที่มี|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่ารู้แล้วว่าขาดแค่ถังน้ำแข็งกับโต๊ะพับ|fx=skill:speech+2,bond+2
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|เมนูกี่อย่างดี
+SCENE|กระดานมีเมนูสิบสองอย่าง เครื่องมีตัวเดียว คนชงสามคน {senior}ถือแปรงลบ
+SPEECH|{senior}ชี้นาฬิกา "พักเที่ยงห้าสิบนาที คนมาพร้อมกัน เมนูเยอะคือแถวตาย ลบ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ลบเหลือกาแฟล้วน คนที่ไม่กินกาแฟบ่น
+CHOICE|1|skill=speech|req=12|extra=0|label=ชวนเลือกสี่เมนูที่คนไม่กินกาแฟก็มีทาง|desc=ใช้วาทศิลป์
+PASS|npc={senior}เห็นกาแฟสอง ชาหนึ่ง โซดาหนึ่ง "ครบทุกคนและชงไหว"|fx=skill:speech+3,rel:senior+4,bond+3
+FAIL|npc=คุณพูดรวบสี่เมนูเป็นหกในประโยคเดียว กระดานกลับมาแน่น|fx=skill:speech+1,rel:senior+1
+CHOICE|2|skill=cunning|req=14|extra=0|label=จับเวลาชงแต่ละเมนูแล้วตัดอันช้า|desc=ใช้ไหวพริบ
+PASS|npc={senior}ดูว่าเมนูปั่นกินเวลาสามนาที ลบทันทีโดยไม่เสียใจ|fx=skill:cunning+3,skill:speech+1,rel:senior+3
+FAIL|npc=จับเวลาแก้วแรกที่ยังไม่คล่อง ตัวเลขเลยช้าเกินจริง|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=โหวตทั้งชุมนุมคนละสองเมนู|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าได้ห้าอย่าง พอรับได้|fx=skill:speech+2,bond+2
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|ป้ายราคาที่ไม่มีใครอ่าน
+SCENE|ป้ายแรกของร้านเขียนเต็มแผ่นด้วยลูกเล่น คนยืนอ่านนานจนแถวหลังไม่ขยับ
+SPEECH|{buddy}โบกป้าย "เราวาดแก้วรอบตัวหนังสือเยอะไปใช่ไหม คนงงว่าอันไหนราคา"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เขียนราคาด้วยปากกาเส้นเล็กทับรูปเดิม
+CHOICE|1|skill=arts|req=13|extra=0|label=ทำป้ายสี่แถว ชื่อซ้าย ราคาขวา ตัวใหญ่|desc=ใช้ศิลปะ
+PASS|npc={buddy}ยืนห่างห้าก้าวอ่านจบในพริบตา "สวยแบบน้อย ๆ ก็ได้นี่"|fx=skill:arts+3,rel:buddy+4,bond+2|flag=c_clear_price
+FAIL|npc=ราคากับชื่อไม่ตรงแถว คนอ่านสลับเมนู|fx=skill:arts+1,hap-1
+CHOICE|2|skill=speech|req=14|extra=0|label=ตั้งชื่อเมนูสั้นสองพยางค์พร้อมราคาเดียว|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ลองสั่งแบบไม่ดูป้าย "จำได้เลย เขียวเย็นยี่สิบ"|fx=skill:speech+3,rel:buddy+3,bond+3|flag=c_clear_price
+FAIL|npc=ชื่อสั้นจนคนถามว่าเขียวคืออะไร|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=พิมพ์ป้ายจากคอมแบบเรียบ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าอ่านง่ายดี แค่ไม่น่ารัก|fx=skill:speech+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=captain
+TITLE|คิดราคาจากต้นทุน
+SCENE|{captain}กางใบเสร็จนม เมล็ด น้ำแข็ง แก้ว หลอด และฝา ตัวเลขเต็มโต๊ะ
+SPEECH|{captain}ดันเครื่องคิดเลขมา "ขายแก้วละยี่สิบได้กำไรไหม ถ้าไม่ได้เรากำลังทำบุญ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ตั้งราคาตามร้านหน้าโรงเรียน โดยไม่ได้คิดต้นทุน
+CHOICE|1|skill=cunning|req=14|extra=0|label=คิดต้นทุนต่อแก้วรวมน้ำแข็งและหลอด|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นว่าโซดากำไรดี นมปั่นขาดทุน จึงปรับทันที|fx=skill:cunning+3,rel:captain+4,study+2
+FAIL|npc=ลืมน้ำแข็งซึ่งเป็นต้นทุนก้อนใหญ่ กำไรบนกระดาษเลยหลอกตา|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=speech|req=15|extra=0|label=เสนอราคาเดียวทุกเมนูเพื่อให้คนจ่ายไว|desc=ใช้วาทศิลป์
+PASS|npc={captain}ว่าทอนง่ายด้วย แถวจะเดินเร็ว ตกลงยี่สิบบาททุกแก้ว|fx=skill:speech+3,rel:captain+3,bond+3|flag=c_clear_price
+FAIL|npc=มีคนค้านว่ากาแฟแพงกว่าโซดาจริง ต้องคุยใหม่|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดราคาตลาดมาให้ทีมตัดสิน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่ามีข้อมูลเทียบก็ดี ค่อยตกลงกันอีกที|fx=skill:speech+2,study+1
+
+EVENT|5|skippable=1|speaker=advisor
+TITLE|ขยะแก้วพลาสติก
+SCENE|ซ้อมขายหนึ่งรอบ ถังขยะหน้าห้องเต็มไปด้วยแก้วพลาสติกและหลอด ครูเวรเดินมามอง
+SPEECH|{advisor}มองถังแล้วมองคุณ "ถ้าเปิดจริงทุกจันทร์ ถังนี้จะกลายเป็นเหตุให้โดนปิด"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ซื้อถังใบใหญ่ขึ้นอีกใบ
+CHOICE|1|skill=speech|req=16|extra=0|label=เสนอลดห้าบาทถ้าเอาแก้วมาเองและบอกลูกค้าตรง ๆ|desc=ใช้วาทศิลป์
+PASS|npc={advisor}เห็นกระบอกน้ำเรียงบนเคาน์เตอร์ในสัปดาห์ถัดมา ครูเองก็เอามา|fx=skill:speech+3,rel:advisor+4,pop+2|flag=c_less_waste
+FAIL|npc=ลูกค้าส่วนใหญ่ลืมแก้ว โปรแทบไม่ถูกใช้|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=18|extra=0|label=เปลี่ยนเป็นแก้วกระดาษและถังแยกสองใบ|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ว่าแยกแบบนี้ลุงภารโรงจะรักร้านเรา|fx=skill:cunning+3,rel:advisor+3,bond+3|flag=c_less_waste
+FAIL|npc=คนทิ้งปนกันอยู่ดีเพราะถังไม่มีรูปบอก|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จัดเวรเก็บถังหลังปิดร้าน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าเก็บทันก่อนครูเวรเดินมาก็พอไหว|fx=skill:speech+2,bond+1
+
+EVENT|6|skippable=0|speaker=buddy
+TITLE|น้ำแข็งหมดตั้งแต่สิบนาทีแรก
+SCENE|ซ้อมใหญ่เปิดร้าน น้ำแข็งถังเดียวเหลือแต่น้ำภายในสิบนาที ลูกค้ายังรออีกครึ่งแถว
+SPEECH|{buddy}คว่ำถังให้ดู "น้ำล้วน ๆ แล้ว จะขายชาอุ่นตอนเที่ยงแดดเปรี้ยงเหรอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ขายแบบไม่ใส่น้ำแข็งและโดนบ่นระนาว
+CHOICE|1|skill=speech|req=17|extra=0|label=ขอซื้อน้ำแข็งจากร้านโรงอาหารด่วนพร้อมสัญญาจ่ายหลังเลิก|desc=ใช้วาทศิลป์
+PASS|npc=แม่ค้าตักให้เต็มถังและบอกว่าคราวหน้าสั่งล่วงหน้าได้ราคาถูก {buddy}จดเบอร์|fx=skill:speech+3,rel:buddy+4,bond+4
+FAIL|npc=แม่ค้ากำลังยุ่งบอกให้รอ แถวบางลงเรื่อย ๆ|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=cunning|req=19|extra=0|label=คำนวณน้ำแข็งต่อแก้วแล้วคลุมถังกันละลาย|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นว่าต้องใช้สามถังไม่ใช่หนึ่ง และผ้าคลุมช่วยได้อีกครึ่งชั่วโมง|fx=skill:cunning+3,skill:speech+1,rel:buddy+3
+FAIL|npc=คลุมด้วยผ้าผืนบาง ละลายเกือบเท่าเดิม|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ปิดเมนูเย็นและขายของร้อนที่เหลือ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าอย่างน้อยไม่เปิดแบบครึ่ง ๆ กลาง ๆ|fx=skill:speech+2,rel:buddy+2
+
+EVENT|7|skippable=0|speaker=senior
+TITLE|แถวพันกันหน้าประตู
+SCENE|แถวสั่ง แถวรอแก้ว และคนเดินผ่านทับกันเป็นก้อน ครูห้องข้าง ๆ ชะโงกหน้า
+SPEECH|{senior}ยกมือห้าม "ถ้าวันจริงเป็นแบบนี้ ครูจะสั่งปิดก่อนหมดพัก"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ตะโกนจัดแถวเองจนเสียงแหบ
+CHOICE|1|skill=cunning|req=18|extra=0|label=ทำบัตรคิวเลขและจุดรับแก้วแยกอีกฝั่ง|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นคนยืนรอเป็นระเบียบถือบัตร "ทางเดินโล่งเหมือนไม่มีร้าน"|fx=skill:cunning+3,rel:senior+4,bond+3|flag=c_queue_system
+FAIL|npc=บัตรคิวปลิวกระจาย คนถือเลขซ้ำกัน|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=speech|req=20|extra=0|label=ยืนหัวแถวรับออเดอร์ล่วงหน้าพร้อมบอกเวลารอ|desc=ใช้วาทศิลป์
+PASS|npc=ลูกค้ารู้เวลารอแล้วยืนอย่างสบายใจ ครูห้องข้างหันกลับไป|fx=skill:speech+3,rel:senior+3,pop+2
+FAIL|npc=จำออเดอร์เยอะจนสับสนต้องถามซ้ำ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=sports|req=19|extra=1|label=ติดเทปเส้นแถวและวิ่งส่งแก้วทั้งรอบซ้อม|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เห็นแก้วถึงมือเร็วจนไม่เกิดแถว "วิ่งเก่งขนาดนี้"|fx=skill:sports+3,rel:senior+4,bond+5,study-1
+FAIL|npc=ชนคนที่เดินผ่านจนแก้วหกกลางทาง|fx=skill:sports+1,study-1,health-1
+CHOICE|4|skill=|req=0|extra=0|label=จำกัดคนต่อแถวห้าคน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าเรียบร้อยดี แค่ขายได้น้อยลงหน่อย|fx=skill:speech+2,bond+1
+
+EVENT|8|skippable=0|speaker=captain
+TITLE|วันทดลองเปิดจริง
+SCENE|ปลายเทอม โต๊ะพับปูผ้า ถังน้ำแข็งสามถัง ป้ายสี่เมนู ออดพักเที่ยงดังแล้ว
+SPEECH|{captain}ผูกผ้ากันเปื้อนให้ "วันเดียวเท่านั้น ถ้าไปได้เทอมหน้าเปิดทุกจันทร์"
+ABSENT|ระหว่างที่คุณไม่อยู่ ร้านทดลองหนึ่งวันขายได้ครึ่งของที่เตรียม {captain}จดข้อแก้ยาว
+CHOICE|1|skill=speech|req=20|extra=0|label=ยืนหน้าโต๊ะชวนคนที่เพิ่งออกจากสนามว่าโซดาเย็นพร้อม|desc=ใช้วาทศิลป์
+PASS|npc=เด็กเตะบอลทั้งทีมแห่มา ของหมดก่อนออด {captain}จดว่าเปิดเทอมหน้าแน่|fx=skill:speech+3,rel:captain+5,bond+6,hap+3
+FAIL|npc=คุณชวนตอนเขากำลังรีบไปกินข้าว ได้ลูกค้าหลังกินเสร็จแทน|fx=skill:speech+1,rel:captain+2,bond+3
+CHOICE|2|skill=leadership|req=21|extra=0|label=คุมจังหวะสามตำแหน่งและสลับคนทุกสิบนาที|desc=ใช้ภาวะผู้นำ
+PASS|npc=ไม่มีใครหลุดตำแหน่ง ยอดขายเกินคาด {captain}บอกว่าได้ผู้จัดการร้านแล้ว|fx=skill:leadership+3,rel:captain+4,bond+5
+FAIL|npc=สลับตอนคนแน่นจนงานค้างครู่หนึ่ง|fx=skill:leadership+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=คุมถังน้ำแข็งและเติมแก้วให้ไม่ขาด|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าไม่มีใครรอน้ำแข็งสักคน หลังร้านดีมาก|fx=skill:speech+2,bond+3
+
+EVENT|9|skippable=0|speaker=advisor
+TITLE|เปิดทุกจันทร์ทั้งเทอม
+SCENE|เปิดเทอมสอง ใบอนุญาตเปิดทุกจันทร์ผ่านแล้ว {advisor}ถามว่าจะรักษาความสนใจคนได้ยังไง
+SPEECH|{advisor}วางปฏิทินสิบหกสัปดาห์ "วันแรกคนมาเพราะใหม่ สัปดาห์ที่แปดเขาจะมาเพราะอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูให้ขายเมนูเดิมไปก่อนจนมีความคิด
+CHOICE|1|skill=speech|req=20|extra=0|label=ประกาศเมนูพิเศษประจำสัปดาห์ที่เสียงตามสาย|desc=ใช้วาทศิลป์
+PASS|npc={advisor}ได้ยินเด็กพูดถึงเมนูประจำสัปดาห์ตั้งแต่เช้า ครูว่าติดแล้ว|fx=skill:speech+3,rel:advisor+4,pop+2,bond+3
+FAIL|npc=ประกาศตอนเครื่องเสียงรบกวน ไม่มีใครได้ยินชื่อเมนู|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=arts|req=22|extra=0|label=ทำตารางเมนูตามฤดูวาดเป็นโปสเตอร์ติดประตู|desc=ใช้ศิลปะ
+PASS|npc={advisor}เห็นคนถ่ายรูปโปสเตอร์ไว้ดูว่าสัปดาห์ไหนมีอะไร|fx=skill:arts+3,rel:advisor+3,bond+3
+FAIL|npc=โปสเตอร์เมนูหน้าร้อนมีเครื่องดื่มร้อนเต็ม ครูถามว่าแน่ใจหรือ|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=คงเมนูเดิมให้คนจำได้|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าความคุ้นก็เป็นข้อดี ลองดูยอดอีกเดือน|fx=skill:speech+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|คนซื้อเยอะแต่เงินน้อย
+SCENE|ขายหมดเกือบทุกจันทร์แต่กล่องเงินโตช้า บัญชีกับของที่หายไปไม่สอดคล้องกัน
+SPEECH|{buddy}นับฝาแก้วที่เหลือ "ใช้ไปร้อยฝาแต่เงินมีแค่เจ็ดสิบแก้ว สามสิบแก้วไปไหน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}สรุปว่าคงนับฝาผิดและปิดสมุด
+CHOICE|1|skill=cunning|req=22|extra=0|label=จดทุกแก้วที่แจกฟรี ทำพลาด และให้ชิมแยกช่อง|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นว่าแก้วพลาดสิบแก้วและชิมอีกยี่สิบ ไม่มีใครเอาเงินไป|fx=skill:cunning+3,rel:buddy+4,study+2
+FAIL|npc=คนชงลืมจดตอนยุ่ง ตัวเลขยังไม่ครบ|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=speech|req=23|extra=0|label=ชวนทีมคุยว่าแก้วฟรีให้เพื่อนต้องจ่ายราคาทุน|desc=ใช้วาทศิลป์
+PASS|npc=ทีมเห็นด้วยโดยไม่มีใครรู้สึกโดนว่า กล่องเงินกลับมาโตตามจำนวนแก้ว|fx=skill:speech+3,rel:buddy+3,bond+4
+FAIL|npc=มีคนบอกว่าเลี้ยงเพื่อนนิดหน่อยเอง บรรยากาศตึง|fx=skill:speech+1,bond-1
+CHOICE|3|skill=|req=0|extra=0|label=ให้คนคิดเงินคนเดียวตลอดกะ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าคุมง่ายขึ้น แม้คนนั้นจะไม่ได้พัก|fx=skill:speech+2,rel:buddy+2
+
+EVENT|11|skippable=1|speaker=captain
+TITLE|ฝนทั้งสัปดาห์
+SCENE|ฝนตกติดกันสามจันทร์ คนอยู่ในห้องไม่ลงมา เครื่องดื่มเย็นเหลือเต็มถัง
+SPEECH|{captain}มองสายฝน "รอแดดก็คงอีกนาน มีทางอื่นไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ปิดร้านสองสัปดาห์จนลูกค้าลืม
+CHOICE|1|skill=speech|req=23|extra=0|label=รับออเดอร์ล่วงหน้าตามห้องแล้วส่งถึงโต๊ะ|desc=ใช้วาทศิลป์
+PASS|npc=ห้องเรียนแปดห้องสั่งผ่านหัวหน้าห้อง {captain}ว่ายอดมากกว่าวันแดดออกอีก|fx=skill:speech+3,rel:captain+4,bond+4,pop+1
+FAIL|npc=จำห้องกับแก้วสลับกัน ต้องวิ่งแลกกันหลายรอบ|fx=skill:speech+1,hap-1
+CHOICE|2|skill=arts|req=25|extra=0|label=เพิ่มโกโก้ร้อนและป้ายรูปร่มชวนหลบฝน|desc=ใช้ศิลปะ
+PASS|npc={captain}เห็นคนติดฝนยืนจิบอุ่น ๆ ใต้ชายคาเต็มแถว|fx=skill:arts+3,rel:captain+3,bond+3
+FAIL|npc=ป้ายกระดาษเปื่อยตั้งแต่สิบนาทีแรก|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ลดปริมาณเตรียมช่วงฝน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าไม่ขาดทุน ถึงยอดจะเงียบ|fx=skill:speech+2,bond+1
+
+EVENT|12|skippable=0|speaker=senior
+TITLE|เครื่องบดฝืด
+SCENE|เครื่องบดตัวเก่าส่งเสียงครืดและหยุดกลางคัน {senior}ว่าอายุมันมากกว่าชุมนุม
+SPEECH|{senior}เคาะข้างเครื่อง "ตัวใหม่สามพัน กำไรเรามีพันเจ็ด จะบอกลูกค้าไหมว่าเรากำลังเก็บ"
+SPEECH_IF|c_less_waste|{senior}มองกระบอกน้ำเรียงบนโต๊ะ "คนซื้อเราเอาใจช่วยถึงขั้นพกแก้ว บอกเขาเรื่องเครื่องบดดูสิ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}บดด้วยมือจนปวดไหล่ทั้งพักเที่ยง
+CHOICE|1|skill=speech|req=24|extra=1|label=ตั้งกระปุกเครื่องบดพร้อมเล่าเป้าหมายหน้าร้าน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=ลูกค้าหย่อนเงินทอนกันจนครูเติมก้อนสุดท้าย เครื่องใหม่มาในหนึ่งเดือน|fx=skill:speech+3,rel:senior+4,bond+6,study-1|flag=c_clear_price
+FAIL|npc=คนฟังแล้วยิ้มแต่หย่อนน้อย กระปุกโตช้า|fx=skill:speech+1,study-1
+CHOICE|2|skill=cunning|req=26|extra=0|label=ถอดล้างคมบดและปรับสกรูตามคู่มือ|desc=ใช้ไหวพริบ
+PASS|npc={senior}ได้ยินเสียงบดเรียบอีกครั้ง "ยืดอายุได้อีกปี"|fx=skill:cunning+3,rel:senior+4,bond+4
+FAIL|npc=ใส่แหวนผิดลำดับ บดออกมาหยาบเป็นเกล็ด|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=บดล่วงหน้าตอนเช้าครั้งเดียว|desc=ทางปลอดภัย
+PASS|npc={senior}ว่ากลิ่นจางหน่อย แต่ร้านไม่สะดุด|fx=skill:speech+2,bond+1
+
+EVENT|13|skippable=1|speaker=advisor
+TITLE|ครูฝ่ายกิจการแวะตรวจ
+SCENE|ครูฝ่ายกิจการเดินมาพร้อมแฟ้ม ดูความสะอาดโต๊ะ ถังน้ำแข็ง และมือคนชง
+SPEECH|{advisor}กระซิบ "ไม่ต้องตื่นเต้น ตอบตามจริง ใครคุยกับเขาดี"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ตอบแทน ครูฝ่ายกิจการจดเรื่องที่ตักน้ำแข็งด้วยแก้ว
+CHOICE|1|skill=speech|req=26|extra=0|label=พาดูทุกจุดพร้อมอธิบายกติกาความสะอาดของร้าน|desc=ใช้วาทศิลป์
+PASS|npc=ครูฝ่ายกิจการปิดแฟ้มและสั่งชาเย็นหนึ่งแก้ว {advisor}ยิ้มไม่หุบ|fx=skill:speech+3,rel:advisor+5,bond+4
+FAIL|npc=คุณพูดเร็วจนเขาถามซ้ำและจดอะไรยาว|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=28|extra=0|label=เตรียมใบตรวจของร้านเองให้เขาเห็นว่าเช็กทุกวัน|desc=ใช้ไหวพริบ
+PASS|npc=ครูฝ่ายกิจการขอสำเนาใบตรวจไปใช้กับร้านอื่น|fx=skill:cunning+3,rel:advisor+4,bond+4|flag=c_queue_system
+FAIL|npc=ใบตรวจมีช่องว่างหลายวัน เขาถามว่าวันนั้นเกิดอะไร|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใส่ถุงมือและเช็ดโต๊ะระหว่างเขาดู|desc=ทางปลอดภัย
+PASS|npc=เขาพยักหน้าแล้วเดินต่อไปร้านอื่น|fx=skill:speech+2,bond+1
+
+EVENT|14|skippable=0|speaker=buddy
+TITLE|ร้านคู่แข่งชั้นล่าง
+SCENE|ชมรมอื่นเปิดร้านน้ำปั่นที่ชั้นล่างวันเดียวกัน คนเดินผ่านเราไปหาเครื่องปั่นเสียงดัง
+SPEECH|{buddy}ชะเง้อลงระเบียง "เขามีแก้วลายการ์ตูนด้วย เราจะสู้ยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ลดราคาครึ่งหนึ่ง กำไรหายไปทั้งสัปดาห์
+CHOICE|1|skill=speech|req=27|extra=0|label=ลงไปคุยเสนอสลับสัปดาห์เปิดกันคนละจันทร์|desc=ใช้วาทศิลป์
+PASS|npc=อีกชมรมตอบรับ ลูกค้าได้ลองทั้งสองร้าน และไม่มีใครเสียยอด {buddy}ทึ่ง|fx=skill:speech+3,rel:buddy+4,pop+2,bond+3
+FAIL|npc=อีกชมรมว่าต่างคนต่างขายดีกว่า|fx=skill:speech+1,hap-1
+CHOICE|2|skill=arts|req=29|extra=0|label=ทำเมนูโซดาไล่สีที่ร้านปั่นทำไม่ได้|desc=ใช้ศิลปะ
+PASS|npc={buddy}เห็นคนขึ้นบันไดมาถ่ายรูปแก้วไล่สีก่อนดื่ม|fx=skill:arts+3,rel:buddy+3,pop+3,bond+3
+FAIL|npc=สีผสมกันตอนเดินถือจนเป็นสีน้ำตาล|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ขายตามปกติให้ลูกค้าประจำ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าคนประจำก็ยังมา แค่คนใหม่น้อยหน่อย|fx=skill:speech+2,rel:buddy+2
+
+EVENT|15|skippable=0|speaker=captain
+TITLE|สอนรุ่นน้องคุมร้าน
+SCENE|น้องสองคนจะรับร้านปีหน้า {captain}ให้เวลาหนึ่งคาบก่อนวันเปิดครั้งสุดท้าย
+SPEECH|{captain}ส่งกุญแจกล่องเงินให้ดู "อยากให้เขารู้อะไรก่อนอย่างอื่น"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}สอนแค่วิธีเปิดเครื่อง
+CHOICE|1|skill=speech|req=29|extra=0|label=เล่าว่าลูกค้าบ่นอะไรบ้างและเราตอบยังไง|desc=ใช้วาทศิลป์
+PASS|npc=น้องจดไม่หยุด แล้วบอกว่าไม่กลัวคนบ่นแล้ว {captain}พยักหน้า|fx=skill:speech+3,rel:captain+5,bond+5
+FAIL|npc=เล่าเรื่องบ่นยาวจนน้องเริ่มลังเลว่าจะรับดีไหม|fx=skill:speech+1,bond+1
+CHOICE|2|skill=leadership|req=31|extra=1|label=ให้น้องคุมร้านจำลองครบกะแล้วแก้ทีละจุด|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}เห็นน้องจัดแถวเองได้ในคาบเดียว "ปีหน้าไม่ต้องห่วง"|fx=skill:leadership+3,rel:captain+4,bond+6,study-1|flag=c_queue_system
+FAIL|npc=จำลองครบกะไม่ทัน น้องได้ลองแค่ครึ่ง|fx=skill:leadership+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ส่งแฟ้มราคาและรายการของให้อ่าน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าอ่านก่อนก็ได้ ค่อยลงมือเดือนหน้า|fx=skill:speech+2,bond+2
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|ปิดร้านรอบสุดท้าย
+SCENE|จันทร์สุดท้ายของปี แถวยาวตั้งแต่ก่อนเปิด ครูหลายคนถือใบจองที่เขียนล่วงหน้า
+SPEECH|{advisor}เป็นคนแรกในแถว "สิบหกสัปดาห์ไม่เคยปิดร้างเลย รอบสุดท้ายจะส่งท้ายยังไง"
+SPEECH_IF|c_less_waste|{advisor}ยกกระบอกน้ำของตัวเอง "ครูพกมาทุกจันทร์ตั้งแต่วันที่เธอชวน รอบสุดท้ายจะส่งท้ายยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ร้านขายหมดก่อนออด {captain}เก็บแก้วสุดท้ายใส่ถังน้ำแข็งไว้ให้
+CHOICE|1|skill=speech|req=31|extra=0|label=ขอบคุณลูกค้าทีละคนพร้อมชื่อเมนูที่เขาชอบ|desc=ใช้วาทศิลป์
+PASS|npc=ลูกค้ายิ้มอย่างประหลาดใจที่จำได้ ครูฝ่ายกิจการมาสั่งด้วยและบอกว่าปีหน้าเปิดต่อได้เลย|fx=skill:speech+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=จำเมนูของครูสลับกันสองคน แต่ครูสองคนแลกแก้วกันอย่างอารมณ์ดี|fx=skill:speech+1,rel:advisor+3,bond+3
+CHOICE|2|skill=leadership|req=33|extra=0|label=ให้น้องปีหน้าคุมหน้าร้านและคุณเป็นผู้ช่วย|desc=ใช้ภาวะผู้นำ
+PASS|npc=น้องคุมได้ตลอดพักไม่มีสะดุด {advisor}ว่าร้านนี้จะอยู่ต่อโดยไม่ต้องมีรุ่นพี่|fx=skill:leadership+3,skill:speech+2,bond+7,pop+2
+FAIL|npc=น้องตื่นเต้นจนทอนผิด คุณช่วยแก้ทันและยังยิ้มให้น้อง|fx=skill:leadership+1,bond+4
+CHOICE|3|skill=|req=0|extra=0|label=ชงอยู่หลังเครื่องจนแก้วสุดท้ายออก|desc=ทางปลอดภัย
+PASS|npc={buddy}ตีกระดิ่งเล็กตอนแก้วสุดท้าย "หมดจริง ๆ แล้ว เก่งมาก"|fx=skill:speech+2,rel:buddy+4,bond+5,hap+2

@@ -94,5 +94,12 @@
   "school.option.country.thailand": "ไทย",
   "school.effect.country.thailand.good": "ใช้ชีวิตในโรงเรียนที่ประเทศไทย",
   "school.effect.country.thailand.bad": "ไม่มีผลเพิ่มเติม",
-  "school.locked.focus": "รุ่นแรกยังเลือกจุดเด่นของโรงเรียนไม่ได้"
+  "school.locked.focus": "รุ่นแรกยังเลือกจุดเด่นของโรงเรียนไม่ได้",
+  "school.point.romance": "ความรักในวัยเรียน",
+  "school.option.romance.on": "เปิด",
+  "school.option.romance.off": "ปิด",
+  "school.effect.romance.on.good": "แอบชอบ คบ และอกหักได้เหมือนชีวิตมัธยมจริง",
+  "school.effect.romance.on.bad": "มีดราม่าความรักให้รับมือเพิ่ม",
+  "school.effect.romance.off.good": "โฟกัสมิตรภาพ การเรียน และการเมืองได้เต็มที่",
+  "school.effect.romance.off.bad": "ไม่มีใครมาจีบ และไม่มีหัวข้อคุยเรื่องรักตลอดการเล่นรอบนี้"
 }

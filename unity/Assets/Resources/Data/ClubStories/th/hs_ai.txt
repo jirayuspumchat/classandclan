@@ -1,0 +1,711 @@
+// hs_ai|th
+ROUTE|A|skill=cunning
+SUMMARY|1|low|เทอมแรกใน{club} คุณยังโดนข้อความแดงจากเรื่องย่อหน้าผิดอยู่บ่อย ๆ โมเดลแยกใบไม้ตัวแรกทายถูกได้ดีกว่าเดาสุ่มนิดเดียว แต่คุณก็ยังกลับมารันอีก
+SUMMARY|1|mid|เทอมแรกใน{club} คุณเขียนลูปและจัดตารางข้อมูลได้คล่องขึ้น โมเดลแยกใบไม้ของคุณเริ่มทายแม่นจนเพื่อนยกรูปมาทดสอบเอง
+SUMMARY|1|high|เทอมแรกใน{club} โมเดลของคุณทายใบไม้ในโรงเรียนแม่นที่สุดในรุ่นและคุณอธิบายได้ว่าทำไม {captain}เริ่มให้คุณดูโค้ดคนใหม่
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยโปรเจกต์แฮกกาธอนที่ยังรันได้ครึ่งทาง คุณรู้แล้วว่าครั้งหน้าจะเก็บข้อมูลก่อนเขียนโมเดล
+SUMMARY|2|mid|ปีแรกใน{club} ทีมของคุณส่งงานแฮกกาธอนทันและสาธิตได้จริง ครูชมว่าอธิบายข้อจำกัดได้ตรงไปตรงมา
+SUMMARY|2|high|ปีแรกใน{club} คุณชนะแฮกกาธอนในชุมนุมด้วยงานที่ใช้ได้จริงและพูดถึงจุดผิดพลาดได้หมด {advisor}ขอเก็บโค้ดไว้เป็นตัวอย่าง
+FLAG_SUMMARY|a_clean_data|นิสัยตรวจข้อมูลก่อนเทรนของคุณช่วยให้ทีมไม่หลงดีใจกับตัวเลขที่หลอกตา
+FLAG_SUMMARY|a_split_test|คุณแยกข้อมูลทดสอบไว้ต่างหากทุกครั้ง จนคนในชุมนุมเลิกถามว่าทำไมต้องแยก
+FLAG_SUMMARY|a_explain_clear|คุณอธิบายโมเดลให้คนไม่เขียนโค้ดเข้าใจได้ และนั่นทำให้คนอยากใช้ของที่คุณทำ
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|ข้อความแดงบรรทัดแรก
+SCENE|คอมพิวเตอร์ในห้องเปิดตัวเขียนโค้ดว่าง ๆ พอคุณกดรันบรรทัดแรกก็ได้ข้อความแดงยาวครึ่งจอ
+SPEECH|{advisor}ก้มดูจอ "อย่ากลัวสีแดง อ่านบรรทัดล่างสุดก่อน มันมักบอกว่าพังตรงไหน"
+ABSENT|ระหว่างที่คุณไม่อยู่ คนใหม่เขียนโปรแกรมทักทายกันคนละแบบ ครูเก็บแบบฝึกของคุณไว้ในโฟลเดอร์
+CHOICE|1|skill=cunning|req=10|extra=0|label=อ่านเลขบรรทัดจากข้อความแล้วแก้ย่อหน้าให้ตรง|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เห็นจอขึ้นคำทักทายแล้วว่าแก้เองได้ตั้งแต่ครั้งแรก ครูจะไม่ต้องเดินมาบ่อย|fx=skill:cunning+3,rel:advisor+4,bond+3
+FAIL|npc=แก้ย่อหน้าเกินไปอีกชั้น ข้อความแดงเปลี่ยนเป็นอีกแบบ|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=speech|req=11|extra=0|label=ถามคู่ข้าง ๆ แบบอธิบายว่าอยากให้โค้ดทำอะไร|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ชะงักแล้วบอกว่าอธิบายแบบนี้ทำให้เจอเอง เธอลืมเครื่องหมายอัญประกาศ|fx=skill:speech+2,skill:cunning+1,rel:buddy+4
+FAIL|npc=คุณเล่ายาวจน{buddy}บอกให้ขอดูจอดีกว่า|fx=skill:speech+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=พิมพ์ตามตัวอย่างบนกระดานใหม่ทั้งหมด|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่ารันผ่านแล้ว ครั้งหน้าลองอ่านข้อความแดงดูบ้าง|fx=skill:cunning+2,bond+2
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|ลูปที่ไม่ยอมหยุด
+SCENE|หน้าจอพิมพ์ตัวเลขไหลลงไม่หยุด พัดลมเครื่องเริ่มดังขึ้นเรื่อย ๆ
+SPEECH|{senior}เอื้อมกดหยุด "ลูปมันขยันเกินไป ลืมบอกมันว่าเมื่อไรพอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}สอนลูปให้คนอื่น มีเครื่องค้างไปสองเครื่อง
+CHOICE|1|skill=cunning|req=12|extra=0|label=ไล่ค่าตัวแปรบนกระดาษทีละรอบจนเจอจุดไม่หยุด|desc=ใช้ไหวพริบ
+PASS|npc={senior}ดูตารางในสมุดแล้ว "นี่คือวิธีดีบักที่ไม่มีใครสอน แต่ได้ผลเสมอ"|fx=skill:cunning+3,rel:senior+4,bond+2
+FAIL|npc=ไล่ถึงรอบที่ห้าแล้วจดค่าผิด สรุปผิดจุด|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=speech|req=14|extra=0|label=ขอให้พี่อธิบายความต่างของลูปสองแบบ|desc=ใช้วาทศิลป์
+PASS|npc={senior}อธิบายด้วยตัวอย่างคิวโรงอาหารจนคุณเข้าใจทันที|fx=skill:speech+2,skill:cunning+1,rel:senior+3|flag=a_explain_clear
+FAIL|npc=ฟังจบแล้วยังสับสนว่าอันไหนใช้ตอนรู้จำนวนรอบ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใส่ตัวนับรอบสูงสุดกันไว้|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าเป็นนิสัยที่ดี เครื่องจะไม่ค้างอีก|fx=skill:cunning+2,bond+1
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|ถ่ายใบไม้ร้อยใบ
+SCENE|ครูให้โจทย์สอนเครื่องแยกใบมะม่วง ใบชมพู่ และใบหูกวาง {buddy}ยืนถือมือถือใต้ต้นไม้ข้างสนาม
+SPEECH|{buddy}ถ่ายรัวใบเดิม "ร้อยใบแล้วนะ แต่เป็นใบเดียวกันร้อยมุมได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ถ่ายใบเดียวซ้ำสามร้อยรูป
+CHOICE|1|skill=cunning|req=13|extra=0|label=กำหนดให้เก็บใบต่างต้น ต่างแสง พื้นหลังเรียบเดียวกัน|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ดูตัวอย่างแล้วว่าใบมีทั้งแก่อ่อนครบ "เครื่องคงไม่โดนหลอกง่าย ๆ"|fx=skill:cunning+3,rel:buddy+4,bond+2|flag=a_clean_data
+FAIL|npc=ใบชมพู่ถ่ายบนโต๊ะแดงหมด เครื่องอาจจำสีโต๊ะแทน|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=sports|req=14|extra=1|label=ปีนบันไดเก็บใบจากต้นสูงรอบโรงเรียนให้ครบทุกชนิด|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}เห็นถุงใบไม้สามถุงติดป้าย "นี่ไม่ใช่ข้อมูล นี่ป่าย่อม ๆ"|fx=skill:sports+3,rel:buddy+3,bond+4,study-1|flag=a_clean_data
+FAIL|npc=ลงบันไดมาพร้อมใบไม้ผิดต้นปนในถุงหูกวาง|fx=skill:sports+1,study-1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=ช่วยเปลี่ยนชื่อไฟล์ภาพตามชนิดใบ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าชื่อไฟล์เรียงแบบนี้ไม่หลงชนิดแน่|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=advisor
+TITLE|ข้อมูลมีขยะปน
+SCENE|พอเปิดตารางข้อมูล มีรูปมือคน รูปเบลอ และแถวที่ชื่อชนิดสะกดสามแบบปนกัน
+SPEECH|{advisor}เลื่อนดูเร็ว ๆ "ใส่ของแบบนี้เข้าไป เครื่องจะเรียนรู้ว่านิ้วโป้งคือใบไม้"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูสอนทำความสะอาดข้อมูลและให้ทุกคนไปทำที่บ้าน
+CHOICE|1|skill=cunning|req=14|extra=0|label=เขียนโค้ดนับชนิดและแก้คำสะกดให้ตรงกัน|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เห็นเหลือสามชนิดเป๊ะ ครูให้คุณแชร์โค้ดให้ทั้งห้อง|fx=skill:cunning+3,rel:advisor+5,bond+3|flag=a_clean_data
+FAIL|npc=แทนคำผิดตัว ใบหูกวางกลายเป็นใบมะม่วงสี่สิบรูป|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=sports|req=15|extra=0|label=ไล่เปิดรูปทีละใบจนครบพันรูปไม่พัก|desc=ใช้ความอึด
+PASS|npc={advisor}ว่าตาคนยังเก่งกว่าโค้ดเรื่องรูปเบลอ คุณเจอครบทุกใบเสีย|fx=skill:sports+3,rel:advisor+3,bond+3|flag=a_clean_data
+FAIL|npc=ตาล้าจนข้ามรูปเบลอไปเป็นแถบ|fx=skill:sports+1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=ลบเฉพาะรูปที่เห็นชัดว่าเสีย|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าดีขึ้นแล้ว ที่เหลือเดี๋ยวเครื่องจะฟ้องเอง|fx=skill:cunning+2,bond+1
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|แม่นร้อยเปอร์เซ็นต์ผิดปกติ
+SCENE|โมเดลรอบแรกทายถูกร้อยเปอร์เซ็นต์ คุณเกือบลุกไปบอกทุกคน
+SPEECH|{captain}ดันเก้าอี้คุณให้นั่งลง "ร้อยเต็มครั้งแรกคือสัญญาณเตือน ไม่ใช่ถ้วยรางวัล"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}สอนว่าข้อสอบกับแบบฝึกต้องเป็นคนละชุด
+CHOICE|1|skill=cunning|req=16|extra=0|label=แยกรูปทดสอบที่เครื่องไม่เคยเห็นแล้ววัดใหม่|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นตัวเลขลงมาเจ็ดสิบ "นี่คือเลขจริง ทีนี้เราปรับได้"|fx=skill:cunning+3,rel:captain+4,bond+3|flag=a_split_test
+FAIL|npc=รูปทดสอบเป็นใบเดียวกับที่ใช้ฝึกแค่คนละมุม เลขยังหลอกตา|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=speech|req=18|extra=0|label=อธิบายให้คนข้าง ๆ ว่าทำไมร้อยเต็มอาจแปลว่าโกง|desc=ใช้วาทศิลป์
+PASS|npc={captain}ฟังแล้วว่าเธอสอนได้เลย เดี๋ยวพี่ให้พูดให้ทั้งห้อง|fx=skill:speech+3,rel:captain+3,pop+2|flag=a_explain_clear
+FAIL|npc=ใช้คำว่าโกงจนคนคิดว่ามีใครลอกโค้ด|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=รันซ้ำอีกรอบแล้วจดผล|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าได้ร้อยอีก แปลว่าต้องหาสาเหตุอยู่ดี|fx=skill:cunning+2,bond+1
+
+EVENT|6|skippable=0|speaker=senior
+TITLE|เครื่องจำพื้นหลังแทนใบไม้
+SCENE|ใบหูกวางบนพื้นปูนโดนทายว่าเป็นใบชมพู่ทุกครั้ง แต่วางบนกระดาษขาวกลับถูก
+SPEECH|{senior}วางใบเดียวกันสองที่ "เครื่องไม่ได้ดูใบ มันดูพื้น"
+SPEECH_IF|a_clean_data|{senior}เปิดโฟลเดอร์ของเธอ "ข้อมูลเธอสะอาดอยู่แล้ว เหลือแค่พื้นหลังที่ซ้ำกันเกินไป"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ลบรูปพื้นปูนทิ้งทั้งหมด
+CHOICE|1|skill=cunning|req=17|extra=0|label=ครอบเอาเฉพาะใบก่อนป้อนเข้าโมเดล|desc=ใช้ไหวพริบ
+PASS|npc={senior}ลองพื้นสามแบบทายถูกหมด "เครื่องหันมาดูใบแล้ว"|fx=skill:cunning+3,rel:senior+4,bond+3|flag=a_split_test
+FAIL|npc=ครอบแน่นจนตัดก้านใบหูกวางหายไป ทายผิดแบบใหม่|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=sports|req=19|extra=0|label=ถ่ายใบทุกชนิดใหม่บนพื้นสิบแบบรอบโรงเรียน|desc=ใช้ร่างกาย
+PASS|npc={senior}เห็นรูปจากสนาม บันได และโต๊ะหินครบ "เครื่องคงเลิกเดาจากพื้นแล้ว"|fx=skill:sports+3,rel:senior+3,health+1,bond+3|flag=a_clean_data
+FAIL|npc=แดดแรงจนรูปพื้นปูนขาวโพลนใช้ไม่ได้|fx=skill:sports+1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกผู้ใช้ให้วางใบบนกระดาษขาวเสมอ|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าแก้ได้ในตอนใช้จริง แค่ต้องบอกข้อจำกัดให้ชัด|fx=skill:cunning+2,bond+1
+
+EVENT|7|skippable=0|speaker=captain
+TITLE|ตารางความสับสน
+SCENE|ความแม่นรวมดูดี แต่ใบมะม่วงอ่อนถูกทายเป็นใบชมพู่ครึ่งหนึ่ง
+SPEECH|{captain}วาดตารางสามช่องบนกระดาน "ตัวเลขรวมซ่อนความผิดเก่งมาก แตกออกมาดูสิ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}สอนตารางความสับสนแล้วทิ้งภาพไว้บนกระดาน
+CHOICE|1|skill=cunning|req=18|extra=0|label=ทำตารางว่าชนิดไหนถูกทายเป็นอะไรแล้วเพิ่มรูปจุดอ่อน|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นใบอ่อนทายถูกขึ้นเกือบครบ "แก้ตรงจุด ไม่เสียเวลา"|fx=skill:cunning+3,rel:captain+4,bond+4|flag=a_split_test
+FAIL|npc=เพิ่มรูปใบแก่แทนใบอ่อน จุดอ่อนยังอยู่|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=cunning|req=19|extra=1|label=ลองสามโครงโมเดลแล้วเทียบตารางของแต่ละอัน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}เลือกโครงเล็กสุดที่แม่นพอ ตามเหตุผลที่คุณเขียนไว้|fx=skill:cunning+3,rel:captain+5,bond+5,study-1|flag=a_split_test
+FAIL|npc=โครงใหญ่เทรนไม่จบก่อนหมดคาบ ได้เทียบแค่สอง|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=รายงานความแม่นแยกทุกชนิด|desc=ทางปลอดภัย
+PASS|npc={captain}ว่ารู้จุดอ่อนแล้วก็ดี แก้คราวหน้า|fx=skill:cunning+2,bond+2
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|ใบไม้ที่ครูเก็บมาเอง
+SCENE|ปลายเทอม ครูวางใบสิบใบที่เก็บจากบ้านตัวเองลงโต๊ะ ไม่มีใบไหนอยู่ในข้อมูลฝึก
+SPEECH|{advisor}ยกใบแรก "ถ้าเครื่องของเธอทายถูกเกินแปดใบ ครูจะเชื่อว่ามันรู้จักใบไม้จริง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูทดสอบโมเดลของคุณที่ฝากไว้และจดผล
+CHOICE|1|skill=cunning|req=20|extra=0|label=ครอบภาพและตั้งค่าความมั่นใจต่ำสุดก่อนทาย|desc=ใช้ไหวพริบ
+PASS|npc=เครื่องทายถูกเก้าใบ ใบที่สิบมันบอกว่าไม่แน่ใจ {advisor}ว่าคำว่าไม่แน่ใจคือคำตอบที่ดีที่สุด|fx=skill:cunning+3,rel:advisor+5,bond+6,hap+3|flag=a_split_test
+FAIL|npc=ถูกเจ็ดใบ ใบแห้งของครูหลอกเครื่องได้สามครั้ง|fx=skill:cunning+1,rel:advisor+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=อธิบายครูว่าเครื่องดูอะไรและจะพลาดตอนไหน|desc=ใช้วาทศิลป์
+PASS|npc={advisor}ลองใบแห้งตามที่คุณเตือนแล้วทายผิดจริง ครูหัวเราะและชมที่รู้ตัว|fx=skill:speech+3,skill:cunning+1,rel:advisor+4,bond+5|flag=a_explain_clear
+FAIL|npc=คำอธิบายใช้ศัพท์ล้วน ครูขอให้พูดภาษาคน|fx=skill:speech+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ถ่ายใบครูตามขั้นตอนเดียวกับข้อมูลฝึก|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าถูกแปดใบ ผ่านเกณฑ์ครูพอดี|fx=skill:cunning+2,bond+3
+
+EVENT|9|skippable=0|speaker=captain
+TITLE|ประกาศแฮกกาธอนในชุมนุม
+SCENE|เปิดเทอมสอง {captain}ประกาศว่าปลายปีจะมีแฮกกาธอนหนึ่งวันเต็มในชุมนุม หัวข้อปัญหาในโรงเรียนที่ข้อมูลช่วยได้
+SPEECH|{captain}วาดนาฬิกา "วันเดียว ทำได้จริง อธิบายได้ ใครจะคิดโจทย์ก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทุกคนเริ่มจับทีม {captain}จดชื่อคุณไว้ในช่องรอ
+CHOICE|1|skill=cunning|req=20|extra=0|label=จดปัญหาที่เจอจริงในหนึ่งสัปดาห์แล้วคัดที่มีข้อมูลได้|desc=ใช้ไหวพริบ
+PASS|npc={captain}อ่านข้อก๊อกน้ำรั่วที่ไม่มีใครแจ้ง "โจทย์นี้เล็กพอทำเสร็จและมีคนสนใจ"|fx=skill:cunning+3,rel:captain+5,bond+4
+FAIL|npc=โจทย์ของคุณใหญ่ระดับทำนายอนาคต {captain}ให้ย่อ|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=speech|req=22|extra=0|label=ถามแม่บ้านและลุงภารโรงว่าอะไรกวนใจที่สุด|desc=ใช้วาทศิลป์
+PASS|npc=ลุงเล่าเรื่องไฟห้องเปิดทิ้งจนค่าไฟพุ่ง คุณได้โจทย์ที่มีคนรอใช้จริง|fx=skill:speech+3,pop+2,bond+3|flag=a_explain_clear
+FAIL|npc=คุยเพลินเรื่องต้นไม้จนไม่ได้ปัญหา|fx=skill:speech+1,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=ต่อยอดโมเดลใบไม้เป็นแอปดูต้นไม้ในโรงเรียน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าปลอดภัย ของเดิมมีแล้ว แค่ต้องมีคนอยากใช้|fx=skill:cunning+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|ข้อมูลที่มีชื่อคน
+SCENE|ไฟล์ที่ได้มาจากครูประจำชั้นเพื่อทดลองมีชื่อ ห้อง และคะแนนของเพื่อนทุกคน
+SPEECH|{buddy}จ้องจอ "เฮ้ย มีคะแนนเพื่อนเราด้วย เอาไปเทรนเลยไหม สนุกแน่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ก๊อปไฟล์กลับไปเปิดที่บ้าน
+CHOICE|1|skill=cunning|req=22|extra=0|label=ลบชื่อและรหัสออกก่อน แล้วแจ้งครูว่ามีข้อมูลเกินจำเป็น|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นครูรีบส่งไฟล์ใหม่ที่ตัดแล้ว "ครูหน้าซีดเลย ดีที่บอก"|fx=skill:cunning+3,rel:buddy+3,rel:advisor+3|flag=a_clean_data
+FAIL|npc=ลบแค่ชื่อแต่เหลือรหัสที่ย้อนหาได้ ครูให้ทำใหม่|fx=skill:cunning+1,rel:buddy+1
+CHOICE|2|skill=speech|req=23|extra=0|label=บอกคู่หูว่าถ้าเป็นคะแนนเราก็ไม่อยากให้ใครดู|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ปิดไฟล์ทันที "จริง เรามีวิชาที่ไม่อยากให้ใครเห็นเหมือนกัน"|fx=skill:speech+3,rel:buddy+5,bond+3
+FAIL|npc={buddy}ว่าเราแค่ดูเฉย ๆ ไม่ได้ส่งใคร|fx=skill:speech+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=ไม่แตะไฟล์และใช้ข้อมูลตัวอย่างสมมติแทน|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าข้อมูลสมมติฝึกได้เหมือนกัน ไม่ต้องกังวล|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|ไลบรารีเวอร์ชันชนกัน
+SCENE|โค้ดที่รันได้เมื่อวานพังหมดหลังมีคนอัปเดตเครื่องห้องคอม
+SPEECH|{senior}อ่านข้อความแล้วกุมหน้า "เครื่องเปลี่ยน เราไม่รู้ว่าเปลี่ยนอะไร ฝันร้ายประจำปี"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ติดตั้งใหม่จนทุกอย่างปนกันหนักกว่าเดิม
+CHOICE|1|skill=cunning|req=23|extra=0|label=สร้างสภาพแวดล้อมแยกและจดเวอร์ชันทุกตัว|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นโค้ดกลับมารันและมีไฟล์รายการเวอร์ชัน "ครั้งหน้าเรากู้ได้ในสองนาที"|fx=skill:cunning+3,rel:senior+4,bond+3
+FAIL|npc=ลืมเปิดใช้สภาพแวดล้อมใหม่ ติดตั้งลงของเดิม|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=speech|req=25|extra=0|label=ขอครูคอมล็อกการอัปเดตก่อนถึงวันแฮกกาธอน|desc=ใช้วาทศิลป์
+PASS|npc=ครูคอมเข้าใจและตั้งเครื่องชุมนุมไม่ให้อัปเดตเอง|fx=skill:speech+3,rel:senior+3,bond+3
+FAIL|npc=ครูคอมบอกว่าเรื่องความปลอดภัยต้องอัปเดต|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้โน้ตบุ๊กของชุมนุมที่ยังไม่ถูกแตะ|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าเครื่องช้าแต่ไว้ใจได้|fx=skill:cunning+2,bond+1
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|โมเดลลำเอียงโดยไม่รู้ตัว
+SCENE|ครูลองโมเดลตัวอย่างที่ทายว่าใครควรได้ยืมโน้ตบุ๊กก่อน มันเลือกแต่ห้องเดียวกันทุกครั้ง
+SPEECH|{advisor}หยุดจอ "มันเรียนจากอดีต ถ้าอดีตไม่ยุติธรรม มันก็จะทำซ้ำให้ดูทันสมัย"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูพาอภิปรายเรื่องความเป็นธรรมในข้อมูล
+CHOICE|1|skill=cunning|req=24|extra=1|label=ตรวจสัดส่วนข้อมูลแต่ละกลุ่มและทดลองถ่วงใหม่|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}เห็นผลกระจายตามจริงมากขึ้นและคุณจดข้อจำกัดครบ "ครูอยากให้เอาไปพูดต่อ"|fx=skill:cunning+3,rel:advisor+5,bond+5,study-1|flag=a_split_test
+FAIL|npc=ถ่วงเกินจนกลุ่มเดิมไม่ได้เลย ลำเอียงอีกทาง|fx=skill:cunning+1,study-1
+CHOICE|2|skill=speech|req=26|extra=0|label=ชี้ว่าบางเรื่องไม่ควรให้เครื่องตัดสินแทนคน|desc=ใช้วาทศิลป์
+PASS|npc=ทั้งห้องเถียงกันอย่างสนุก {advisor}ว่านี่คือคาบที่ดีที่สุดของเทอม|fx=skill:speech+3,rel:advisor+4,pop+2|flag=a_explain_clear
+FAIL|npc=คำพูดฟังเหมือนห้ามใช้เครื่องเลย คนค้านกันวุ่น|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ตัดคอลัมน์ห้องออกจากข้อมูล|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าช่วยได้บ้าง แต่ข้อมูลอื่นอาจแอบบอกห้องอยู่|fx=skill:cunning+2,bond+1
+
+EVENT|13|skippable=1|speaker=captain
+TITLE|ซ้อมแฮกกาธอนครึ่งวัน
+SCENE|ซ้อมสี่ชั่วโมง ทีมคุณใช้สามชั่วโมงแรกเถียงกันว่าจะใช้โมเดลอะไร
+SPEECH|{captain}วางนาฬิกาทราย "ชั่วโมงสุดท้ายเท่านั้นที่มีโค้ดเกิด แบบนี้วันจริงไม่รอด"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ให้ทีมคุณส่งต้นแบบที่มีแต่หน้าจอ
+CHOICE|1|skill=cunning|req=26|extra=0|label=ทำของง่ายสุดที่รันได้ก่อนแล้วค่อยปรับ|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นผลทายแรกในครึ่งชั่วโมง "มีของให้เถียงจากของจริงแล้ว"|fx=skill:cunning+3,rel:captain+4,bond+4
+FAIL|npc=ของง่ายก็ยังติดอ่านไฟล์ไม่ได้ครึ่งชั่วโมง|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=leadership|req=28|extra=0|label=แบ่งหน้าที่ข้อมูล โมเดล และการเล่า พร้อมจุดเช็ก|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}เห็นสามคนทำงานพร้อมกันโดยไม่ทับ "แผนนี้เอาไปวันจริง"|fx=skill:leadership+3,rel:captain+3,bond+4
+FAIL|npc=คนทำการเล่ารอโมเดลจนไม่มีอะไรให้เล่า|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้โมเดลที่เคยใช้กับใบไม้|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าคุ้นมือดี ไม่ต้องเรียนใหม่ในวันจริง|fx=skill:cunning+2,bond+1
+
+EVENT|14|skippable=0|speaker=senior
+TITLE|ข้อมูลน้อยเกินไป
+SCENE|เก็บข้อมูลโจทย์จริงได้แค่สี่สิบแถว โมเดลทายแกว่งทุกครั้งที่รัน
+SPEECH|{senior}รันสามรอบได้สามผล "สี่สิบแถวบอกอะไรไม่ได้มาก จะหาเพิ่มหรือเปลี่ยนวิธี"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}คัดรอบที่ผลดีที่สุดมาเขียนในรายงาน
+CHOICE|1|skill=cunning|req=27|extra=1|label=ใช้การตรวจไขว้หลายรอบและรายงานช่วงความแม่น|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}ว่ารายงานช่วงตัวเลขแบบนี้ กรรมการจะเชื่อว่าเราไม่หลอก|fx=skill:cunning+3,rel:senior+5,bond+5,study-1|flag=a_split_test
+FAIL|npc=ตั้งจำนวนรอบเกินจำนวนข้อมูล โค้ดพังตอนท้าย|fx=skill:cunning+1,study-1
+CHOICE|2|skill=speech|req=29|extra=0|label=ชวนเพื่อนหลายห้องช่วยเก็บข้อมูลหนึ่งสัปดาห์|desc=ใช้วาทศิลป์
+PASS|npc=ข้อมูลพุ่งถึงสี่ร้อยแถว {senior}เบิกตาว่าคนช่วยได้มากกว่าโค้ด|fx=skill:speech+3,rel:senior+3,pop+3,bond+3|flag=a_clean_data
+FAIL|npc=ได้มาแต่ข้อมูลกรอกมั่ว ต้องคัดทิ้งเกินครึ่ง|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เปลี่ยนเป็นกฎง่าย ๆ แทนโมเดล|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าบางทีกฎสามข้อชนะโมเดล ถ้าพูดตรงว่าใช้กฎ|fx=skill:cunning+2,bond+2
+
+EVENT|15|skippable=0|speaker=buddy
+TITLE|สไลด์คืนก่อนแข่ง
+SCENE|โค้ดพร้อมแล้ว แต่สไลด์มีแต่ภาพหน้าจอโค้ดยาวเรียงสิบหน้า
+SPEECH|{buddy}เลื่อนแล้วหาว "ใครจะอ่านโค้ดบนจอ เราเองยังอ่านไม่ออกเลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ใส่รูปแมวหน้าสุดท้ายแล้วถือว่าเสร็จ
+CHOICE|1|skill=speech|req=29|extra=0|label=เล่าเป็นปัญหา วิธี ผล และข้อจำกัดสี่หน้า|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ฟังจบแล้วบอกว่าเพิ่งเข้าใจงานของตัวเองชัด ๆ|fx=skill:speech+3,rel:buddy+5,bond+4|flag=a_explain_clear
+FAIL|npc=หน้าข้อจำกัดยาวเกินจนเหมือนบอกว่างานใช้ไม่ได้|fx=skill:speech+1,hap-1
+CHOICE|2|skill=cunning|req=31|extra=0|label=ทำสาธิตสดที่กรรมการกดเองได้|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ลองกดแล้วอึ้ง "ใครเห็นก็อยากเล่น"|fx=skill:cunning+3,rel:buddy+4,bond+4
+FAIL|npc=ปุ่มสาธิตค้างทุกครั้งที่กดสองหน|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ตัดสไลด์โค้ดเหลือหน้าเดียวพร้อมภาพผล|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าอ่านทันแล้ว ไปนอนกันเถอะ|fx=skill:speech+2,rel:buddy+2,health+1
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|วันแฮกกาธอน
+SCENE|จันทร์สุดท้ายของปี โต๊ะแต่ละทีมมีโน้ตบุ๊กและกระดาษแปะเต็ม ครูสามคนเดินให้คะแนนทีละโต๊ะ
+SPEECH|{advisor}ดึงเก้าอี้มานั่งหน้าโต๊ะคุณ "สาธิตให้ครูดู แล้วบอกครูว่ามันผิดตอนไหน"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทีมของคุณส่งงานตามที่เตรียมไว้ {advisor}เก็บคำติชมใส่ซองให้
+CHOICE|1|skill=cunning|req=31|extra=0|label=สาธิตกับข้อมูลใหม่ที่ครูเลือกเองต่อหน้า|desc=ใช้ไหวพริบ
+PASS|npc=ผลทายตรงกับที่เกิดจริงสามจากสามรอบ ครูประกาศทีมคุณชนะและขอโค้ดไว้เป็นตัวอย่าง|fx=skill:cunning+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=รอบที่สองพลาด แต่คุณอธิบายได้ทันว่าเพราะอะไร ทีมได้ที่สอง|fx=skill:cunning+1,rel:advisor+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=เล่าตั้งแต่เจอปัญหาจนถึงข้อที่ยังทำไม่ได้|desc=ใช้วาทศิลป์
+PASS|npc=ครูบอกว่าทีมเดียวที่พูดข้อจำกัดโดยไม่ต้องถาม คะแนนรวมพาคุณขึ้นที่หนึ่ง|fx=skill:speech+3,skill:cunning+2,pop+3,bond+7
+FAIL|npc=เล่านานจนไม่เหลือเวลาสาธิต ครูต้องเดินกลับมาดูอีกรอบ|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=สาธิตตามบทที่ซ้อมโดยไม่รับข้อมูลใหม่|desc=ทางปลอดภัย
+PASS|npc=ครูพยักหน้ารับ ทีมได้อันดับสามพร้อมคำแนะนำให้กล้าขึ้น|fx=skill:cunning+2,bond+5,hap+2
+
+ROUTE|B|skill=speech
+SUMMARY|1|low|เทอมแรกใน{club} คุณรู้ว่าเพื่อนทั้งห้องให้แชตบอตทำการบ้านและอึดอัดอยู่เงียบ ๆ สุดท้ายมีการคุยกันเรื่องนี้โดยคุณนั่งฟังเป็นส่วนใหญ่
+SUMMARY|1|mid|เทอมแรกใน{club} คุณกล้าถามเพื่อนว่าใช้เครื่องช่วยแค่ไหนโดยไม่จับผิด จนการคุยอย่างซื่อตรงเกิดขึ้นได้
+SUMMARY|1|high|เทอมแรกใน{club} คุณเปลี่ยนวงที่กลัวโดนฟ้องให้เป็นวงที่กล้าพูดความจริง เพื่อนหลายคนยอมรับว่าไม่ได้อ่านงานที่ส่งเลย
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยกติกาการใช้เครื่องช่วยที่ชุมนุมตั้งขึ้น คุณทำตามได้ในส่วนของตัวเอง
+SUMMARY|2|mid|ปีแรกใน{club} คุณช่วยร่างกติกาที่คนทำตามได้จริง และเพื่อนในห้องเริ่มบอกเองว่าส่วนไหนเครื่องช่วย
+SUMMARY|2|high|ปีแรกใน{club} กติกาที่เริ่มจากคำถามของคุณ ครูหลายวิชาขอเอาไปใช้ และเพื่อนบอกว่าได้กลับมาคิดเองอีกครั้ง
+FLAG_SUMMARY|b_own_honest|คุณยอมรับว่าตัวเองก็เคยลอกคำตอบจากเครื่อง เพื่อนจึงกล้าพูดตาม
+FLAG_SUMMARY|b_asked_why|คุณถามว่าทำไมก่อนถามว่าใคร ทำให้เจอเหตุผลจริงอย่างการบ้านชนกัน
+FLAG_SUMMARY|b_co_wrote|กติกาที่ทุกคนช่วยเขียน ไม่มีใครรู้สึกว่าโดนบังคับ
+
+EVENT|1|skippable=0|speaker=buddy
+TITLE|การบ้านหน้าตาเหมือนกันทั้งห้อง
+SCENE|{buddy}เลื่อนกลุ่มห้องให้ดู คำตอบวิชาสังคมของสิบกว่าคนใช้ประโยคเปิดเดียวกันเป๊ะ มีคนหนึ่งโพสต์คำสั่งที่ใช้ถามเครื่อง
+SPEECH|{buddy}กระซิบ "ครูต้องรู้แน่ แต่ถ้าเราพูด เขาจะหาว่าเราขี้ฟ้อง เธอว่าไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ส่งงานของตัวเองโดยใช้คำสั่งเดียวกับคนอื่น
+CHOICE|1|skill=speech|req=10|extra=0|label=ถามคู่หูว่าอ่านคำตอบที่เครื่องให้จบหรือเปล่า|desc=ใช้วาทศิลป์
+PASS|npc={buddy}เงียบแล้วยอมว่าไม่ได้อ่าน "เออ เราไม่รู้เลยว่าเราส่งอะไรไป"|fx=skill:speech+3,rel:buddy+4,bond+2|flag=b_asked_why
+FAIL|npc={buddy}ว่าอ่านบ้างแหละ แล้วเปลี่ยนเรื่อง|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=cunning|req=11|extra=0|label=เช็กข้อเท็จจริงในคำตอบที่ทุกคนส่ง|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นว่าปีสนธิสัญญาในคำตอบผิดสิบปี "ทั้งห้องผิดเหมือนกันหมดเลย"|fx=skill:cunning+2,skill:speech+1,rel:buddy+3
+FAIL|npc=คุณเช็กจากเว็บที่ลอกคำตอบเครื่องอีกที ได้คำตอบผิดเหมือนกัน|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ทำการบ้านของตัวเองเองแบบเงียบ ๆ|desc=ทางปลอดภัย
+PASS|npc={buddy}ดูคุณเขียนช้า ๆ แล้วบอกว่าดูเหนื่อยแต่ก็เป็นของเธอ|fx=skill:speech+2,study+1
+
+EVENT|2|skippable=0|speaker=advisor
+TITLE|ครูถามในชุมนุม
+SCENE|{advisor}ที่สอนคอมพิวเตอร์ถามลอย ๆ ว่าในห้องมีคนใช้เครื่องช่วยทำการบ้านไหม ทุกคนก้มหน้า
+SPEECH|{advisor}วางปากกา "ครูไม่ได้จะลงโทษใคร อยากรู้ว่าพวกเธอใช้มันยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ไม่มีใครตอบ ครูสรุปว่าคงไม่ค่อยมีคนใช้
+CHOICE|1|skill=speech|req=12|extra=0|label=ยกมือบอกว่าตัวเองก็เคยลองและตรงไหนที่ใช้|desc=ใช้วาทศิลป์
+PASS|npc=พอคุณพูดจบมีมืออีกสามคนตามมา {advisor}ยิ้ม "ครูก็ใช้เตรียมสอนเหมือนกัน"|fx=skill:speech+3,rel:advisor+4,bond+3|flag=b_own_honest
+FAIL|npc=ไม่มีใครตาม คุณรู้สึกเหมือนยืนคนเดียว|fx=skill:speech+1,rel:advisor+2,hap-1
+CHOICE|2|skill=leadership|req=14|extra=0|label=เสนอให้เขียนตอบแบบไม่ใส่ชื่อ|desc=ใช้ภาวะผู้นำ
+PASS|npc=กระดาษกลับมาเกือบเต็มห้อง ส่วนใหญ่เขียนว่าใช้บ่อยกว่าที่คิด {advisor}ตาโต|fx=skill:leadership+2,skill:speech+1,rel:advisor+3|flag=b_asked_why
+FAIL|npc=มีคนเขียนแซวเล่นจนข้อมูลใช้ไม่ได้|fx=skill:leadership+1,rel:advisor+1
+CHOICE|3|skill=|req=0|extra=0|label=นั่งเงียบเหมือนคนอื่น|desc=ทางปลอดภัย
+PASS|npc={advisor}ถอนหายใจแล้วสอนต่อ|fx=skill:speech+1,skill:cunning+1
+
+EVENT|3|skippable=1|speaker=senior
+TITLE|พี่ที่สอบตกเพราะไม่เคยคิดเอง
+SCENE|{senior}เล่าให้ฟังหลังคาบว่าเทอมก่อนใช้เครื่องทำทุกการบ้าน พอสอบในห้องทำไม่ได้สักข้อ
+SPEECH|{senior}ยิ้มขม "ตอนนั้นคะแนนเก็บสวยมาก แล้วก็สอบได้สี่เต็มยี่สิบ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ไม่ได้เล่าให้ใครฟังอีก
+CHOICE|1|skill=speech|req=13|extra=0|label=ถามพี่ว่าตอนนั้นรู้สึกยังไงและเปลี่ยนอะไร|desc=ใช้วาทศิลป์
+PASS|npc={senior}เล่าว่าตอนนี้ถามเครื่องให้อธิบาย แล้วปิดก่อนเขียนเอง|fx=skill:speech+3,rel:senior+4,bond+3|flag=b_asked_why
+FAIL|npc={senior}ตอบสั้นว่าก็ผ่านมาแล้ว ไม่อยากคิด|fx=skill:speech+1,rel:senior+1
+CHOICE|2|skill=cunning|req=14|extra=1|label=ลองทดลองกับตัวเองทำสองวิชาคนละวิธีแล้วสอบเทียบ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}ดูคะแนนที่ต่างกันครึ่งหนึ่ง "เอาตัวเลขนี้ไปให้เพื่อนดูได้เลย"|fx=skill:cunning+3,rel:senior+4,study+2,bond+3
+FAIL|npc=สองวิชายากไม่เท่ากัน เทียบไม่ได้|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ขอบคุณที่เล่าและจำไว้เอง|desc=ทางปลอดภัย
+PASS|npc={senior}ตบบ่าว่าจำไว้ก่อนจะต้องเรียนรู้เอง|fx=skill:speech+2,rel:senior+2
+
+EVENT|4|skippable=0|speaker=captain
+TITLE|คำขอให้ช่วยเขียนคำสั่ง
+SCENE|เพื่อนห้องเดียวกันรู้ว่าคุณอยู่ชุมนุมปัญญาประดิษฐ์ ส่งข้อความมาขอคำสั่งเทพที่ครูจับไม่ได้
+SPEECH|{captain}อ่านข้ามไหล่ "คนเริ่มมองชุมนุมเราเป็นที่ขายสูตรโกงแล้วนะ จะตอบยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ตอบแทนว่าชุมนุมไม่ช่วยเรื่องแบบนี้ เพื่อนคนนั้นงอน
+CHOICE|1|skill=speech|req=14|extra=0|label=ตอบว่าช่วยอธิบายบทเรียนด้วยเครื่องได้ แต่ไม่ช่วยส่งแทน|desc=ใช้วาทศิลป์
+PASS|npc=เพื่อนคนนั้นลองให้ช่วยอธิบายจริง แล้วบอกว่าเพิ่งเข้าใจเรื่องนั้นครั้งแรก|fx=skill:speech+3,rel:captain+4,pop+2|flag=b_asked_why
+FAIL|npc=เพื่อนตอบว่าเรื่องมาก แล้วไปถามคนอื่น|fx=skill:speech+1,pop-1
+CHOICE|2|skill=cunning|req=15|extra=0|label=แสดงตัวอย่างคำตอบเครื่องที่ผิดมั่นใจให้เพื่อนดู|desc=ใช้ไหวพริบ
+PASS|npc=เพื่อนเจอว่าเครื่องแต่งชื่อหนังสือที่ไม่มีจริง รีบลบงานที่เตรียมส่ง|fx=skill:cunning+3,rel:captain+3,bond+3
+FAIL|npc=ตัวอย่างรอบนี้เครื่องตอบถูกหมด เพื่อนยิ้มชนะ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ไม่ตอบข้อความ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าเงียบก็ได้ แต่เดี๋ยวเขาก็ถามอีก|fx=skill:speech+1,skill:cunning+1
+CHOICE|4|skill=|req=0|extra=0|label=ส่งคำสั่งให้ไปจะได้จบ|desc=ไม่ต้องขัดใจเพื่อน
+PASS|npc=สามวันต่อมาคำสั่งนั้นถูกส่งต่อทั้งสายชั้นพร้อมชื่อคุณ {captain}มองคุณนิ่ง ๆ|fx=skill:cunning+1,rel:captain-5,pop+2,bond-4
+
+EVENT|5|skippable=1|speaker=advisor
+TITLE|ครูอยากใช้โปรแกรมจับผิด
+SCENE|ครูเล่าว่าฝ่ายวิชาการจะใช้โปรแกรมตรวจว่างานเขียนโดยเครื่องหรือเปล่า และหักคะแนนทันที
+SPEECH|{advisor}ถามความเห็น "เธอว่ามันยุติธรรมไหม ครูต้องเอาคำตอบไปประชุม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูไปประชุมโดยไม่มีข้อมูลจากนักเรียน
+CHOICE|1|skill=speech|req=16|extra=0|label=อธิบายว่าโปรแกรมจับผิดคนบริสุทธิ์ได้และควรคุยก่อน|desc=ใช้วาทศิลป์
+PASS|npc={advisor}จดแล้วว่าจะเสนอให้ครูคุยกับเด็กก่อนหักคะแนนทุกครั้ง|fx=skill:speech+3,rel:advisor+4,bond+3
+FAIL|npc={advisor}ว่าฟังเหมือนอยากให้เลิกตรวจ ครูยังลังเล|fx=skill:speech+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=18|extra=0|label=เอางานที่เขียนเองไปให้โปรแกรมตรวจเป็นหลักฐาน|desc=ใช้ไหวพริบ
+PASS|npc=โปรแกรมบอกว่าเรียงความของคุณเครื่องเขียนแปดสิบเปอร์เซ็นต์ {advisor}หน้าซีด|fx=skill:cunning+3,rel:advisor+5,bond+3
+FAIL|npc=ครั้งนี้โปรแกรมตรวจถูก หลักฐานเลยกลับด้าน|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกว่าครูตัดสินใจได้เลย|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าก็ได้ แต่ครูอยากได้เสียงจากพวกเธอมากกว่า|fx=skill:speech+2,rel:advisor+1
+
+EVENT|6|skippable=0|speaker=buddy
+TITLE|คู่หูส่งงานที่ไม่ได้อ่าน
+SCENE|ครูให้{buddy}ยืนอธิบายงานที่ส่งหน้าชั้น {buddy}อ่านประโยคแรกแล้วไม่รู้ว่าคำนั้นแปลว่าอะไร
+SPEECH|{buddy}มาหาหลังคาบ ตาแดง "อายสุดในชีวิต เธอรู้อยู่แล้วใช่ไหมว่าเราไม่ได้ทำเอง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ลาป่วยวันต่อมา
+CHOICE|1|skill=speech|req=17|extra=0|label=บอกว่าไม่ได้โง่ แค่ยังไม่ได้ลองทำเอง และชวนทำใหม่|desc=ใช้วาทศิลป์
+PASS|npc={buddy}พยักหน้าช้า ๆ แล้วเปิดกระดาษเปล่า "รอบนี้ถามเราได้ทุกบรรทัดนะ"|fx=skill:speech+3,rel:buddy+6,bond+3|flag=b_own_honest
+FAIL|npc={buddy}ว่าพูดง่ายเพราะเธอเก่ง แล้วขอกลับบ้าน|fx=skill:speech+1,rel:buddy+1,hap-1
+CHOICE|2|skill=cunning|req=19|extra=0|label=ช่วยแตกคำถามเป็นข้อย่อยให้เขาตอบเองทีละข้อ|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ตอบครบห้าข้อด้วยคำตัวเอง "ที่แท้เรารู้เรื่องนี้นี่นา"|fx=skill:cunning+3,rel:buddy+5,study+1
+FAIL|npc=ข้อย่อยยากเกิน {buddy}หันไปจะถามเครื่องอีก|fx=skill:cunning+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=นั่งเป็นเพื่อนจนหายอาย|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าขอบใจที่ไม่พูดว่าบอกแล้ว|fx=skill:speech+2,rel:buddy+4
+
+EVENT|7|skippable=0|speaker=captain
+TITLE|นัดคุยแบบเปิดใจ
+SCENE|ชุมนุมอยากจัดวงคุยเรื่องเครื่องช่วยการบ้านและเชิญเพื่อนต่างห้อง ต้องมีคนเปิดวง
+SPEECH|{captain}ยื่นกระดาษร่างคำเชิญ "ถ้าเริ่มด้วยคำว่าโกง คนจะไม่มา คิดใหม่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}แจกใบเชิญหัวข้อปัญหาการลอกการบ้าน ไม่มีใครมา
+CHOICE|1|skill=speech|req=18|extra=1|label=เขียนคำเชิญว่ามาเล่าว่าใช้ยังไง ไม่มีใครจดชื่อ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}เห็นรายชื่อลงยี่สิบกว่าคนในสองวัน "เธอรู้ว่าคนกลัวอะไร"|fx=skill:speech+3,rel:captain+5,pop+2,study-1|flag=b_asked_why
+FAIL|npc=ข้อความยาวจนคนอ่านไม่ถึงคำว่าไม่จดชื่อ|fx=skill:speech+1,study-1
+CHOICE|2|skill=leadership|req=20|extra=0|label=ขอครูรับรองว่าสิ่งที่พูดในวงไม่ถูกนำไปลงโทษ|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}ได้ข้อความรับรองจากฝ่ายวิชาการติดบนใบเชิญ คนมาเต็มห้อง|fx=skill:leadership+3,rel:captain+4,bond+3|flag=b_co_wrote
+FAIL|npc=ฝ่ายวิชาการตอบว่ารับรองให้ไม่ได้ทั้งหมด|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ชวนเฉพาะคนในชุมนุมก่อน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าเริ่มเล็กก็ได้ ค่อยขยาย|fx=skill:speech+2,bond+2
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|วงคุยครั้งแรก
+SCENE|เก้าอี้ล้อมเป็นวงในห้องคอม ทุกคนมองกันรอว่าใครจะพูดก่อน ครูนั่งนอกวง
+SPEECH|{advisor}กระซิบจากมุมห้อง "ครูจะไม่พูดจนกว่ามีเด็กพูดสามคน"
+SPEECH_IF|b_own_honest|{advisor}พยักหน้าให้คุณ "เธอเคยพูดความจริงของตัวเองก่อนใครมาแล้ว วันนี้เปิดวงแบบนั้นได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ วงเงียบเกือบครึ่งชั่วโมง ก่อนครูจะต้องพูดเอง
+CHOICE|1|skill=speech|req=20|extra=0|label=เริ่มด้วยวันที่ตัวเองส่งงานโดยไม่เข้าใจ|desc=ใช้วาทศิลป์
+PASS|npc=คนต่อมาเล่าว่าใช้เพราะการบ้านชนกันห้าวิชา คนที่สามบอกว่ากลัวเขียนผิด ครูจดไม่หยุด|fx=skill:speech+3,rel:advisor+5,bond+6,hap+2|flag=b_own_honest
+FAIL|npc=คุณเล่าแล้วมีคนหัวเราะ แต่สุดท้ายก็มีคนเล่าตามหนึ่งคน|fx=skill:speech+1,rel:advisor+2,bond+3
+CHOICE|2|skill=cunning|req=21|extra=0|label=เปิดคำถามว่าตอนไหนที่เครื่องช่วยแล้วได้อะไรจริง|desc=ใช้ไหวพริบ
+PASS|npc=คำถามกลาง ๆ ทำให้คนกล้าพูดทั้งดีและเสีย วงยาวเกินเวลาครึ่งชั่วโมง|fx=skill:cunning+3,skill:speech+1,rel:advisor+4,bond+5|flag=b_asked_why
+FAIL|npc=คนตอบแต่ข้อดีเพราะกลัวพูดข้อเสียต่อหน้าครู|fx=skill:cunning+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=รอให้คนอื่นพูดก่อนแล้วค่อยเสริม|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าวงเดินได้ และข้อเสริมของคุณช่วยปิดท้าย|fx=skill:speech+2,bond+3
+
+EVENT|9|skippable=0|speaker=captain
+TITLE|จากวงคุยสู่กติกา
+SCENE|เปิดเทอมสอง ครูหลายวิชาถามว่าชุมนุมจะเสนอกติกาใช้เครื่องช่วยได้ไหม
+SPEECH|{captain}กางกระดาษใหญ่ "ถ้าเขียนว่าห้ามใช้ ไม่มีใครทำตาม ถ้าเขียนว่าใช้ได้หมด ครูไม่รับ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เขียนว่าใช้ได้อย่างมีสติ ครูถามว่าแปลว่าอะไร
+CHOICE|1|skill=speech|req=20|extra=0|label=เสนอแบ่งเป็นสีเขียว เหลือง แดง ตามงานแต่ละแบบ|desc=ใช้วาทศิลป์
+PASS|npc={captain}ลองจัดการบ้านจริงลงสามสี ครูสองคนเข้าใจทันที|fx=skill:speech+3,rel:captain+5,bond+4|flag=b_co_wrote
+FAIL|npc=สีเหลืองกว้างเกินจนทุกอย่างลงเหลืองหมด|fx=skill:speech+1,rel:captain+1
+CHOICE|2|skill=leadership|req=22|extra=0|label=ตั้งทีมร่างที่มีคนใช้บ่อย คนไม่ใช้ และครู|desc=ใช้ภาวะผู้นำ
+PASS|npc=คนใช้บ่อยสุดเป็นคนชี้ช่องโหว่เองหลายข้อ {captain}ว่าไม่มีใครรู้ดีกว่านี้|fx=skill:leadership+3,rel:captain+4,bond+4|flag=b_co_wrote
+FAIL|npc=ครูในทีมติดประชุมทุกรอบ ร่างไม่มีเสียงครู|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=รวบรวมกติกาของที่อื่นมาให้เลือก|desc=ทางปลอดภัย
+PASS|npc={captain}ว่ามีตัวอย่างให้เทียบก็เริ่มได้|fx=skill:speech+2,study+1
+
+EVENT|10|skippable=0|speaker=senior
+TITLE|เพื่อนที่เขียนภาษาไทยไม่คล่อง
+SCENE|มีเพื่อนย้ายมาจากต่างประเทศบอกว่าใช้เครื่องแก้ภาษาทุกประโยค ถ้าห้ามก็ส่งงานไม่ได้
+SPEECH|{senior}มองร่างกติกา "ข้อห้ามของเราจะทิ้งคนแบบเขาไว้ข้างหลังไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}บอกเขาว่าให้ถามครูเอง
+CHOICE|1|skill=speech|req=22|extra=0|label=ถามเขาว่าอยากได้ช่วยแบบไหนแล้วใส่ในกติกา|desc=ใช้วาทศิลป์
+PASS|npc=เขาเสนอเองว่าใช้แก้ภาษาได้ถ้าส่งฉบับเขียนเองแนบด้วย {senior}ว่ายุติธรรมดี|fx=skill:speech+3,rel:senior+4,pop+2|flag=b_co_wrote
+FAIL|npc=เขาตอบเกรงใจว่าอะไรก็ได้ ยังไม่ได้ความจริง|fx=skill:speech+1,rel:senior+1
+CHOICE|2|skill=cunning|req=23|extra=0|label=ออกแบบข้อยกเว้นเรื่องภาษาที่ต้องแจ้งครูล่วงหน้า|desc=ใช้ไหวพริบ
+PASS|npc={senior}ว่าคิดรอบคอบ ใช้ได้กับคนที่ต้องการจริงโดยไม่เปิดช่องมั่ว|fx=skill:cunning+3,rel:senior+3,bond+3
+FAIL|npc=ข้อยกเว้นกว้างจนทุกคนอ้างได้|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดกรณีนี้ไปถามครูฝ่ายวิชาการ|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าดี ให้ครูช่วยคิดก่อนเขียนกติกาตายตัว|fx=skill:speech+2,bond+1
+
+EVENT|11|skippable=1|speaker=buddy
+TITLE|คู่หูโดนกล่าวหา
+SCENE|ครูวิชาอังกฤษสงสัยว่าเรียงความของ{buddy}เครื่องเขียน ทั้งที่รอบนี้{buddy}เขียนเองทุกคำ
+SPEECH|{buddy}ถือกระดาษมือสั่น "รอบนี้เราทำเองจริง ๆ นะ ทำไมพอทำเองดันไม่มีใครเชื่อ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ฉีกเรียงความทิ้งและบอกว่าครั้งหน้าใช้เครื่องดีกว่า
+CHOICE|1|skill=speech|req=23|extra=0|label=ช่วยเตรียมคำอธิบายพร้อมร่างทุกฉบับให้ครูดู|desc=ใช้วาทศิลป์
+PASS|npc=ครูอ่านร่างที่มีรอยลบสามฉบับแล้วขอโทษ {buddy}ยิ้มทั้งตาแดง|fx=skill:speech+3,rel:buddy+6,bond+4
+FAIL|npc=ร่างฉบับแรกหาไม่เจอ ครูยังสงสัยครึ่งหนึ่ง|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=cunning|req=25|extra=0|label=เสนอครูให้เขาเขียนสดสั้น ๆ เทียบสำนวน|desc=ใช้ไหวพริบ
+PASS|npc=สำนวนเขียนสดตรงกับเรียงความทุกอย่าง ครูปิดเรื่องทันที|fx=skill:cunning+3,rel:buddy+5,bond+3
+FAIL|npc={buddy}ตื่นเต้นจนเขียนไม่ออก ครูให้รอวันอื่น|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ไปบอกครูคอมให้ช่วยคุยกับครูอังกฤษ|desc=ทางปลอดภัย
+PASS|npc={advisor}ไปคุยให้ บอกว่าโปรแกรมตรวจผิดได้|fx=skill:speech+2,rel:advisor+2,rel:buddy+2
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|ครูเองก็ใช้
+SCENE|มีนักเรียนในวงถามว่าแล้วครูใช้เครื่องทำใบงานบอกนักเรียนไหม ครูในห้องเงียบ
+SPEECH|{advisor}ยิ้มเจื่อน "คำถามนี้ยุติธรรม จะใส่ครูในกติกาด้วยไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ กติกาถูกเขียนให้นักเรียนฝ่ายเดียว
+CHOICE|1|skill=speech|req=24|extra=1|label=พูดอย่างสุภาพว่ากติกาเดียวกันทำให้คนเชื่อมากกว่า|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}เป็นครูคนแรกที่เติมข้อว่าครูจะแจ้งเมื่อใช้ ครูคนอื่นตามอีกสาม|fx=skill:speech+3,rel:advisor+5,bond+5,study-1|flag=b_co_wrote
+FAIL|npc=ครูอาวุโสว่าครูกับนักเรียนบทบาทต่างกัน ยังไม่ยอม|fx=skill:speech+1,study-1
+CHOICE|2|skill=leadership|req=26|extra=0|label=เสนอให้ครูและนักเรียนโหวตข้อนี้ร่วมกัน|desc=ใช้ภาวะผู้นำ
+PASS|npc=ผลโหวตให้ใช้ทั้งสองฝั่งแบบท่วมท้น {advisor}ว่าครูยอมรับผล|fx=skill:leadership+3,rel:advisor+4,bond+4|flag=b_co_wrote
+FAIL|npc=ครูจำนวนน้อยกว่าจนโหวตดูไม่ยุติธรรมกับครู|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ไม่พูดเรื่องครู เก็บกติกาแค่นักเรียน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าไว้คุยกันปีหน้า|fx=skill:speech+1,skill:cunning+1
+
+EVENT|13|skippable=1|speaker=senior
+TITLE|มีคนหาช่องหลบ
+SCENE|มีข้อความแชร์กันว่าให้ส่งคำตอบเครื่องแล้วแก้สามคำจะผ่านกติกาสีเหลือง
+SPEECH|{senior}ส่งภาพให้ดู "กติกาเรายังไม่ทันใช้ก็มีสูตรหลบแล้ว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}รายงานชื่อคนแชร์ให้ครู เพื่อนเริ่มไม่ไว้ใจชุมนุม
+CHOICE|1|skill=speech|req=26|extra=0|label=ไปคุยกับคนแชร์ว่าอยากให้กติกาข้อไหนต่างออกไป|desc=ใช้วาทศิลป์
+PASS|npc=เขาบอกว่าการบ้านซ้อนกันเยอะเกิน พอใส่ข้อให้ครูตกลงวันส่งกัน เขาลบข้อความเอง|fx=skill:speech+3,rel:senior+4,pop+2|flag=b_asked_why
+FAIL|npc=เขาว่าเรื่องของเรา แล้วแชร์ต่อ|fx=skill:speech+1,pop-1
+CHOICE|2|skill=cunning|req=28|extra=0|label=เปลี่ยนข้อสีเหลืองให้ต้องอธิบายสั้น ๆ ด้วยปาก|desc=ใช้ไหวพริบ
+PASS|npc={senior}ว่าอ่านแล้วแก้สามคำช่วยไม่ได้อีกต่อไป|fx=skill:cunning+3,rel:senior+3,bond+3
+FAIL|npc=ครูบอกว่าถามปากเปล่าทุกคนไม่ไหว|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เก็บข้อความไว้เสนอในประชุมกติกา|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าดี เอาไปใช้อุดช่องในรอบแก้|fx=skill:speech+2,bond+1
+
+EVENT|14|skippable=0|speaker=captain
+TITLE|ทดลองกติกาหนึ่งวิชา
+SCENE|ครูสังคมยอมให้ลองกติกาสามสีในวิชาของตัวเองสองสัปดาห์ ต้องมีคนติดตามผล
+SPEECH|{captain}ชี้ปฏิทิน "ถ้าเราบอกแค่ว่าได้ผลดี ไม่มีใครเชื่อ จะวัดอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ถามครูว่าดีไหม ครูตอบว่าก็ดี
+CHOICE|1|skill=speech|req=27|extra=1|label=สัมภาษณ์นักเรียนและครูด้วยคำถามเดียวกันก่อนหลัง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}ได้คำตอบว่าเข้าใจบทมากขึ้นและกลัวน้อยลง ครูสังคมขอใช้ต่อทั้งเทอม|fx=skill:speech+3,rel:captain+5,bond+6,study-1|flag=b_co_wrote
+FAIL|npc=คนตอบก่อนกับหลังคนละกลุ่ม เทียบไม่ได้|fx=skill:speech+1,study-1
+CHOICE|2|skill=cunning|req=29|extra=0|label=เทียบคะแนนสอบย่อยกับสัปดาห์ก่อนใช้กติกา|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นคะแนนเฉลี่ยขึ้นและคนส่งงานมากขึ้น เอาไปเสนอได้|fx=skill:cunning+3,rel:captain+4,study+1
+FAIL|npc=ข้อสอบสองครั้งยากต่างกันมาก ครูแนะให้ระวังสรุป|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จดข้อบ่นและข้อชมที่ได้ยิน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่ามีเสียงคนใช้ก็พอปรับได้|fx=skill:speech+2,bond+2
+
+EVENT|15|skippable=0|speaker=buddy
+TITLE|ซ้อมเสนอต่อครูทั้งสายชั้น
+SCENE|พรุ่งนี้จะเสนอกติกาในที่ประชุมครู {buddy}ถูกเลือกเป็นคนพูดตัวอย่างจากชีวิตจริง
+SPEECH|{buddy}ซ้อมแล้วหยุด "เราจะเล่าวันที่ยืนหน้าชั้นแล้วอ่านไม่รู้เรื่องดีไหม มันอายอะ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ตัดเรื่องตัวเองออกเหลือแต่ข้อกติกา
+CHOICE|1|skill=speech|req=29|extra=0|label=บอกว่าเรื่องนั้นจบด้วยเรียงความที่เขาเขียนเองด้วย|desc=ใช้วาทศิลป์
+PASS|npc={buddy}คิดแล้วว่าจริง เรื่องไม่ได้จบที่ความอาย แล้วซ้อมใหม่ด้วยเสียงมั่นคง|fx=skill:speech+3,rel:buddy+6,bond+4|flag=b_own_honest
+FAIL|npc={buddy}ยังลังเล บอกว่าขอตัดสินใจหน้าห้อง|fx=skill:speech+1,rel:buddy+2
+CHOICE|2|skill=leadership|req=31|extra=0|label=ให้เขาเลือกเองว่าจะเล่าแค่ไหน และคุณรับส่วนที่เหลือ|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}เลือกเล่าครึ่งหลังที่ภูมิใจ ครึ่งแรกคุณเล่าแบบไม่เอ่ยชื่อ|fx=skill:leadership+3,rel:buddy+5,bond+4
+FAIL|npc=จุดส่งต่อสะดุด ต้องซ้อมอีกหลายรอบ|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้ตัวอย่างสมมติแทนเรื่องจริง|desc=ทางปลอดภัย
+PASS|npc={buddy}โล่งใจ แม้ตัวอย่างจะไม่กินใจเท่า|fx=skill:speech+2,rel:buddy+3
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|ที่ประชุมครูรับกติกา
+SCENE|จันทร์สุดท้ายของปี ห้องประชุมมีครูหลายวิชา กติกาสามสีติดบนจอ คนแรกที่ยกมือถามหน้าตึง
+SPEECH|{advisor}นั่งข้างคุณ "เขาจะถามว่าแล้วครูจะจับได้ยังไง ตอบให้เป็นเรื่องของความไว้ใจได้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ชุมนุมเสนอกติกาจนผ่าน ครูสังคมเอ่ยชื่อคุณว่าเป็นคนเริ่มถาม
+CHOICE|1|skill=speech|req=31|extra=0|label=ตอบว่ากติกานี้ทำให้เด็กบอกเองก่อนต้องจับ|desc=ใช้วาทศิลป์
+PASS|npc=ครูคนนั้นเงียบแล้วพยักหน้า ที่ประชุมรับใช้ทั้งสายชั้นในปีหน้า {advisor}บีบแขนคุณเบา ๆ|fx=skill:speech+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=คำตอบของคุณยาวจนครูถามซ้ำ แต่กติกาก็ผ่านแบบทดลองหนึ่งเทอม|fx=skill:speech+1,rel:advisor+3,bond+4
+CHOICE|2|skill=cunning|req=33|extra=0|label=โชว์ผลก่อนหลังจากวิชาสังคมที่ทดลองจริง|desc=ใช้ไหวพริบ
+PASS|npc=ครูฝ่ายวิชาการจดตัวเลขแล้วขอให้ทุกวิชาลอง ปีหน้าชุมนุมจะช่วยติดตามผล|fx=skill:cunning+3,skill:speech+2,bond+7,pop+2
+FAIL|npc=มีครูท้วงว่าตัวอย่างน้อยไป ให้เก็บเพิ่มก่อน|fx=skill:cunning+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=แจกเอกสารกติกาแล้วตอบเฉพาะที่ถูกถาม|desc=ทางปลอดภัย
+PASS|npc=ที่ประชุมรับไว้พิจารณา {advisor}ว่าก้าวแรกที่ดีมาก|fx=skill:speech+2,bond+5,hap+2
+
+ROUTE|C|skill=cunning
+SUMMARY|1|low|เทอมแรกใน{club} คุณช่วยยืนนับคิวและกรอกตารางบ้าง ต้นแบบทายคิวโรงอาหารรันได้ในที่สุด
+SUMMARY|1|mid|เทอมแรกใน{club} คุณช่วยเก็บข้อมูลและเขียนส่วนทำนาย จนต้นแบบบอกได้ว่าร้านไหนคิวยาวตอนนี้
+SUMMARY|1|high|เทอมแรกใน{club} ต้นแบบที่คุณวางโครงใช้งานได้จริงหนึ่งสัปดาห์เต็ม {captain}ให้คุณคุมเวอร์ชันเทอมหน้า
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยจอทายคิวที่ใช้ได้บ้างล่มบ้าง คุณยังแวะไปรีสตาร์ตตอนพักเที่ยง
+SUMMARY|2|mid|ปีแรกใน{club} จอหน้าโรงอาหารทายคิวได้ใกล้เคียงเกือบทั้งเทอม คนเริ่มเดินไปร้านคิวสั้นกว่า
+SUMMARY|2|high|ปีแรกใน{club} จอทายคิวของคุณใช้จริงตลอดเทอม แม่ค้าขอให้ต่อปีหน้า และครูให้คุณเขียนคู่มือส่งต่อ
+FLAG_SUMMARY|c_no_faces|การนับคนโดยไม่เก็บหน้าของคุณ ทำให้แม่ค้าและเพื่อนยอมให้ตั้งกล้อง
+FLAG_SUMMARY|c_aunt_trust|แม่ค้าร้านข้าวแกงเป็นคนแรกที่บอกคุณเวลามีเมนูพิเศษ เพราะคุณเคยฟังก่อน
+FLAG_SUMMARY|c_error_log|สมุดจดวันที่ทายผิดของคุณ กลายเป็นของมีค่าที่สุดตอนปรับโมเดล
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|คิวข้าวมันไก่ยี่สิบคน
+SCENE|พักเที่ยง คิวร้านข้าวมันไก่ยาวพันเสา ส่วนร้านก๋วยเตี๋ยวข้าง ๆ แทบไม่มีคน หลายคนยืนจนออดดังโดยไม่ได้กิน
+SPEECH|{advisor}ถือจานข้าวยืนดู "ถ้าเด็กรู้ก่อนเดินมาว่าร้านไหนคิวเท่าไร จะดีไหม ชุมนุมเราลองได้นะ"
+ABSENT|ระหว่างที่คุณไม่อยู่ ชุมนุมรับโครงการทายคิว และแบ่งคนไปคิดวิธีเก็บข้อมูล
+CHOICE|1|skill=cunning|req=10|extra=0|label=จับเวลาคิวสามร้านทุกห้านาทีและจดเมนูวันนั้น|desc=ใช้ไหวพริบ
+PASS|npc={advisor}พลิกสมุดดูตารางครบพักเที่ยง "เมนูไก่ทอดคือตัวแปรสำคัญแน่ ๆ"|fx=skill:cunning+3,rel:advisor+4,bond+3|flag=c_error_log
+FAIL|npc=จดได้สองรอบแรกแล้วไปกินข้าวเอง ข้อมูลขาดช่วง|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=speech|req=11|extra=0|label=ถามแม่ค้าว่าช่วงไหนคนแน่นและทำจานละกี่นาที|desc=ใช้วาทศิลป์
+PASS|npc=แม่ค้าบอกว่าวันพุธมีไก่ทอดคนแน่นสองเท่า {advisor}จดทันที|fx=skill:speech+3,rel:advisor+3,pop+1|flag=c_aunt_trust
+FAIL|npc=ถามตอนแม่ค้าตักข้าวรัว ได้แค่คำว่าแน่นทุกวัน|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ช่วยนับหัวคนในคิวตามที่ครูแบ่ง|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่านับครบทุกช่วง ข้อมูลเริ่มต้นได้แล้ว|fx=skill:cunning+2,bond+2
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|นับคนด้วยกล้องได้ไหม
+SCENE|{senior}เสนอเอาเว็บแคมไปติดเสาเหนือแถว ให้โปรแกรมนับหัวอัตโนมัติแทนคนยืนจด
+SPEECH|{senior}ยกกล้องขึ้นเล็ง "ไม่ต้องเหนื่อยแล้ว ติดเลยไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ติดกล้องไปเลย มีผู้ปกครองโทรมาถามครู
+CHOICE|1|skill=cunning|req=12|extra=0|label=ตั้งมุมกล้องจากบนให้เห็นแค่ยอดหัวและไม่เก็บภาพ|desc=ใช้ไหวพริบ
+PASS|npc={senior}ดูจอที่มีแต่จุดกลมเคลื่อนไหว ไม่เห็นหน้าใคร "แบบนี้ครูให้ผ่านแน่"|fx=skill:cunning+3,rel:senior+4,bond+3|flag=c_no_faces
+FAIL|npc=มุมเตี้ยไปยังเห็นหน้าชัด ครูให้ถอดก่อน|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=speech|req=14|extra=0|label=อธิบายครูและแม่ค้าก่อนว่าจะเก็บแค่จำนวน|desc=ใช้วาทศิลป์
+PASS|npc={advisor}อนุญาตแบบมีเงื่อนไขชัด แม่ค้าว่าถ้าไม่ถ่ายหน้าป้าก็โอเค|fx=skill:speech+2,skill:cunning+1,rel:senior+3|flag=c_no_faces
+FAIL|npc=ครูยังกังวลว่าเด็กจะรู้สึกโดนจับตา ขอคิดก่อน|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้คนนับไปก่อนโดยไม่ติดกล้อง|desc=ทางปลอดภัย
+PASS|npc={senior}ถอนหายใจ แต่ยอมว่าช้าแต่ไม่มีใครบ่น|fx=skill:cunning+2,rel:senior+1
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|โปรแกรมนับเสาเป็นคน
+SCENE|ผลนับของกล้องมีคนเกินจริงสามคนตลอดเวลา แม้ตอนโรงอาหารว่าง
+SPEECH|{buddy}ชี้กรอบเขียวบนจอ "เสาสามต้นนี่เข้าคิวตั้งแต่เช้าเลยนะ ไม่หิวบ้างเหรอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ลบสามออกจากทุกค่า
+CHOICE|1|skill=cunning|req=13|extra=0|label=กำหนดพื้นที่นับเฉพาะแถวและตัดวัตถุที่ไม่ขยับ|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นตอนว่างนับได้ศูนย์พอดี "เสาเกษียณแล้ว"|fx=skill:cunning+3,rel:buddy+4,bond+2|flag=c_error_log
+FAIL|npc=ตัดคนที่ยืนนิ่งรอจานออกไปด้วย คิวเลยดูสั้นลง|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=cunning|req=14|extra=1|label=ฝึกตัวนับใหม่ด้วยภาพโรงอาหารของเราเอง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ดูความแม่นพุ่งจากครึ่งเป็นเกือบครบ "เครื่องรู้จักโรงอาหารเราแล้ว"|fx=skill:cunning+3,rel:buddy+3,bond+4,study-1
+FAIL|npc=ติดกรอบภาพฝึกไม่ครบ ผลแย่กว่าตัวเดิม|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=หันกล้องหลบเสา|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าหลบได้สองต้น ต้นที่สามยังตามมา|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=captain
+TITLE|ไก่ทอดวันพุธ
+SCENE|กราฟสองสัปดาห์แสดงคิวพุ่งเฉพาะวันพุธ โมเดลแบบดูเวลาอย่างเดียวทายวันพุธผิดทุกครั้ง
+SPEECH|{captain}วงยอดแหลมบนกราฟ "เครื่องไม่รู้ว่าพุธมีไก่ทอด ใครจะบอกมัน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ลบข้อมูลวันพุธทิ้งเพราะมันทำให้กราฟรก
+CHOICE|1|skill=cunning|req=14|extra=0|label=เพิ่มคอลัมน์วันและเมนูพิเศษเป็นตัวแปร|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นเส้นทายขึ้นตามยอดพุธเกือบพอดี "ตัวแปรเดียวเปลี่ยนทุกอย่าง"|fx=skill:cunning+3,rel:captain+4,bond+3|flag=c_error_log
+FAIL|npc=ใส่เมนูเป็นข้อความยาว เครื่องอ่านเป็นคนละเมนูทุกครั้ง|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=speech|req=15|extra=0|label=ขอแม่ค้าบอกเมนูพิเศษล่วงหน้าทุกเช้า|desc=ใช้วาทศิลป์
+PASS|npc=แม่ค้าส่งรูปกระดานเมนูทุกเช้าเอง แถมเตือนว่าวันศุกร์จะมีข้าวขาหมู|fx=skill:speech+3,rel:captain+3|flag=c_aunt_trust
+FAIL|npc=แม่ค้าบอกว่าเช้า ๆ ไม่มีเวลาส่งอะไร|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ทำโมเดลแยกเฉพาะวันพุธ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าใช้ได้ แค่ต้องดูแลสองตัว|fx=skill:cunning+2,bond+1
+
+EVENT|5|skippable=1|speaker=advisor
+TITLE|หน้าจอที่คนอ่านทัน
+SCENE|ต้นแบบหน้าจอแสดงตัวเลขทศนิยมสองตำแหน่งของคิวทุกร้านเต็มจอ
+SPEECH|{advisor}เดินผ่านจอจำลอง "เด็กมีเวลามองจอแค่ตอนเดินผ่าน จะให้เห็นอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูให้ลดเหลือชื่อร้านและตัวเลข
+CHOICE|1|skill=arts|req=16|extra=0|label=ใช้สีไฟจราจรกับรูปคนยืนแทนตัวเลข|desc=ใช้ศิลปะ
+PASS|npc={advisor}เดินผ่านครั้งเดียวรู้เลยว่าร้านเขียวคือร้านไหน|fx=skill:arts+3,rel:advisor+4,pop+2
+FAIL|npc=สีเหลืองกับเขียวใกล้กันบนจอเก่า แยกไม่ออก|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=cunning|req=18|extra=0|label=แสดงเป็นรออีกกี่นาทีแบบปัดเป็นเลขกลม|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ว่าเด็กตัดสินใจจากนาทีได้เลย ไม่ต้องคิดต่อ|fx=skill:cunning+3,rel:advisor+4,bond+3
+FAIL|npc=ปัดขึ้นเสมอจนร้านว่างก็บอกว่ารอห้านาที|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=แสดงแค่ร้านคิวสั้นที่สุด|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าง่าย แต่ร้านอื่นอาจน้อยใจ|fx=skill:cunning+2,bond+1
+
+EVENT|6|skippable=0|speaker=buddy
+TITLE|แม่ค้าไม่พอใจจอ
+SCENE|แม่ค้าร้านข้าวมันไก่เดินมาบอกว่าจอขึ้นสีแดงทำให้เด็กไม่มาร้านป้า
+SPEECH|{buddy}กระซิบเสียงตื่น "ป้าโกรธจริง ถ้าป้าไม่ยอม ครูต้องสั่งถอดจอแน่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ปิดจอทั้งสัปดาห์
+CHOICE|1|skill=speech|req=17|extra=0|label=ฟังป้าจนจบแล้วเสนอเปลี่ยนสีเป็นเวลารอแทน|desc=ใช้วาทศิลป์
+PASS|npc=ป้าว่าบอกนาทีไม่เหมือนบอกว่าอย่ามา แล้วยอมให้ใช้ต่อ|fx=skill:speech+3,rel:buddy+4,pop+2|flag=c_aunt_trust
+FAIL|npc=ป้ายังเห็นว่าอะไรที่บอกว่านานก็ทำให้เสียลูกค้า|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=cunning|req=19|extra=0|label=เทียบยอดขายสองสัปดาห์ก่อนหลังติดจอให้ดู|desc=ใช้ไหวพริบ
+PASS|npc=ป้าเห็นว่าขายได้เท่าเดิมแต่คนไม่หนีตอนคิวยาว ใจอ่อนลง|fx=skill:cunning+3,rel:buddy+3,study+1
+FAIL|npc=ข้อมูลก่อนติดจอมีแค่สองวัน ป้าไม่เชื่อ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ตัดร้านป้าออกจากจอ|desc=ทางปลอดภัย
+PASS|npc=ป้าโอเค แต่คนมาถามว่าทำไมไม่มีข้าวมันไก่|fx=skill:cunning+1,skill:speech+1
+
+EVENT|7|skippable=0|speaker=senior
+TITLE|เครื่องค้างตอนพักเที่ยง
+SCENE|คอมเล็กที่รันโปรแกรมร้อนจัดอยู่ในกล่องใต้จอ แล้วหน้าจอค้างตอนคนแน่นที่สุด
+SPEECH|{senior}จับกล่องแล้วสะบัดมือ "ร้อนอย่างกับเตา ระบายยังไงดี"
+SPEECH_IF|c_error_log|{senior}เปิดสมุดวันทายผิดของเธอ "ดูสิ ค้างเฉพาะวันแดดออก เธอจดไว้เองนี่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เปิดฝากล่องทิ้งไว้ ฝุ่นเข้าเต็ม
+CHOICE|1|skill=cunning|req=18|extra=0|label=ลดจำนวนภาพที่ประมวลต่อวินาทีและย้ายกล่องเข้าร่ม|desc=ใช้ไหวพริบ
+PASS|npc={senior}วัดอุณหภูมิลงสิบกว่าองศา และผลนับแทบไม่ต่าง|fx=skill:cunning+3,rel:senior+4,bond+4
+FAIL|npc=ลดภาพมากจนพลาดคนที่เดินเร็ว|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=cunning|req=19|extra=1|label=ทำพัดลมระบายจากชิ้นส่วนเก่าและตั้งรีสตาร์ตอัตโนมัติ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เห็นจอรอดทั้งสัปดาห์ "ของเหลือจากตู้คอมกลายเป็นผู้ช่วยชีวิต"|fx=skill:cunning+3,rel:senior+5,bond+5,study-1
+FAIL|npc=พัดลมดังจนแม่ค้าบ่น ต้องถอดออก|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=รีสตาร์ตเองก่อนพักเที่ยงทุกวัน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าแก้ได้ถ้าไม่มีใครลืม|fx=skill:cunning+2,bond+1
+
+EVENT|8|skippable=0|speaker=captain
+TITLE|ต้นแบบหนึ่งสัปดาห์เต็ม
+SCENE|ปลายเทอม จอหน้าโรงอาหารต้องรันครบห้าวันโดยไม่มีใครแตะ วันนี้วันสุดท้าย
+SPEECH|{captain}ยืนดูจอ "ถ้าถึงบ่ายโมงยังรันอยู่ เราเรียกมันว่าต้นแบบใช้งานได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เฝ้าจอเอง มันค้างหนึ่งครั้งตอนสิบเอ็ดโมง
+CHOICE|1|skill=cunning|req=20|extra=0|label=ดูบันทึกสัปดาห์นี้แล้วปรับค่าก่อนพักเที่ยง|desc=ใช้ไหวพริบ
+PASS|npc=จอรันถึงบ่ายโมง ทายคิวร้านก๋วยเตี๋ยวคลาดไม่ถึงนาที {captain}ถ่ายรูปเก็บ|fx=skill:cunning+3,rel:captain+5,bond+6,hap+3|flag=c_error_log
+FAIL|npc=ปรับพลาดจนร้านหนึ่งขึ้นรอศูนย์นาทีทั้งที่แน่น คนแซวกันใหญ่|fx=skill:cunning+1,rel:captain+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=ยืนข้างจอถามคนเดินผ่านว่าตัวเลขตรงกับที่เห็นไหม|desc=ใช้วาทศิลป์
+PASS|npc=คนยืนยันตรงเป็นส่วนใหญ่ และบอกร้านที่ทายคลาดให้แก้ได้ทันที|fx=skill:speech+3,pop+3,bond+5
+FAIL|npc=คนหิวไม่อยากตอบอะไร|fx=skill:speech+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=เฝ้าจอและจดเวลาที่ผิดปกติ|desc=ทางปลอดภัย
+PASS|npc={captain}ได้บันทึกครบวัน ใช้ปรับเทอมหน้าได้|fx=skill:cunning+2,bond+3
+
+EVENT|9|skippable=0|speaker=advisor
+TITLE|ใช้จริงทั้งเทอม
+SCENE|เปิดเทอมสอง ผู้บริหารอนุญาตให้ติดจอถาวรถ้าชุมนุมดูแลได้ทุกวันเรียน
+SPEECH|{advisor}วางหนังสืออนุญาต "คำว่าดูแลได้ทุกวันคือคำใหญ่ จะทำยังไงไม่ให้เหนื่อยจนทิ้ง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูรับปากไปก่อนโดยยังไม่มีเวรดูแล
+CHOICE|1|skill=cunning|req=20|extra=0|label=ทำหน้าสถานะเตือนในมือถือเมื่อจอหยุดทำงาน|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ได้แจ้งเตือนทันทีตอนลองดึงปลั๊ก "ไม่ต้องมีคนยืนเฝ้าอีก"|fx=skill:cunning+3,rel:advisor+5,bond+4
+FAIL|npc=แจ้งเตือนยิงทุกนาทีจนปิดเสียงกันหมด|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=leadership|req=22|extra=0|label=ตั้งเวรคนละวันพร้อมขั้นตอนแก้สามข้อ|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}เห็นเวรครบห้าวันและคนใหม่แก้ตามได้ ครูเซ็นทันที|fx=skill:leadership+3,rel:advisor+4,bond+4
+FAIL|npc=ขั้นตอนข้อสามมีแต่คุณทำเป็น|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=รับดูแลเองช่วงเดือนแรก|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าขอบใจ แต่เดือนสองต้องมีคนช่วยนะ|fx=skill:cunning+2,rel:advisor+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|สัปดาห์สอบกลางภาคทายผิดหมด
+SCENE|สัปดาห์สอบ นักเรียนมากินไม่พร้อมกัน จอทายคิวผิดแทบทุกช่วง
+SPEECH|{buddy}ถ่ายรูปจอ "บอกว่าแน่น แต่ร้านว่างเป็นป่าช้า มีคนโพสต์แซวแล้ว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ปิดจอตลอดสัปดาห์สอบ
+CHOICE|1|skill=cunning|req=22|extra=0|label=เพิ่มตัวแปรปฏิทินสอบและลดน้ำหนักข้อมูลเก่า|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นวันถัดมาทายใกล้ขึ้นมาก "เครื่องรู้แล้วว่าเรากำลังสอบ"|fx=skill:cunning+3,rel:buddy+4,bond+3|flag=c_error_log
+FAIL|npc=ใส่วันสอบผิดวัน ทายผิดยิ่งกว่าเดิม|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=speech|req=23|extra=0|label=ขึ้นข้อความบนจอว่าช่วงสอบทายคลาดได้|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ว่าคนเลิกแซว บางคนบอกว่าซื่อดี|fx=skill:speech+3,rel:buddy+3,pop+2
+FAIL|npc=ข้อความยาวจนบังตัวเลข|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้ค่าจากกล้องปัจจุบันแทนการทายชั่วคราว|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าไม่ได้ทายล่วงหน้า แต่ไม่ผิดแน่นอน|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|โรงอาหารจัดร้านใหม่
+SCENE|ครูย้ายร้านสองร้านสลับตำแหน่ง กล้องนับคิวของร้านเดิมเป็นร้านใหม่หมด
+SPEECH|{senior}เดินดูแถว "ป้ายร้านย้ายแล้ว แต่ในโค้ดยังไม่ย้าย"
+ABSENT|ระหว่างที่คุณไม่อยู่ จอบอกคิวสลับร้านอยู่สามวัน
+CHOICE|1|skill=cunning|req=23|extra=0|label=แยกตำแหน่งร้านเป็นไฟล์ตั้งค่าที่แก้ได้ง่าย|desc=ใช้ไหวพริบ
+PASS|npc={senior}ลองย้ายสมมติแก้เสร็จในหนึ่งนาที "ต่อไปย้ายกี่รอบก็ได้"|fx=skill:cunning+3,rel:senior+4,bond+3
+FAIL|npc=ไฟล์ตั้งค่าอ่านไม่ได้เพราะลืมเครื่องหมายจุลภาค|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=speech|req=25|extra=0|label=ขอครูแจ้งชุมนุมก่อนย้ายร้านครั้งหน้า|desc=ใช้วาทศิลป์
+PASS|npc=ครูโรงอาหารเพิ่มชุมนุมในรายชื่อแจ้งล่วงหน้า|fx=skill:speech+3,rel:senior+3,pop+1
+FAIL|npc=ครูว่าย้ายกะทันหันบ่อย แจ้งล่วงหน้าไม่ได้ทุกครั้ง|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=แก้โค้ดตรง ๆ ตอนนี้ก่อน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าแก้ได้ แต่ครั้งหน้าคงต้องแก้อีก|fx=skill:cunning+2,bond+1
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|มีคนอยากได้ข้อมูลรายคน
+SCENE|ครูฝ่ายปกครองถามว่าใช้กล้องนี้ดูได้ไหมว่าใครแซงคิว
+SPEECH|{advisor}หันมาทางคุณ "ครูให้เธอตอบ เพราะเธอรู้ว่ากล้องเก็บอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูตอบว่าอาจทำได้ ฝ่ายปกครองขอดูในสัปดาห์หน้า
+CHOICE|1|skill=speech|req=24|extra=1|label=อธิบายว่าเราตั้งใจไม่เก็บหน้าและสัญญากับคนไว้แล้ว|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=ครูฝ่ายปกครองยอมรับว่าสัญญาสำคัญกว่า และขอบคุณที่บอกตรง ๆ|fx=skill:speech+3,rel:advisor+5,bond+5,study-1|flag=c_no_faces
+FAIL|npc=ครูว่าถ้าเพื่อความเป็นระเบียบก็ควรทำได้ เรื่องค้าง|fx=skill:speech+1,study-1
+CHOICE|2|skill=cunning|req=26|extra=0|label=แสดงให้ดูว่าภาพไม่ถูกบันทึกลงเครื่องเลย|desc=ใช้ไหวพริบ
+PASS|npc=ครูฝ่ายปกครองดูโค้ดบรรทัดที่ทิ้งภาพทันที แล้วปิดคำขอ|fx=skill:cunning+3,rel:advisor+4,bond+4|flag=c_no_faces
+FAIL|npc=ในเครื่องมีภาพทดสอบเก่าค้างอยู่ ครูถามว่าแล้วนี่อะไร|fx=skill:cunning+1,hap-2
+CHOICE|3|skill=|req=0|extra=0|label=บอกครูที่ปรึกษาให้ตัดสิน|desc=ทางปลอดภัย
+PASS|npc={advisor}ปฏิเสธอย่างสุภาพแทน และให้เหตุผลเรื่องสิทธิเด็ก|fx=skill:speech+1,rel:advisor+2
+
+EVENT|13|skippable=1|speaker=captain
+TITLE|คนเล่นจอ
+SCENE|มีกลุ่มนักเรียนยืนออใต้กล้องโบกมือเพื่อให้ร้านที่ตัวเองไม่ชอบดูคิวยาว
+SPEECH|{captain}มองจากไกล ๆ "เขาค้นพบวิธีโกงเครื่องแล้ว เอาไงดี"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ไล่กลุ่มนั้นเสียงดังจนมีปากเสียง
+CHOICE|1|skill=cunning|req=26|extra=0|label=กรองคนที่ยืนอยู่กับที่นานเกินเวลาคิวจริง|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นกลุ่มโบกมืออยู่นานแต่ตัวเลขไม่ขยับ พวกเขาเบื่อแล้วเดินไป|fx=skill:cunning+3,rel:captain+4,bond+3
+FAIL|npc=กรองแรงเกินจนคนรอจานนานโดนตัดทิ้ง|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=speech|req=28|extra=0|label=ชวนเขามาช่วยทดสอบจุดอ่อนอย่างเป็นทางการ|desc=ใช้วาทศิลป์
+PASS|npc=หัวโจกกลายเป็นผู้ทดสอบประจำ รายงานช่องโหว่ละเอียดกว่าที่ทีมเจอเอง|fx=skill:speech+3,rel:captain+3,pop+3
+FAIL|npc=เขาตกลงแล้วก็โบกมือต่อเหมือนเดิม|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ย้ายกล้องให้สูงขึ้นเกินเอื้อม|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าลดลงบ้าง ต้องดูว่านับยังแม่นไหม|fx=skill:cunning+2,bond+1
+
+EVENT|14|skippable=0|speaker=senior
+TITLE|ความแม่นทั้งเทอมตกลง
+SCENE|กราฟความคลาดเคลื่อนค่อย ๆ สูงขึ้นทุกสัปดาห์โดยไม่มีใครแก้โค้ดอะไร
+SPEECH|{senior}ไล่เส้นกราฟ "โลกมันเปลี่ยน แต่โมเดลยังจำโรงอาหารเดือนก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เทรนใหม่ด้วยข้อมูลเดิมแล้วงงว่าทำไมไม่ดีขึ้น
+CHOICE|1|skill=cunning|req=27|extra=1|label=ตั้งเทรนใหม่ทุกสัปดาห์ด้วยข้อมูลล่าสุดและวัดผล|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เห็นกราฟกลับลงมาต่ำกว่าตอนต้นเทอม "โมเดลได้เรียนเพิ่มแล้ว"|fx=skill:cunning+3,rel:senior+5,bond+6,study-1|flag=c_error_log
+FAIL|npc=ข้อมูลสัปดาห์ล่าสุดมีวันฝนตกผิดปกติ ผลแกว่ง|fx=skill:cunning+1,study-1
+CHOICE|2|skill=cunning|req=29|extra=0|label=ตั้งเกณฑ์เตือนเมื่อความคลาดเกินค่าแล้วค่อยปรับ|desc=ใช้ไหวพริบ
+PASS|npc={senior}ว่าประหยัดแรง แก้เฉพาะตอนจำเป็น|fx=skill:cunning+3,rel:senior+3,bond+3
+FAIL|npc=ตั้งเกณฑ์หลวมจนไม่เคยเตือน|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้ค่าเฉลี่ยล่าสุดแทนโมเดล|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าง่ายและตามทันความเปลี่ยนแปลง แม้ไม่ฉลาดนัก|fx=skill:cunning+2,bond+2
+
+EVENT|15|skippable=0|speaker=buddy
+TITLE|คู่มือก่อนปิดปี
+SCENE|ปีหน้าอาจไม่มีใครรู้ว่าสายไหนเสียบตรงไหนและโค้ดอยู่เครื่องไหน
+SPEECH|{buddy}ถ่ายรูปสายระโยงระยาง "ดูแล้วเราเองยังกลัว น้องจะเอาอะไรมาต่อ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ติดป้ายสายด้วยเทปกาวสีเดียวกันหมด
+CHOICE|1|skill=cunning|req=29|extra=1|label=ทำคู่มือภาพการต่อสาย การรัน และการแก้อาการ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ให้น้องลองถอดแล้วต่อใหม่ตามคู่มือ สำเร็จในสิบนาที|fx=skill:cunning+3,rel:buddy+5,bond+6,study-1
+FAIL|npc=ภาพในคู่มือเป็นเวอร์ชันก่อนย้ายร้าน|fx=skill:cunning+1,study-1
+CHOICE|2|skill=speech|req=31|extra=0|label=อัดคลิปเล่าวันที่จอพังและแก้ยังไง|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ว่าน้องดูคลิปวันไก่ทอดแล้วจะไม่มีวันลืม|fx=skill:speech+3,rel:buddy+4,bond+4
+FAIL|npc=คลิปยาวสี่สิบนาที ไม่มีใครดูจบ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ติดสติกเกอร์ชื่อสายและจดรหัสเครื่อง|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าขั้นต่ำก็พอให้ไม่หลง|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|จอยังติดอยู่
+SCENE|จันทร์สุดท้ายของปี พักเที่ยงโรงอาหารแน่น จอเหนือเสาแสดงเวลารอของทุกร้านเหมือนทุกวันมาทั้งเทอม
+SPEECH|{advisor}ยืนข้างคุณใต้จอ "ป้าขายข้าวมันไก่ถามว่าปีหน้าจะยังมีไหม เธอจะตอบป้าว่าอะไร"
+SPEECH_IF|c_aunt_trust|{advisor}ชี้ป้าที่โบกมือให้ "คนที่เชื่อเธอตั้งแต่เมนูแรกรอคำตอบอยู่ จะบอกป้าว่าอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ จอรันจนจบเทอม แม่ค้าฝากบอกชุมนุมว่าปีหน้าขออีก
+CHOICE|1|skill=cunning|req=31|extra=0|label=โชว์สรุปความแม่นทั้งเทอมและแผนปรับปีหน้า|desc=ใช้ไหวพริบ
+PASS|npc=ผู้บริหารที่แวะมาเห็นกราฟแล้วอนุมัติงบเครื่องใหม่ ป้ายิ้มและตักไก่ให้เพิ่มหนึ่งชิ้น|fx=skill:cunning+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=กราฟสองเดือนท้ายหายจากเครื่อง แต่จอที่ยังติดอยู่พูดแทนได้พอ|fx=skill:cunning+1,rel:advisor+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=เล่าให้ป้าและเด็กฟังว่าปีหน้าใครจะดูแล|desc=ใช้วาทศิลป์
+PASS|npc=น้องที่รับช่วงยืนข้าง ๆ แนะนำตัว ป้าจำชื่อและสัญญาจะส่งเมนูให้ทุกเช้า|fx=skill:speech+3,skill:cunning+2,bond+7,pop+3
+FAIL|npc=เสียงโรงอาหารดังจนป้าได้ยินแค่ครึ่ง แต่ก็พยักหน้า|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=ต่อคิวร้านที่จอบอกว่าสั้นที่สุด|desc=ทางปลอดภัย
+PASS|npc=คิวสั้นจริงตามจอ คุณได้กินข้าวก่อนออด {buddy}หัวเราะว่าใช้ของตัวเองเป็นแล้ว|fx=skill:cunning+2,bond+5,hap+3

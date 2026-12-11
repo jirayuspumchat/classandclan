@@ -25,6 +25,9 @@
     --sea-mid: #99EBD9;
     --sea-soft: #CCF5EC;
     --sea-deep: #007A62;
+    /* เฉดแทรกของแถบความตั้งใจ 5 ระดับในแผนห้องเรียน: กลาง → 2 → สด → 4 → เข้ม (R13-ClassPlan · #225 💡) */
+    --sea-2: #4FDDC0;
+    --sea-4: #00A88A;
     --lime: #92E000;
     --lime-mid: #CDEE8F;
     --lime-soft: #E6F8C8;
@@ -39,6 +42,7 @@
     --warn-soft: #FDEBD3;     /* ปุ่มที่แตะครั้งแรกแล้วรอแตะซ้ำ ก่อนทับข้อมูล (จอตั้งค่ารอบ 14 · #236 💡) */
     --track: #E2E6EB;
     --down: #B3261E;
+    --down-soft: #FBE4E2;     /* พื้นการ์ดข้อเสียในการ์ดคน (💡 2026-11-14) */
 
     /* ปุ่มรองบนหน้าเปิดเกม: น้ำเงินดำ 3 ส่วน ขาว 1 ส่วน ตัวอักษรขาวอ่านได้ราว 8:1 (ผู้ออกแบบเลือก 2026-11-07) */
     --ink-75: #4B515F;
@@ -57,6 +61,54 @@
 
     /* ขอบรูปตัวละคร (ชั่วคราว #212 #213) */
     --ring-student: #C3CBD8;
+
+    /* โทนสีประจำ 8 วิชาในแท็บการเรียน (พื้นพาสเทลอ่อน · ขอบ · วงไอคอน · แถบคะแนน · ตัวเข้ม) */
+    --subj-thai-bg: #FFFBEB;      --subj-thai-bd: #FDE68A;      --subj-thai-badge: #FEF3C7;   --subj-thai-bar: #F59E0B;   --subj-thai-ink: #B45309;
+    --subj-math-bg: #EFF6FF;      --subj-math-bd: #BFDBFE;      --subj-math-badge: #DBEAFE;   --subj-math-bar: #3B82F6;   --subj-math-ink: #1D4ED8;
+    --subj-science-bg: #ECFDF5;   --subj-science-bd: #A7F3D0;   --subj-science-badge: #D1FAE5;--subj-science-bar: #10B981;--subj-science-ink: #047857;
+    --subj-social-bg: #F5F3FF;    --subj-social-bd: #DDD6FE;    --subj-social-badge: #EDE9FE; --subj-social-bar: #8B5CF6; --subj-social-ink: #6D28D9;
+    --subj-english-bg: #ECFEFF;   --subj-english-bd: #A5F3FC;   --subj-english-badge: #CFFAFE;--subj-english-bar: #06B6D4;--subj-english-ink: #0E7490;
+    --subj-health-bg: #F0FDF4;    --subj-health-bd: #BBF7D0;    --subj-health-badge: #DCFCE7; --subj-health-bar: #22C55E; --subj-health-ink: #15803D;
+    --subj-arts-bg: #FDF2F8;      --subj-arts-bd: #FBCFE8;      --subj-arts-badge: #FCE7F3;   --subj-arts-bar: #EC4899;   --subj-arts-ink: #BE185D;
+    --subj-career-bg: #FFF7ED;    --subj-career-bd: #FED7AA;    --subj-career-badge: #FFEDD5; --subj-career-bar: #F97316; --subj-career-ink: #C2410C;
+
+    /* สีวิชาแบบสด (R17 แบบ B 💡) ใช้กับไอคอนทึบและแถบคะแนนในแท็บการเรียนเท่านั้น
+       ตัวอักษรขาวบนสีเหล่านี้ตัดกันอย่างน้อย 4.7:1 ยกเว้นภาษาไทยที่เป็นเหลือง */
+    --subj-thai: #FFB800;
+    --subj-math: #2563EB;
+    --subj-science: #047857;
+    --subj-social: #7C3AED;
+    --subj-english: #0E7490;
+    --subj-health: #E11D48;
+    --subj-arts: #C026D3;
+    --subj-career: #C2410C;
+
+    /* การ์ดคน R17 แบบ A 💡: ไอคอนทึบของปุ่มการกระทำ (ไอคอนขาวตัดกันอย่างน้อย 4.7:1) */
+    --act-activity: #7C3AED;
+    --act-gift: #E11D48;
+    --act-tutor: #0E7490;
+    --act-more: #0F172A;
+    --act-shop: #2563EB;
+    --act-borrow: #047857;
+    --act-copy: #C2410C;
+    --act-heart: #BE185D;
+    /* โทนหัวข้อคุยในหน้าคุย (ผู้ออกแบบสั่ง 2026-12-06): กลาง = เทาเดิม · หวาน = เรื่องรัก · ร้อน = คำพูดทางลบ */
+    --tone-sweet-bg: #FCE7F1;
+    --tone-sweet-ink: #9D174D;
+    --tone-hot-bg: #FDE6E1;
+    --tone-hot-strong-bg: #FACCC2;
+    --tone-hot-ink: #9F1D1D;
+    --tone-hot-sel: #B3261E;   /* เมนูฝั่งหัวใจ (บอกความในใจ · เปิดตัว · กลับมาคุยกันใหม่) */
+
+    /* กล่องความสัมพันธ์สีสดเต็มตามน้ำเสียงสถานะ ตัวอักษรขาว (แบบ A 💡) */
+    --tone-good: #00803C;
+    --tone-special: #6D28D9; /* ม่วงเข้ม แยกจากเขียวของ "ดี" ให้เห็นชัดว่าเป็นสถานะพิเศษ */
+    --tone-neutral: #64748B;
+    --tone-warn: #9A4A06;
+    --tone-bad: #B3261E;
+
+    /* ค่าลดลงบนพื้นน้ำเงินดำ (ตามรอบ 13 ยังไม่มีเลขข้อ) */
+    --down-on-dark: #FF8A80;
 
     /* ตัวอักษร (#192 · ขนาดตามรอบ 13) */
     --fs-min: 11px;

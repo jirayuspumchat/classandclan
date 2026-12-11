@@ -415,7 +415,7 @@ namespace ClassAndClan.EditorTools
         static void RandomChecks(Action<bool, string> Check)
         {
             var rng = new System.Random(2591);
-            int conflicts = 0, breaks = 0, badTraits = 0, muslimFem = 0, hijab = 0, buddhist = 0, amulet = 0;
+            int conflicts = 0, breaks = 0, breakers = 0, breakerBreaks = 0, badTraits = 0, muslimFem = 0, hijab = 0, buddhist = 0, amulet = 0;
             string first = null;
             for (int n = 0; n < 2000; n++)
             {
@@ -427,7 +427,14 @@ namespace ClassAndClan.EditorTools
                     conflicts++;
                     first = first ?? $"{c.gender}/{c.lgbtq} {c.religion} {list[0].group}.{list[0].id}";
                 }
-                if (C.HairStyles.Any(h => h.id == c.hair && h.breaksRule) || c.ears == "hoops" || c.sweater == "hoodie") breaks++;
+                // คนนิสัยชอบแหกกฎมีโอกาสแต่งผิดระเบียบได้บ้าง (CreationRules.RandomizeOutfit 25%) คนอื่นห้ามผิดเลย
+                bool broke = C.HairStyles.Any(h => h.id == c.hair && h.breaksRule) || c.ears == "hoops" || c.sweater == "hoodie";
+                if (c.traits.Contains("rule_breaker"))
+                {
+                    breakers++;
+                    if (broke) breakerBreaks++;
+                }
+                else if (broke) breaks++;
                 if (c.traits.Count < C.MinTraits || c.traits.Any(t => R.OppositeOf(t, c.traits) != null)) badTraits++;
                 if (c.religion == "islam" && M.Look(c) == "fem")
                 {
@@ -442,6 +449,7 @@ namespace ClassAndClan.EditorTools
             }
             Check(conflicts == 0, $"random characters with conflicts: {conflicts}, first: {first}");
             Check(breaks == 0, "random characters breaking the dress code: " + breaks);
+            Check(breakerBreaks <= breakers * 0.4, $"rule breakers breaking the dress code too often: {breakerBreaks}/{breakers}");
             Check(badTraits == 0, "random characters with invalid traits: " + badTraits);
             Check(muslimFem > 0 && hijab > muslimFem * 0.6, $"Muslim girls with hijab {hijab}/{muslimFem}");
             Check(buddhist > 0 && amulet > buddhist * 0.2 && amulet < buddhist * 0.5, $"Buddhists with amulet {amulet}/{buddhist}");

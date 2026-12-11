@@ -22,7 +22,7 @@ namespace ClassAndClan.EditorTools
                 if (!valid) throw new Exception("[SchoolSettingsChecks] " + message);
             }
             var points = SchoolSettingsCatalog.Points;
-            Check(points.Count(p => !p.Locked) == 6 && points.Count(p => p.Locked) == 4, "Point counts");
+            Check(points.Count(p => !p.Locked) == 7 && points.Count(p => p.Locked) == 4, "Point counts"); // + ความรักในวัยเรียน (Romances.md #272)
             Check(points.Select(p => p.Id).Distinct().Count() == points.Length, "Duplicate points");
             var blank = new SchoolSettings();
             Check(!blank.Complete && points.Where(p => !p.Locked).All(p => !blank.Has(p.Id)), "New school is not blank");
@@ -39,7 +39,7 @@ namespace ClassAndClan.EditorTools
             Check(blank.Normalized().Complete, "Invalid save normalization");
             foreach (var point in points.Where(p => !p.Locked && p.Id != "name"))
             {
-                Check(point.Options.Length == (point.Id == "country" || point.Id == "location" ? 1 : 3) && point.Valid(point.Default), "Invalid catalog " + point.Id);
+                Check(point.Options.Length == (point.Id == "country" || point.Id == "location" ? 1 : point.Id == "romance" ? 2 : 3) && point.Valid(point.Default), "Invalid catalog " + point.Id);
                 foreach (var option in point.Options.Where(o => o.Id != point.Default && o.Effects.Length > 0))
                 {
                     bool Harmful(SchoolSettingsCatalog.Effect effect) => effect.Target.StartsWith("parents.") || effect.Target == "prices" ?
@@ -71,7 +71,7 @@ namespace ClassAndClan.EditorTools
                 foreach (var option in point.Options) { settings.Set(point.Id, option.Id); Visit(settings, index + 1); }
             }
             Visit(SchoolSettings.CreateDefault(), 0);
-            Check(combinations == 27, "Not all combinations checked");
+            Check(combinations == 54, "Not all combinations checked");
             var baseline = SchoolProfile.Build(SchoolSettings.CreateDefault(), "chiang_mai");
             Check(baseline.BudgetPercent == 0 && baseline.PricePercent == 15 && SchoolProfile.Buildings.All(b => baseline.Condition(b) == 60), "Baseline drift");
             var academic = SchoolSettings.CreateDefault(); academic.buildings = "renovated"; academic.focus = "academic";

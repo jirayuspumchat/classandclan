@@ -1,0 +1,64 @@
+/* ---------- หน้าโหลดเกม (ผู้ออกแบบเลือก 2026-11-14) ----------
+ * สีและมุมโค้งเดียวกับหน้าเปิดเกม: การ์ดเซฟล่าสุดสีเข้มแบบการ์ดเล่นต่อ แถวเซฟเก่าสีรองแบบปุ่มเมนูย่อย */
+
+.lg-screen {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    background-color: var(--bg); padding-top: 12px; padding-bottom: 8px;
+}
+.lg-paper { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+
+.lg-header { height: 52px; flex-shrink: 0; flex-direction: row; align-items: center; padding: 0 12px; }
+.lg-icon-button { width: var(--tap); height: var(--tap); align-items: center; justify-content: center; border-radius: var(--r-choice); }
+.lg-icon-button:active { background-color: var(--surface); }
+.lg-title { flex-grow: 1; flex-shrink: 1; font-size: 20px; margin-left: 4px; color: var(--ink); }
+
+.lg-scroll { flex-grow: 1; flex-shrink: 1; }
+.lg-scroll > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container,
+.lg-scroll > .unity-scroll-view__content-and-vertical-scroll-container > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container { padding: 8px 16px 0 16px; }
+.lg-empty { margin-top: 48px; font-size: var(--fs-body); color: var(--ink-2); -unity-text-align: middle-center; white-space: normal; }
+.lg-end { height: 16px; }
+
+/* ---------- ใบหน้า ---------- */
+.lg-ring { border-radius: var(--r-pill); border-width: 3px; border-color: var(--ring-student); padding: 2px; flex-shrink: 0; }
+.lg-top-ring { width: 72px; height: 72px; }
+.lg-row-ring { width: 48px; height: 48px; border-width: 2px; }
+.lg-avatar { flex-grow: 1; border-radius: var(--r-pill); background-color: var(--surface-on); overflow: hidden; }
+.lg-avatar-chibi { flex-grow: 1; }
+
+/* ---------- การ์ดแนวตั้ง 2 ใบ ---------- */
+.lg-top { flex-direction: row; margin-bottom: 12px; }
+.lg-top-gap { width: 12px; flex-shrink: 0; }
+.lg-top-card {
+    flex-grow: 1; flex-basis: 0; min-height: 248px;
+    align-items: center; padding: 22px 12px 16px 12px;
+    border-radius: var(--r-card); background-color: var(--ink);
+    transition-property: scale, translate, background-color;
+    transition-duration: 0.18s; transition-timing-function: ease-out-cubic;
+}
+.lg-top-card:active { scale: 0.97 0.97; translate: 0 2px; background-color: var(--night-cell); transition-duration: 0.06s; }
+.lg-top-card.empty { background-color: rgba(0, 0, 0, 0); }
+.lg-top-card > .unity-label { -unity-text-align: middle-center; white-space: normal; }
+.lg-top-name { margin-top: 14px; font-size: var(--fs-card-title); color: var(--bg); }
+.lg-top-role { margin-top: 8px; font-size: 13px; color: var(--night-ink-2); }
+.lg-top-room { margin-top: 2px; font-size: 13px; color: var(--night-ink-2); }
+.lg-top-rule { align-self: stretch; height: 1px; margin: 14px 8px 12px 8px; background-color: var(--ink-75); }
+.lg-top-date { font-size: 13px; color: var(--bg); margin-top: auto; }
+
+/* ---------- แถวเซฟที่เก่ากว่า ---------- */
+.lg-row {
+    flex-direction: row; align-items: center; margin-bottom: 10px;
+    padding: 12px 16px 12px 12px; border-radius: var(--r-choice); background-color: var(--ink-75);
+    transition-property: scale, translate, background-color;
+    transition-duration: 0.18s; transition-timing-function: ease-out-cubic;
+}
+.lg-row:active { scale: 0.97 0.97; translate: 0 2px; background-color: var(--ink); transition-duration: 0.06s; }
+.lg-row-text { flex-grow: 1; flex-shrink: 1; margin-left: 12px; }
+.lg-row-name { font-size: var(--fs-body); color: var(--bg); white-space: normal; }
+.lg-row-meta { flex-direction: row; flex-wrap: wrap; margin-top: 4px; }
+.lg-row-meta-text { font-size: 12px; color: var(--night-ink-2); }
+.lg-row-meta-text.gap { margin-left: 10px; }
+.lg-row-right { flex-shrink: 0; align-items: flex-end; margin-left: 10px; }
+.lg-row-date { font-size: 12px; color: var(--bg); }
+
+/* เซฟอัตโนมัติ: ข้อความเล็กสีมิ้นต์ใต้วันที่ */
+.lg-auto { margin-top: 4px; font-size: 11px; color: var(--mint-mid); }

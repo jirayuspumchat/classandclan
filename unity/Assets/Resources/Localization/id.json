@@ -8,9 +8,16 @@
   "menu.language": "Bahasa",
   "menu.achievements": "Pencapaian",
   "menu.settings": "Pengaturan",
+  "settings.music": "Musik",
+  "settings.sfx": "Efek Suara",
   "menu.version": "Versi {0}",
 
   "role.student": "Siswa biasa",
+  "load.empty": "Belum ada game yang disimpan",
+  "load.auto": "Simpan otomatis",
+  "role.room_head": "Ketua Kelas",
+  "role.party_leader": "Ketua Partai",
+  "role.acting_president": "Pelaksana Tugas Ketua OSIS",
 
   "slogan.01": "Satu suaramu bisa mengubah seisi kelas.",
   "slogan.02": "Kelas yang hebat dimulai dari orang yang berani bicara.",

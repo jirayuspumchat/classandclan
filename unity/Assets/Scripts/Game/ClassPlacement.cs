@@ -40,7 +40,7 @@ namespace ClassAndClan.Game
         // ---------- ทางที่ 1: สุ่มห้อง ----------
 
         /// <summary>
-        /// โอกาสได้แต่ละห้อง index 0 = ห้อง 1 ถึง index 15 = ห้อง 16 รวมกันได้ 1
+        /// โอกาสได้แต่ละห้อง index 0 = ห้อง 1 ถึง index 14 = ห้อง 15 รวมกันได้ 1
         /// ห้องปกติ: น้ำหนักพื้นฐาน = เลขห้อง (ห้อง 1 น้อยสุด) × ระฆังรอบห้องที่เหมาะกับความถนัด
         /// </summary>
         public static double[] RandomOdds(CharacterData c)
@@ -58,7 +58,7 @@ namespace ClassAndClan.Game
             return odds;
         }
 
-        /// <summary>สุ่มห้องตามโอกาส คืนเลขห้อง 1–16</summary>
+        /// <summary>สุ่มห้องตามโอกาส คืนเลขห้อง 1–15</summary>
         public static int Roll(double[] odds, Random rng)
         {
             double x = rng.NextDouble();
@@ -75,13 +75,13 @@ namespace ClassAndClan.Game
 
         // ---------- ทางที่ 2: สอบวัดระดับ ----------
 
-        /// <summary>15 หรือ 14 ข้อ = ห้อง 1 · 13 = ห้อง 2 · ลดทีละห้องต่อ 1 ข้อ · ได้ 1 ข้อหรือไม่ได้เลย = ห้อง 14</summary>
+        /// <summary>15 หรือ 14 ข้อ = ห้อง 1 · 13 = ห้อง 2 · ลดทีละห้องต่อ 1 ข้อ · ได้ 2 ข้อหรือน้อยกว่า = ห้อง 13</summary>
         public static int RoomForScore(int score) =>
             Math.Max(1, Math.Min(GameCatalog.RegularRooms, GameCatalog.QuizSubjects.Length * GameCatalog.QuizPerSubject - score));
 
         public sealed class Option
         {
-            public int Room;              // 1–16
+            public int Room;              // 1–15
             public string Kind;           // regular · ep · stem
             public string LockedKey;      // คีย์เหตุผลที่เลือกไม่ได้ · null = เลือกได้
             public int Allowance;         // ค่าขนมต่อสัปดาห์ถ้าเลือกห้องนี้

@@ -1,0 +1,91 @@
+// ชื่อและคำอธิบายชุมนุมภาษาอินโดนีเซีย รูปแบบ: id|name|desc (ไม่มีแถวไหน ใช้ภาษาอังกฤษจาก clubs.txt)
+th_library|Perpustakaan Hidup & Pembaca Muda|Resensi buku, pojok baca, dan kegiatan perpustakaan
+th_calligraphy|Kaligrafi Thai & Menulis Kreatif|Lomba tulisan tangan Thai, slogan, dan puisi dasar
+th_chant|Pembacaan Puisi Berirama Thai|Pembacaan puisi berirama tradisional Thai dan pelafalan
+th_literature|Penulis Muda & Sastra|Fiksi, cerpen, puisi, dan zine siswa
+th_debate|Debat & Retorika Thai|Berbicara di depan umum, MC acara sekolah, dan turnamen debat
+th_broadcast|Radio Sekolah & Penyiar|Radio sekolah saat jam makan siang dan pengumuman harian
+th_critique|Klub Kritik Sastra|Analisis mendalam sastra klasik dan modern
+th_drama|Drama Panggung & Penulisan Naskah Thai|Menulis naskah, menyutradarai, dan pentas teater sekolah
+ma_speed|Matematika Cepat & Permainan Angka|Permainan 24, hitung cepat, dan teka-teki angka
+ma_origami|Origami & Geometri|Lipat kertas geometris dan origami struktur 3D
+ma_puzzle|Sudoku, Rubik & Asah Otak|Speedcubing, Sudoku, dan tantangan teka-teki logika
+ma_amath|Klub Kompetisi A-Math|Latihan kompetisi A-Math dan turnamen regional
+ma_chess|Klub Catur & Go|Catur Thai, catur internasional, dan strategi Go
+ma_boardgame|Permainan Papan Strategi|Permainan meja strategi dan bergaul lintas kelas
+ma_olympiad|Olimpiade Matematika & Pembuktian|Latihan olimpiade matematika POSN dan pembuktian formal
+ma_stats|Statistika Terapan & Jajak Pendapat|Survei sekolah, pemodelan peluang, dan jajak pendapat
+sc_jrlab|Lab Sains Junior|Eksperimen sains seru dan roket air
+sc_maker|STEM Maker Junior|Rangkaian dasar, coding Micro:bit, dan proyek STEM junior
+sc_nature|Sejarah Alam & Kebun Biologi|Mikroskop, akuarium sekolah, dan biologi skala kecil
+sc_env|Sekolah Hijau & Botani|Gerakan daur ulang, proyek sekolah ramah lingkungan, dan botani sekolah
+sc_astro|Astronomi & Pengamatan Bintang|Pengamatan teleskop, pemetaan langit malam, dan kemah bintang
+sc_robot|Robotika & Coding|Memprogram dan merakit robot untuk kompetisi
+sc_esports|Esports & Pengembangan Game|Turnamen esports dan membuat prototipe game indie
+sc_research|Riset Sains & Inovasi|Pameran sains tingkat nasional dan bimbingan riset
+sc_drone|Drone & Cetak 3D|Pemodelan CAD, cetak 3D, dan menerbangkan drone model
+sc_cyber|Keamanan Siber & CTF|Pemrograman kompetitif dan keamanan Capture The Flag
+so_guide|Pemandu Wisata Junior & Sejarah Lokal|Memandu tur sekolah dan bercerita tentang warisan lokal
+so_ethics|Etika & Tata Krama Thai|Upacara sekolah, lomba tata krama, dan kegiatan etika
+so_scout|Pramuka & PMR Junior|Ketertiban sekolah, layanan pemuda, dan keterampilan berkemah
+so_volunteer|Korps Relawan Pemuda Pusat|Layanan sekolah, kemah amal, dan ekskul pusat yang terbuka untuk semua
+so_yc|Konselor Sebaya (YC)|Dukungan teman sebaya dan konseling siswa bersama guru BK
+so_prefect|Prefek Siswa & Korps Lalu Lintas|Membantu disiplin sekolah dan menjaga lalu lintas gerbang pagi
+so_geo|Geografi & Warisan Thai|Membaca peta, warisan budaya, dan studi komunitas
+so_civic|Parlemen Remaja & Kewarganegaraan|Debat kebijakan sekolah, hak siswa, dan forum warga
+so_geopol|Sejarah Dunia & Geopolitik|Seminar sejarah global dan analisis hubungan internasional
+en_fun|Bermain Seru Bahasa Inggris|Permainan kosakata, lagu, dan berbicara bahasa Inggris dengan santai
+en_scrabble|Teka-Teki Silang & Scrabble|Kompetisi menyusun kata bahasa Inggris dan turnamen
+en_asiapop|Budaya Pop & Bahasa Asia|Pengenalan bahasa Asia lewat anime, drama, dan musik pop
+en_speaking|Berbicara & Bercerita Bahasa Inggris|Percakapan dengan guru asing, pidato, dan bercerita
+en_movie|Film & Soundtrack Internasional|Film bersubtitle Inggris, bedah lirik, dan ulasan
+en_dub|Penerjemahan & Sulih Suara|Menerjemahkan media, mengisi suara animasi, dan membuat subtitle
+en_mun|Model PBB & Debat Bahasa Inggris|Simulasi diplomasi PBB dan kompetisi debat bahasa Inggris
+en_korean|Klub Bahasa Korea Praktis|Membaca Hangul, percakapan bahasa Korea, dan budaya
+hl_rec|Rekreasi & Permainan Tradisional|Permainan kelompok, rekreasi ringan, dan olahraga tradisional Thai
+hl_petanque|Petanque & Olahraga Halaman|Petanque presisi dan pertandingan di halaman sekolah
+hl_futsal|Klub Futsal Junior|Latihan futsal junior, olah kaki, dan pertandingan antarkelas
+hl_football|Klub Sepak Bola Utama|Latihan tim utama di lapangan besar dan piala antarsekolah
+hl_basket|Klub Bola Basket|Latihan tim basket, liga sekolah, dan tim utama
+hl_volley|Klub Bola Voli|Latihan voli semua tingkat dan pertandingan sepanjang tahun
+hl_badminton|Klub Bulu Tangkis|Bulu tangkis indoor populer untuk pemain santai maupun kompetitif
+hl_pingpong|Klub Tenis Meja|Latihan tenis meja indoor dan peringkat tunggal
+hl_track|Atletik & Lari|Latihan atletik untuk hari olahraga sekolah
+hl_martial|Klub Bela Diri|Dasar taekwondo, Muay Thai, dan judo
+hl_cheer|Pemandu Sorak & Korps Drum Mayor|Pemandu sorak hari olahraga, tongkat mayoret, dan parade
+hl_fitness|Kebugaran & Korps P3K|Latihan kekuatan, ilmu olahraga, dan P3K sekolah
+ar_water|Cat Air & Seni Kreatif|Melukis cat air, cat poster, dan dasar seni
+ar_sculpt|Patung & Kerajinan Tanah Liat|Membentuk tanah liat, relief, dan miniatur kreatif
+ar_choir|Paduan Suara Sekolah|Bernyanyi paduan suara untuk upacara dan lomba sekolah
+ar_band|Marching Band|Marching band andalan sekolah, parade, dan kompetisi nasional
+ar_thaimusic|Musik Klasik Thai|Musik ansambel tradisional Thai untuk tradisi sekolah
+ar_dance|Tari Klasik Thai|Tari klasik Thai dan pertunjukan panggung tradisional
+ar_popband|Band Modern & Lagu Rakyat|Band pop, rock, dan akustik untuk konser sekolah
+ar_cover|Cover Dance & Street Dance|Latihan koreografi, pentas sekolah, dan lomba tari
+ar_manga|Ilustrasi Komik & Manga|Desain karakter, storyboard, dan menggambar manga
+ar_portfolio|Portofolio Seni Rupa & Arsitektur|Menggambar, sketsa arsitektur, dan portofolio masuk kuliah
+ar_cosplay|Kostum, Cosplay & Tata Panggung|Menjahit kostum, properti cosplay, dan desain set panggung
+ca_agri|Kebun Sekolah & Hidroponik|Sayur hidroponik, budidaya jamur, dan kebun sekolah
+ca_diy|DIY & Menjahit Kreatif|Kerajinan tangan, menjahit kain, dan hadiah DIY kreatif
+ca_floral|Seni Bunga & Dekorasi Upacara|Merangkai untaian bunga, nampan Wai Khru, dan desain bunga
+ca_cooking|Masakan Thai & Kuliner|Memasak masakan tradisional Thai dan katering sekolah
+ca_bakery|Klub Roti & Kue|Kue, kukis, dan pastri, salah satu ekskul yang paling cepat penuh
+ca_av|Audio-Visual & Fotografi|Suara panggung, tata cahaya aula, dan fotografi resmi acara
+ca_repair|Bengkel & Perbaikan Sekolah|Pertukangan kayu, dasar kelistrikan, dan memperbaiki fasilitas sekolah
+ca_barista|Barista & Racikan Minuman|Minuman racikan, mocktail, dan stan pop-up di sekolah
+ca_coop|Koperasi Sekolah & E-Commerce|Mengelola koperasi siswa dan toko online
+hs_bio|Pra-Kedokteran & Lab Biologi|Praktikum bedah dan persiapan biologi pra-kedokteran
+hs_chem|Kimia Terapan & Lab Herbal|Eksperimen kimia terapan dan racikan herbal
+hs_phys|Fisika Terapan & Teknik|Tantangan jembatan, elektronika, dan persiapan teknik
+hs_ai|AI & Sains Data|Proyek data Python, machine learning, dan hackathon
+hs_finance|Ekonomi & Investasi Pelajar|Simulasi portofolio saham dan keuangan pribadi
+hs_startup|Startup Muda & Pitching|Rencana bisnis, pitching startup, dan kompetisi studi kasus
+hs_zh|Bahasa & Budaya Tionghoa|Kaligrafi Tionghoa, budaya teh, dan persiapan HSK
+hs_ja|Bahasa & Budaya Jepang|Upacara minum teh Jepang, menerjemahkan manga, dan persiapan JLPT
+hs_fr|Bahasa Prancis & Studi Eropa|Budaya Prancis, seni Eropa, dan persiapan DELF
+hs_euro|Pengantar Bahasa Jerman & Spanyol|Bahasa Jerman dan Spanyol dasar untuk pencinta bahasa
+hs_epmedia|Media EP & Podcast Bahasa Inggris|Podcast bahasa Inggris dan jurnal sekolah yang dikelola siswa
+hs_law|Hukum & Peradilan Semu|Belajar hukum untuk remaja, debat hukum, dan sidang tiruan
+hs_journal|Pers Investigasi Sekolah|Jurnalisme investigasi siswa tentang isu sekolah
+hs_film|Produksi Film Pendek|Pembuatan film, penyuntingan video, dan festival film remaja
+hs_graphic|Desain Grafis & Motion|Poster, branding, dan motion graphics untuk acara sekolah

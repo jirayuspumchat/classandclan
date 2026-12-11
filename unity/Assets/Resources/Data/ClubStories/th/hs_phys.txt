@@ -1,0 +1,713 @@
+// hs_phys|th
+ROUTE|A|skill=cunning
+SUMMARY|1|low|เทอมแรกใน{club} สะพานของคุณหักตรงกลางอยู่หลายรอบและกาวติดนิ้วจนลอกหนัง สะพานตัวสุดท้ายรับน้ำหนักได้ตามเป้าแบบเฉียดฉิว
+SUMMARY|1|mid|เทอมแรกใน{club} คุณเรียนรู้เรื่องโครงถักสามเหลี่ยมจนสะพานไม้จิ้มฟันรับน้ำหนักถึงเป้าที่ครูตั้งไว้
+SUMMARY|1|high|เทอมแรกใน{club} สะพานของคุณรับน้ำหนักเกินเป้าทั้งที่ใช้ไม้น้อยกว่าเพื่อน {captain}เริ่มขอให้คุณช่วยดูแบบของคนใหม่
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยสะพานที่ลงแข่งแล้วหักก่อนถึงน้ำหนักที่หวัง คุณถ่ายคลิปตอนหักเก็บไว้ดูว่ารอยแตกเริ่มตรงไหน
+SUMMARY|2|mid|ปีแรกใน{club} สะพานของคุณอยู่กลุ่มบนในการแข่ง ครูชมว่าข้อต่อเรียบร้อยกว่ารุ่นเดียวกัน
+SUMMARY|2|high|ปีแรกใน{club} คุณชนะการแข่งสะพานในชุมนุมด้วยอัตราน้ำหนักต่อตัวสะพานสูงสุด {advisor}เก็บแบบของคุณไว้บนผนังแล็บ
+FLAG_SUMMARY|a_triangle_mind|คุณคิดเป็นสามเหลี่ยมจนเพื่อนล้อว่ามองอะไรก็เห็นโครงถัก
+FLAG_SUMMARY|a_test_log|สมุดบันทึกจุดหักของคุณทำให้ไม่มีสะพานตัวไหนพังซ้ำที่เดิม
+FLAG_SUMMARY|a_clean_joints|ข้อต่อที่ทากาวพอดีของคุณกลายเป็นตัวอย่างที่ครูหยิบให้คนใหม่ดู
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|ไม้จิ้มฟันหนึ่งกำมือ
+SCENE|ครูเทไม้จิ้มฟันลงโต๊ะพร้อมกาวลาเท็กซ์หนึ่งหลอด โจทย์คือสะพานช่วงสามสิบเซนติเมตรที่รับขวดน้ำได้
+SPEECH|{advisor}หยิบไม้สองอันต่อเป็นสี่เหลี่ยมแล้วบีบจนเบี้ยว "รูปไหนที่บีบแล้วไม่ยอมเบี้ยว ลองหามาให้ครู"
+ABSENT|ระหว่างที่คุณไม่อยู่ คนใหม่ลองต่อรูปทรงกันคนละแบบ ครูเก็บไม้ส่วนของคุณใส่ถุง
+CHOICE|1|skill=cunning|req=10|extra=0|label=ต่อสามเหลี่ยมกับสี่เหลี่ยมเทียบแรงบีบด้วยมือ|desc=ใช้ไหวพริบ
+PASS|npc={advisor}บีบสามเหลี่ยมสุดแรงแล้วรูปยังอยู่ "เจอแล้ว นี่คือพระเอกของปีนี้"|fx=skill:cunning+3,rel:advisor+4,bond+3|flag=a_triangle_mind
+FAIL|npc=ข้อต่อของคุณยังเปียกกาว บีบแล้วหลุดทั้งสองรูปจนเทียบไม่ได้|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=arts|req=11|extra=0|label=สเก็ตช์สะพานรูปโค้งที่เคยเห็นในหนังสือ|desc=ใช้ศิลปะ
+PASS|npc={buddy}ชะโงกดูแล้วขอลอกโครง "สะพานเธอดูเหมือนจะยืนได้จริงนะ"|fx=skill:arts+2,skill:cunning+1,rel:buddy+3
+FAIL|npc=โค้งที่วาดใช้ไม้ตรงทำจริงไม่ได้ ครูให้ปรับเป็นเหลี่ยม|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=คัดไม้ที่งอหรือมีรอยแตกออก|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าคัดวัสดุก่อนสร้างคือนิสัยวิศวกรอย่างแรก|fx=skill:cunning+2,bond+2
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|ทากาวเยอะไม่ได้แปลว่าแน่น
+SCENE|ข้อต่อสะพานตัวแรกของคุณมีกาวเป็นก้อนขาวใหญ่ ผ่านไปหนึ่งคืนยังนิ่มอยู่ด้านใน
+SPEECH|{senior}จิกเล็บลงก้อนกาว "ด้านนอกแห้ง ด้านในยังเปียก พอถ่วงน้ำหนักมันจะลื่นออกมาเลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}สอนทากาวบาง ๆ และวางข้อต่อตัวอย่างไว้บนกระดาษไข
+CHOICE|1|skill=cunning|req=12|extra=0|label=ทากาวบางสองหน้าแล้วกดค้างนับสามสิบ|desc=ใช้ไหวพริบ
+PASS|npc={senior}ดึงข้อต่อจนไม้หักก่อนกาวหลุด "แบบนี้แหละที่ต้องการ"|fx=skill:cunning+3,rel:senior+4,bond+2|flag=a_clean_joints
+FAIL|npc=กดไม่นานพอ ข้อต่อบิดเอียงตอนปล่อยมือ|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=sports|req=14|extra=0|label=ใช้ปลายนิ้วนิ่งหนีบข้อต่อทีละจุดจนครบตัว|desc=ใช้มือที่มั่นคง
+PASS|npc={senior}เห็นข้อต่อยี่สิบจุดไม่มีบิดสักจุด "นิ้วเธอเป็นปากกาจับได้เลย"|fx=skill:sports+3,rel:senior+3,bond+2
+FAIL|npc=หนีบนานจนนิ้วติดไม้ ต้องแงะออกพร้อมข้อต่อ|fx=skill:sports+1,health-1
+CHOICE|3|skill=|req=0|extra=0|label=ทิ้งไว้ให้แห้งสนิทก่อนทำชั้นต่อไป|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าใจเย็นหน่อยแต่ได้ข้อต่อแข็งแน่นอน|fx=skill:cunning+2,bond+1
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|หักตรงกลางสามครั้งติด
+SCENE|สะพานรุ่นทดลองของคุณกับ{buddy}หักกลางช่วงพร้อมเสียงเป๊าะ เศษไม้กระเด็นเต็มโต๊ะ
+SPEECH|{buddy}เก็บเศษมาเรียง "ครั้งที่สามแล้ว ที่เดิมด้วย สะพานมันเกลียดตรงกลางตัวเองเหรอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เสริมไม้ซ้อนตรงกลางสี่ชั้นจนหนักเกินเกณฑ์
+CHOICE|1|skill=cunning|req=13|extra=0|label=ถ่ายสโลว์ตอนถ่วงแล้วดูว่าไม้ท่อนไหนหักก่อน|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นท่อนล่างตรงกลางขาดก่อนใคร "แรงดึงนี่เอง ไม่ใช่โครงอ่อนทั้งตัว"|fx=skill:cunning+3,rel:buddy+4,bond+3|flag=a_test_log
+FAIL|npc=กล้องโฟกัสที่ถุงทราย ไม่เห็นจุดแรกที่แตก|fx=skill:cunning+1,rel:buddy+1
+CHOICE|2|skill=cunning|req=14|extra=1|label=สร้างสามแบบโครงต่างกันแล้วถ่วงจนหักทุกตัว|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}จดผลครบสามแบบ โครงแบบวอร์เรนชนะขาด|fx=skill:cunning+3,rel:buddy+3,bond+4,study-1|flag=a_test_log
+FAIL|npc=สร้างไม่เสร็จสักตัวก่อนคาบหมด มีแต่โครงครึ่ง ๆ|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=เสริมแผ่นไม้ซ้อนตรงกลางหนึ่งชั้น|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่ารับได้มากขึ้นนิดหน่อย พอไปต่อ|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=advisor
+TITLE|แรงอัดกับแรงดึง
+SCENE|ครูวางสปริงตัวใหญ่กับเชือกบนโต๊ะ แล้ววาดสะพานบนกระดานให้ทายว่าท่อนไหนโดนอัดท่อนไหนโดนดึง
+SPEECH|{advisor}ยื่นชอล์กสองสี "แดงคืออัด น้ำเงินคือดึง ระบายผิดสะพานจะบอกเราเองตอนหัก"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูสอนแรงในโครงถักและทิ้งแผนภาพไว้บนกระดาน
+CHOICE|1|skill=cunning|req=14|extra=0|label=ไล่แรงจากจุดรองรับทีละข้อต่อจนครบทุกท่อน|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ตรวจสีแล้วถูกครบทั้งสิบเจ็ดท่อน "ครูใช้เวลาสอบเรื่องนี้นานกว่าเธออีก"|fx=skill:cunning+3,rel:advisor+5,bond+3|flag=a_triangle_mind
+FAIL|npc=ท่อนทแยงกลางสะพานสลับสีกันสองท่อน ครูให้ลองดึงเชือกดูแรงจริง|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=speech|req=15|extra=0|label=อธิบายให้กลุ่มฟังด้วยการเปรียบกับแขนคน|desc=ใช้วาทศิลป์
+PASS|npc=เพื่อนในกลุ่มยกแขนเป็นสะพานแล้วเข้าใจทันที {advisor}จดวิธีนี้ไว้ใช้สอน|fx=skill:speech+3,rel:advisor+3,pop+2
+FAIL|npc=เปรียบยาวจนเพื่อนถามว่าสรุปแขนไหนคือแรงดึง|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ลอกแผนภาพลงสมุดไว้ทบทวน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าลอกครบก็เทียบกับของจริงได้ทีหลัง|fx=skill:cunning+2,study+1
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|สะพานบิดข้าง
+SCENE|ตอนถ่วงถุงทราย สะพานไม่หักแต่บิดออกด้านข้างเหมือนหนังสติ๊กจนล้มคว่ำ
+SPEECH|{captain}จับตัวสะพานบิดไปมา "ด้านข้างแข็งดี แต่สองข้างไม่รู้จักกันเลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ติดค้ำขวางให้คนอื่นและถ่ายรูปไว้
+CHOICE|1|skill=cunning|req=16|extra=0|label=ใส่ค้ำทแยงไขว้ระหว่างโครงสองข้าง|desc=ใช้ไหวพริบ
+PASS|npc={captain}บิดอีกครั้ง สะพานไม่ยอมขยับเลย "ค้ำสามเหลี่ยมในแนวนอนด้วย ใช่เลย"|fx=skill:cunning+3,rel:captain+4,bond+3|flag=a_triangle_mind
+FAIL|npc=ค้ำเป็นสี่เหลี่ยมยังบิดได้อยู่ ต้องเพิ่มเส้นทแยง|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=arts|req=18|extra=0|label=ตัดปลายไม้เฉียงให้เข้ามุมค้ำสนิทพอดี|desc=ใช้ความประณีต
+PASS|npc={captain}ส่องข้อต่อที่ไม่มีช่องว่าง "เนียนแบบนี้กาวนิดเดียวก็อยู่"|fx=skill:arts+3,rel:captain+3,bond+3|flag=a_clean_joints
+FAIL|npc=ตัดสั้นไปสองท่อน ต้องตัดใหม่หลายรอบ|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ทำโครงสองข้างให้ชิดกันมากขึ้น|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าบิดน้อยลง แต่ถุงทรายวางยากขึ้นนิด|fx=skill:cunning+2,bond+1
+
+EVENT|6|skippable=0|speaker=senior
+TITLE|น้ำหนักตัวเองก็สำคัญ
+SCENE|สะพานของคุณรับได้หนักที่สุดในรุ่น แต่ชั่งตัวสะพานแล้วหนักเกินเกณฑ์ไปสิบกรัม
+SPEECH|{senior}วางสะพานบนตาชั่ง "สะพานที่ดีไม่ใช่ตัวที่หนาที่สุด คือตัวที่รับได้มากต่อกรัมของตัวเอง"
+SPEECH_IF|a_test_log|{senior}เปิดสมุดจุดหักของเธอ "มีข้อมูลครบแบบนี้ รู้เลยใช่ไหมว่าตัดท่อนไหนทิ้งได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เด็ดไม้ที่ดูไม่สำคัญออกสองท่อนแล้วสะพานพัง
+CHOICE|1|skill=cunning|req=17|extra=0|label=ตัดท่อนที่แรงเป็นศูนย์ตามแผนภาพออก|desc=ใช้ไหวพริบ
+PASS|npc={senior}ชั่งใหม่เบาลงสิบสองกรัมและรับน้ำหนักเท่าเดิม "นี่คือวิศวกรรม"|fx=skill:cunning+3,rel:senior+4,bond+4|flag=a_triangle_mind
+FAIL|npc=ตัดท่อนที่ดูไร้แรงแต่จริง ๆ กันบิด สะพานบิดตอนถ่วง|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=arts|req=19|extra=0|label=เกลาข้อต่อที่กาวหนาให้บางลงทุกจุด|desc=ใช้ความประณีต
+PASS|npc={senior}ชั่งแล้วหายไปแปดกรัมจากกาวล้วน ๆ "ใครจะคิด"|fx=skill:arts+3,rel:senior+3,bond+3|flag=a_clean_joints
+FAIL|npc=คัตเตอร์แฉลบโดนไม้หลักบาดครึ่งท่อน|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้ไม้เบากว่าจากถุงใหม่|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าเบาลงเล็กน้อย พอเข้าเกณฑ์แบบเฉียดฉิว|fx=skill:cunning+2,bond+1
+
+EVENT|7|skippable=0|speaker=captain
+TITLE|ซ้อมก่อนครูทดสอบ
+SCENE|{captain}แขวนถังน้ำใต้สะพานแล้วเติมทีละแก้ว ทุกแก้วเสียงไม้ลั่นเบา ๆ
+SPEECH|{captain}หยุดมือก่อนแก้วที่แปด "จะเติมต่อจนหักเพื่อรู้ขีดจำกัด หรือเก็บตัวนี้ไว้ลงสนาม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เติมจนหักเพื่อดูขีดจำกัด เหลือแต่ซาก
+CHOICE|1|skill=cunning|req=18|extra=0|label=สร้างตัวซ้ำเหมือนกันแล้วถ่วงตัวหนึ่งจนหัก|desc=ใช้ไหวพริบ
+PASS|npc={captain}รู้ว่าขีดจำกัดสูงกว่าเป้าสองเท่าโดยยังมีตัวจริงเหลือ "ฉลาดมาก"|fx=skill:cunning+3,rel:captain+4,bond+4|flag=a_test_log
+FAIL|npc=ตัวซ้ำทำรีบจนข้อต่อต่างจากตัวจริง ผลเลยเชื่อไม่ได้|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=cunning|req=19|extra=1|label=ติดสเกลวัดการแอ่นแล้วจดทุกแก้วทำกราฟ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}เห็นกราฟเริ่มโค้งก่อนหักสองแก้ว "หยุดตรงนี้ได้อย่างมั่นใจ"|fx=skill:cunning+3,rel:captain+5,bond+5,study-1|flag=a_test_log
+FAIL|npc=สเกลขยับตามแรงลมจนค่ามั่ว|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=หยุดที่เจ็ดแก้วแล้วเก็บตัวจริง|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าเกินเป้าไปแล้ว เก็บไว้ก็ปลอดภัย|fx=skill:cunning+2,bond+2
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|เป้าสองกิโลกรัม
+SCENE|ปลายเทอม ครูวางตุ้มน้ำหนักทีละร้อยกรัมใส่ตะกร้าใต้สะพาน ทุกคนยืนล้อมโต๊ะกลั้นหายใจ
+SPEECH|{advisor}ชูตุ้มอันที่สิบเก้า "อีกสองอันถึงเป้า ถ้าอยากให้ครูหยุดบอกได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูทดสอบสะพานของคุณที่ฝากไว้ และจดน้ำหนักที่ได้
+CHOICE|1|skill=cunning|req=20|extra=0|label=ปรับตำแหน่งตะกร้าให้แรงลงข้อต่อพอดีก่อนถ่วง|desc=ใช้ไหวพริบ
+PASS|npc=ตุ้มอันที่ยี่สิบลงสะพานยังยืน ครูใส่ต่ออีกห้าอันก่อนมีเสียงลั่น ทั้งแล็บเฮ|fx=skill:cunning+3,rel:advisor+5,bond+6,hap+3
+FAIL|npc=หักที่อันยี่สิบเอ็ดพอดี เกินเป้าหนึ่งอัน คุณจ้องซากแล้วจำจุดแตก|fx=skill:cunning+1,rel:advisor+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=อธิบายให้คนดูฟังว่าท่อนไหนกำลังรับแรง|desc=ใช้วาทศิลป์
+PASS|npc=ทุกคนมองตามนิ้วคุณและเข้าใจว่าทำไมมันยังไม่หัก {advisor}ว่าสอนเก่ง|fx=skill:speech+3,skill:cunning+1,pop+2,bond+5
+FAIL|npc=คุณชี้ท่อนผิดตอนมันลั่นจากอีกฝั่ง คนหัวเราะ|fx=skill:speech+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ให้ครูถ่วงตามปกติแล้วจดผล|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าถึงเป้าพอดี ผ่านเทอมแรกอย่างสวยงาม|fx=skill:cunning+2,bond+3
+
+EVENT|9|skippable=0|speaker=captain
+TITLE|ประกาศแข่งสะพาน
+SCENE|เปิดเทอมสอง {captain}ติดกติกาแข่งปลายปี ช่วงสี่สิบเซนติเมตร ไม้ไม่เกินร้อยห้าสิบกรัม วัดอัตราน้ำหนักต่อตัว
+SPEECH|{captain}ขีดคำว่าอัตรา "สะพานหนักรับได้มากไม่ชนะ สะพานเบารับได้มากกว่าต่างหาก"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}แจกกติกาให้ทุกคน และเก็บใบของคุณไว้
+CHOICE|1|skill=cunning|req=20|extra=0|label=ร่างสามแบบโครงถักและประมาณแรงก่อนเลือก|desc=ใช้ไหวพริบ
+PASS|npc={captain}ดูตารางเปรียบแรงของสามแบบ "คิดก่อนสร้างแบบนี้ ประหยัดไม้ไปครึ่ง"|fx=skill:cunning+3,rel:captain+5,bond+4|flag=a_triangle_mind
+FAIL|npc=คำนวณแรงลืมช่วงที่ยาวขึ้น แบบที่เลือกแอ่นเกินคาด|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=speech|req=22|extra=0|label=ถามศิษย์เก่าว่าสะพานชนะปีก่อน ๆ หน้าตาแบบไหน|desc=ใช้วาทศิลป์
+PASS|npc=พี่ที่จบแล้วส่งรูปมาเป็นชุดพร้อมข้อพลาด คุณได้ทางลัด|fx=skill:speech+3,skill:cunning+1,pop+1,rel:captain+3
+FAIL|npc=พี่ตอบช้าไปหนึ่งสัปดาห์ ได้แค่รูปเดียว|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้โครงเทอมแรกยืดให้ยาวขึ้น|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าปลอดภัยดี แค่ต้องดูตรงกลางที่ยาวขึ้น|fx=skill:cunning+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|ไม้งอโค้งก่อนหัก
+SCENE|ท่อนบนที่รับแรงอัดของสะพานรุ่นใหม่โก่งออกเป็นคันธนูก่อนจะหัก
+SPEECH|{buddy}ชี้ท่อนโก่ง "มันไม่ได้หักเพราะอ่อน มันหนีออกข้างก่อน เหมือนเราหนีการบ้าน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ติดไม้ซ้อนท่อนบนทั้งเส้นจนเกินน้ำหนัก
+CHOICE|1|skill=cunning|req=22|extra=0|label=เพิ่มจุดยึดกลางท่อนบนให้ช่วงสั้นลง|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ถ่วงต่อได้อีกเกือบครึ่งโดยไม่โก่ง "เติมไม้แค่สามอัน"|fx=skill:cunning+3,rel:buddy+5,bond+3|flag=a_test_log
+FAIL|npc=จุดยึดเยื้องกลาง โก่งฝั่งยาวแทน|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=arts|req=23|extra=0|label=มัดไม้สามอันเป็นแท่งสามเหลี่ยมกลวง|desc=ใช้ความประณีต
+PASS|npc={buddy}ดีดแท่งกลวงฟังเสียง "แข็งกว่าสามอันแบนเยอะ"|fx=skill:arts+3,rel:buddy+3,bond+3|flag=a_clean_joints
+FAIL|npc=กาวข้างในไม่ทั่ว แท่งแยกกันตอนรับแรง|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ใช้ท่อนบนซ้อนสองชั้น|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าแก้ได้แต่หนักขึ้น ต้องตัดที่อื่นชดเชย|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|ความชื้นหน้าฝน
+SCENE|สะพานที่เก็บไว้สองสัปดาห์ในหน้าฝนรับน้ำหนักได้น้อยลงชัดเจน ไม้นิ่มเมื่อบีบ
+SPEECH|{senior}ดมถุงเก็บ "อับชื้น ไม้ดูดน้ำ กาวก็คืนตัว วันแข่งถ้าฝนตกจะทำยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เอาสะพานตากแดดจนบิดเบี้ยว
+CHOICE|1|skill=cunning|req=23|extra=0|label=ชั่งเทียบก่อนหลังเก็บกล่องซองกันชื้น|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นน้ำหนักไม่เปลี่ยนในกล่องที่มีซอง "วันแข่งไม่ต้องห่วงฝนแล้ว"|fx=skill:cunning+3,rel:senior+4,bond+3|flag=a_test_log
+FAIL|npc=ซองกันชื้นเก่าอิ่มน้ำแล้ว ผลไม่ต่างจากไม่ใส่|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=leadership|req=25|extra=0|label=จัดตู้เก็บแห้งรวมของทุกคนพร้อมเวรเปลี่ยนซอง|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}ว่าสะพานทั้งชุมนุมรอดหน้าฝน ทุกคนขอบใจ|fx=skill:leadership+3,rel:senior+3,pop+2,bond+3
+FAIL|npc=ตู้ปิดไม่สนิท ความชื้นเข้าได้อยู่ดี|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ทำสะพานตัวจริงใกล้วันแข่ง|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าหมดปัญหาเรื่องเก็บ แค่ต้องไม่ผลัดวัน|fx=skill:cunning+2,bond+1
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|แบบร่างบนกระดาษกราฟ
+SCENE|ครูขอแบบพิมพ์เขียวของทุกคนก่อนสร้างจริง ต้องมีขนาด มุม และจำนวนไม้ครบ
+SPEECH|{advisor}ยื่นกระดาษกราฟแผ่นใหญ่ "สร้างตามแบบ ไม่ใช่วาดแบบตามของที่สร้างไปแล้ว"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูตรวจแบบคนอื่นและจดข้อสังเกตแปะหน้าตู้
+CHOICE|1|skill=cunning|req=24|extra=1|label=เขียนแบบมาตราส่วนจริงพร้อมแรงทุกท่อน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}วางไม้ทาบเส้นบนกระดาษได้พอดีทุกท่อน "สร้างบนแบบนี้ได้เลย"|fx=skill:cunning+3,rel:advisor+5,bond+5,study-1|flag=a_clean_joints
+FAIL|npc=มาตราส่วนผิดครึ่งหนึ่ง ต้องวาดใหม่ทั้งแผ่น|fx=skill:cunning+1,study-1
+CHOICE|2|skill=arts|req=26|extra=0|label=ทำเทมเพลตเจาะมุมจากกระดาษแข็งช่วยตัดไม้|desc=ใช้ความประณีต
+PASS|npc={advisor}เห็นไม้ที่ตัดเท่ากันเป๊ะสิบกว่าท่อน "ใช้เทมเพลตนี้เป็นของแล็บได้"|fx=skill:arts+3,rel:advisor+4,bond+4|flag=a_clean_joints
+FAIL|npc=กระดาษแข็งยุบจากการกด มุมเพี้ยนท่อนท้าย ๆ|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=วาดแบบคร่าว ๆ พร้อมนับจำนวนไม้|desc=ทางปลอดภัย
+PASS|npc={advisor}รับไว้และให้เติมมุมก่อนสร้าง|fx=skill:cunning+2,bond+1
+
+EVENT|13|skippable=1|speaker=captain
+TITLE|คู่แข่งขอดูแบบ
+SCENE|เพื่อนต่างทีมที่สะพานหักบ่อยแวะมาถามว่าขอดูแบบของคุณได้ไหม
+SPEECH|{captain}เลิกคิ้วรอฟัง "แข่งกันจริงจังก็ใช่ แต่ชุมนุมเดียวกันนะ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}สอนเพื่อนคนนั้นเองด้วยแบบทั่วไป
+CHOICE|1|skill=speech|req=26|extra=0|label=อธิบายหลักการค้ำโดยให้เขาออกแบบของตัวเอง|desc=ใช้วาทศิลป์
+PASS|npc=เพื่อนคนนั้นได้สะพานแบบของตัวเองที่ไม่หักแล้ว เขาขอบคุณและสัญญาว่าจะสู้เต็มที่|fx=skill:speech+3,rel:captain+4,pop+2,bond+3
+FAIL|npc=อธิบายจนเขาได้แบบคล้ายของคุณเป๊ะ|fx=skill:speech+1,hap-1
+CHOICE|2|skill=cunning|req=28|extra=0|label=ช่วยหาจุดหักในสะพานของเขาจากคลิป|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นคุณชี้จุดได้ในสามสิบวินาที เพื่อนคนนั้นอ้าปากค้าง|fx=skill:cunning+3,rel:captain+3,pop+1,bond+3
+FAIL|npc=คุณชี้ผิดข้อต่อ เขาแก้ตามแล้วหักที่เดิม|fx=skill:cunning+1,pop-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกว่าหลังแข่งจะเปิดให้ดูทั้งหมด|desc=ทางปลอดภัย
+PASS|npc={captain}ว่ายุติธรรมดี เพื่อนคนนั้นก็รับได้|fx=skill:cunning+1,skill:speech+1,bond+1
+CHOICE|4|skill=|req=0|extra=0|label=ปฏิเสธห้วน ๆ แล้วคว่ำแบบลง|desc=รักษาความได้เปรียบ
+PASS|npc={captain}ไม่ว่าอะไร แต่หันไปช่วยเพื่อนคนนั้นแทนและไม่มาดูของคุณอีกทั้งคาบ|fx=skill:cunning+1,rel:captain-3,pop-2
+
+EVENT|14|skippable=0|speaker=senior
+TITLE|ทดลองตัวรองก่อนแข่ง
+SCENE|สะพานตัวรองถูกถ่วงจนหักที่ข้อต่อตรงจุดรองรับ ไม่ใช่กลางช่วงอย่างที่คาด
+SPEECH|{senior}ส่องข้อต่อปลายสะพาน "หัวสะพานโดนบดจนไม้ยุบ ไม่มีใครคิดถึงตรงนี้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ทดสอบของคนอื่น เจอปัญหาเดียวกันสองตัว
+CHOICE|1|skill=cunning|req=27|extra=0|label=เสริมแผ่นไม้รองหัวสะพานกระจายแรง|desc=ใช้ไหวพริบ
+PASS|npc={senior}ถ่วงตัวใหม่เลยจุดเดิมไปไกล "แก้ด้วยไม้สี่อันเอง"|fx=skill:cunning+3,rel:senior+4,bond+4|flag=a_test_log
+FAIL|npc=แผ่นรองหนาไม่เท่ากันสองฝั่ง สะพานเอียง|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=cunning|req=29|extra=1|label=สร้างหัวสะพานสามแบบแยกทดสอบแรงกด|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เลือกแบบลิ่มตามผลของเธอ "แบบนี้พี่จะเอาไปสอนปีหน้า"|fx=skill:cunning+3,rel:senior+5,bond+5,study-1|flag=a_triangle_mind
+FAIL|npc=ทดสอบด้วยมือกดแรงไม่เท่ากัน ผลเทียบไม่ได้|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ทากาวเสริมหนาที่หัวสะพาน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าช่วยได้นิดหน่อย อย่าให้เกินน้ำหนัก|fx=skill:cunning+2,bond+1
+
+EVENT|15|skippable=0|speaker=buddy
+TITLE|คืนก่อนแข่ง
+SCENE|สะพานตัวจริงแห้งสนิท {buddy}ถือสองมือเดินวนด้วยความกลัวว่าจะทำหล่น
+SPEECH|{buddy}ยื่นคืนช้า ๆ "เราไม่กล้าถือแล้ว เธอเก็บยังไงคืนนี้ให้มันรอด"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}เก็บสะพานของคุณไว้ในกล่องรองเท้า มันโดนฝากล่องกดเบา ๆ
+CHOICE|1|skill=cunning|req=29|extra=0|label=ทำกล่องมีฐานจับหัวสะพานและซองกันชื้น|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เขย่ากล่องเบา ๆ สะพานไม่ขยับ "นอนหลับฝันดีนะเจ้าสะพาน"|fx=skill:cunning+3,rel:buddy+5,bond+4|flag=a_test_log
+FAIL|npc=ฐานจับแน่นเกินจนข้อต่อลั่นตอนใส่|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=speech|req=31|extra=0|label=ชวนซ้อมเล่าแบบของตัวเองให้กันฟังก่อนกลับ|desc=ใช้วาทศิลป์
+PASS|npc={buddy}เล่าสะพานตัวเองคล่องจนหายตื่นเต้น แล้วช่วยคุณซ้อมต่อ|fx=skill:speech+3,rel:buddy+5,bond+3
+FAIL|npc=ซ้อมแล้วเจอว่าคุณจำจำนวนไม้ไม่ได้ ยิ่งตื่น|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=วางบนตู้สูงแล้วกลับไปนอน|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าบนตู้ไม่มีใครชนแน่ แล้วเดินกลับด้วยกัน|fx=skill:cunning+2,rel:buddy+3,health+1
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|ตุ้มลงทีละอัน
+SCENE|จันทร์สุดท้ายของปี สะพานเจ็ดตัวรอคิว ของคุณขึ้นแท่นเป็นตัวสุดท้าย ครูตั้งตาชั่งและตะกร้าตุ้ม
+SPEECH|{advisor}วางสะพานบนแท่นอย่างเบา "น้ำหนักตัวร้อยสี่สิบเจ็ดกรัม พร้อมให้ครูเริ่มไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูทดสอบสะพานของคุณ และเก็บเศษหรือตัวสะพานไว้ให้พร้อมผล
+CHOICE|1|skill=cunning|req=31|extra=0|label=จัดจุดแขวนตุ้มให้ลงตรงข้อต่อตามแบบ|desc=ใช้ไหวพริบ
+PASS|npc=ตุ้มกองเต็มตะกร้าสิบกว่ากิโลกว่าจะมีเสียงแรก อัตราสูงสุดของวัน {advisor}แปะแบบของคุณบนผนังเดี๋ยวนั้น|fx=skill:cunning+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=ตุ้มแกว่งกระแทกค้ำข้างจนหักเร็วกว่าที่ควร แต่ยังได้อันดับสาม|fx=skill:cunning+1,rel:advisor+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=เล่าให้คนดูฟังว่าท่อนไหนจะหักก่อนและทำไม|desc=ใช้วาทศิลป์
+PASS|npc=ท่อนที่คุณทายหักก่อนจริง ทั้งแล็บร้องพร้อมกัน {advisor}ให้คะแนนความเข้าใจเต็ม|fx=skill:speech+3,skill:cunning+2,pop+3,bond+7
+FAIL|npc=หักอีกฝั่งจากที่ทาย คนหัวเราะและคุณหัวเราะตาม|fx=skill:speech+1,bond+3,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=ยืนรอให้ครูถ่วงจนจบ|desc=ทางปลอดภัย
+PASS|npc=สะพานรับได้เกินแปดกิโล อยู่อันดับสอง {buddy}ตีมือคุณแรง ๆ|fx=skill:cunning+2,bond+5,hap+2
+
+ROUTE|B|skill=leadership
+SUMMARY|1|low|เทอมแรกใน{club} คุณกับ{buddy}ยังทำงานแยกฝั่งกันเป็นส่วนใหญ่ คนหนึ่งคิดเลข คนหนึ่งตัดต่อ แต่ปลายเทอมก็ได้ลองทำคู่กันจริงจัง
+SUMMARY|1|mid|เทอมแรกใน{club} คุณช่วยจัดจังหวะให้ตัวเลขของ{buddy}กับมือของคุณมาเจอกันตรงกลาง จนทั้งคู่ทำงานคู่กันได้
+SUMMARY|1|high|เทอมแรกใน{club} คุณทำให้{buddy}กล้าจับสว่านและตัวเองกล้าเปิดสมการ จนกลายเป็นคู่ที่คนอื่นขอดูวิธีทำงาน
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยแขนกลที่ขยับได้บ้างติดบ้าง คุณกับ{buddy}ยังยอมรับว่าถ้าทำคนเดียวคงไม่ถึงตรงนี้
+SUMMARY|2|mid|ปีแรกใน{club} แขนกลไฮดรอลิกของคู่คุณคีบของได้จริง และทั้งสองคนอธิบายได้ทั้งตัวเลขและการประกอบ
+SUMMARY|2|high|ปีแรกใน{club} แขนกลที่คุณกับ{buddy}สร้างคีบลูกปิงปองเรียงได้แม่นยำ {captain}บอกว่าไม่มีใครในรุ่นทำชิ้นแบบนี้คนเดียวได้
+FLAG_SUMMARY|b_swapped_hands|วันที่คุณให้{buddy}จับสว่านและตัวเองคิดเลข กลายเป็นวันที่ทั้งคู่เลิกกลัวงานของกันและกัน
+FLAG_SUMMARY|b_said_honest|คุณกล้าบอกว่าตัวเองไม่เข้าใจสมการ {buddy}เลยกล้าบอกว่าไม่เป็นเรื่องเครื่องมือ
+FLAG_SUMMARY|b_shared_sketch|สมุดแบบเล่มเดียวที่เขียนสองลายมือ เป็นของที่ทั้งคู่ไม่ยอมให้ใครยืม
+
+EVENT|1|skippable=0|speaker=buddy
+TITLE|สมการเต็มหน้า ค้อนไม่ลง
+SCENE|{buddy}คำนวณแรงบนคานได้ครบในสามนาที แต่พอครูให้ตอกตะปูตัวแรก ก็ยืนถือค้อนมองหัวตะปูอยู่นาน
+SPEECH|{buddy}ยิ้มแห้ง "ตัวเลขเราได้ ของจริงเราไม่ได้เลย เธอตรงข้ามกันเป๊ะใช่ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ตอกพลาดโดนนิ้วจนพันผ้า แล้วนั่งคำนวณต่ออย่างเดียว
+CHOICE|1|skill=leadership|req=10|extra=0|label=เสนอจับคู่ คนหนึ่งบอกค่า อีกคนลงมือ แล้วสลับ|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}ตกลงทันที งานแรกเสร็จก่อนคู่อื่น แต่เขาขอลองตอกเองหนึ่งตัวท้าย|fx=skill:leadership+3,rel:buddy+4,bond+3
+FAIL|npc=สลับบ่อยจนทั้งคู่งงว่าตอนนี้ใครทำอะไร|fx=skill:leadership+1,rel:buddy+1
+CHOICE|2|skill=speech|req=11|extra=0|label=สารภาพว่าตัวเองอ่านสมการของเขาไม่ออกเหมือนกัน|desc=ใช้วาทศิลป์
+PASS|npc={buddy}หัวเราะโล่งใจ "งั้นเราไม่ต้องแกล้งเก่งใส่กันแล้ว"|fx=skill:speech+2,skill:leadership+1,rel:buddy+5|flag=b_said_honest
+FAIL|npc={buddy}คิดว่าคุณพูดเอาใจ ยังไม่ค่อยเชื่อ|fx=skill:speech+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=ตอกให้แล้วให้เขาคิดเลขต่อ|desc=ทางปลอดภัย
+PASS|npc={buddy}ขอบใจ แต่มองมือคุณตอนตอกอย่างตั้งใจ|fx=skill:leadership+2,rel:buddy+3
+
+EVENT|2|skippable=0|speaker=advisor
+TITLE|ครูให้ทำคนละงาน
+SCENE|ครูแจกใบงานแยกให้ว่าคู่ไหนถนัดคำนวณทำใบ ถนัดมือประกอบโมเดล คุณกับ{buddy}เลยจะนั่งคนละมุม
+SPEECH|{advisor}ชี้สองโต๊ะ "ทำตามถนัดก็เสร็จเร็วดี แต่ถ้าอยากลองอย่างอื่นบอกครูได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ทำใบคำนวณคนเดียวจนจบ แล้วนั่งมองโต๊ะประกอบ
+CHOICE|1|skill=leadership|req=12|extra=0|label=ขอครูให้ทำงานเดียวกันโดยแบ่งขั้นกัน|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}อนุญาต คู่คุณเป็นคู่เดียวที่ได้ทั้งตัวเลขและโมเดลตรงกัน|fx=skill:leadership+3,rel:advisor+3,rel:buddy+4
+FAIL|npc=ครูว่าวันนี้เวลาน้อย ให้ทำตามใบก่อน|fx=skill:leadership+1,rel:buddy+1
+CHOICE|2|skill=cunning|req=14|extra=0|label=ทำใบคำนวณของเขาเองครึ่งหนึ่งแล้วให้เขาตรวจ|desc=ใช้ไหวพริบ
+PASS|npc={buddy}อึ้งที่คุณทำถูกสองข้อ แล้วอธิบายข้อที่ผิดอย่างใจเย็น|fx=skill:cunning+3,rel:buddy+4,study+1|flag=b_swapped_hands
+FAIL|npc=ใส่หน่วยผิดทุกข้อ {buddy}ต้องแก้ทั้งหมด|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=แยกกันทำตามที่ครูจัด|desc=ทางปลอดภัย
+PASS|npc={buddy}เสร็จก่อนแล้วเดินมาดูคุณประกอบอยู่ข้าง ๆ|fx=skill:leadership+2,bond+2
+
+EVENT|3|skippable=1|speaker=senior
+TITLE|เครนจำลองล้มคว่ำ
+SCENE|เครนไม้ไอติมที่ประกอบสวยมากล้มทันทีเมื่อแขวนน้ำหนัก เพราะฐานแคบกว่าที่ตัวเลขบอก
+SPEECH|{senior}ตั้งเครนใหม่ "ใครคิดฐาน ใครติดฐาน สองคนไม่ได้คุยกันใช่ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ติดฐานใหม่ให้โดยที่{buddy}ยืนดู
+CHOICE|1|skill=leadership|req=13|extra=0|label=ตั้งขั้นหยุดตรวจแบบกับของจริงก่อนติดกาว|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}เห็นสองคนวัดฐานพร้อมกันก่อนติด "แค่สามนาที ไม่ต้องรื้อใหม่"|fx=skill:leadership+3,rel:senior+3,rel:buddy+3,bond+3
+FAIL|npc=ตรวจกันผ่าน ๆ เพราะรีบ ฐานยังแคบเหมือนเดิม|fx=skill:leadership+1,rel:senior+1
+CHOICE|2|skill=cunning|req=14|extra=1|label=คำนวณโมเมนต์ใหม่ด้วยกันแล้วทดลองสามขนาดฐาน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}เห็นตัวเลขตรงกับของจริงแล้วตาเป็นประกาย "สมการมันมีตัวตน"|fx=skill:cunning+3,rel:buddy+5,bond+4,study-1|flag=b_shared_sketch
+FAIL|npc=คำนวณถูกแต่วัดแขนเครนผิด ผลยังไม่ตรง|fx=skill:cunning+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ถ่วงฐานด้วยเหรียญให้หนักขึ้น|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าแก้ได้ไวดี ไม่หรูแต่ยืนอยู่|fx=skill:leadership+2,bond+1
+
+EVENT|4|skippable=0|speaker=buddy
+TITLE|สว่านครั้งแรกของคู่หู
+SCENE|{buddy}จับสว่านด้วยสองมือสั่น ดอกสว่านจ่ออยู่เหนือเส้นดินสอแต่ไม่กล้ากดไก
+SPEECH|{buddy}ไม่หันมา "บอกเราว่าต้องกดแรงแค่ไหน เป็นตัวเลขได้ยิ่งดี"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ให้ครูเจาะให้ทุกรู
+CHOICE|1|skill=leadership|req=14|extra=0|label=ยืนข้างจับฐานให้นิ่งและนับจังหวะกดด้วยกัน|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}เจาะทะลุตรงเป๊ะรูแรก แล้วขอเจาะรูถัดไปเอง|fx=skill:leadership+3,rel:buddy+6,bond+3|flag=b_swapped_hands
+FAIL|npc=นับเร็วไป เขากดแรงตามจนดอกติดคาไม้|fx=skill:leadership+1,rel:buddy+1
+CHOICE|2|skill=speech|req=15|extra=0|label=บอกเป็นภาพว่าเหมือนกดปุ่มลิฟต์ค้างไว้|desc=ใช้วาทศิลป์
+PASS|npc={buddy}หลุดขำจนมือหายสั่น แล้วเจาะได้ในครั้งเดียว|fx=skill:speech+3,rel:buddy+4,bond+2
+FAIL|npc={buddy}กดแป๊บเดียวแล้วปล่อยเหมือนกดลิฟต์จริง|fx=skill:speech+1,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=เจาะให้ดูช้า ๆ ก่อนหนึ่งรู|desc=ทางปลอดภัย
+PASS|npc={buddy}ดูจนจำจังหวะได้ แต่ยังขอลองคราวหน้า|fx=skill:leadership+2,rel:buddy+2
+
+EVENT|5|skippable=1|speaker=captain
+TITLE|คนว่าคู่นี้แบ่งงานไม่ยุติธรรม
+SCENE|มีคนในชุมนุมพูดว่า{buddy}แค่คิดเลข ส่วนงานเหนื่อยคุณทำหมด {buddy}ได้ยินและวางดินสอ
+SPEECH|{captain}กระซิบข้างหู "พี่ว่าคำนี้จะค้างในใจเขา จะปล่อยไว้ไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}พยายามแบกไม้ทั้งกองคนเดียวเพื่อพิสูจน์
+CHOICE|1|skill=speech|req=16|extra=0|label=บอกต่อหน้าว่าไม่มีตัวเลขของเขา งานคุณพังตั้งแต่รูแรก|desc=ใช้วาทศิลป์
+PASS|npc=คนพูดเงียบไป {buddy}หยิบดินสอขึ้นมาใหม่พร้อมยิ้มมุมปาก|fx=skill:speech+3,rel:buddy+6,rel:captain+3
+FAIL|npc=คุณพูดแรงจนคนพูดสวน บรรยากาศร้อนขึ้น|fx=skill:speech+1,rel:buddy+2,pop-1
+CHOICE|2|skill=leadership|req=18|extra=0|label=ทำตารางงานให้เห็นว่าแต่ละคนทำอะไรกี่ชั่วโมง|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}ดูตารางแล้วติดไว้หน้าห้อง "งานคิดก็คืองาน"|fx=skill:leadership+3,rel:captain+4,rel:buddy+3|flag=b_shared_sketch
+FAIL|npc=ตารางทำให้ดูเหมือนคุณทำมากกว่าจริง ๆ|fx=skill:leadership+1,rel:buddy-1
+CHOICE|3|skill=|req=0|extra=0|label=ชวน{buddy}ไปดื่มน้ำและเปลี่ยนเรื่อง|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าขอบใจ คราวหน้าจะลองยกไม้เองบ้าง|fx=skill:leadership+2,rel:buddy+4
+CHOICE|4|skill=|req=0|extra=0|label=ยิ้มรับคำชมว่าตัวเองทำเยอะ|desc=ได้เครดิตไปคนเดียว
+PASS|npc={buddy}เก็บเครื่องคิดเลขแล้วย้ายไปนั่งอีกโต๊ะทั้งคาบ|fx=skill:speech+1,rel:buddy-6,pop+1
+
+EVENT|6|skippable=0|speaker=senior
+TITLE|สมุดแบบสองลายมือ
+SCENE|ตัวเลขของ{buddy}อยู่ในสมุดเล่มหนึ่ง ภาพร่างของคุณอยู่บนเศษกระดาษ หาไม่เจอพร้อมกันสักครั้ง
+SPEECH|{senior}ถามง่าย ๆ "ทำไมไม่ใช้เล่มเดียวกันล่ะ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}จดตัวเลขใหม่หมดเพราะเศษกระดาษของคุณหาย
+CHOICE|1|skill=leadership|req=17|extra=0|label=เสนอสมุดเล่มเดียว หน้าซ้ายตัวเลข หน้าขวาภาพ|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}พลิกดูหลังสองสัปดาห์ เห็นสองลายมือเริ่มเขียนข้ามหน้ากัน "ดีมาก"|fx=skill:leadership+3,rel:senior+4,rel:buddy+3,bond+3|flag=b_shared_sketch
+FAIL|npc=สมุดเล่มเดียวกลับบ้านผิดคน อีกคนทำงานไม่ได้|fx=skill:leadership+1,rel:buddy+1
+CHOICE|2|skill=arts|req=19|extra=0|label=วาดภาพสามมิติให้ตัวเลขของเขาแปะได้ตรงจุด|desc=ใช้ศิลปะ
+PASS|npc={buddy}เขียนค่าลงบนภาพของคุณทันที "เห็นแล้วว่าเลขนี้อยู่ตรงไหนของของจริง"|fx=skill:arts+3,rel:buddy+5,bond+3|flag=b_shared_sketch
+FAIL|npc=ภาพสวยแต่มุมมองเอียง ตัวเลขวางผิดท่อน|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ถ่ายรูปงานกันแล้วส่งแชต|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าดีกว่าเศษกระดาษหายเยอะ|fx=skill:leadership+2,bond+1
+
+EVENT|7|skippable=0|speaker=advisor
+TITLE|งานปลายเทอมต้องคู่
+SCENE|ครูให้ทำรถพลังยางยืดวิ่งไกลที่สุด คะแนนมาจากระยะและรายงานคำอธิบาย
+SPEECH|{advisor}วางหนังยางกับฝาขวด "คนหนึ่งเก่งอย่างเดียวได้แค่ครึ่งคะแนน ครูตั้งใจ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ออกแบบรถคนเดียว ตัวเลขสวยแต่ล้อติดกาวไม่ตรง
+CHOICE|1|skill=leadership|req=18|extra=1|label=วางแผนทดลองด้วยกันสามรอบก่อนส่ง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}จับเวลารถวิ่งสุดทางเดิน และรายงานอธิบายได้ว่าทำไม ครูให้เต็มทั้งสองส่วน|fx=skill:leadership+3,rel:advisor+5,rel:buddy+4,study-1
+FAIL|npc=ทดลองรอบสามล้อหลุด ต้องส่งผลของรอบสอง|fx=skill:leadership+1,study-1
+CHOICE|2|skill=cunning|req=20|extra=0|label=คิดอัตราทดเพลาจากสูตรที่{buddy}สอน|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ปรบมือที่คุณใช้สูตรถูกเอง "เมื่อก่อนเธอข้ามหน้านั้นเลยนะ"|fx=skill:cunning+3,rel:buddy+5,study+1|flag=b_swapped_hands
+FAIL|npc=ใส่ค่าสลับตัวตั้งตัวหาร รถออกตัวแล้วหยุด|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=คุณประกอบ เขาเขียนรายงาน|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าได้ครบทั้งสองส่วน แต่รายงานดูห่างจากรถ|fx=skill:leadership+2,bond+2
+
+EVENT|8|skippable=0|speaker=buddy
+TITLE|รถวิ่งคันแรกของคู่เรา
+SCENE|ปลายเทอม รถพลังยางยืดจอดที่เส้นเริ่มบนทางเดินยาว {buddy}หมุนเพลาค้างไว้รอคุณ
+SPEECH|{buddy}ถามโดยไม่ปล่อยมือ "เราปล่อยเอง หรือเธอปล่อย คันนี้ของใครกันแน่"
+SPEECH_IF|b_swapped_hands|{buddy}ส่งรถให้ครึ่งหนึ่ง "เราเจาะรูล้อเองเลยนะคันนี้ มาปล่อยพร้อมกันไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ปล่อยรถคนเดียว มันวิ่งได้ครึ่งทางแล้วเลี้ยวชนผนัง
+CHOICE|1|skill=leadership|req=20|extra=0|label=นับพร้อมกันและปล่อยสองมือคนละข้าง|desc=ใช้ภาวะผู้นำ
+PASS|npc=รถพุ่งตรงสุดทางเดิน {buddy}กระโดดแล้วหันมากอดคอ ไม่สนว่าใครมอง|fx=skill:leadership+3,rel:buddy+6,bond+6,hap+3
+FAIL|npc=ปล่อยไม่พร้อมกัน รถหมุนครึ่งรอบก่อนวิ่ง ยังไปได้ไกลพอสมควร|fx=skill:leadership+1,rel:buddy+3,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=บอกว่าคันนี้ของเราทั้งคู่ให้เขาปล่อย|desc=ใช้วาทศิลป์
+PASS|npc={buddy}ปล่อยด้วยมือนิ่งกว่าที่เคย รถวิ่งไกลสุดในรุ่น เขาจ้องมือตัวเอง|fx=skill:speech+3,rel:buddy+7,bond+5
+FAIL|npc={buddy}ตื่นเต้นปล่อยเร็วก่อนหมุนครบ รถไปได้ครึ่งเดียว|fx=skill:speech+1,rel:buddy+2,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=คุณปล่อยแล้วให้เขาจับเวลา|desc=ทางปลอดภัย
+PASS|npc={buddy}อ่านเวลาออกมาอย่างภูมิใจ จดในสมุดคู่|fx=skill:leadership+2,rel:buddy+3,bond+3
+
+EVENT|9|skippable=0|speaker=captain
+TITLE|โจทย์ที่ทำคนเดียวไม่ได้
+SCENE|เปิดเทอมสอง {captain}โยนโจทย์แขนกลไฮดรอลิกจากกระบอกฉีดยา คีบลูกปิงปองข้ามเส้น
+SPEECH|{captain}ชูกระบอกฉีดยาเปล่า "ต้องคิดแรงดันกับต้องประกอบให้ไม่รั่ว คู่ไหนจะรับ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ลงชื่อโจทย์นี้ให้คู่คุณโดยไม่ถาม
+CHOICE|1|skill=leadership|req=20|extra=0|label=แบ่งแขนเป็นข้อต่อสามส่วนและกำหนดวันส่งแต่ละส่วน|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}เห็นแผนที่ใครรับส่วนไหนชัด "คู่นี้พี่ไม่ห่วง"|fx=skill:leadership+3,rel:captain+4,rel:buddy+3,bond+3|flag=b_shared_sketch
+FAIL|npc=ส่วนข้อมือไม่มีใครรับ แผนมีรูตรงกลาง|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=cunning|req=22|extra=0|label=คำนวณขนาดกระบอกให้แรงพอยกลูกปิงปอง|desc=ใช้ไหวพริบ
+PASS|npc={buddy}ตรวจแล้วไม่ต้องแก้ "ตกลงใครคือคนเลขในคู่เรากันแน่"|fx=skill:cunning+3,rel:buddy+5,study+1|flag=b_swapped_hands
+FAIL|npc=ลืมอัตราพื้นที่ลูกสูบ แรงที่คิดผิดเท่าตัว|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ลองประกอบข้อต่อแรกก่อนคิดต่อ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าได้จับของจริงก่อนก็ช่วยให้คิดออก|fx=skill:leadership+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|น้ำรั่วที่ข้อต่อ
+SCENE|ท่อยางหลุดจากปลายกระบอก น้ำสีพุ่งใส่หน้า{buddy}กลางการทดสอบ
+SPEECH|{buddy}เช็ดน้ำสีแดงจากแว่น "ในสูตรไม่มีน้ำพุ่งใส่หน้านะ ของจริงมันโหด"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}พันเทปกาวหนาจนข้อต่อขยับไม่ได้
+CHOICE|1|skill=leadership|req=22|extra=0|label=ให้เขาลองคิดว่าแรงดันสูงสุดตรงไหนแล้วคุณรัดจุดนั้น|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}ชี้จุดถูก คุณรัดด้วยเข็มขัดรัดท่อ ไม่มีหยดอีกเลย|fx=skill:leadership+3,rel:buddy+5,bond+3
+FAIL|npc=ชี้จุดผิดฝั่ง น้ำพุ่งจากอีกปลาย|fx=skill:leadership+1,rel:buddy+1
+CHOICE|2|skill=arts|req=23|extra=0|label=เหลาปลายท่อและใช้ปลอกซ้อนให้แน่นพอดี|desc=ใช้ความประณีต
+PASS|npc={buddy}บีบสุดแรงไม่รั่ว "เรียบร้อยเหมือนของโรงงาน"|fx=skill:arts+3,rel:buddy+4,bond+3
+FAIL|npc=เหลาบางเกินจนปลายท่อฉีก|fx=skill:arts+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เปลี่ยนใช้ท่อขนาดเล็กลงหนึ่งเบอร์|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าสวมแน่นขึ้น น้ำไหลช้าลงนิดแต่ไม่หลุด|fx=skill:leadership+2,rel:buddy+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|คู่หูอยากทำคนเดียว
+SCENE|{buddy}เอาแขนกลกลับบ้านไปประกอบต่อคนเดียวโดยไม่บอก กลับมาข้อต่อหนึ่งหัก
+SPEECH|{senior}มองซากแล้วมองคุณ "เขาคงอยากพิสูจน์อะไรบางอย่าง พี่ว่าฟังก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ช่วยซ่อมโดยไม่ถามว่าเกิดอะไร
+CHOICE|1|skill=speech|req=23|extra=0|label=ถามว่าอยากพิสูจน์อะไร และบอกว่าไม่ต้องก็ได้|desc=ใช้วาทศิลป์
+PASS|npc={buddy}เงียบแล้วบอกว่าอยากรู้ว่าถ้าไม่มีเธอเราจะทำได้แค่ไหน แล้วหัวเราะว่าได้แค่หัก|fx=skill:speech+3,rel:buddy+6,rel:senior+2|flag=b_said_honest
+FAIL|npc={buddy}ว่าไม่มีอะไร แล้วซ่อมเงียบ ๆ|fx=skill:speech+1,rel:buddy+1
+CHOICE|2|skill=leadership|req=25|extra=0|label=ให้เขาเป็นคนนำการซ่อมและคุณเป็นลูกมือ|desc=ใช้ภาวะผู้นำ
+PASS|npc={buddy}สั่งงานชัดและซ่อมได้เรียบร้อย ยืนมองผลงานนานกว่าปกติ|fx=skill:leadership+3,rel:buddy+7,bond+4|flag=b_swapped_hands
+FAIL|npc=เขาสั่งไม่ถูกจนต้องรื้อซ้ำสองรอบ|fx=skill:leadership+1,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=ซ่อมให้โดยไม่พูดอะไร|desc=ทางปลอดภัย
+PASS|npc={buddy}ขอบใจเบา ๆ แต่ดูยังคาใจ|fx=skill:leadership+2,rel:buddy+2
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|ครูถามคนผิด
+SCENE|ครูแวะมาตรวจ ถามเรื่องแรงดันกับคุณ และถามเรื่องการประกอบกับ{buddy} สลับจากที่เคย
+SPEECH|{advisor}ยิ้มเจ้าเล่ห์ "ครูอยากรู้ว่าอีกฝั่งในหัวมีอยู่ไหม เธอก่อน แรงดันตรงนี้มาจากอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ตอบเรื่องประกอบได้ครึ่งเดียว
+CHOICE|1|skill=cunning|req=24|extra=1|label=อธิบายหลักปาสคาลจากกระบอกจริงในมือ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}ถามต่ออีกสองข้อคุณตอบได้หมด {buddy}ยกนิ้วแล้วตอบฝั่งตัวเองได้เหมือนกัน|fx=skill:cunning+3,rel:advisor+5,rel:buddy+3,study+1
+FAIL|npc=คุณสับสนระหว่างแรงกับความดัน ครูให้เพื่อนช่วยแก้|fx=skill:cunning+1,study-1
+CHOICE|2|skill=leadership|req=26|extra=0|label=ขอให้ตอบเป็นคู่โดยเติมกันทีละคน|desc=ใช้ภาวะผู้นำ
+PASS|npc={advisor}ว่าเป็นคู่เดียวที่เติมคำตอบกันเหมือนคนคนเดียว|fx=skill:leadership+3,rel:advisor+4,bond+4
+FAIL|npc=ครูว่าอยากฟังทีละคน คุณเลยต้องตอบเดี่ยวอยู่ดี|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=บอกว่าส่วนนี้เพื่อนรู้ดีกว่า|desc=ทางปลอดภัย
+PASS|npc={advisor}พยักหน้าแต่จดว่าคราวหน้าจะถามคุณอีก|fx=skill:leadership+1,skill:cunning+1
+
+EVENT|13|skippable=1|speaker=captain
+TITLE|คู่อื่นขอยืมคนคิดเลข
+SCENE|คู่ข้าง ๆ ติดปัญหาแรงดัน ขอยืม{buddy}ไปช่วยเกือบทั้งคาบ ในขณะที่แขนกลของคุณยังต้องการคำนวณ
+SPEECH|{captain}ถามเบา ๆ "จะให้ยืมไหม ถ้าไม่ให้ก็ไม่ผิด"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ไปช่วยจนลืมงานตัวเอง
+CHOICE|1|skill=leadership|req=26|extra=0|label=ตกลงให้ยืมสิบห้านาทีแลกกับยืมสว่านเขาบ่ายนี้|desc=ใช้ภาวะผู้นำ
+PASS|npc=ทั้งสองคู่ได้สิ่งที่ต้องการ {captain}ว่าเจรจาได้เป็นผู้ใหญ่มาก|fx=skill:leadership+3,rel:captain+4,pop+2
+FAIL|npc=สิบห้านาทีกลายเป็นครึ่งคาบ|fx=skill:leadership+1,hap-1
+CHOICE|2|skill=cunning|req=28|extra=0|label=ลองคำนวณงานตัวเองคนเดียวระหว่างรอ|desc=ใช้ไหวพริบ
+PASS|npc={buddy}กลับมาตรวจแล้วอ้าปาก "ถูกทุกบรรทัด เธอแอบเรียนพิเศษเหรอ"|fx=skill:cunning+3,rel:buddy+5,study+1|flag=b_swapped_hands
+FAIL|npc=ลืมคิดแรงเสียดทาน ต้องรอเขากลับมาแก้|fx=skill:cunning+1,rel:buddy+1
+CHOICE|3|skill=|req=0|extra=0|label=ปล่อยไปช่วยแล้วเตรียมชิ้นส่วนรอ|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าใจกว้างดี พอเขากลับมาทุกอย่างพร้อมประกอบ|fx=skill:leadership+2,rel:captain+2,rel:buddy+2
+
+EVENT|14|skippable=0|speaker=buddy
+TITLE|แขนยกได้แต่คีบไม่อยู่
+SCENE|แขนกลยกขึ้นได้สวย แต่ปากคีบหนีบลูกปิงปองแล้วลูกลื่นหลุดทุกครั้ง
+SPEECH|{buddy}เก็บลูกที่ร่วง "ตัวเลขบอกว่าแรงพอ แต่ลูกไม่เชื่อตัวเลขเรา"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}บีบกระบอกแรงจนลูกบุบ
+CHOICE|1|skill=leadership|req=27|extra=1|label=ทดลองรูปปากคีบและวัสดุกันลื่นด้วยกันจนครบทุกแบบ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=ปากโค้งบุยางลบคีบสิบครั้งติดไม่หล่น {buddy}เขียนผลลงสมุดคู่ด้วยหัวใจเบิกบาน|fx=skill:leadership+3,rel:buddy+6,bond+5,study-1|flag=b_shared_sketch
+FAIL|npc=ลองได้สามแบบก่อนกาวหมด ยังไม่เจอแบบดี|fx=skill:leadership+1,study-1
+CHOICE|2|skill=cunning|req=29|extra=0|label=คิดแรงเสียดทานแล้วเพิ่มพื้นที่สัมผัส|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นลูกค้างอยู่ในปากคีบใหม่แล้วปรบมือ "สูตรกลับมามีตัวตนอีกแล้ว"|fx=skill:cunning+3,rel:buddy+5,bond+4
+FAIL|npc=เพิ่มพื้นที่แต่ผิวลื่นเหมือนเดิม|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=พันยางรัดรอบปลายคีบ|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าง่ายและได้ผล หล่นแค่สองในสิบ|fx=skill:leadership+2,rel:buddy+2
+
+EVENT|15|skippable=0|speaker=senior
+TITLE|ซ้อมเล่าต่อหน้ารุ่นพี่
+SCENE|{senior}นั่งฟังซ้อมนำเสนอ มีเวลาห้านาที ต้องเล่าทั้งหลักการและการสร้าง
+SPEECH|{senior}จับเวลา "ใครเล่าส่วนไหน พี่ขอแบบไม่ใช่คนละครึ่งแล้วต่างคนต่างพูด"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ซ้อมคนเดียวจนพูดแต่ตัวเลข
+CHOICE|1|skill=leadership|req=29|extra=0|label=จัดให้สลับกันเล่าส่วนที่อีกคนถนัด|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}ฟังคุณเล่าแรงดันและ{buddy}เล่าการประกอบ แล้วว่าพี่ไม่รู้ว่าใครเก่งอะไรแล้ว|fx=skill:leadership+3,rel:senior+4,rel:buddy+3,bond+4|flag=b_swapped_hands
+FAIL|npc=สลับแล้วทั้งคู่ติดขัด ต้องกลับมาแบ่งแบบเดิมครึ่งหนึ่ง|fx=skill:leadership+1,hap-1
+CHOICE|2|skill=speech|req=31|extra=0|label=เปิดด้วยเรื่องน้ำสีแดงใส่หน้าแล้วโยงเข้าหลักการ|desc=ใช้วาทศิลป์
+PASS|npc={senior}หัวเราะแล้วฟังต่ออย่างตั้งใจจนครบห้านาที|fx=skill:speech+3,rel:senior+3,pop+2
+FAIL|npc=เรื่องเปิดกินสามนาที เหลือหลักการสองนาที|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=แบ่งคนละครึ่งตามถนัดเหมือนเดิม|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าพูดได้ครบ แค่ฟังเหมือนสองรายงานต่อกัน|fx=skill:leadership+2,bond+2
+
+EVENT|16|skippable=0|speaker=captain
+TITLE|ลูกปิงปองข้ามเส้น
+SCENE|จันทร์สุดท้ายของปี แขนกลของคุณตั้งบนโต๊ะกลาง ต้องคีบลูกปิงปองห้าลูกข้ามเส้นแดงต่อหน้าชุมนุม
+SPEECH|{captain}วางลูกเรียง "ห้าลูก ใครจับกระบอกไหน จัดกันเอง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}คุมแขนกลคนเดียว ได้สามลูก แล้วเก็บสมุดคู่ไว้รอคุณ
+CHOICE|1|skill=leadership|req=31|extra=0|label=แบ่งกระบอกคนละสองและนับจังหวะร่วมกัน|desc=ใช้ภาวะผู้นำ
+PASS|npc=ห้าลูกข้ามเส้นเรียงสวย ลูกสุดท้าย{buddy}ปล่อยมือหนึ่งข้างมาตบมือคุณ {captain}ยืนปรบมือ|fx=skill:leadership+3,rel:captain+5,rel:buddy+7,bond+8
+FAIL|npc=ลูกที่สี่หล่นเพราะนับเหลื่อมกัน เก็บมาคีบใหม่ได้ครบในเวลา|fx=skill:leadership+1,rel:buddy+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=ระหว่างคีบเล่าว่าข้อไหนมาจากสมองของใคร|desc=ใช้วาทศิลป์
+PASS|npc=คนฟังเงียบตอนคุณบอกว่าข้อมือมาจากมือของเพื่อนและตัวเลขมาจากคุณ {buddy}ยิ้มจนตาปิด|fx=skill:speech+3,skill:leadership+2,rel:buddy+6,pop+3
+FAIL|npc=พูดไปคีบไปจนลูกร่วงสองลูก แต่คนยังชอบเรื่อง|fx=skill:speech+1,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=ให้{buddy}คุมแขนและคุณคอยวางลูก|desc=ทางปลอดภัย
+PASS|npc={buddy}คีบครบห้าด้วยมือที่ครั้งหนึ่งไม่กล้าจับค้อน หันมามองคุณก่อนใคร|fx=skill:leadership+2,rel:buddy+5,bond+5
+
+ROUTE|C|skill=cunning
+SUMMARY|1|low|เทอมแรกใน{club} คุณช่วยเช็ดใบพัดและจดเลขห้องบ้าง พัดครึ่งตึกกลับมาหมุนได้ โดยมีตัวที่คุณช่วยปนอยู่
+SUMMARY|1|mid|เทอมแรกใน{club} คุณแยกอาการพัดเสียได้และช่วยซ่อมจนครึ่งตึกเย็นขึ้นก่อนปิดเทอม
+SUMMARY|1|high|เทอมแรกใน{club} คุณวินิจฉัยอาการพัดได้จากเสียง {captain}ให้คุณคุมบัญชีซ่อมของเทอมหน้า
+SUMMARY|2|low|ปีแรกใน{club} จบด้วยตึกที่พัดหมุนเกือบครบ คุณช่วยในรอบท้าย ๆ และรู้แล้วว่าต้องตัดไฟก่อนแตะเสมอ
+SUMMARY|2|mid|ปีแรกใน{club} พัดทั้งตึกใช้ได้ทันหน้าร้อน คุณซ่อมและตรวจหลายห้องจนครูประจำห้องจำหน้าได้
+SUMMARY|2|high|ปีแรกใน{club} ตึกที่คุณคุมซ่อมเย็นทันหน้าร้อนทุกห้อง ครูฝ่ายอาคารขอบัญชีซ่อมของคุณไปใช้กับตึกอื่น
+FLAG_SUMMARY|c_fan_map|แผนผังพัดติดเลขและอาการของคุณ ทำให้ไม่มีตัวไหนตกหล่นเลย
+FLAG_SUMMARY|c_lockout|ป้ายล็อกเบรกเกอร์ที่คุณเสนอ ทำให้ไม่มีใครเปิดไฟขณะมีคนซ่อมอยู่อีกเลย
+FLAG_SUMMARY|c_parts_saved|กล่องอะไหล่จากพัดที่ซ่อมไม่ได้ของคุณ ช่วยชีวิตพัดตัวอื่นไว้หลายตัว
+
+EVENT|1|skippable=0|speaker=advisor
+TITLE|ห้องเรียนที่ร้อนจนกระดาษติดแขน
+SCENE|พัดเพดานในห้อง ม.5/2 หมุนช้าอ้อยอิ่งหนึ่งตัว อีกสองตัวนิ่งสนิท เด็กใช้สมุดพัดตัวเองกันทั้งห้อง
+SPEECH|{advisor}เช็ดเหงื่อ "ครูฝ่ายอาคารถามว่าชุมนุมเราดูพัดทั้งตึกได้ไหมก่อนหน้าร้อน ใครสนใจ"
+ABSENT|ระหว่างที่คุณไม่อยู่ ชุมนุมรับโครงการพัดทั้งตึก และเริ่มนับพัด
+CHOICE|1|skill=cunning|req=10|extra=0|label=เดินนับพัดทุกห้องและจดอาการจากที่เห็นและได้ยิน|desc=ใช้ไหวพริบ
+PASS|npc={advisor}ได้ตัวเลขสี่สิบแปดตัว เสียหรือช้ายี่สิบสอง "รู้ขนาดงานแล้ว"|fx=skill:cunning+3,rel:advisor+4,bond+3|flag=c_fan_map
+FAIL|npc=ลืมห้องแล็บสองห้อง ครูถามว่าตัวเลขนี้ครบหรือ|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=speech|req=11|extra=0|label=ถามครูประจำห้องว่าพัดตัวไหนมีประวัติอะไร|desc=ใช้วาทศิลป์
+PASS|npc=ครูหลายคนจำได้ว่าตัวไหนเคยมีกลิ่นไหม้ ข้อมูลที่มองไม่เห็นมาอยู่ในสมุดแล้ว|fx=skill:speech+3,rel:advisor+3,pop+1
+FAIL|npc=ครูตอบแค่ว่าเสียมานานแล้ว จำอะไรไม่ได้|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ช่วยถือสมุดจดตามครูฝ่ายอาคาร|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่าจดครบถ้วนดี ค่อยลงมือทีหลัง|fx=skill:cunning+2,bond+2
+
+EVENT|2|skippable=0|speaker=senior
+TITLE|ตัดไฟก่อนปีน
+SCENE|บันไดตั้งใต้พัดตัวแรก สวิตช์ผนังปิดแล้ว {senior}ยังไม่ยอมให้ใครขึ้น
+SPEECH|{senior}ชี้ตู้เบรกเกอร์ปลายทางเดิน "สวิตช์ผนังไม่พอ ต้องลงเบรกเกอร์ แล้วมีคนรู้ว่าเราอยู่ข้างบน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}สาธิตการตัดไฟและวัดแรงดันกับครู
+CHOICE|1|skill=cunning|req=12|extra=0|label=ลงเบรกเกอร์แล้วใช้ไขควงวัดไฟตรวจที่ขั้วก่อนแตะ|desc=ใช้ไหวพริบ
+PASS|npc={senior}ดูคุณวัดซ้ำสองจุดก่อนยื่นมือ "ใจเย็นแบบนี้พี่ให้ขึ้นบันได"|fx=skill:cunning+3,rel:senior+4,bond+3
+FAIL|npc=ลงเบรกเกอร์ผิดตัว พัดห้องข้างดับแทน|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=leadership|req=14|extra=0|label=ทำป้ายห้ามเปิดแขวนที่ตู้พร้อมชื่อคนซ่อม|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}แขวนป้ายตัวใหญ่ที่ตู้ ครูอาคารชมว่าแบบนี้ปลอดภัยกว่าของเขา|fx=skill:leadership+3,rel:senior+3,pop+1|flag=c_lockout
+FAIL|npc=ป้ายกระดาษปลิวตกตั้งแต่ยังไม่ปีน|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=จับบันไดให้พี่ขึ้นและคอยส่งเครื่องมือ|desc=ทางปลอดภัย
+PASS|npc={senior}ว่ามีคนจับบันไดคือครึ่งหนึ่งของความปลอดภัย|fx=skill:cunning+2,rel:senior+2
+
+EVENT|3|skippable=1|speaker=buddy
+TITLE|ใบพัดขนฝุ่นเป็นพรม
+SCENE|ใบพัดสีเทาหนาด้วยฝุ่นสะสมหลายปี พอ{buddy}ใช้ไม้กวาดปัด ฝุ่นโปรยลงใส่หัวทุกคน
+SPEECH|{buddy}ไอจนตัวงอ "มีวิธีดีกว่านี้ไหม เราจะกินฝุ่นทั้งตึกไม่ไหว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ปัดต่อโดยใส่หน้ากากสองชั้น ห้องเต็มฝุ่น
+CHOICE|1|skill=cunning|req=13|extra=0|label=สวมถุงหมอนครอบใบพัดแล้วรูดดึงฝุ่นเข้าถุง|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เปิดถุงดูฝุ่นก้อนใหญ่โดยพื้นห้องสะอาด "อัจฉริยะระดับแม่บ้าน"|fx=skill:cunning+3,rel:buddy+4,bond+2
+FAIL|npc=ถุงหมอนแคบเกินใบพัด ฝุ่นหกออกข้าง|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=sports|req=14|extra=1|label=ถอดใบพัดลงมาล้างและขัดทีละใบ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}เห็นใบพัดกลับมาเป็นสีขาว แถมหมุนเงียบขึ้นเพราะสมดุลดี|fx=skill:sports+3,rel:buddy+3,bond+4,study-1
+FAIL|npc=ใส่ใบพัดกลับสลับตำแหน่ง พัดสั่นแรง|fx=skill:sports+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=เช็ดด้วยผ้าชุบน้ำหมาด|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าไม่ฟุ้งแล้ว ช้าหน่อยแต่หายใจได้|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|4|skippable=0|speaker=captain
+TITLE|หมุนช้าเพราะอะไร
+SCENE|พัดสองตัวหมุนช้าเหมือนกัน แต่ตัวหนึ่งหมุนฝืดด้วยมือ อีกตัวหมุนลื่น
+SPEECH|{captain}ปั่นใบพัดด้วยนิ้ว "อาการเดียวกันบนจอ สาเหตุคนละเรื่อง แยกให้พี่ดู"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}หยอดน้ำมันทั้งสองตัว ตัวหนึ่งยังช้าเหมือนเดิม
+CHOICE|1|skill=cunning|req=14|extra=0|label=แยกว่าฝืดคือลูกปืน ลื่นแต่ช้าคือตัวเก็บประจุ|desc=ใช้ไหวพริบ
+PASS|npc={captain}วัดตัวเก็บประจุค่าตกจริง "อ่านอาการได้ถูกทั้งคู่"|fx=skill:cunning+3,rel:captain+4,bond+3|flag=c_fan_map
+FAIL|npc=คุณสลับสาเหตุกันสองตัว เปลี่ยนแล้วยังช้า|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=speech|req=15|extra=0|label=ถามครูฝ่ายอาคารว่าเคยเปลี่ยนอะไรตัวไหนแล้ว|desc=ใช้วาทศิลป์
+PASS|npc=ครูอาคารพลิกบิลเก่าเจอว่าตัวหนึ่งเปลี่ยนตัวเก็บประจุเมื่อสามเดือนก่อน ตัดสาเหตุไปได้ทันที|fx=skill:speech+3,rel:captain+3
+FAIL|npc=บิลเก่าหาไม่เจอ ต้องดูเองอยู่ดี|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=หยอดน้ำมันทั้งสองตัวก่อน|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าได้ผลตัวหนึ่ง อีกตัวค่อยคิดต่อ|fx=skill:cunning+2,bond+1
+
+EVENT|5|skippable=1|speaker=advisor
+TITLE|กลิ่นไหม้จากมอเตอร์
+SCENE|เปิดทดสอบพัดห้อง ม.4/1 แล้วมีกลิ่นพลาสติกไหม้จาง ๆ ลอยลงมา
+SPEECH|{advisor}สั่งปิดทันที "กลิ่นแบบนี้ห้ามเปิดต่อ ใครจัดการต่อได้อย่างปลอดภัย"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูสั่งถอดมอเตอร์ตัวนั้นส่งช่างร้าน
+CHOICE|1|skill=cunning|req=16|extra=0|label=ตัดไฟ ติดป้ายเสีย และส่งครูดูขดลวด|desc=ใช้ไหวพริบ
+PASS|npc={advisor}เปิดฝาเจอขดลวดดำเป็นแถบ "ถ้าเปิดต่ออีกวันอาจติดไฟ ทำถูกมาก"|fx=skill:cunning+3,rel:advisor+5,bond+3|flag=c_lockout
+FAIL|npc=ติดป้ายแต่ลืมปลดเบรกเกอร์ ครูเตือนทันที|fx=skill:cunning+1,rel:advisor+1
+CHOICE|2|skill=leadership|req=18|extra=0|label=ให้นักเรียนในห้องย้ายออกและแจ้งครูอาคาร|desc=ใช้ภาวะผู้นำ
+PASS|npc=ครูอาคารมาถึงในห้านาทีและชมว่าจัดการเป็นระเบียบ|fx=skill:leadership+3,rel:advisor+4,pop+2
+FAIL|npc=นักเรียนยังมุงดูใต้พัด ต้องไล่ซ้ำ|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ปิดสวิตช์และรายงานครู|desc=ทางปลอดภัย
+PASS|npc={advisor}รับช่วงต่อ มอเตอร์ถูกส่งซ่อมอย่างถูกวิธี|fx=skill:cunning+2,rel:advisor+2
+
+EVENT|6|skippable=0|speaker=senior
+TITLE|อะไหล่แพงกว่างบ
+SCENE|ตัวเก็บประจุสิบตัวกับลูกปืนแปดลูก ราคารวมเกินงบครูอาคารไปครึ่งหนึ่ง
+SPEECH|{senior}วางใบราคา "พัดที่เสียหนักมีหลายตัว ในนั้นอาจมีของดีซ่อนอยู่นะ"
+SPEECH_IF|c_fan_map|{senior}กางแผนผังพัดของเธอ "รู้อาการครบทุกตัวแบบนี้ ดูได้เลยว่าตัวไหนเป็นอะไหล่ให้ใคร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ซื้อแค่ครึ่งหนึ่ง พัดอีกครึ่งยังรอ
+CHOICE|1|skill=cunning|req=17|extra=0|label=ถอดอะไหล่ดีจากพัดมอเตอร์ไหม้มาใช้กับตัวอื่น|desc=ใช้ไหวพริบ
+PASS|npc={senior}ได้ลูกปืนดีสี่ลูกกับฝาครอบครบ "ประหยัดไปเกือบพัน"|fx=skill:cunning+3,rel:senior+4,bond+3|flag=c_parts_saved
+FAIL|npc=ลูกปืนที่ถอดมาเสื่อมแล้วเหมือนกัน เสียเวลาฟรี|fx=skill:cunning+1,rel:senior+1
+CHOICE|2|skill=speech|req=19|extra=0|label=ขอร้านอะไหล่ใกล้โรงเรียนผ่านครูให้ลดราคา|desc=ใช้วาทศิลป์
+PASS|npc=ร้านลดให้ยี่สิบเปอร์เซ็นต์และแถมคู่มือดูค่าตัวเก็บประจุ|fx=skill:speech+3,rel:senior+3,pop+2
+FAIL|npc=ร้านลดได้นิดเดียว งบยังไม่พอ|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ซ่อมตัวที่ใช้อะไหล่ถูกก่อน|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าได้หลายห้องเร็ว ๆ ก็ยังดี|fx=skill:cunning+2,bond+1
+
+EVENT|7|skippable=0|speaker=captain
+TITLE|สายไฟกรอบในฝ้า
+SCENE|เปิดฝาครอบพัดตัวหนึ่ง ฉนวนสายไฟแข็งกรอบหักติดมือ มีรอยหนูกัดอีกจุด
+SPEECH|{captain}ชักมือกลับ "อันนี้เกินงานนักเรียน แต่ถ้าไม่บันทึกไว้จะมีใครเจออีก"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}พันเทปพันสายแล้วปิดฝา
+CHOICE|1|skill=cunning|req=18|extra=0|label=หยุดงาน ถ่ายรูป และลงบัญชีให้ช่างไฟจริง|desc=ใช้ไหวพริบ
+PASS|npc={captain}ส่งรูปให้ครูอาคาร ช่างมาเปลี่ยนสายทั้งแถวและเจอเพิ่มอีกสองจุด|fx=skill:cunning+3,rel:captain+4,bond+3|flag=c_fan_map
+FAIL|npc=รูปเบลอจนช่างดูไม่ออกว่าห้องไหน|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=leadership|req=19|extra=1|label=จัดทีมตรวจฝ้าทุกห้องหารอยหนูโดยไม่แตะสาย|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}ได้แผนที่จุดเสี่ยงทั้งตึก ครูอาคารบอกว่าไม่เคยมีข้อมูลแบบนี้|fx=skill:leadership+3,rel:captain+5,bond+5,study-1|flag=c_lockout
+FAIL|npc=ตรวจได้ครึ่งตึกก่อนหมดคาบ|fx=skill:leadership+1,study-1
+CHOICE|3|skill=|req=0|extra=0|label=ปิดฝาและติดป้ายห้ามใช้|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าปลอดภัยไว้ก่อน รอช่างมาดู|fx=skill:cunning+2,bond+1
+
+EVENT|8|skippable=0|speaker=advisor
+TITLE|ครึ่งตึกหมุนแล้ว
+SCENE|ปลายเทอม ครูฝ่ายอาคารเปิดเบรกเกอร์ทีละชั้น พัดสองชั้นล่างต้องหมุนพร้อมกัน
+SPEECH|{advisor}จับคันเบรกเกอร์ "พร้อมไหม ถ้ามีตัวไหนไม่หมุนบอกครูทันที"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูเปิดไฟตรวจ พัดครึ่งตึกหมุนเกือบครบ
+CHOICE|1|skill=cunning|req=20|extra=0|label=เดินฟังเสียงทุกตัวหาอาการผิดปกติ|desc=ใช้ไหวพริบ
+PASS|npc=คุณชี้ตัวที่ดังครืดก่อนมันเริ่มสั่น {advisor}ปิดทันและบอกว่าหูเธอคือเครื่องมือ|fx=skill:cunning+3,rel:advisor+5,bond+6,hap+3
+FAIL|npc=พลาดตัวหนึ่งที่สั่นเบา ๆ ครูเจอเองทีหลัง|fx=skill:cunning+1,rel:advisor+2,bond+3
+CHOICE|2|skill=speech|req=21|extra=0|label=เดินบอกเด็กแต่ละห้องว่าพัดตัวไหนเปลี่ยนอะไร|desc=ใช้วาทศิลป์
+PASS|npc=ห้อง ม.5/2 ปรบมือให้ตอนลมแรกมาถึงหน้า ครูได้ยินจากชั้นล่าง|fx=skill:speech+3,pop+3,bond+5
+FAIL|npc=เด็กไม่สนคำอธิบาย รีบนั่งรับลมอย่างเดียว|fx=skill:speech+1,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ยืนจดว่าตัวไหนผ่านในแผ่นรายการ|desc=ทางปลอดภัย
+PASS|npc={advisor}รับแผ่นรายการครบทุกช่อง ครึ่งตึกผ่านเกือบหมด|fx=skill:cunning+2,bond+3
+
+EVENT|9|skippable=0|speaker=captain
+TITLE|ชั้นบนร้อนที่สุด
+SCENE|เปิดเทอมสอง เหลือชั้นสามกับสี่ซึ่งโดนแดดตรงหลังคา หน้าร้อนจะมาในอีกสองเดือน
+SPEECH|{captain}ดูปฏิทิน "ชั้นบนพังหนักกว่าชั้นล่าง และร้อนกว่าด้วย วางแผนยังไง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เริ่มจากห้องริมบันไดโดยไม่ดูความหนัก
+CHOICE|1|skill=cunning|req=20|extra=0|label=เรียงห้องตามความร้อนและจำนวนพัดที่ยังใช้ได้|desc=ใช้ไหวพริบ
+PASS|npc={captain}เห็นว่าห้องที่ไม่มีพัดเลยได้ก่อน "ยุติธรรมและฉลาด"|fx=skill:cunning+3,rel:captain+5,bond+4|flag=c_fan_map
+FAIL|npc=ข้อมูลห้องใช้แล็บตอนบ่ายตกหล่น ครูแล็บมาถาม|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=leadership|req=22|extra=0|label=แบ่งทีมละชั้นพร้อมหัวหน้าทีมดูความปลอดภัย|desc=ใช้ภาวะผู้นำ
+PASS|npc={captain}เห็นงานสองชั้นเดินพร้อมกันโดยมีคนคุมเบรกเกอร์แต่ละชั้น|fx=skill:leadership+3,rel:captain+4,bond+4|flag=c_lockout
+FAIL|npc=สองทีมใช้บันไดตัวเดียวกัน เสียเวลารอ|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ทำต่อจากชั้นสามตามลำดับห้อง|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าไม่หลงห้องก็พอ เร่งได้ค่อยเร่ง|fx=skill:cunning+2,bond+2
+
+EVENT|10|skippable=0|speaker=buddy
+TITLE|สวิตช์ปรับความเร็วเพี้ยน
+SCENE|พัดห้องหนึ่งหมุนเต็มแรงทุกตำแหน่ง ปรับเบอร์หนึ่งก็เหมือนเบอร์ห้า กระดาษปลิวว่อน
+SPEECH|{buddy}จับสมุดไม่ให้ปลิว "มันมีโหมดเดียวคือพายุ ครูในห้องจะบินแล้ว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ปิดพัดตัวนั้นถาวร ห้องร้อนต่อ
+CHOICE|1|skill=cunning|req=22|extra=0|label=ตัดไฟแล้ววัดขดลวดในสวิตช์หมุนทีละตำแหน่ง|desc=ใช้ไหวพริบ
+PASS|npc={buddy}เห็นค่าลัดผ่านทุกตำแหน่ง เปลี่ยนสวิตช์ตัวเดียวพายุจบ|fx=skill:cunning+3,rel:buddy+5,bond+3
+FAIL|npc=จดตำแหน่งสายผิด ใส่กลับแล้วไม่หมุนเลย|fx=skill:cunning+1,hap-1
+CHOICE|2|skill=speech|req=23|extra=0|label=อธิบายครูอาคารว่าอาการอยู่ที่สวิตช์ไม่ใช่มอเตอร์|desc=ใช้วาทศิลป์
+PASS|npc=ครูอาคารสั่งสวิตช์มาตัวเดียวแทนมอเตอร์ทั้งชุด ประหยัดไปมาก|fx=skill:speech+3,rel:buddy+3,pop+1
+FAIL|npc=ครูอาคารไม่แน่ใจ ขอให้ช่างมาดูก่อน|fx=skill:speech+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=สลับสวิตช์จากห้องที่ไม่ใช้งาน|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่าแก้ขัดได้ดี ต้องจดว่ายืมจากห้องไหน|fx=skill:cunning+2,rel:buddy+2
+
+EVENT|11|skippable=1|speaker=senior
+TITLE|มีคนเปิดไฟตอนซ่อม
+SCENE|{senior}อยู่บนบันไดในฝ้า ขณะที่ครูสอนคาบถัดไปเดินมาหาสวิตช์
+SPEECH|{senior}ตะโกนลงมา "อย่าเพิ่ง! ใครอยู่ข้างล่างกันคนไว้ที"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ลงจากบันไดเองและดุทุกคนในทีม
+CHOICE|1|skill=speech|req=23|extra=0|label=ก้าวไปบอกครูอย่างสุภาพและชัดว่ามีคนอยู่ข้างบน|desc=ใช้วาทศิลป์
+PASS|npc=ครูดึงมือกลับทันทีและขอบคุณ บอกว่าไม่เห็นป้าย ติดป้ายให้ใหญ่กว่านี้ด้วย|fx=skill:speech+3,rel:senior+5,bond+3|flag=c_lockout
+FAIL|npc=เสียงคุณเบาจนครูกดสวิตช์ ดีที่เบรกเกอร์ลงอยู่แล้ว|fx=skill:speech+1,rel:senior+2
+CHOICE|2|skill=leadership|req=25|extra=0|label=ตั้งคนเฝ้าสวิตช์และตู้ไฟทุกครั้งที่มีคนปีน|desc=ใช้ภาวะผู้นำ
+PASS|npc={senior}ลงมาแล้วว่ากติกานี้ต้องใช้ตลอดโครงการ ครูอาคารเห็นด้วย|fx=skill:leadership+3,rel:senior+4,bond+4|flag=c_lockout
+FAIL|npc=คนเฝ้าเดินไปเข้าห้องน้ำกลางคัน|fx=skill:leadership+1,rel:senior+1
+CHOICE|3|skill=|req=0|extra=0|label=รีบเอาเทปปิดสวิตช์ผนังไว้|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าดีมาก อย่างน้อยกดไม่ได้ง่าย ๆ|fx=skill:cunning+2,rel:senior+2
+
+EVENT|12|skippable=0|speaker=advisor
+TITLE|คำนวณลมที่ได้จริง
+SCENE|ครูให้เครื่องวัดความเร็วลมมาหนึ่งตัว อยากรู้ว่าซ่อมแล้วดีขึ้นแค่ไหนเป็นตัวเลข
+SPEECH|{advisor}จับเครื่องวัดใต้พัด "เย็นขึ้นของแต่ละคนไม่เท่ากัน ครูอยากเห็นเลข"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูวัดสองห้องและจดไว้บนกระดาน
+CHOICE|1|skill=cunning|req=24|extra=1|label=วัดก่อนหลังซ่อมที่จุดเดียวกันทุกห้องทำกราฟ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={advisor}เห็นว่าลมเพิ่มเฉลี่ยเกือบเท่าตัว "เอากราฟนี้ไปขอปีหน้าได้เลย"|fx=skill:cunning+3,rel:advisor+5,bond+5,study+1
+FAIL|npc=วัดคนละระยะห่างจากพัด ตัวเลขเทียบไม่ได้|fx=skill:cunning+1,study-1
+CHOICE|2|skill=speech|req=26|extra=0|label=ถามเด็กในห้องให้คะแนนความร้อนก่อนและหลัง|desc=ใช้วาทศิลป์
+PASS|npc=คะแนนจากร้อยกว่าคนยืนยันตรงกับเครื่องวัด {advisor}ชอบมาก|fx=skill:speech+3,rel:advisor+3,pop+2,bond+3
+FAIL|npc=ถามวันฝนตก ทุกคนบอกเย็นหมด|fx=skill:speech+1,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=วัดเฉพาะห้องที่ซ่อมใหม่ล่าสุด|desc=ทางปลอดภัย
+PASS|npc={advisor}ว่ามีตัวอย่างก็ดี เก็บเพิ่มเมื่อว่าง|fx=skill:cunning+2,bond+1
+
+EVENT|13|skippable=1|speaker=captain
+TITLE|พัดตกจากเพดานเกือบ
+SCENE|ขณะทดสอบ พัดตัวหนึ่งแกว่งเป็นวงกว้าง ตะขอแขวนที่ฝ้าสึกจนเหลือครึ่งเดียว
+SPEECH|{captain}ดึงคุณถอยออก "ปิด! แล้วบอกพี่ว่าตัวอื่นในตึกเราตรวจตะขอครบหรือยัง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ถอดพัดตัวนั้นลงกับครูอาคาร
+CHOICE|1|skill=cunning|req=26|extra=0|label=เพิ่มข้อตรวจตะขอและน็อตลงรายการแล้วไล่ทุกตัว|desc=ใช้ไหวพริบ
+PASS|npc={captain}เจอตะขอสึกอีกสามตัวก่อนมันตก "รอดไปทั้งตึก"|fx=skill:cunning+3,rel:captain+5,bond+5|flag=c_fan_map
+FAIL|npc=ตรวจด้วยสายตาจากพื้น พลาดตัวหนึ่งที่ครูเจอเอง|fx=skill:cunning+1,rel:captain+1
+CHOICE|2|skill=leadership|req=28|extra=0|label=สั่งหยุดใช้พัดทั้งชั้นจนกว่าตรวจเสร็จ|desc=ใช้ภาวะผู้นำ
+PASS|npc=ครูทั้งชั้นยอมร้อนหนึ่งวันอย่างเข้าใจ ผลตรวจปลอดภัยทุกตัว|fx=skill:leadership+3,rel:captain+4,bond+4|flag=c_lockout
+FAIL|npc=บางห้องแอบเปิดเพราะร้อน ต้องตามปิด|fx=skill:leadership+1,pop-1
+CHOICE|3|skill=|req=0|extra=0|label=แจ้งครูอาคารตรวจทั้งตึก|desc=ทางปลอดภัย
+PASS|npc={captain}ว่าเรื่องโครงสร้างให้ผู้ใหญ่ดูเป็นเรื่องถูก|fx=skill:cunning+2,bond+1
+
+EVENT|14|skippable=0|speaker=senior
+TITLE|พัดตัวที่ทุกคนยอมแพ้
+SCENE|พัดห้องพักครูชั้นสามหมุนบ้างหยุดบ้างมาตั้งแต่ปีก่อน ช่างสองคนบอกว่าไม่คุ้มซ่อม
+SPEECH|{senior}โยนไขควงขึ้นรับ "ตัวนี้เป็นตำนาน ใครซ่อมได้ครูในห้องจะเลี้ยงน้ำ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ถอดมาดูแล้วใส่กลับ อาการเดิม
+CHOICE|1|skill=cunning|req=27|extra=1|label=ถอดทุกชิ้นตรวจจุดบัดกรีที่หลวมเมื่อร้อน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เจอจุดบัดกรีแตกร้าวเล็กจิ๋วตามที่คุณชี้ ครูในห้องเลี้ยงน้ำทั้งทีม|fx=skill:cunning+3,rel:senior+5,pop+3,study-1
+FAIL|npc=หาไม่เจอแม้ถอดครบ อาการยังเป็น ๆ หาย ๆ|fx=skill:cunning+1,study-1
+CHOICE|2|skill=cunning|req=29|extra=0|label=จดว่ามันหยุดตอนไหนและอุณหภูมิเท่าไร|desc=ใช้ไหวพริบ
+PASS|npc={senior}เห็นรูปแบบว่าหยุดเมื่อร้อนเกินสี่สิบ ชี้ไปที่ตัวตัดความร้อนเสื่อม|fx=skill:cunning+3,rel:senior+4,bond+4|flag=c_parts_saved
+FAIL|npc=จดได้สองครั้ง ยังไม่เห็นรูปแบบ|fx=skill:cunning+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=เปลี่ยนเป็นพัดจากห้องที่เลิกใช้|desc=ทางปลอดภัย
+PASS|npc={senior}ว่าตำนานจบแบบง่าย ๆ แต่ครูในห้องดีใจ|fx=skill:cunning+2,bond+2|flag=c_parts_saved
+
+EVENT|15|skippable=0|speaker=buddy
+TITLE|บัญชีซ่อมให้ปีหน้า
+SCENE|ใกล้หน้าร้อน {buddy}เปิดสมุดจดที่เปื้อนน้ำมันจนอ่านได้บางหน้า
+SPEECH|{buddy}พลิกหน้าเปื้อน "ถ้าปีหน้าใครรับต่อ เขาจะได้แค่รอยน้ำมันกับความทรงจำเรา"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}พิมพ์รายการจากความจำลงมือถือ
+CHOICE|1|skill=cunning|req=29|extra=1|label=ทำบัญชีรายตัว อาการ อะไหล่ วันซ่อม และผังห้อง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ลองค้นพัดตัวที่สามห้อง ม.4/1 เจอประวัติครบ "ครบกว่าเวชระเบียน"|fx=skill:cunning+3,rel:buddy+5,bond+6,study-1|flag=c_fan_map
+FAIL|npc=ทำได้สองชั้นก่อนหมดแรง ชั้นสามยังเป็นรอยน้ำมัน|fx=skill:cunning+1,study-1
+CHOICE|2|skill=leadership|req=31|extra=0|label=ให้คนที่ซ่อมแต่ละห้องกรอกของตัวเอง|desc=ใช้ภาวะผู้นำ
+PASS|npc=ทุกคนกรอกส่วนตัวเองภายในสัปดาห์ {buddy}ว่าได้ครบโดยไม่ตายใครคนเดียว|fx=skill:leadership+3,rel:buddy+4,bond+5
+FAIL|npc=บางคนจำไม่ได้ว่าเปลี่ยนอะไร ช่องว่างหลายช่อง|fx=skill:leadership+1,hap-1
+CHOICE|3|skill=|req=0|extra=0|label=ถ่ายรูปทุกหน้าสมุดเก็บไว้|desc=ทางปลอดภัย
+PASS|npc={buddy}ว่ารอยน้ำมันถูกเก็บเป็นประวัติศาสตร์แล้ว|fx=skill:cunning+2,rel:buddy+3
+
+EVENT|16|skippable=0|speaker=advisor
+TITLE|หน้าร้อนมาถึงตึก
+SCENE|จันทร์สุดท้ายของปี แดดแรกของหน้าร้อนส่องหลังคา ครูฝ่ายอาคารยืนหน้าตู้ไฟรวมพร้อมชุมนุม
+SPEECH|{advisor}ส่งคันเบรกเกอร์ให้ดู "สี่สิบแปดตัว ครูจะเปิดทีเดียว เธออยากยืนตรงไหนตอนนั้น"
+SPEECH_IF|c_parts_saved|{advisor}มองกล่องอะไหล่ที่เกือบว่าง "ของที่เธอเก็บจากตัวพังช่วยไว้หลายห้อง อยากยืนตรงไหนตอนครูเปิด"
+ABSENT|ระหว่างที่คุณไม่อยู่ ครูเปิดไฟรวมพัดทั้งตึกหมุนพร้อมกัน {advisor}อัดคลิปลมปลิวม่านไว้ให้คุณ
+CHOICE|1|skill=cunning|req=31|extra=0|label=ยืนกลางทางเดินฟังเสียงรวมและชี้ตัวผิดปกติ|desc=ใช้ไหวพริบ
+PASS|npc=เสียงหมุนสม่ำเสมอทั้งตึก คุณพยักหน้าครั้งเดียว ครูฝ่ายอาคารขอบัญชีซ่อมไปใช้กับตึกอื่นเดี๋ยวนั้น|fx=skill:cunning+3,rel:advisor+6,bond+8,pop+3
+FAIL|npc=พลาดตัวหนึ่งที่หมุนช้าในห้องท้าย คุณตามไปเปลี่ยนตัวเก็บประจุในสิบนาที|fx=skill:cunning+1,rel:advisor+3,bond+4
+CHOICE|2|skill=speech|req=33|extra=0|label=ประกาศให้ทุกห้องเปิดหน้าต่างรับลมพร้อมกัน|desc=ใช้วาทศิลป์
+PASS|npc=ม่านทุกห้องปลิวพร้อมกันเหมือนนัดไว้ เสียงเฮดังจากทุกชั้น|fx=skill:speech+3,skill:cunning+2,pop+3,bond+7
+FAIL|npc=เสียงประกาศกลบด้วยพัดสี่สิบแปดตัว ไม่มีใครได้ยิน แต่ทุกคนก็เปิดเอง|fx=skill:speech+1,bond+3,hap+1
+CHOICE|3|skill=|req=0|extra=0|label=ไปนั่งในห้อง ม.5/2 ที่เคยร้อนที่สุด|desc=ทางปลอดภัย
+PASS|npc=เด็กห้องนั้นขยับที่ให้นั่งใต้พัด ลมแรงจนกระดาษปลิว คุณไม่คิดจะจับ|fx=skill:cunning+2,bond+5,hap+3

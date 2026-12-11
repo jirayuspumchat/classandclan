@@ -7,32 +7,43 @@ namespace ClassAndClan.Game
     /// <summary>
     /// เซฟอัตโนมัติช่องเดียว (ผู้ออกแบบเลือก 2026-11-13) ที่ persistentDataPath/game.json
     /// เขียนลงไฟล์ชั่วคราวก่อนแล้วค่อยแทนไฟล์เดิม แอปปิดกลางทางเซฟเก่าจะไม่พัง
-    /// โครงแยกเป็นฟังก์ชันตามชื่อไฟล์ไว้ เผื่อเพิ่มหลายช่องภายหลัง
+    /// เซฟที่กดบันทึกเองอยู่ใน SaveSlots
     /// </summary>
     public static class GameSave
     {
-        const string FileName = "game.json";
+        public const string FileName = "game.json";
 
-        static string PathOf => Path.Combine(Application.persistentDataPath, FileName);
+        public static string PathOf => Path.Combine(Application.persistentDataPath, FileName);
 
-        public static bool Exists => File.Exists(PathOf);
+        public static bool Exists => SaveSlots.HasPendingOrFile(PathOf);
 
+        /// <summary>เขียนเซฟอัตโนมัติพร้อมไฟล์ข้อมูลย่อสำหรับหน้าโหลดเกม (บีบอัดและเขียนดิสก์บน Background Thread)</summary>
         public static void Save(GameState state)
         {
-            string path = PathOf, temp = path + ".tmp";
-            File.WriteAllText(temp, JsonUtility.ToJson(state));
-            File.Copy(temp, path, true);
-            File.Delete(temp);
-        }
-
-        public static GameState Load()
-        {
-            if (!Exists) return null;
+            string dataJson = JsonUtility.ToJson(state);
+            string headJson = null;
             try
             {
-                var state = JsonUtility.FromJson<GameState>(File.ReadAllText(PathOf));
+                var head = SaveSlots.BuildHeader(FileName, true, state);
+                headJson = JsonUtility.ToJson(head);
+            }
+            catch (Exception e) { Debug.LogWarning("[GameSave] " + e.Message); }
+            SaveSlots.EnqueueCompressedSave(PathOf, dataJson, SaveSlots.HeadPathOf(PathOf), headJson);
+        }
+
+        public static GameState Load() => LoadFrom(PathOf);
+
+        /// <summary>อ่านเซฟจากไฟล์ใดก็ได้ (เซฟอัตโนมัติหรือเซฟที่กดบันทึกเอง)</summary>
+        public static GameState LoadFrom(string path)
+        {
+            SaveSlots.FlushPendingWrites();
+            if (!File.Exists(path)) return null;
+            try
+            {
+                var state = JsonUtility.FromJson<GameState>(SaveSlots.ReadSaveText(path));
                 if (!Valid(state)) return null;
                 state.character.Migrate();
+                WorldGenerator.EnsureTeacherStaff(state); // เซฟเก่าที่มีครูวิชาละ 1 คน ย้ายเป็นครูประจำชั้นแบบใหม่ (2026-12-02)
                 return state;
             }
             catch (Exception e)
@@ -44,7 +55,10 @@ namespace ClassAndClan.Game
 
         public static void Delete()
         {
-            if (Exists) File.Delete(PathOf);
+            SaveSlots.FlushPendingWrites();
+            if (File.Exists(PathOf)) File.Delete(PathOf);
+            string head = SaveSlots.HeadPathOf(PathOf);
+            if (File.Exists(head)) File.Delete(head);
         }
 
         /// <summary>เซฟที่ใช้ต่อไม่ได้ (รุ่นเก่ากว่า ข้อมูลขาด) ถือว่าไม่มีเซฟ</summary>

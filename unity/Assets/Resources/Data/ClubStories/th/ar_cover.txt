@@ -1,0 +1,610 @@
+// ar_cover|th
+ROUTE|A|skill=sports
+SUMMARY|1|low|คุณได้ยืนแถวหน้าตอนลองเต้นปลายเทอม ยังมีบางจังหวะที่ต้องดูมือเพื่อนข้างตัว
+SUMMARY|1|mid|คุณเต้นแถวหน้าได้ครบช่วงโดยไม่รีบก้าวนำเพลง คู่หูเริ่มดูจังหวะจากไหล่คุณได้
+SUMMARY|1|high|คุณคุมท่าคมพร้อมแถวหน้าและยังเหลือแรงจนจบ ครูขอให้ช่วยนำวอร์มกับรอบช้าคาบถัดไป
+SUMMARY|2|low|คุณเต้นนำในโชว์ปิดปีโดยเลือกช่วงกระโดดแบบเบา เพื่อนช่วยส่งคิวจนภาพท้ายครบวง
+SUMMARY|2|mid|คุณนำโชว์ครบเพลงแล้วหันรับเพื่อนเข้าท่าจบ เส้นเทปที่เคยต้องมองกลายเป็นระยะในเท้า
+SUMMARY|2|high|โชว์ปิดปีตามจังหวะนำของคุณได้ตั้งแต่ต้นจนท้าย ครูเก็บคลิปที่เห็นทั้งท่าคมและจังหวะพักไว้สอนคนเริ่มเต้น
+FLAG_SUMMARY|a_weight_shift|คุณเปลี่ยนน้ำหนักก่อนยกเท้าจนไม่เสียหลักตอนหยุด
+FLAG_SUMMARY|a_clean_stop|คุณหยุดท่าตรงเสียงโดยไม่ปล่อยแขนไหลต่อ
+EVENT|1|skippable=0|speaker=advisor
+TITLE|ก้าวแรกยังค้างน้ำหนัก
+SCENE|คาบแรกคุณยกเท้าตามครูแต่ตัวเอนไปอีกข้าง กระจกเห็นไหล่ยกขึ้นตอนพยายามทรงตัว
+SPEECH|{advisor}แตะรอยพื้น "ย้ายน้ำหนักให้ถึงเท้าก่อนค่อยยกอีกข้าง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้สมาชิกลองย้ายน้ำหนักช้าหน้ากระจก
+CHOICE|1|skill=sports|req=10|extra=0|label=ถ่ายน้ำหนักแล้วก้าวข้างโดยหยุดให้มั่น|desc=ตั้งฐานก่อนเพิ่มท่า
+PASS|npc={advisor}เห็นคุณยืนค้างได้โดยไหล่ไม่ยกชดเชย|fx=skill:sports+3,bond+3|flag=a_weight_shift
+FAIL|npc={advisor}ให้ลดช่วงก้าวเพราะน้ำหนักคุณยังอยู่กลางตัว|fx=skill:sports+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=เดินตามรอยสองจุดโดยพักแขน|desc=แยกเท้าก่อนรวมมือ
+PASS|npc={buddy}เดินช้าคู่คุณแล้วชี้เวลาที่ควรยกขา|fx=skill:sports+2,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=ลองก้าวเล็กตามจังหวะครู|desc=ใช้ระยะที่คุมได้
+PASS|npc={advisor}ค่อยเพิ่มช่วงก้าวหลังคุณหยุดนิ่งได้|fx=skill:sports+2,bond+1
+EVENT|2|skippable=0|speaker=senior
+TITLE|มือถึงก่อนเท้านับแปด
+SCENE|จันทร์ถัดมา {senior} รวมแขนกับเท้า คุณจำมือได้แต่เท้าไปถึงจังหวะสุดท้ายช้ากว่า
+SPEECH|{senior}นับช้า "เอาแค่ครึ่งท่อนก่อน แล้วดูว่าเท้าเริ่มยกตอนไหน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}แบ่งท่าเป็นสองช่วงสี่จังหวะให้คนใหม่
+CHOICE|1|skill=sports|req=12|extra=0|label=รวมแขนกับก้าวในสี่จังหวะก่อนต่อแปด|desc=ให้ร่างกายจำพร้อมกัน
+PASS|npc={senior}นับถึงแปดแล้วคุณถึงท่าจบพร้อมมือ|fx=skill:sports+3,rel:senior+3,bond+2
+FAIL|npc={senior}แยกจังหวะสองที่คุณมักยกเท้าช้าให้ลองใหม่|fx=skill:sports+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=ทำเท้าลำพังตามเสียงนับ|desc=จับจุดที่ยังติด
+PASS|npc={buddy}ค่อยเติมแขนให้ดูหลังคุณเดินได้ครบ|fx=skill:sports+2,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=ใช้แขนระยะสั้นระหว่างจำเท้า|desc=ลดสิ่งที่ต้องตาม
+PASS|npc={senior}เห็นคิวเท้าคุณชัดและให้เพิ่มแขนทีละนิด|fx=skill:sports+2,bond+2
+EVENT|3|skippable=1|speaker=buddy
+TITLE|หยุดท่าแล้วแขนยังไหล
+SCENE|สองสัปดาห์ต่อมาเพลงมีเสียงตัดชัด คุณหยุดขาได้แต่แขนยังแกว่งต่อ
+SPEECH|{buddy}เปิดช่วงเดิม "ลองจบแรงก่อนเสียงตัดนิดหนึ่ง จะไม่ต้องเบรกทีหลัง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}วนท่อนหยุดให้แถวซ้อมโดยไม่เร่งเพลง
+CHOICE|1|skill=sports|req=14|extra=1|label=ซ้อมเบรกแขนและลำตัวพร้อมเสียงตัด|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}หยุดภาพแล้วเห็นปลายแขนคุณนิ่งตรงเสียงพอดี|fx=skill:sports+3,rel:buddy+4,bond+3|flag=a_clean_stop
+FAIL|npc={buddy}ขอให้ใช้แรงน้อยลงตอนเข้าเพราะคุณเบรกไหล่กระชาก|fx=skill:sports+1,rel:buddy+1
+CHOICE|2|skill=|req=0|extra=0|label=ทำแขนอย่างเดียวบนเพลงช้า|desc=ฝึกจุดหยุดเฉพาะส่วน
+PASS|npc={buddy}แตะหยุดเพลงหลังคุณค้างท่าได้สองรอบ|fx=skill:sports+2,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ค้างท่าจบสั้น ๆ ก่อนกลับเริ่ม|desc=จำความนิ่ง
+PASS|npc={advisor}เห็นว่าคุณไม่กลั้นลมหายใจตอนค้างแล้วให้ไปต่อ|fx=skill:sports+2,rel:advisor+2
+EVENT|4|skippable=0|speaker=captain
+TITLE|คลิปหันซ้ายแต่กระจกหันขวา
+SCENE|คาบต่อมา {captain} เปิดคลิปฝึกที่สลับภาพ คุณทำท่าตามหน้าจอแล้วสวนกับเพื่อนข้างตัว
+SPEECH|{captain}ยืนข้างแถว "รอบนี้ดูข้างเดียวกันกับพี่ก่อน อย่าเพิ่งสลับแหล่งดู"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}กำหนดด้านเริ่มเดียวกันให้ทุกแถว
+CHOICE|1|skill=sports|req=15|extra=0|label=เต้นท่อนหันตามคนสาธิตที่ยืนทิศเดียวกัน|desc=จำซ้ายขวาจากตัวจริง
+PASS|npc={captain}เห็นคุณหันพร้อมแถวโดยไม่ชนช่องเพื่อน|fx=skill:sports+3,rel:captain+4,bond+3
+FAIL|npc={captain}ให้หยุดตรงก้าวแรกเมื่อคุณยังเผลอมองคลิปกลับด้าน|fx=skill:sports+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=เดินทางหันโดยยังไม่ใช้แขน|desc=ตั้งทิศก่อนท่า
+PASS|npc={buddy}เดินตามเส้นเดียวกับคุณแล้วชวนรวมมือ|fx=skill:sports+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ทำรอยข้างเริ่มบนรองเท้าซ้อม|desc=มีจุดเตือนตัวเอง
+PASS|npc={captain}ชี้รอยคุณก่อนนับแล้วแถวเริ่มตรงกัน|fx=skill:sports+2,bond+2
+EVENT|5|skippable=1|speaker=advisor
+TITLE|กระโดดเบาให้เข่ารับทัน
+SCENE|กลางเทอม {advisor} เพิ่มท่ากระโดดสั้น คุณลงตรงเข่าตึงจนเสียงรองเท้าดัง
+SPEECH|{advisor}ย่อให้ดู "ลงนุ่มก่อน ไม่ต้องกระโดดสูงเท่าคนข้าง ๆ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้ลองท่ากระโดดต่ำกับแบบก้าวแทน
+CHOICE|1|skill=sports|req=16|extra=0|label=ลองกระโดดต่ำแล้วลงเท้านุ่มตามจังหวะ|desc=คุมการรับน้ำหนัก
+PASS|npc={advisor}เห็นคุณลงแล้วพร้อมก้าวถัดไปโดยไม่เสียหลัก|fx=skill:sports+3,rel:advisor+3,bond+3
+FAIL|npc={advisor}เปลี่ยนเป็นก้าวแทนให้คุณก่อนกลับมาลองลงเท้าใหม่|fx=skill:sports+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=ใช้ก้าวสลับแทนกระโดดในรอบนี้|desc=ยังฝึกจังหวะร่วมวง
+PASS|npc={buddy}เต้นข้างคุณและรักษาคิวแขนตรงกัน|fx=skill:sports+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ซ้อมย่อรับน้ำหนักโดยไม่ลอยตัว|desc=เตรียมฐานลง
+PASS|npc={advisor}ให้เพิ่มการยกส้นเมื่อคุณรับตัวได้สบาย|fx=skill:sports+2,bond+2
+EVENT|6|skippable=0|speaker=senior
+TITLE|ท่อนเร็วไม่ต้องใส่แรงทุกตัว
+SCENE|อีกสองจันทร์คุณเหนื่อยก่อนครึ่งเพลง {senior} เห็นว่าท่าเดินเชื่อมของคุณใช้แรงเท่าท่าตัด
+SPEECH|{senior}ลดมือช่วงเดิน "เก็บแรงตรงนี้ได้ แล้วค่อยส่งให้เสียงหนัก"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ให้แถวลองสลับช่วงผ่อนกับช่วงเน้น
+CHOICE|1|skill=sports|req=18|extra=1|label=เต้นครึ่งเพลงโดยผ่อนช่วงเชื่อมและเน้นช่วงตัด|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เห็นคุณยังคุมท่าหนักท้ายช่วงได้โดยไม่หอบจนหลุดคิว|fx=skill:sports+3,rel:senior+4,bond+4
+FAIL|npc={senior}ให้หยุดพักก่อนเพราะคุณยังทุ่มทุกก้าวแล้วไหล่เริ่มเกร็ง|fx=skill:sports+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=เดินท่าเชื่อมเบาลงหนึ่งรอบ|desc=หาที่พักในเพลง
+PASS|npc={buddy}บอกว่าภาพยังต่อได้แม้คุณใช้แรงลดลง|fx=skill:sports+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=แบ่งซ้อมทีละท่อนพร้อมพักน้ำ|desc=เก็บท่าโดยไม่ฝืน
+PASS|npc={advisor}ตั้งคิวพักให้คุณกลับมาเต้นได้เต็มส่วนถัดไป|fx=skill:sports+2,health+1
+EVENT|7|skippable=0|speaker=buddy
+TITLE|ลองขึ้นแถวหน้าก่อนคัด
+SCENE|สองสัปดาห์ก่อนพักเทอม {buddy} ขอให้คุณลองยืนหน้า กระจกไม่มีหัวเพื่อนให้มองทับจังหวะเหมือนเดิม
+SPEECH|{buddy}ยืนข้างหลัง "ฟังเสียงที่เราเคยจับไว้ เราจะดูคิวจากคุณบ้าง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ซ้อมสลับคนแถวหน้าเพื่อดูจังหวะนำ
+CHOICE|1|skill=sports|req=19|extra=0|label=เต้นจากแถวหน้าโดยยึดเสียงเพลงแทนคนบัง|desc=ลองนำจังหวะ
+PASS|npc={buddy}ทำท่าตามคุณทันก่อนถึงเสียงหยุดท้าย|fx=skill:sports+3,rel:buddy+5,bond+3
+FAIL|npc={buddy}เคาะจังหวะช่วยตอนคุณรีบหลังไม่เห็นคนข้างหน้า|fx=skill:sports+1,rel:buddy+2
+CHOICE|2|skill=|req=0|extra=0|label=ขึ้นหน้าหนึ่งท่อนที่จำแน่นที่สุด|desc=เริ่มจากช่วงมั่นใจ
+PASS|npc={captain}ขีดชื่อคุณไว้ในคิวลองหน้าเทอมแรก|fx=skill:sports+2,rel:captain+3
+CHOICE|3|skill=|req=0|extra=0|label=นัดคู่หูส่งมือคิวข้างแถว|desc=มีทางช่วยเมื่อหลง
+PASS|npc={buddy}ใช้คิวแค่ครั้งเดียวก่อนคุณเต้นต่อเอง|fx=skill:sports+2,bond+2
+EVENT|8|skippable=0|speaker=captain
+TITLE|ชื่อคุณอยู่แถวหน้า
+SCENE|ปลายเทอม {captain} เรียกคุณขึ้นแถวหน้าในรอบเต้นให้ชุมนุมดู คนด้านหลังขยับตามจังหวะที่คุณเริ่ม
+SPEECH|{captain}ชี้รอยยืน "ดูระยะให้พอดีแล้วเต้นเลย ไม่ต้องเพิ่มแรงเพราะขึ้นหน้า"
+SPEECH_IF|a_clean_stop|{captain}ค้างแขนให้ดู "ใช้จุดหยุดคมที่คุณซ้อมไว้ แถวหลังจะรับภาพได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เก็บตำแหน่งหน้าไว้ให้คุณลองหลังคนอื่นครบ
+CHOICE|1|skill=sports|req=21|extra=0|label=เต้นแถวหน้าครบท่อนรวมจุดหยุดและหัน|desc=ให้คนหลังรับจังหวะได้
+PASS|npc={captain}ให้คุณอยู่ตำแหน่งเดิมหลังเห็นทั้งแถวหยุดพร้อม|fx=skill:sports+3,rel:captain+5,bond+6,hap+2
+FAIL|npc={captain}ช่วยนับตรงช่วงหันที่คุณหลุดก่อนให้เต้นแถวหน้าต่อจนจบ|fx=skill:sports+1,rel:captain+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=ใช้ฉบับก้าวแทนกระโดดที่ซ้อมไว้|desc=คุมจังหวะให้มั่น
+PASS|npc={buddy}รับคิวแขนจากหลังคุณแล้วภาพยังพร้อมทั้งแถว|fx=skill:sports+2,rel:buddy+4,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอรอบช้าก่อนรอบเต็มในตำแหน่งหน้า|desc=เช็กระยะคนรอบตัว
+PASS|npc={advisor}เห็นคุณไม่ล้ำช่องเพื่อนแล้วเปิดเพลงเต็มให้ต่อ|fx=skill:sports+2,rel:advisor+3,bond+4
+EVENT|9|skippable=0|speaker=advisor
+TITLE|จากหน้าแถวถึงคนนำโชว์
+SCENE|เปิดเทอมสอง {advisor} ชวนคุณลองนำชุดปิดปี ท่ามีจุดที่ต้องหันไปรับแถวที่เพิ่งเข้ามา
+SPEECH|{advisor}ชี้คนข้างหลัง "นำไม่ได้แปลว่าเร็วกว่า ลองให้เขาเห็นเวลาที่จะออกท่า"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้คนลองนำซ้อมคิวรับแถวเข้าใหม่
+CHOICE|1|skill=sports|req=21|extra=0|label=เต้นท่อนนำโดยคงจังหวะให้แถวใหม่รับทัน|desc=นำด้วยความนิ่ง
+PASS|npc={advisor}เห็นคนเข้าหลังคุณเริ่มท่าพร้อมกันโดยไม่เร่งตาม|fx=skill:sports+3,rel:advisor+4,bond+4
+FAIL|npc={advisor}ขอให้คุณชะลอท่าเชื่อมเพราะแถวหลังยังเดินไม่ถึง|fx=skill:sports+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=เดินทางเข้าแถวใหม่ก่อนลองนำ|desc=รู้เวลาของคนรับ
+PASS|npc={buddy}ชี้ให้คุณเห็นว่าต้องเหลือหนึ่งจังหวะก่อนหมุน|fx=skill:sports+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ใช้ท่าหลักขนาดกลางให้เพื่อนดูตาม|desc=ทำคิวให้มองง่าย
+PASS|npc={captain}ยืนท้ายแล้วอ่านจังหวะเริ่มจากไหล่คุณได้|fx=skill:sports+2,bond+2
+EVENT|10|skippable=0|speaker=senior
+TITLE|หมุนแล้วต้องหยุดในช่องตัวเอง
+SCENE|อีกสองจันทร์ {senior} เพิ่มหมุนสั้นในชุดใหม่ คุณออกจากจุดเดิมไปใกล้รองเท้าเพื่อน
+SPEECH|{senior}ทำรอยวง "เริ่มหมุนเล็กลงก่อน ถ้าหยุดได้ค่อยเพิ่มแขน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ให้แต่ละคนลองหมุนในวงพื้นที่ของตัวเอง
+CHOICE|1|skill=sports|req=23|extra=0|label=หมุนสั้นแล้วหยุดตรงรอยโดยคุมแขน|desc=รักษาพื้นที่เพื่อน
+PASS|npc={senior}เห็นคุณหยุดพอดีรอยก่อนแถวข้างเริ่มผ่าน|fx=skill:sports+3,rel:senior+4,bond+3
+FAIL|npc={senior}ให้ลดแรงส่งจากแขนเพราะคุณยังเลยวง|fx=skill:sports+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=ก้าวหันแทนหมุนในรอบแรก|desc=รักษาทิศทางเพลง
+PASS|npc={buddy}ผ่านข้างคุณได้ตามระยะที่ซ้อม|fx=skill:sports+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ซ้อมจุดหยุดหมุนโดยไม่ใส่เพลง|desc=ตั้งฐานลงเท้า
+PASS|npc={senior}ขยับจังหวะนับให้คุณกลับทิศได้มั่นขึ้น|fx=skill:sports+2,bond+2
+EVENT|11|skippable=1|speaker=buddy
+TITLE|เสียงกลองหลอกเข้าก่อนท่าจริง
+SCENE|คาบถัดมาเพลงเติมเสียงกลองก่อนท่อนหลัก คุณออกท่าตามเสียงแรกแต่เพื่อนยังรออีกครึ่งจังหวะ
+SPEECH|{buddy}เปิดซ้ำ "จับเสียงเบสตรงนี้ เราเข้าพร้อมมันไม่ใช่กลองเติม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}แยกช่วงเสียงหลอกกับเสียงเข้าจริงให้วงฟัง
+CHOICE|1|skill=sports|req=25|extra=1|label=คุมตัวรอเสียงเข้าจริงก่อนส่งแขน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}เต้นรับจากหลังคุณได้ตรงเสียงเบสทุกครั้ง|fx=skill:sports+3,rel:buddy+5,bond+4|flag=a_clean_stop
+FAIL|npc={buddy}แตะหยุดคลิปตรงที่คุณขยับตามกลองเติมอีกครั้ง|fx=skill:sports+1,rel:buddy+1
+CHOICE|2|skill=|req=0|extra=0|label=ยืนตบจังหวะจริงก่อนเต้นเต็ม|desc=ฟังแยกก่อนใช้แรง
+PASS|npc={captain}ได้ยินคุณตบตรงแล้วเปิดให้ลองเพิ่มขา|fx=skill:sports+2,rel:captain+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอคู่หูส่งมือเตือนก่อนท่อนเบส|desc=มีคิวฝึกชั่วคราว
+PASS|npc={buddy}ลดมือเตือนลงหลังคุณเริ่มรอได้เอง|fx=skill:sports+2,bond+2
+EVENT|12|skippable=0|speaker=captain
+TITLE|คนนำต้องเหลือแรงถึงตอนท้าย
+SCENE|กลางเทอม {captain} ลองทั้งโชว์ติดกัน คุณคุมต้นเพลงได้แต่ท่าท้ายเริ่มก้าวสั้นเพราะหมดแรง
+SPEECH|{captain}เปิดแผนท่า "เลือกผ่อนตรงช่วงเดิน อย่าเก็บแรงด้วยตัดท่าจบ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ให้วงวางช่วงผ่อนแรงในโชว์ฉบับเต็ม
+CHOICE|1|skill=sports|req=26|extra=0|label=เต้นเต็มเพลงโดยใช้ช่วงพักในทางเดิน|desc=กระจายแรงให้ถึงท้าย
+PASS|npc={captain}เห็นคุณหยุดภาพสุดท้ายได้คมเหมือนต้นเพลง|fx=skill:sports+3,rel:captain+5,bond+4
+FAIL|npc={captain}ให้พักแล้วลดท่ากระโดดต้นก่อนลองคุมท้ายใหม่|fx=skill:sports+1,rel:captain+2
+CHOICE|2|skill=|req=0|extra=0|label=ใช้แบบก้าวสลับในช่วงที่กินแรงสุด|desc=คงภาพรวมโดยลดแรง
+PASS|npc={buddy}เต้นข้างคุณแล้วท่าจบยังมาถึงพร้อมกัน|fx=skill:sports+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ซ้อมสองครึ่งพร้อมพักตามครู|desc=รักษาคุณภาพท่า
+PASS|npc={advisor}ดูท้ายเพลงคุณหลังพักแล้วจดช่วงที่ยังต้องผ่อน|fx=skill:sports+2,health+1
+EVENT|13|skippable=1|speaker=advisor
+TITLE|รองเท้าคู่แสดงไม่เหมือนคู่ซ้อม
+SCENE|อีกสองจันทร์รองเท้าที่คุณจะใช้แสดงเกาะพื้นกว่าเดิม การหมุนจึงต้องปรับจากรอบที่คุ้น
+SPEECH|{advisor}ชี้พื้น "ลองเดินกับหยุดก่อน อย่าฝืนหมุนให้เท่าเดิมทันที"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้ทุกคนลองรองเท้าจริงกับพื้นก่อนคิวแสดง
+CHOICE|1|skill=sports|req=28|extra=0|label=ปรับช่วงก้าวและหมุนให้เข้ากับรองเท้าจริง|desc=คุมท่าบนสัมผัสใหม่
+PASS|npc={advisor}เห็นเท้าคุณไม่ฝืนติดพื้นและยังหันทันเพลง|fx=skill:sports+3,rel:advisor+4,bond+4
+FAIL|npc={advisor}เปลี่ยนเป็นก้าวหันเมื่อคุณยังเกร็งข้อเท้าฝืนรอบหมุน|fx=skill:sports+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=เดินท่อนย้ายแถวด้วยรองเท้าจริง|desc=จำแรงเสียดทานก่อน
+PASS|npc={buddy}เห็นคุณถึงจุดโดยไม่ลากเท้าแล้วให้ลองแขนเพิ่ม|fx=skill:sports+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอครูดูท่าหยุดก่อนเลือกคู่ใช้|desc=เลือกจากการเคลื่อนไหว
+PASS|npc={advisor}ช่วยเลือกคู่ที่คุณหยุดได้มั่นคงกว่า|fx=skill:sports+2,bond+2
+EVENT|14|skippable=0|speaker=senior
+TITLE|ครูฝากคิวนำให้คุณ
+SCENE|เหลือสามคาบ {senior} ส่งป้ายตำแหน่งนำมาให้ คุณต้องเป็นคนตั้งภาพก่อนเพลงและชวนเพื่อนรับท้ายโชว์
+SPEECH|{senior}วางป้ายบนรอย "อย่าเพิ่มความเร็วตอนตื่นเต้น ใช้ก้าวที่คุณฝึกไว้"
+SPEECH_IF|a_weight_shift|{senior}ชี้เท้า "ถ่ายน้ำหนักแบบวันแรกแล้วหยุดให้แน่น มันยังใช้กับท่าเปิดนี้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ฝากตำแหน่งนำกับคลิปคิวเปิดไว้ให้คุณทวน
+CHOICE|1|skill=sports|req=29|extra=0|label=นำเปิดโชว์พร้อมคงฐานหยุดให้วงรับ|desc=รับหน้าที่ด้วยร่างกายที่คุมได้
+PASS|npc={senior}เห็นแถวหลังออกท่าพร้อมไหล่คุณและให้คงตำแหน่งนี้|fx=skill:sports+3,rel:senior+5,bond+4
+FAIL|npc={senior}ขอให้นับในใจต่อเมื่อคุณออกแรงเร็วตามความตื่นเต้น|fx=skill:sports+1,rel:senior+2
+CHOICE|2|skill=|req=0|extra=0|label=ลองเปิดหนึ่งท่อนก่อนต่อโชว์|desc=ตั้งความเร็วให้ตรง
+PASS|npc={captain}รับคิวจากคุณแล้วต่อท่อนถัดไปได้|fx=skill:sports+2,rel:captain+3
+CHOICE|3|skill=|req=0|extra=0|label=นัดคู่หูเป็นจุดมองตอนรอเพลง|desc=มีเพื่อนช่วยตั้งตัว
+PASS|npc={buddy}พยักหน้ากลับก่อนคุณยกแขนเปิด|fx=skill:sports+2,bond+3
+EVENT|15|skippable=0|speaker=buddy
+TITLE|ซ้อมนำโดยไม่มีเสียงนับ
+SCENE|จันทร์ก่อนโชว์ {buddy} ปิดเสียงนับประกอบ เหลือเพลงจริงกับรองเท้าที่ขยับตามกันจากหลังคุณ
+SPEECH|{buddy}ส่งมือก่อนเพลง "รอบนี้ดูจังหวะในตัวคุณเลย เราจะตามจากข้างหลัง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ลองโชว์กับเพลงจริงและเก็บคิวตำแหน่งนำไว้
+CHOICE|1|skill=sports|req=31|extra=1|label=เต้นนำครบเพลงโดยรับจังหวะจากดนตรีล้วน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ไม่ต้องเรียกนับสักครั้งและหยุดท่าท้ายพร้อมคุณ|fx=skill:sports+3,rel:buddy+5,bond+5
+FAIL|npc={buddy}เคาะจังหวะข้างตัวช่วยช่วงหนึ่งก่อนคุณนำต่อจนจบ|fx=skill:sports+1,rel:buddy+2
+CHOICE|2|skill=|req=0|extra=0|label=ใช้ฉบับก้าวที่กำหนดร่วมกับครู|desc=ไม่เพิ่มของใหม่ก่อนโชว์
+PASS|npc={advisor}เห็นภาพรวมแน่นแล้วให้คงฉบับนี้วันจริง|fx=skill:sports+2,rel:advisor+3
+CHOICE|3|skill=|req=0|extra=0|label=ทวนท่าจบกับคนท้ายแถวก่อนรอบเต็ม|desc=รู้ว่าต้องรอใครรับ
+PASS|npc={buddy}ชี้คิวคืนภาพให้คุณเห็นจากหน้าแถว|fx=skill:sports+2,bond+3
+EVENT|16|skippable=0|speaker=captain
+TITLE|นำโชว์ปิดปีจากรอยหน้าแถว
+SCENE|คาบสุดท้ายคุณยืนรอยนำหน้าแถว เพื่อนพร้อมอยู่ข้างหลังและคนในชุมนุมรอเพลงเริ่มโดยไม่มีเสียงนับดังให้จับ
+SPEECH|{captain}ยกมือจากข้างคนดู "แถวพร้อมแล้ว ใช้ท่าเปิดที่คุณนำซ้อมได้เลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ วงใช้คนนำสำรองเต้นโชว์ปิดปีและเก็บคลิปให้คุณ
+CHOICE|1|skill=sports|req=33|extra=0|label=เต้นนำตั้งแต่ภาพเปิดถึงหยุดท้ายครบวง|desc=คุมแรงและจังหวะร่วมกัน
+PASS|npc=ทุกแถวหยุดตามภาพท้ายคุณก่อนคนดูปรบมือ ครูขอเก็บคลิปคนนำที่มีทั้งท่าคมกับช่วงผ่อน|fx=skill:sports+3,rel:captain+6,bond+7,hap+3
+FAIL|npc=คุณพลาดก้าวหนึ่งแต่รับจังหวะกลับทันและคู่หูตามถึงท่าจบครบวง|fx=skill:sports+1,rel:buddy+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=นำด้วยฉบับก้าวแทนกระโดดที่ซ้อมไว้|desc=ให้ภาพหลักนิ่งจนจบ
+PASS|npc={buddy}รับคิวไหล่คุณและเต้นจบพร้อมกันจนคนดูรอเสียงสุดท้ายก่อนปรบ|fx=skill:sports+2,rel:buddy+5,bond+4
+CHOICE|3|skill=|req=0|extra=0|label=ยึดเพลงกับมือคิวข้างวงตอนท่อนเร็ว|desc=ใช้ทางช่วยที่เตรียม
+PASS|npc={captain}ลดมือหลังคุณนำกลับตรงจังหวะและปล่อยให้วงจบเอง|fx=skill:sports+2,rel:captain+4,bond+4
+ROUTE|B|skill=leadership
+SUMMARY|1|low|คุณช่วยเก็บที่ซ้อมให้คู่หูหลังได้ยินคำล้อ ครึ่งปีจบด้วยทีมที่ยืนข้างเพื่อนและไม่ยอมให้รบกวนกลางเพลง
+SUMMARY|1|mid|คู่หูเลือกลงเต้นกับทีมในคาบท้ายเทอม คุณช่วยวางคิวที่เจ้าตัวสบายใจและให้ครูจัดการคนแซว
+SUMMARY|1|high|ทีมกำหนดขอบเขตเรื่องคำล้อร่วมกันและทำตามจริง คุณช่วยให้คู่หูกลับมาเป็นคนเลือกท่ากับตำแหน่งของตัวเอง
+SUMMARY|2|low|คุณยืนร่วมโชว์ท้ายปีกับคู่หู เจ้าตัวรับเสียงปรบมือแล้วเก็บคลิปในแบบที่อนุญาตไว้
+SUMMARY|2|mid|ทีมแสดงพร้อมกันครบทุกคนโดยคู่หูเลือกตำแหน่งเอง คุณช่วยดูคิวคนชมและคนถ่ายตามที่ตกลง
+SUMMARY|2|high|คู่หูยิ้มหลังจบท่าที่อยากเต้นกับทุกคน คุณฝากข้อตกลงดูแลเพื่อนกับคิวซ้อมที่ฟังเจ้าของร่างกายไว้ในแฟ้มทีม
+FLAG_SUMMARY|b_team_boundary|คุณช่วยให้ทีมตกลงและทำตามขอบเขตไม่ล้อรูปร่างคนเต้น
+FLAG_SUMMARY|b_own_position|คุณให้คู่หูเลือกตำแหน่งจากท่าที่อยากทำและระยะที่ถนัด
+EVENT|1|skippable=0|speaker=buddy
+TITLE|คนข้างประตูทำให้เพื่อนหยุดเต้น
+SCENE|คาบแรกคนผ่านห้องพูดล้อรูปร่างคู่หู เจ้าตัวหยุดท่าแล้วไปเก็บกระเป๋าทั้งที่เพลงยังไม่จบ
+SPEECH|{buddy}มองพื้น "ขอพักก่อน เราไม่อยากยืนให้เขาดูตอนนี้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}หยุดคำล้อและให้คู่หูเลือกพักนอกวง
+CHOICE|1|skill=leadership|req=10|extra=0|label=แบ่งคนอยู่กับเพื่อนและคนไปแจ้งครู|desc=ช่วยโดยไม่ให้เจ้าตัวต้องเล่าซ้ำกลางวง
+PASS|npc={buddy}มีคนรอด้วยขณะครูจัดการหน้าประตูและยังไม่ต้องตัดสินใจกลับทันที|fx=skill:leadership+3,rel:buddy+4,bond+2
+FAIL|npc={advisor}ช่วยลดคนที่คุณเรียกมาล้อมคู่หูจนเพื่อนไม่มีที่พัก|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=ขอครูช่วยดูหน้าประตูแล้วนั่งรอข้างเพื่อน|desc=ให้ผู้ใหญ่รับเรื่อง
+PASS|npc={buddy}ขอจิบน้ำก่อนแล้วบอกว่าจะคุยกับคุณทีหลัง|fx=skill:leadership+2,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=เก็บที่ในแถวไว้โดยยังไม่เรียกเพื่อนกลับ|desc=ให้เลือกเวลาเอง
+PASS|npc={captain}เว้นรอยยืนของคู่หูไว้จนหมดรอบ|fx=skill:leadership+2,bond+2
+EVENT|2|skippable=0|speaker=advisor
+TITLE|ครูขอให้ทีมตกลงคำพูด
+SCENE|จันทร์ถัดมา {advisor} ชวนทีมคุยเรื่องการให้ความเห็น ทุกคนอยากช่วยแต่บางคนยังชมด้วยการเปรียบเทียบรูปร่าง
+SPEECH|{advisor}วางปากกา "พูดถึงจังหวะกับท่าที่เห็นได้เลย ร่างกายเพื่อนไม่ต้องเป็นหัวข้อ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้ทีมตกลงวิธีพูดถึงงานเต้นโดยไม่วิจารณ์รูปร่าง
+CHOICE|1|skill=leadership|req=12|extra=0|label=ให้ทีมช่วยกันเขียนขอบเขตคำติพร้อมคนรับแจ้ง|desc=มีวิธีทำเมื่อเกิดซ้ำ
+PASS|npc={advisor}รับหน้าที่ดูแลคำล้อและทุกคนลงชื่อใต้ข้อตกลงเดียวกัน|fx=skill:leadership+3,rel:advisor+4,bond+3|flag=b_team_boundary
+FAIL|npc={advisor}ขอให้เติมทางแจ้งเพราะกติกาที่คุณรวบยังมีแค่ห้าม|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=จดประโยคให้ความเห็นเรื่องท่าที่ครูยก|desc=มีตัวอย่างใช้จริง
+PASS|npc={senior}ใช้ประโยคจากกระดาษคุณคุยเรื่องจังหวะหยุด|fx=skill:leadership+2,rel:senior+2
+CHOICE|3|skill=|req=0|extra=0|label=วางช่องรับเรื่องเงียบ ๆ ไว้กับครู|desc=ไม่ต้องเล่าหน้าทีม
+PASS|npc={buddy}บอกว่ารู้แล้วว่าจะคุยกับใครถ้ายังไม่สบายใจ|fx=skill:leadership+2,rel:buddy+3
+EVENT|3|skippable=1|speaker=senior
+TITLE|คลิปซ้อมขอให้เจ้าของดูได้ก่อน
+SCENE|สองสัปดาห์ต่อมา {senior} จะส่งคลิปให้ทีมทวน คู่หูยังไม่อยากให้ไฟล์ที่เห็นตัวเองชัดออกจากกลุ่ม
+SPEECH|{senior}ปิดช่องส่งต่อ "แยกคลิปท่ากับคลิปที่มีคนได้ ขอเจ้าตัวทุกครั้งก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เก็บคลิปซ้อมในกลุ่มที่สมาชิกอนุญาตเท่านั้น
+CHOICE|1|skill=leadership|req=14|extra=1|label=จัดสิทธิ์ดูคลิปตามคำยินยอมและตั้งคนดูแลไฟล์|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}เลือกให้ดูในทีมได้แต่ไม่ส่งต่อแล้วกลับมาซ้อมหน้ากล้อง|fx=skill:leadership+3,rel:buddy+4,bond+3
+FAIL|npc={senior}เรียกคืนลิงก์ที่คุณยังเปิดกว้างก่อนเจ้าตัวตอบครบ|fx=skill:leadership+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=ขอถ่ายเฉพาะเท้าสำหรับทวนจังหวะรอบนี้|desc=มีแบบฝึกที่เพื่อนรับได้
+PASS|npc={buddy}พยักหน้าให้เริ่มและลองท่าที่ติดต่อ|fx=skill:leadership+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=เก็บกล้องจนคู่หูตอบว่าจะถ่ายไหม|desc=รอคำยินยอม
+PASS|npc={senior}ซ้อมด้วยเสียงนับแทนกล้องได้ตามเดิม|fx=skill:leadership+2,bond+2
+EVENT|4|skippable=0|speaker=captain
+TITLE|ตำแหน่งแถวไม่ควรเลือกจากคำแซว
+SCENE|คาบต่อมา {captain} พบว่าคู่หูถูกย้ายหลังโดยเพื่อนหวังกันสายตาคนชม แต่เจ้าตัวอยากอยู่ข้างเพื่อนที่ซ้อมคู่กัน
+SPEECH|{captain}วางผัง "ถามคนยืนก่อน เราจะจัดจากคิวเต้นกับสิ่งที่แต่ละคนถนัด"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ให้สมาชิกบอกตำแหน่งที่อยากลองก่อนจัดแถวใหม่
+CHOICE|1|skill=leadership|req=15|extra=0|label=เปิดให้ลองตำแหน่งโดยใช้ท่าและระยะเป็นเกณฑ์|desc=ให้เจ้าตัวร่วมเลือกแถว
+PASS|npc={buddy}เลือกข้างคุณและลองเต้นได้โดยไม่ต้องยืนหลังตามที่คนอื่นเดา|fx=skill:leadership+3,rel:buddy+5,bond+3|flag=b_own_position
+FAIL|npc={captain}ถามคู่หูใหม่เมื่อคุณตัดสินว่าแถวหน้าคงดีที่สุดแทนเจ้าตัว|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=ถามคู่หูว่าจะลองยืนข้างใคร|desc=เริ่มจากคำเลือกของเพื่อน
+PASS|npc={buddy}ชี้คนคู่ซ้อมเดิมแล้วลงชื่อขอลองด้วยกัน|fx=skill:leadership+2,rel:buddy+3|flag=b_own_position
+CHOICE|3|skill=|req=0|extra=0|label=จดระยะทางเดินของแต่ละตำแหน่งให้ทีม|desc=ให้เลือกจากงานเต้นจริง
+PASS|npc={captain}ใช้ข้อมูลคุณแทนการจัดแถวจากภาพนิ่ง|fx=skill:leadership+2,bond+2
+EVENT|5|skippable=1|speaker=buddy
+TITLE|วันหนึ่งเพื่อนอยากดูเฉย ๆ
+SCENE|กลางเทอม {buddy} อยากมาฟังเพลงแต่ยังไม่อยากลงเต้น สมาชิกบางคนกลัวว่าถ้าไม่ชวนซ้ำจะเหมือนทิ้งเพื่อน
+SPEECH|{buddy}ถือบัตรคิว "ดูรอบนี้ก่อนได้ไหม ถ้าอยากเล่นเราจะบอกเอง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}นั่งดูหนึ่งรอบแล้วขอลองท่อนสั้นหลังพัก
+CHOICE|1|skill=leadership|req=16|extra=0|label=จัดคิวดูที่เปลี่ยนกลับมาเล่นได้โดยไม่ต้องอธิบาย|desc=ให้พักโดยยังอยู่ในทีม
+PASS|npc={buddy}กลับลงเองตอนพร้อมและคนในแถวเว้นจุดให้ทัน|fx=skill:leadership+3,rel:buddy+5,bond+2
+FAIL|npc={captain}ให้คุณลบช่องที่ต้องเขียนเหตุผลพักต่อหน้าทุกคน|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=วางเก้าอี้คนดูใกล้วงตามที่เพื่อนเลือก|desc=อยู่ด้วยได้หลายแบบ
+PASS|npc={buddy}นั่งชี้จังหวะที่ชอบให้คุณดูระหว่างพัก|fx=skill:leadership+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=คืนบัตรเล่นไว้ให้คู่หูหยิบเอง|desc=ไม่เรียกชื่อซ้ำ
+PASS|npc={senior}รอให้เพื่อนหยิบก่อนเปิดคิวลองท่าถัดไป|fx=skill:leadership+2,bond+2
+EVENT|6|skippable=0|speaker=advisor
+TITLE|คนแซวมายืนดูอีกครั้ง
+SCENE|อีกสองจันทร์คนเดิมกลับมายืนหน้าห้อง คราวนี้ทีมมีข้อตกลงและครูอยู่ตรงประตู
+SPEECH|{advisor}เรียกทีม "ให้คนดูอยู่จุดที่กำหนด ถ้ามีคำล้ออีกมาเรียกครูทันที"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ดูแลจุดคนชมและกันคำล้อไม่ให้เข้ามากวนการซ้อม
+CHOICE|1|skill=leadership|req=18|extra=1|label=แบ่งคนรับคนดูและคนแจ้งครูโดยไม่ดึงคู่หูออกจากวง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}เต้นท่อนเดิมต่อได้ขณะที่ครูรับคนหน้าประตูไปคุย|fx=skill:leadership+3,rel:advisor+4,bond+4|flag=b_team_boundary
+FAIL|npc={advisor}ขอให้คุณไม่พาทีมออกไปล้อมคนแซวและกลับมารับคิวซ้อม|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=ไปแจ้งครูเมื่อได้ยินคำรบกวน|desc=ใช้ทางที่ตกลงไว้
+PASS|npc={advisor}รับเรื่องต่อแล้วให้คู่หูเลือกว่าจะพักหรือเต้นต่อ|fx=skill:leadership+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=อยู่ในแถวกับคู่หูโดยไม่หยุดมองคนดู|desc=รักษาที่ของเพื่อนในวง
+PASS|npc={buddy}มองจังหวะคุณแล้วเต้นต่อจนหมดท่อน|fx=skill:leadership+2,bond+2
+EVENT|7|skippable=0|speaker=senior
+TITLE|ทีมจะบอกขอบเขตด้วยเสียงเดียว
+SCENE|สองสัปดาห์ก่อนพักเทอม {senior} นัดให้ทีมทวนสิ่งที่ทำเมื่อมีคนล้อ บางคนยังคิดว่าคู่หูต้องเป็นคนขอเองทุกครั้ง
+SPEECH|{senior}ชี้ข้อตกลง "เพื่อนบอกครั้งแรกแล้ว ทีมทำตามต่อได้ ไม่ต้องให้เขาขอซ้ำ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ทวนหน้าที่ทีมเมื่อคำล้อเกิดโดยไม่ให้เจ้าตัวรับเรื่องคนเดียว
+CHOICE|1|skill=leadership|req=19|extra=0|label=ให้ทีมซ้อมสถานการณ์รับคนดูตามหน้าที่จริง|desc=ทำข้อตกลงให้เกิดขึ้นได้
+PASS|npc={senior}เห็นทุกคนรู้ว่าใครแจ้งครูและใครอยู่กับเพื่อนโดยไม่ต้องเรียกชื่อคู่หู|fx=skill:leadership+3,rel:senior+4,bond+4
+FAIL|npc={senior}ขอให้คุณตัดช่วงที่ทุกคนไปถามเพื่อนพร้อมกันออกจากแผน|fx=skill:leadership+1,rel:senior+2
+CHOICE|2|skill=|req=0|extra=0|label=วางรายชื่อคนรับแจ้งไว้ข้างตารางซ้อม|desc=หาได้เมื่อมีปัญหา
+PASS|npc={buddy}อ่านเจอแล้วบอกว่าไม่ต้องคอยมองประตูตลอดเพลง|fx=skill:leadership+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ให้สมาชิกทวนวิธีช่วยด้วยคำของตัวเอง|desc=เช็กว่าเข้าใจตรงกัน
+PASS|npc={advisor}แก้ประโยคที่ยังเผลอโทษคนถูกล้อก่อนลงชื่อ|fx=skill:leadership+2,bond+3
+EVENT|8|skippable=0|speaker=buddy
+TITLE|ทีมอยู่ข้างรอยยืนเดิม
+SCENE|ปลายเทอมทีมเลือกเต้นให้คนในชุมนุมดู คู่หูยืนตำแหน่งที่ตัวเองเลือกและเห็นเพื่อนดูประตูอยู่ตามข้อตกลง
+SPEECH|{buddy}ยิ้มข้างคุณ "วันนี้เราอยากเต้นจนจบ ไม่ต้องถามทุกท่อนก็ได้"
+SPEECH_IF|b_team_boundary|{buddy}ชี้ใบทีม "เห็นทุกคนทำตามที่คุณช่วยจัดแล้ว เราไม่ต้องคอยรับคำแซวคนเดียว"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทีมยืนตามข้อตกลงและเต้นร่วมกับคู่หูจนจบคาบ
+CHOICE|1|skill=leadership|req=21|extra=0|label=ดูคิวทีมโดยให้คู่หูเลือกเริ่มและพักเอง|desc=อยู่ข้างกันโดยไม่ควบคุมเพื่อน
+PASS|npc={buddy}เต้นจบแล้วขออีกหนึ่งรอบพร้อมทุกคน|fx=skill:leadership+3,rel:buddy+6,bond+5,hap+2
+FAIL|npc={buddy}ขอให้คุณหยุดถามซ้ำกลางเพลงก่อนทีมกลับมาเต้นจบท่อน|fx=skill:leadership+1,rel:buddy+3,bond+2
+CHOICE|2|skill=|req=0|extra=0|label=ยืนตำแหน่งคู่ซ้อมที่เพื่อนขอไว้|desc=ให้จุดคุ้นยังอยู่
+PASS|npc={buddy}รับจังหวะจากข้างคุณและไม่หันมองประตู|fx=skill:leadership+2,rel:buddy+4,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=ให้ครูดูจุดคนชมขณะที่ทีมเต้น|desc=ใช้การช่วยที่นัดกัน
+PASS|npc={advisor}รอจนทั้งวงจบก่อนพาคนชมออกจากประตู|fx=skill:leadership+2,rel:advisor+3,bond+4
+EVENT|9|skippable=0|speaker=captain
+TITLE|เทอมใหม่เพื่อนอยากลองท่ายาก
+SCENE|เปิดเทอมสอง {buddy} ขอลองท่าที่เว้นไว้ตั้งแต่ต้นปี {captain} อยากให้เลือกจากแรงกับจังหวะที่ทำได้
+SPEECH|{captain}วางคลิปช้า "ให้ทุกคนลองแบบเบาก่อนเหมือนกัน แล้วเลือกฉบับแสดงเอง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ให้ทีมลองท่าใหม่หลายระดับก่อนเลือกฉบับ
+CHOICE|1|skill=leadership|req=21|extra=0|label=จัดรอบลองหลายระดับโดยให้แต่ละคนเลือกหลังพัก|desc=ไม่เดาความสามารถแทนเพื่อน
+PASS|npc={buddy}เลือกท่าเต็มหนึ่งช่วงกับท่าเบาอีกช่วงได้ตามแรงจริง|fx=skill:leadership+3,rel:buddy+5,bond+3|flag=b_own_position
+FAIL|npc={advisor}ขอให้คุณหยุดกำหนดระดับจากรูปลักษณ์แล้วให้ลองเหมือนกันก่อน|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=จดฉบับที่เจ้าตัวเลือกไว้หลังชื่อ|desc=ใช้คำตอบจากคนเต้น
+PASS|npc={captain}เลือกแถวตามท่าที่แต่ละคนจะใช้จากใบบันทึกคุณ|fx=skill:leadership+2,rel:captain+3
+CHOICE|3|skill=|req=0|extra=0|label=กันเวลาพักหลังแต่ละรอบทดลอง|desc=ให้ตัดสินใจเมื่อหายเหนื่อย
+PASS|npc={buddy}กลับมาบอกว่าท่าไหนยังอยากลองโดยไม่ฝืนต่อทันที|fx=skill:leadership+2,bond+2
+EVENT|10|skippable=0|speaker=senior
+TITLE|ชุดโชว์ต้องให้คนเต้นเลือกลอง
+SCENE|อีกสองจันทร์ {senior} เอาภาพชุดมาให้ดู บางแบบทำให้คู่หูรู้สึกไม่สบายใจแม้เพื่อนบอกว่าสวย
+SPEECH|{senior}เลื่อนภาพอีกแบบ "ลองตัดสินจากตอนยกแขนกับหมุนด้วย ใครไม่สะดวกบอกพี่เงียบ ๆ ได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}รับคำเลือกชุดจากสมาชิกแล้วหาตัวที่เคลื่อนไหวได้
+CHOICE|1|skill=leadership|req=23|extra=0|label=จัดคิวลองชุดและรับผลรายคนก่อนเลือกภาพรวม|desc=ไม่ให้คำชมบังคับเจ้าตัว
+PASS|npc={buddy}เลือกแบบที่ยกแขนได้สบายและทีมยังใช้สีร่วมกันครบ|fx=skill:leadership+3,rel:senior+4,bond+3
+FAIL|npc={senior}ให้คุณคืนภาพผลเลือกที่ประกาศชื่อก่อนเจ้าตัวอนุญาต|fx=skill:leadership+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=ถามว่าคู่หูอยากลองชุดใดก่อน|desc=ให้เจ้าตัวเริ่มเลือก
+PASS|npc={buddy}หยิบแบบที่มีทางขยับชัดแล้วขอเดินลอง|fx=skill:leadership+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=จดจุดติดของเสื้อโดยไม่เทียบร่างกายใคร|desc=คุยถึงสิ่งที่ปรับได้
+PASS|npc={senior}เอาบันทึกคุณไปแก้ช่วงแขนกับคนดูแลชุด|fx=skill:leadership+2,bond+2
+EVENT|11|skippable=1|speaker=advisor
+TITLE|เพื่อนใหม่ยังไม่รู้กติกาทีม
+SCENE|คาบถัดมาคนเพิ่งเข้าซ้อมพูดชมแบบเปรียบเทียบรูปร่าง {advisor} ให้หยุดแล้วชวนอ่านวิธีให้ความเห็นที่ทีมใช้
+SPEECH|{advisor}ยกแฟ้ม "คนใหม่ต้องรู้ข้อตกลงด้วย ไม่ใช่ให้เพื่อนเดิมคอยรับคำเดิมอีก"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ทวนข้อตกลงให้สมาชิกใหม่ก่อนลงซ้อม
+CHOICE|1|skill=leadership|req=25|extra=1|label=จัดคนแนะนำข้อตกลงกับคู่ซ้อมให้สมาชิกใหม่|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=คนใหม่เปลี่ยนมาถามจังหวะหมุนและคู่หูตอบเรื่องท่าได้ตรงงาน|fx=skill:leadership+3,rel:advisor+4,bond+4|flag=b_team_boundary
+FAIL|npc={advisor}ขอให้คุณแยกช่วงสอนกติกาจากการให้คู่หูเล่าคำที่เคยถูกล้อซ้ำ|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=ส่งตัวอย่างคำติเรื่องจังหวะให้คนใหม่|desc=มีคำใช้แทน
+PASS|npc={senior}ฟังคนใหม่ติจุดหยุดแทนรูปร่างแล้วชวนซ้อมต่อ|fx=skill:leadership+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอครูคุยกับคนใหม่ก่อนเริ่มรอบเต็ม|desc=ไม่ใช้เวลาคู่หูรับเรื่อง
+PASS|npc={buddy}ได้ซ้อมท่อนที่เลือกในเวลาของตัวเองต่อ|fx=skill:leadership+2,rel:buddy+3
+EVENT|12|skippable=0|speaker=buddy
+TITLE|ขอย้ายจากข้างไปกลางเอง
+SCENE|กลางเทอม {buddy} บอกว่าอยากลองตำแหน่งกลางในท่อนโปรด คราวนี้ไม่มีใครขอให้เขาหลบไปยืนข้าง
+SPEECH|{buddy}ชี้ผัง "อยากลองหนึ่งรอบก่อน ถ้าไม่เหมาะค่อยคุยจากคลิป"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ขอลองตำแหน่งกลางและทีมให้ใช้คลิปทดสอบท่า
+CHOICE|1|skill=leadership|req=26|extra=0|label=สลับคิวลองกลางให้คู่หูและคนเดิมมีเวลาทั้งคู่|desc=เลือกจากการเต้นจริง
+PASS|npc={captain}เห็นคู่หูรับคิวกลางได้แล้วชวนเจ้าตัวเลือกว่าจะใช้ช่วงนี้วันโชว์ไหม|fx=skill:leadership+3,rel:buddy+5,bond+4|flag=b_own_position
+FAIL|npc={captain}ให้เพิ่มคิวคนเดิมที่คุณเผลอตัดเพื่อรีบเปิดทางให้เพื่อน|fx=skill:leadership+1,rel:captain+2
+CHOICE|2|skill=|req=0|extra=0|label=วางรอยกลางให้คู่หูลองหลังทุกคนพร้อม|desc=ไม่รีบใช้เป็นผลตัดสิน
+PASS|npc={buddy}เต้นหนึ่งท่อนแล้วขอดูคลิปด้วยตัวเอง|fx=skill:leadership+2,rel:buddy+4
+CHOICE|3|skill=|req=0|extra=0|label=ให้ทีมติจากความพร้อมกับระยะเท่านั้น|desc=คงเกณฑ์ที่ตกลง
+PASS|npc={advisor}เห็นคำติในกระดาษคุณเป็นเรื่องคิวหมุนทั้งหมด|fx=skill:leadership+2,bond+2
+EVENT|13|skippable=1|speaker=captain
+TITLE|ภาพโปรโมตไม่จำเป็นต้องเห็นทุกคน
+SCENE|อีกสองจันทร์ {captain} จะทำบัตรชวนดูโชว์ คู่หูอยากใช้ภาพรองเท้ากับรอยพื้นแทนหน้าคนทั้งทีม
+SPEECH|{captain}วางกล้อง "ขอความยินยอมก่อนเลือกภาพ ใครไม่อยากอยู่ภาพยังอยู่ในโชว์ได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เลือกภาพอุปกรณ์ทำบัตรชวนดูแทนภาพคนที่ยังไม่อนุญาต
+CHOICE|1|skill=leadership|req=28|extra=0|label=จัดรอบเลือกภาพที่ทุกคนอนุญาตใช้ร่วมกัน|desc=เคารพสิทธิ์นอกเวทีด้วย
+PASS|npc={buddy}เลือกภาพเงามือที่ชอบโดยยังขอให้ไม่ใส่ชื่อส่วนตัว|fx=skill:leadership+3,rel:buddy+5,bond+4
+FAIL|npc={captain}ขอหยุดพิมพ์เมื่อคุณยังไม่ได้ถามคนที่ติดอยู่ขอบรูป|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=คัดภาพรองเท้าตามที่ทีมเสนอไว้|desc=มีทางใช้ที่ไม่ต้องถ่ายใหม่
+PASS|npc={senior}ตรวจภาพคุณแล้วช่วยเขียนเวลาแสดงบนพื้นที่ว่าง|fx=skill:leadership+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=เก็บคำยินยอมภาพไว้กับแฟ้มโชว์|desc=กลับมาตรวจได้ก่อนส่ง
+PASS|npc={captain}เช็กใบคุณก่อนเลือกไฟล์ส่งครู|fx=skill:leadership+2,bond+2
+EVENT|14|skippable=0|speaker=senior
+TITLE|คนดูโชว์จะยืนตรงไหน
+SCENE|เหลือสามคาบ {senior} พาทีมลองพื้นที่คนชม คู่หูขอให้ครูอยู่ใกล้ทางเข้าเพื่อลดการตะโกนแซวจากขอบ
+SPEECH|{senior}วางผัง "จัดคนต้อนรับให้รู้ด้วยว่าเมื่อไรต้องเรียกครู"
+SPEECH_IF|b_team_boundary|{senior}ชี้ใบข้อตกลง "วิธีที่คุณช่วยทำตอนต้นเทอมยังใช้ได้ ย้ายคนรับเรื่องมาอยู่ใกล้ลาน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}จัดคนดูแลขอบคนชมและจุดแจ้งครูตามที่ทีมตกลง
+CHOICE|1|skill=leadership|req=29|extra=0|label=แบ่งหน้าที่ดูคนชมกับส่งคิวเวทีคนละชุด|desc=ทีมเต้นไม่ต้องคอยรับคำรบกวน
+PASS|npc={buddy}ได้ลองโชว์ต่อเนื่องโดยไม่ต้องหันดูประตูเอง|fx=skill:leadership+3,rel:senior+5,bond+4
+FAIL|npc={advisor}ขอเพิ่มคนเมื่อคุณใช้คนเดียวทั้งดูคนชมและเปิดเพลง|fx=skill:leadership+1,rel:advisor+2
+CHOICE|2|skill=|req=0|extra=0|label=วางจุดครูให้ทีมมองหาได้จากตำแหน่งเต้น|desc=เห็นทางขอความช่วยเหลือ
+PASS|npc={buddy}ชี้จุดถูกแล้วกลับมารอฟังเพลงเปิด|fx=skill:leadership+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ทวนข้อตกลงถ่ายคลิปกับคนรับคนดู|desc=ให้คำยินยอมตามถึงวันโชว์
+PASS|npc={senior}แจกบัตรกติกาให้ทีมข้างลานตามรายการคุณ|fx=skill:leadership+2,bond+3
+EVENT|15|skippable=0|speaker=buddy
+TITLE|เพื่อนเลือกคลิปซ้อมที่อยากจำ
+SCENE|จันทร์ก่อนแสดง {buddy} เปิดคลิปที่เคยไม่อยากดู เจ้าตัวชี้ท่อนกลางแล้วขอใช้ตำแหน่งนั้นในวันสุดท้าย
+SPEECH|{buddy}หยุดภาพ "ตรงนี้เราทำได้จริง อยากเต้นกับทุกคนแบบนี้อีกรอบ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ยืนยันตำแหน่งและท่าที่เลือกใช้วันปิดปี
+CHOICE|1|skill=leadership|req=31|extra=1|label=ซ้อมคิวทั้งทีมจากตำแหน่งที่แต่ละคนยืนยัน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}อยู่กลางท่อนโปรดแล้วส่งคิวกลับให้คนอื่นได้พร้อม|fx=skill:leadership+3,rel:buddy+5,bond+5
+FAIL|npc={captain}ช่วยขยับคนที่คุณวางให้ทางหมุนทับกันก่อนลองใหม่|fx=skill:leadership+1,rel:captain+2
+CHOICE|2|skill=|req=0|extra=0|label=เก็บคลิปที่คู่หูเลือกไว้ตามสิทธิ์เดิม|desc=ให้ความทรงจำอยู่กับเจ้าตัว
+PASS|npc={buddy}ขอสำเนาเก็บเองหลังจบโชว์อีกครั้ง|fx=skill:leadership+2,rel:buddy+4
+CHOICE|3|skill=|req=0|extra=0|label=ถามก่อนว่าอยากมีคนยืนข้างใครวันจริง|desc=ยืนยันการช่วยที่ยังต้องการ
+PASS|npc={buddy}ขอคุณอยู่รอยเดิมแล้วนัดมองกันก่อนเริ่ม|fx=skill:leadership+2,bond+3
+EVENT|16|skippable=0|speaker=advisor
+TITLE|ภาพจบที่เพื่อนอยากอยู่ด้วย
+SCENE|คาบท้ายปีทีมแสดงร่วมกันจนคู่หูยืนกลางท่อนโปรด คราวนี้เจ้าตัวมองคนดูแล้วรับคิวจากเพื่อนจนหยุดภาพสุดท้ายครบ
+SPEECH|{advisor}รอเสียงปรบมือจาง "ทุกคนเลือกทำหน้าที่จนจบแล้ว ใครอยากดูคลิปค่อยรับจากคนดูแลตามที่ตกลง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทีมแสดงร่วมกับคู่หูครบและเก็บคลิปตามคำยินยอมของทุกคน
+CHOICE|1|skill=leadership|req=33|extra=0|label=ปิดคิวโชว์แล้วให้ทุกคนเลือกรับภาพที่อยากเก็บ|desc=จบงานตามสิทธิ์ที่ทีมรักษา
+PASS|npc={buddy}เลือกภาพยิ้มหลังท่าจบและชวนถ่ายกับทีมเพิ่มด้วยตัวเอง|fx=skill:leadership+3,rel:buddy+7,bond+6,hap+3
+FAIL|npc={advisor}ช่วยแก้คิวแจกไฟล์ที่คุณสับสนก่อนส่ง แต่คู่หูยังยิ้มกับภาพโชว์ที่เลือกไว้|fx=skill:leadership+1,rel:advisor+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=รอให้คู่หูเล่าท่อนที่ภูมิใจเองหลังเวที|desc=ฟังจากเจ้าของร่างกาย
+PASS|npc={buddy}บอกว่าชอบตอนอยู่กลางแล้วรับมือทุกคนกลับเข้าภาพ|fx=skill:leadership+2,rel:buddy+5,bond+4
+CHOICE|3|skill=|req=0|extra=0|label=เก็บข้อตกลงทีมพร้อมภาพผังที่ทุกคนใช้|desc=ฝากวิธีดูแลกันให้รุ่นใหม่
+PASS|npc={captain}รับแฟ้มคุณแล้วให้คู่หูเขียนคำชวนคนใหม่ไว้หน้าแรก|fx=skill:leadership+2,rel:captain+4,bond+4
+ROUTE|C|skill=arts
+SUMMARY|1|low|คุณช่วยดูภาพท่าจากร่างโชว์บางคาบ พอปลายเทอมวงมีท่าเต้นครบเพลงโดยยังไม่ได้ลองบนลาน
+SUMMARY|1|mid|คุณช่วยออกแบบทางเดินกับภาพหยุดของโชว์ ท่าฉบับแรกต่อกันครบก่อนพักเทอม
+SUMMARY|1|high|โชว์ที่คุณช่วยคิดมีภาพคนเดินสวนแล้วค่อยหันมาร่วมจังหวะกัน ทุกคนจำท่าจบจากท่าต้นได้โดยไม่ต้องอ่านบทเพิ่ม
+SUMMARY|2|low|คุณร่วมโชว์จริงบนลานช่วงพักเที่ยง คนเดินผ่านหยุดดูท่าจบก่อนแยกกลับห้อง
+SUMMARY|2|mid|ท่าเต้นที่ออกแบบในห้องใช้กับลานจริงได้ครบ คุณช่วยปรับภาพให้คนดูสองข้างไม่เห็นแค่หลัง
+SUMMARY|2|high|โชว์บนลานทำให้คนดูรอภาพคนเดินมารวมกันจนจบ ครูเก็บทั้งผังพื้นกับฉบับเพลงที่ทีมแก้ตามพื้นที่จริงไว้ให้ใช้ต่อ
+FLAG_SUMMARY|c_crossing|คุณแปลงทางเดินสวนกันเป็นภาพเต้นที่ไม่ชนระยะเพื่อน
+FLAG_SUMMARY|c_return_shape|คุณออกแบบท่าจบให้กลับรูปเดียวกับภาพเปิดอย่างมีความหมาย
+EVENT|1|skippable=0|speaker=captain
+TITLE|ร่างโชว์จากทางเดินหลังเลิกเรียน
+SCENE|คาบแรก {captain} ชวนคิดโชว์พักเที่ยงด้วยเพลงจังหวะต้นฉบับของครู คุณเห็นเพื่อนเดินสวนกันหน้าห้องแล้วหยุดทัก
+SPEECH|{captain}ชี้ทางเดิน "ใช้ภาพนี้เป็นเรื่องของท่าได้ ลองเริ่มจากคนที่ยังไม่รู้จักกัน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เลือกร่างเรื่องคนเดินสวนแล้วเริ่มร่วมจังหวะกัน
+CHOICE|1|skill=arts|req=10|extra=0|label=ร่างภาพเดินสวนที่แต่ละคนมีทิศชัด|desc=เริ่มเรื่องด้วยตำแหน่ง
+PASS|npc={captain}เห็นสองกลุ่มต่างทางจากผังคุณก่อนท่าแรกเริ่ม|fx=skill:arts+3,bond+3,rel:captain+2|flag=c_crossing
+FAIL|npc={captain}ขอให้แยกจุดตัดเพราะผังคุณยังเหมือนทุกคนเข้ากลางพร้อมกัน|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=วางบัตรคนบนผังแทนให้เดินจริง|desc=หาทิศก่อนใช้แรง
+PASS|npc={buddy}ย้ายบัตรตามคุณแล้วเห็นช่องเริ่มที่ไม่ซ้อน|fx=skill:arts+2,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=จดภาพทักกันจากหน้าห้องไว้สามแบบ|desc=มีทางเลือกให้วง
+PASS|npc={captain}เลือกภาพหยุดหันมองไปลองเป็นท่าหลัก|fx=skill:arts+2,bond+2
+EVENT|2|skippable=0|speaker=buddy
+TITLE|แขนหนึ่งท่าต้องอ่านได้จากไกล
+SCENE|จันทร์ถัดมา {buddy} ทำท่าทักเล็กเหมือนคุยข้างโต๊ะ คนมองจากท้ายห้องแยกไม่ออกจากเดินธรรมดา
+SPEECH|{buddy}ถอยไปดู "ขยายท่าให้ยังเหมือนทักได้ไหม ไม่ใช่เปลี่ยนเป็นโบกเรียกไกล"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ลองขนาดท่าทักให้คนท้ายห้องอ่านออก
+CHOICE|1|skill=arts|req=12|extra=0|label=ออกแบบแนวแขนทักที่ใหญ่พอแต่ยังรับคนข้างตัว|desc=คุมความหมายจากระยะไกล
+PASS|npc={buddy}ดูจากหลังห้องแล้วชี้คนที่กำลังถูกทักได้ถูก|fx=skill:arts+3,rel:buddy+4,bond+3
+FAIL|npc={buddy}ขอให้ลดปลายแขนเพราะท่าคุณเริ่มเหมือนชี้สั่งทาง|fx=skill:arts+1,rel:buddy+1
+CHOICE|2|skill=|req=0|extra=0|label=ให้เพื่อนสองคนค้างท่าทักคนละขนาด|desc=เทียบภาพก่อนเลือก
+PASS|npc={senior}เลือกขนาดกลางจากภาพที่คุณให้ลอง|fx=skill:arts+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=ร่างเส้นมือทักไว้ข้างผัง|desc=ไม่ลืมเจตนาเดิม
+PASS|npc={buddy}ใช้เส้นคุณทำท่าใหม่โดยยังหันหาคนคู่กัน|fx=skill:arts+2,bond+2
+EVENT|3|skippable=1|speaker=senior
+TITLE|ท่าซ้ำจะกลับมาเป็นคำตอบ
+SCENE|สองสัปดาห์ต่อมา {senior} ลองให้ทุกคนใช้ท่าทักเดียวกันทีละคน ภาพดูเหมือนสำเนาแทนการรับกัน
+SPEECH|{senior}ชี้สองแถว "ให้กลุ่มหลังตอบด้วยทิศกลับได้ รูปร่างท่ายังจำได้แต่คุยกัน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ทำตัวอย่างท่าตอบที่กลับทิศจากท่าทัก
+CHOICE|1|skill=arts|req=14|extra=1|label=ออกแบบท่าตอบกลับทิศโดยเก็บรูปแขนหลัก|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}ดูออกว่ากลุ่มหลังตอบกลุ่มแรกแทนทำซ้ำเฉย ๆ|fx=skill:arts+3,rel:senior+4,bond+3
+FAIL|npc={senior}ขอให้เก็บรูปมือเดิมไว้หนึ่งส่วนเพราะท่าคุณเปลี่ยนจนจำไม่ได้|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=ลองท่าหลักจากสองด้านก่อนเติมขา|desc=ดูความสัมพันธ์ของภาพ
+PASS|npc={buddy}รับท่าได้ตรงคู่ตรงข้ามจากแบบคุณ|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=วาดลูกศรในสมุดเพื่อเก็บทิศตอบ|desc=ใช้ผังช่วยจำ
+PASS|npc={captain}ชี้ทิศจากสมุดคุณให้แถวหลังลองใหม่|fx=skill:arts+2,bond+2
+EVENT|4|skippable=0|speaker=advisor
+TITLE|ภาพเงียบก่อนทุกคนเข้าจังหวะ
+SCENE|คาบต่อมา {advisor} ขอช่วงหยุดหลังทัก คนรำค้างคนละรูปจนเรื่องเหมือนหยุดเพราะลืมท่า
+SPEECH|{advisor}เคาะหนึ่งครั้ง "ภาพเงียบก็ต้องมีรูปที่ตกลง ลองให้สายตารวมไปที่คนเริ่ม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}วางภาพค้างก่อนเข้าท่อนร่วมกัน
+CHOICE|1|skill=arts|req=15|extra=0|label=จัดภาพค้างให้สายตาพาคนดูไปหาคนเริ่ม|desc=วางจุดสนใจในความนิ่ง
+PASS|npc={advisor}ดูตามสายตาทั้งวงไปเจอคนเริ่มได้ทันก่อนท่าใหม่|fx=skill:arts+3,rel:advisor+4,bond+3
+FAIL|npc={advisor}ชี้ว่าคุณตั้งจุดสนใจสองด้านจนคนดูไม่รู้จะมองใคร|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=ค้างภาพแล้วให้คนไม่รู้บทเลือกคนที่มองก่อน|desc=ตรวจจุดสนใจจริง
+PASS|npc={buddy}จดชื่อคนเริ่มตรงกับที่คุณตั้งใจไว้|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ขีดตำแหน่งคนเริ่มสีต่างในผัง|desc=ให้ทุกคนเห็นเป้าสายตา
+PASS|npc={captain}จัดหัวแถวจากผังคุณแล้วภาพนิ่งเป็นเรื่องขึ้น|fx=skill:arts+2,bond+2
+EVENT|5|skippable=1|speaker=captain
+TITLE|เปลี่ยนแถวแล้วเรื่องหาย
+SCENE|กลางเทอม {captain} เห็นทุกคนเดินย้ายแถวแบบออกจากบท ท่าทักที่เพิ่งเล่าจึงเหมือนถูกพักไว้กลางเพลง
+SPEECH|{captain}ชี้ก้าวเชื่อม "ให้ก้าวเปลี่ยนแถวเป็นการเดินไปหาคนที่ตอบเราได้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ลองใช้การเดินเข้าหาเป็นท่าเชื่อมแถว
+CHOICE|1|skill=arts|req=16|extra=0|label=เรียบเรียงทางเปลี่ยนแถวให้ต่อจากท่าตอบ|desc=ไม่แยกเดินจากการแสดง
+PASS|npc={captain}เห็นสองกลุ่มเริ่มเข้าหากันก่อนเป็นวงร่วมจังหวะ|fx=skill:arts+3,rel:captain+4,bond+3|flag=c_crossing
+FAIL|npc={captain}ขอให้ลดคนผ่านจุดกลางพร้อมกันในผังคุณ|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=เดินเชื่อมช้าโดยถือบัตรคู่ตอบ|desc=เห็นว่าจะไปหาใคร
+PASS|npc={buddy}เดินไปตรงคู่ที่คุณแบ่งโดยไม่หันหาตำแหน่งลอย ๆ|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ลองเพียงสองคู่ก่อนขยายทั้งวง|desc=แก้ทางตัดกันทีละส่วน
+PASS|npc={senior}เห็นจุดเลี้ยวชัดแล้วเอาไปให้คู่อื่นใช้|fx=skill:arts+2,bond+2
+EVENT|6|skippable=0|speaker=buddy
+TITLE|ท่อนร่วมกันไม่ต้องเหมือนกันทุกคน
+SCENE|อีกสองจันทร์ {buddy} ขอให้ท่ากลุ่มมีระดับต่างกัน บางคนไม่สะดวกลงต่ำแต่ยังอยากอยู่ในภาพเดียวกัน
+SPEECH|{buddy}ชี้ช่วงแขน "เก็บแนวมือร่วม แล้วให้เท้าเลือกฉบับได้ ภาพยังเป็นทีม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ลองท่ากลุ่มหลายระดับโดยใช้รูปแขนเดียว
+CHOICE|1|skill=arts|req=18|extra=1|label=ออกแบบภาพหลายระดับที่มีแนวแขนร่วม|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ลองยืนข้างคนใช้ฉบับต่ำแล้วภาพยังอ่านว่าเต้นประโยคเดียวกัน|fx=skill:arts+3,rel:buddy+5,bond+4
+FAIL|npc={advisor}ขอให้คงจังหวะหยุดเดียวกันเพราะแบบคุณยังแยกภาพเป็นคนละท่อน|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=วางภาพแขนหลักไว้ก่อนเลือกขา|desc=มีรูปร่วมให้ยึด
+PASS|npc={senior}ทำฉบับก้าวแทนกระโดดจากแบบคุณได้|fx=skill:arts+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอแต่ละคนเลือกความสูงที่หยุดได้มั่นคง|desc=เอาข้อจำกัดจริงเข้าแบบ
+PASS|npc={buddy}เลือกแบบของตัวเองแล้วส่งภาพให้คุณจัดแถว|fx=skill:arts+2,bond+2
+EVENT|7|skippable=0|speaker=senior
+TITLE|ท่าจบควรตอบภาพเริ่ม
+SCENE|สองสัปดาห์ก่อนพักเทอม {senior} เห็นท่าสุดท้ายเป็นแค่ทุกคนยกแขน เรื่องคนเดินสวนยังไม่ปิด
+SPEECH|{senior}เปิดภาพต้น "ลองกลับรูปร่างแรก แต่คราวนี้ทุกคนหันมองกัน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ลองภาพจบกลับตำแหน่งต้นโดยเปลี่ยนสายตา
+CHOICE|1|skill=arts|req=19|extra=0|label=ออกแบบภาพจบที่กลับรูปต้นแต่หันรับเพื่อน|desc=ให้การเดินมีความเปลี่ยนแปลง
+PASS|npc={senior}มองสองภาพแล้วเห็นจากคนต่างทางกลายเป็นคนอยู่ด้วยกัน|fx=skill:arts+3,rel:senior+4,bond+4|flag=c_return_shape
+FAIL|npc={senior}ขอให้คุณรักษาระยะกลุ่มเดิมไว้บ้างเพราะกลับรูปไม่ชัด|fx=skill:arts+1,rel:senior+2
+CHOICE|2|skill=|req=0|extra=0|label=ตั้งบัตรตำแหน่งต้นแล้วเปลี่ยนทิศสายตา|desc=ลองความหมายโดยไม่เดินเต็ม
+PASS|npc={captain}อ่านเรื่องจบจากผังคุณได้ก่อนให้คนลอง|fx=skill:arts+2,bond+3|flag=c_return_shape
+CHOICE|3|skill=|req=0|extra=0|label=ให้เพื่อนดูภาพต้นกับท้ายแล้วบอกสิ่งที่ต่าง|desc=ตรวจตอนจบจากคนชม
+PASS|npc={buddy}ได้คำตอบว่าตอนท้ายทักกันแล้วจดแนบแบบ|fx=skill:arts+2,rel:buddy+3
+EVENT|8|skippable=0|speaker=advisor
+TITLE|ท่าเต้นครบก่อนปิดเทอม
+SCENE|ปลายเทอมทีมลองโชว์จากภาพสวนทางถึงภาพหันรับเพื่อน ท่าทุกช่วงมีในคลิปและผังตรงกันแล้ว
+SPEECH|{advisor}รับแฟ้ม "ท่าเสร็จแล้ว เทอมหน้าค่อยพาไปดูว่าลานจริงต้องเปลี่ยนอะไร"
+SPEECH_IF|c_return_shape|{advisor}เปิดภาพท้าย "รูปจบที่คุณช่วยคิดตอบต้นเรื่องได้ชัด เก็บไว้ในต้นฉบับด้วย"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทีมสรุปท่าครบเพลงและเก็บผังสำหรับลองลานเทอมหน้า
+CHOICE|1|skill=arts|req=21|extra=0|label=ตรวจท่าครบจากคลิปแล้วปิดต้นฉบับโชว์|desc=เก็บภาพกับผังให้ตรง
+PASS|npc={advisor}เปิดภาพไหนก็เจอตำแหน่งตรงกับคลิปที่คุณตรวจ|fx=skill:arts+3,rel:advisor+5,bond+6,hap+2
+FAIL|npc={advisor}ช่วยแก้ผังท่อนหนึ่งที่คุณคัดจากร่างเก่าก่อนรับฉบับครบ|fx=skill:arts+1,rel:advisor+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=ร่างภาพหยุดสำคัญแนบทุกท่อน|desc=กลับมาทวนได้หลังพัก
+PASS|npc={buddy}เห็นภาพคุณแล้วจำจังหวะเปลี่ยนแถวกลับมา|fx=skill:arts+2,rel:buddy+4,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=เก็บเสียงคิวกับคลิปครบเพลงเป็นชุดเดียว|desc=ใช้ฉบับเดียวเมื่อเปิดเทอม
+PASS|npc={captain}ติดวันที่บนชุดที่คุณรวบแล้วแจกให้สมาชิก|fx=skill:arts+2,rel:captain+3,bond+4
+EVENT|9|skippable=0|speaker=captain
+TITLE|ลานจริงมีคนดูข้างเสา
+SCENE|เปิดเทอมสองทีมไปวางผังบนลานโรงเรียน เสาที่ไม่มีในห้องบังภาพทักจากด้านหนึ่ง
+SPEECH|{captain}ชี้มุมมอง "ขยับภาพได้แต่เก็บคู่ตอบเดิม ลองให้คนข้างเสาเห็นมือ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ลองจุดยืนของโชว์บนลานและวงมุมที่ถูกเสาบัง
+CHOICE|1|skill=arts|req=21|extra=0|label=ปรับแนวสองกลุ่มให้เห็นท่าตอบจากข้างเสา|desc=ย้ายภาพตามพื้นที่จริง
+PASS|npc={captain}ยืนมุมที่เคยบังแล้วเห็นมือคู่ตอบครบ|fx=skill:arts+3,rel:captain+4,bond+4
+FAIL|npc={captain}ขอให้ถอยกลุ่มริมออกจากทางขึ้นบันไดก่อนลองใหม่|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=ถือภาพหยุดให้เพื่อนลองมองจากรอบลาน|desc=หาแนวที่ยังอ่านออก
+PASS|npc={buddy}ชี้มุมที่เห็นท่าทักทั้งสองฝ่ายจากภาพคุณ|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=เพิ่มเสาลงในผังเดิมก่อนขยับคน|desc=ไม่ลืมสิ่งบังจริง
+PASS|npc={senior}ขีดเส้นทางใหม่จากผังคุณโดยไม่ผ่านหลังเสา|fx=skill:arts+2,bond+2
+EVENT|10|skippable=0|speaker=buddy
+TITLE|เส้นพื้นไม่ควรดึงสายตาลงตลอด
+SCENE|อีกสองจันทร์ {buddy} เห็นทุกคนก้มมองเทปถี่ ท่าทักจึงไม่ส่งสายตาหาคู่ตอบเหมือนแบบ
+SPEECH|{buddy}ชี้จุดหลัก "เหลือรอยแค่ตอนเปลี่ยนท่อนพอไหม ส่วนเดินยึดคนคู่กันแทน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ลดรอยเทปให้เหลือจุดเปลี่ยนสำคัญบนลาน
+CHOICE|1|skill=arts|req=23|extra=0|label=ออกแบบจุดยึดสายตาในท่าแทนรอยเท้าทุกก้าว|desc=คืนความหมายการทัก
+PASS|npc={buddy}เห็นคนสองกลุ่มมองกันมากกว่ามองพื้นและยังถึงตำแหน่ง|fx=skill:arts+3,rel:buddy+4,bond+3
+FAIL|npc={captain}ขอคืนรอยหลักที่คุณเอาออกจนแถวหลังหาที่จบไม่เจอ|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=วงจุดยึดแค่ภาพต้น กลาง และท้าย|desc=ลดสิ่งที่ต้องค้น
+PASS|npc={senior}กำหนดรอยพื้นตามสามภาพคุณแล้วให้วงเดินลอง|fx=skill:arts+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=ให้เพื่อนดูท่าแล้วบอกว่าคนรำมองใคร|desc=ทดสอบสายตาจริง
+PASS|npc={buddy}ได้คำตอบตรงกับคู่ที่คุณออกแบบไว้|fx=skill:arts+2,bond+2
+EVENT|11|skippable=1|speaker=senior
+TITLE|สีเสื้อกลืนกับพื้นหลังลาน
+SCENE|คาบถัดมา {senior} ลองภาพเครื่องแต่งกายกับฉากต้นไม้ สีแขนบางคนหายจนท่าร่วมที่คิดไว้ไม่ครบเส้น
+SPEECH|{senior}ถือผ้าสองสี "เลือกจากภาพตอนขยับด้วย ไม่ใช่แค่รูปยืนนิ่ง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ทดสอบสีชุดกับพื้นหลังขณะลองท่าแขน
+CHOICE|1|skill=arts|req=25|extra=1|label=ปรับสีส่วนแขนให้เส้นท่าร่วมอ่านได้บนลาน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}ถ่ายจากทางเดินแล้วเห็นมือทุกคนในจังหวะหยุด|fx=skill:arts+3,rel:senior+4,bond+4
+FAIL|npc={advisor}ขอให้ดูตอนมือไขว้ด้วยเพราะสีที่คุณเลือกกลับทำคู่ตอบรวมกัน|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=ค้างท่าหลักเทียบผ้าสองสีหน้าต้นไม้|desc=เลือกจากมุมคนดู
+PASS|npc={buddy}เลือกสีเดียวกับคุณหลังเห็นเส้นมือชัด|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ถ่ายแบบชุดขณะลองท่อนตอบ|desc=ใช้การเคลื่อนไหวตรวจภาพ
+PASS|npc={senior}เปิดคลิปคุณแล้ววงช่วงที่ต้องเปลี่ยนข้อมือเสื้อ|fx=skill:arts+2,bond+2
+EVENT|12|skippable=0|speaker=advisor
+TITLE|เพลงเงียบก่อนคนดูรู้ว่าจบ
+SCENE|กลางเทอม {advisor} ดูรอบเต็มแล้วพบเพลงจบขณะคนยังเข้ารูปท้าย คนชมทดลองปรบมือก่อนภาพที่ตั้งใจ
+SPEECH|{advisor}ชี้ห้องท้าย "ขยับท่าให้ถึงก่อนเสียงสุดท้าย ไม่ต้องยืดเพลงเพราะย้ายช้า"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้ทีมปรับช่วงเข้าภาพจบก่อนเสียงสุดท้าย
+CHOICE|1|skill=arts|req=26|extra=0|label=ย่อท่าเชื่อมท้ายให้ภาพคืนรูปเกิดทันเพลง|desc=คุมเวลาให้ความหมายจบ
+PASS|npc={advisor}รอเห็นทุกคนหันรับกันก่อนเพลงลงเสียงสุดท้ายพอดี|fx=skill:arts+3,rel:advisor+5,bond+4|flag=c_return_shape
+FAIL|npc={advisor}ขอให้คืนท่ารับหนึ่งจังหวะเพราะคุณตัดจนดูรีบตั้งแถว|fx=skill:arts+1,rel:advisor+2
+CHOICE|2|skill=|req=0|extra=0|label=ลองเฉพาะแปดจังหวะสุดท้ายกับผังจบ|desc=แก้ช่วงเวลาที่ชน
+PASS|npc={captain}กำหนดเริ่มเดินท้ายจากจุดที่คุณลองได้ทัน|fx=skill:arts+2,rel:captain+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอคนชมบอกตอนที่รู้สึกว่าเรื่องจบ|desc=ใช้ความรู้สึกคนดูตรวจ
+PASS|npc={buddy}จดคำตอบก่อนกับหลังแก้จากแบบคุณไว้คู่กัน|fx=skill:arts+2,bond+2
+EVENT|13|skippable=1|speaker=captain
+TITLE|ชุดท่าไม่ต้องเพิ่มใหม่ทุกคาบ
+SCENE|อีกสองจันทร์มีคนเสนอท่าใหม่ใกล้วันแสดง {captain} ให้ดูว่าท่านั้นช่วยเรื่องหรือแค่ดูยากกว่า
+SPEECH|{captain}เปิดต้นฉบับ "ถ้าเพิ่ม ลองให้คนดูยังเห็นคู่ทักเดิมก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ให้ทีมเทียบท่าเสนอใหม่กับแกนเรื่องก่อนตัดสิน
+CHOICE|1|skill=arts|req=28|extra=0|label=ทดสอบท่าใหม่ในช่วงสั้นแล้วเลือกเฉพาะที่ต่อเรื่อง|desc=ตัดสินจากความหมายของโชว์
+PASS|npc={captain}เก็บเพียงมือรับใหม่หนึ่งจังหวะและวงยังจำรูปเดิมได้|fx=skill:arts+3,rel:captain+4,bond+4
+FAIL|npc={advisor}ขอให้กลับฉบับเดิมหลังแบบคุณทำให้คู่ตอบหายไปกลางท่อน|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=คงท่าต้นฉบับแล้วจดข้อเสนอไว้ปีหน้า|desc=ไม่ทิ้งความคิดแต่ไม่เปลี่ยนทันที
+PASS|npc={buddy}เก็บบัตรเสนอไว้หลังแฟ้มโดยยังซ้อมฉบับเดิมได้|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ให้คนชมเล่าเรื่องหลังดูสองฉบับ|desc=ตรวจสิ่งที่สื่อถึงคนดู
+PASS|npc={senior}เลือกฉบับที่คนเล่าได้ครบจากบันทึกคุณ|fx=skill:arts+2,bond+2
+EVENT|14|skippable=0|speaker=buddy
+TITLE|คนดูสองด้านต้องเห็นการตอบ
+SCENE|เหลือสามคาบ {buddy} ให้เพื่อนยืนดูสองทาง ฉากคนเดินสวนยังชัดแต่ท่าตอบด้านหนึ่งถูกไหล่เพื่อนบัง
+SPEECH|{buddy}ขยับบัตรในผัง "เปิดมุมคู่ตอบอีกนิด ภาพเดินไม่ต้องเปลี่ยนทั้งหมด"
+SPEECH_IF|c_crossing|{buddy}ชี้ทางที่คุณร่าง "เส้นสวนกันที่เคยคิดใช้ได้แล้ว แก้เฉพาะรูปหยุดตรงนี้พอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ลองมุมท่าตอบให้คนชมสองด้านเห็นพร้อมกัน
+CHOICE|1|skill=arts|req=29|extra=0|label=ปรับองศาคู่ตอบโดยไม่เสียทางสวนที่ลงตัว|desc=เก็บโครงแล้วแก้ภาพเฉพาะจุด
+PASS|npc={buddy}ฟังคนชมสองฝั่งบอกว่าทักกลับตรงกันได้|fx=skill:arts+3,rel:buddy+5,bond+4
+FAIL|npc={captain}ขอให้หมุนกลับน้อยลงเพราะคุณแก้จนอีกคู่เริ่มมองไม่เห็นกัน|fx=skill:arts+1,rel:captain+2
+CHOICE|2|skill=|req=0|extra=0|label=ค้างท่าให้เพื่อนเดินตรวจทีละด้าน|desc=เลือกมุมที่พอร่วมกัน
+PASS|npc={senior}ขีดรอยองศาจากที่คุณทดลองไว้บนผัง|fx=skill:arts+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=ย้ายจุดคนชมหลักไปฝั่งที่อ่านภาพครบ|desc=ใช้พื้นที่กับคนดูร่วมกัน
+PASS|npc={buddy}ตั้งป้ายชวนหยุดดูตามทางที่คุณเลือก|fx=skill:arts+2,bond+3
+EVENT|15|skippable=0|speaker=senior
+TITLE|ทดลองโชว์ก่อนพักเที่ยงจริง
+SCENE|จันทร์ก่อนแสดง {senior} เปิดเพลงบนลานตามความยาวจริง ทีมต้องเข้าจุดเองแล้วรอคนชมโดยยังอยู่ในภาพต้น
+SPEECH|{senior}นั่งหลังเสา "ลองตั้งแต่เดินออกมา ไม่ใช่เริ่มเฉพาะตอนเพลงดัง"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทีมลองโชว์ทั้งเข้าและออกพร้อมภาพหยุดบนลาน
+CHOICE|1|skill=arts|req=31|extra=1|label=ตรวจภาพตั้งแต่เดินเข้าโชว์ถึงออกหลังท่าจบ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เห็นเรื่องเริ่มจากคนต่างทางและจบที่เดินออกคู่กันตามแบบ|fx=skill:arts+3,rel:senior+5,bond+5
+FAIL|npc={senior}ขอให้คุณปรับช่วงรอที่ยังดูเหมือนคุยเล่นนอกบทก่อนเพลง|fx=skill:arts+1,rel:senior+2
+CHOICE|2|skill=|req=0|extra=0|label=ลองเฉพาะภาพก่อนเพลงและหลังเสียงจบ|desc=เก็บขอบของการแสดง
+PASS|npc={captain}ใช้รอยที่คุณแก้เรียกทีมเข้าจุดได้พร้อม|fx=skill:arts+2,rel:captain+3
+CHOICE|3|skill=|req=0|extra=0|label=เก็บคลิปมุมคนเดินผ่านไว้ตรวจสุดท้าย|desc=เห็นโชว์ในสภาพจริง
+PASS|npc={buddy}เปิดคลิปคุณแล้วเลือกภาพหยุดไว้ประกอบบัตรโชว์|fx=skill:arts+2,bond+3
+EVENT|16|skippable=0|speaker=advisor
+TITLE|ทางเดินกลายเป็นวงเต้นกลางลาน
+SCENE|พักเที่ยงท้ายปีทีมเดินออกมาคนละทางตามแบบ คนดูหยุดเมื่อท่าทักส่งต่อจนทั้งวงหันมาร่วมจังหวะกัน
+SPEECH|{advisor}มองจากข้างคนชม "ภาพต้นพร้อมแล้ว เปิดเพลงตามคิวได้เลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ ทีมแสดงโชว์บนลานจนครบและเก็บผังฉบับที่ใช้จริง
+CHOICE|1|skill=arts|req=33|extra=0|label=ดูแลภาพโชว์จากท่าทักถึงคืนรูปจบตามแบบ|desc=ส่งงานออกแบบถึงคนดู
+PASS|npc=คนสองข้างปรบหลังเห็นภาพตอบต้นเรื่อง ครูรับผังกับคลิปจริงไว้ในแฟ้มโชว์ชุมนุม|fx=skill:arts+3,rel:advisor+6,bond+7,hap+3
+FAIL|npc=คู่หนึ่งเข้ามุมผิดเล็กน้อยแต่คุณส่งคิวภาพหลักกลับทัน โชว์ยังจบด้วยท่ารับกันครบ|fx=skill:arts+1,rel:captain+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=ใช้ฉบับท่าสั้นที่ตรวจมุมบนลานแล้ว|desc=ให้ภาพเรื่องยังชัดทุกช่วง
+PASS|npc={buddy}รับคิวจากภาพทักแล้วทีมจบพร้อมเสียงสุดท้ายต่อหน้าคนชม|fx=skill:arts+2,rel:buddy+5,bond+4
+CHOICE|3|skill=|req=0|extra=0|label=ยึดจุดสนใจหลักและรอภาพท้ายครบก่อนออก|desc=รักษาตอนจบที่ตั้งใจ
+PASS|npc={captain}รอเห็นทุกคนหันรับกันก่อนพาทีมออกตามแบบที่คุณเก็บ|fx=skill:arts+2,rel:captain+4,bond+4

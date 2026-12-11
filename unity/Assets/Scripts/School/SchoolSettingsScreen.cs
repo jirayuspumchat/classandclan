@@ -71,7 +71,7 @@ namespace ClassAndClan.School
             button.name = name;
             button.tooltip = text;
             button.Add(Text(text, "school-button-label", "bold"));
-            Tap(button, action);
+            Tap(button, action, SfxId.None);
             button.RegisterCallback<KeyDownEvent>(e =>
             {
                 if (e.keyCode != KeyCode.Return && e.keyCode != KeyCode.Space) return;
@@ -307,6 +307,7 @@ namespace ClassAndClan.School
                 return;
             }
             if (!Current.Valid(Settings.Get(Current.Id))) return;
+            SfxPlayer.Play(SfxId.PageFlip);
             _confirmed.Add(Current.Id);
             int next = _reachedEnd ? SchoolSettingsCatalog.Points.Length : _current + 1;
             while (next < SchoolSettingsCatalog.Points.Length && SchoolSettingsCatalog.Points[next].Locked) next++;
@@ -316,6 +317,7 @@ namespace ClassAndClan.School
         public void UseDefaults()
         {
             if (_moving) return;
+            SfxPlayer.Play(SfxId.PageFlip);
             Settings.FillDefaults();
             ConfirmAll();
             GoTo(SchoolSettingsCatalog.Points.Length, 1.4f);
@@ -330,6 +332,7 @@ namespace ClassAndClan.School
         void Randomize(bool all)
         {
             if (_moving || !all && AtEnd) return;
+            SfxPlayer.Play(SfxId.PageShuffle);
             foreach (var point in SchoolSettingsCatalog.Points)
             {
                 if (point.Locked || !all && point.Id != Current.Id) continue;
@@ -343,9 +346,10 @@ namespace ClassAndClan.School
         void ToggleDice()
         {
             if (_moving) return;
-            if (_diceMenu != null && _diceMenu.parent != null) { _diceMenu.RemoveFromHierarchy(); return; }
+            if (_diceMenu != null && _diceMenu.parent != null) { SfxPlayer.Play(SfxId.SheetClose); _diceMenu.RemoveFromHierarchy(); return; }
+            SfxPlayer.Play(SfxId.SheetOpen);
             var overlay = Box("school-menu-overlay");
-            overlay.RegisterCallback<PointerDownEvent>(e => { if (e.target == overlay) overlay.RemoveFromHierarchy(); });
+            overlay.RegisterCallback<PointerDownEvent>(e => { if (e.target == overlay) { SfxPlayer.Play(SfxId.SheetClose); overlay.RemoveFromHierarchy(); } });
             var menu = Box("school-dice-menu");
             menu.Add(Button(S("random_all"), "school-random-all", () => { overlay.RemoveFromHierarchy(); Randomize(true); }, "school-menu-item"));
             var current = Button(S("random_current"), "school-random-current", () => { overlay.RemoveFromHierarchy(); Randomize(false); }, "school-menu-item");

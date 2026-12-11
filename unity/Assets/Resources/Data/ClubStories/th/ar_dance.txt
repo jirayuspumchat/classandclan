@@ -1,0 +1,610 @@
+// ar_dance|th
+ROUTE|A|skill=arts
+SUMMARY|1|low|คุณรำหน้าชุมนุมโดยยังมองมือรุ่นพี่เป็นระยะ เพื่อนรอจนคุณคืนท่าจบก่อนปรบมือ
+SUMMARY|1|mid|ชุดท่าพื้นฐานของคุณต่อเนื่องจนจบหน้าชุมนุม กระจกเริ่มมีไว้ดูน้ำหนักแทนดูว่าลืมท่าไหน
+SUMMARY|1|high|คุณรำครั้งแรกได้เต็มประโยคเพลง ครูขอให้ช่วยแสดงท่าที่เชื่อมมือกับเท้าให้คนใหม่ดู
+SUMMARY|2|low|คุณรับบทเด่นในชุดรำท้ายปีโดยมีเพื่อนส่งคิวข้างหลัง ท่าจบที่เคยลืมกลายเป็นภาพที่คุณอยากเก็บ
+SUMMARY|2|mid|คุณรำบทเด่นพร้อมวงจนจบคาบสุดท้าย การมองส่งสายตาช่วยให้เพื่อนรับท่าต่อได้ทัน
+SUMMARY|2|high|บทเด่นของคุณพาทั้งชุดรำไปถึงท่าจบร่วมกัน ครูฝากคลิปกับรอยแบ่งท่าไว้เป็นตัวอย่างให้คนเรียนปีหน้า
+FLAG_SUMMARY|a_wrist|คุณหามุมตั้งวงที่ข้อมือไม่เกร็งและยังเห็นทรงชัด
+FLAG_SUMMARY|a_eye_line|คุณใช้สายตานำทิศก่อนมือและเท้าจะตาม
+EVENT|1|skippable=0|speaker=advisor
+TITLE|ตั้งวงหน้ากระจกบานแรก
+SCENE|คาบแรกคุณยกแขนตามครูแต่ไหล่ลอยขึ้น กระจกสะท้อนวงที่แคบกว่าท่าตัวอย่าง
+SPEECH|{advisor}ลดไหล่ให้ดู "ผ่อนตรงนี้ก่อน ไม่ต้องฝืนข้อมือให้เหมือนทันที"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้สมาชิกลองตั้งวงในระยะที่ไม่เจ็บข้อมือ
+CHOICE|1|skill=arts|req=10|extra=0|label=ปรับวงโดยผ่อนไหล่แล้วดูทรงในกระจก|desc=ฝึกแนวแขน
+PASS|npc={advisor}เห็นวงชัดขึ้นโดยไหล่คุณยังลงสบาย|fx=skill:arts+3,bond+3|flag=a_wrist
+FAIL|npc={advisor}ให้ลดแขนพักก่อนเพราะคุณยังยกไหล่ชดเชยมุมมือ|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=ตั้งวงต่ำตามแบบช้าของครู|desc=เริ่มจากระยะถนัด
+PASS|npc={advisor}แตะรอยในกระจกให้คุณจำแนวไหล่|fx=skill:arts+2,rel:advisor+2
+CHOICE|3|skill=|req=0|extra=0|label=สังเกตท่าพักก่อนยกแขนใหม่|desc=ไม่ค้างจนเกร็ง
+PASS|npc={buddy}พักพร้อมคุณแล้วค่อยกลับมาตั้งวง|fx=skill:arts+2,rel:buddy+2
+EVENT|2|skippable=0|speaker=senior
+TITLE|จีบที่นิ้วยังบังกัน
+SCENE|จันทร์ถัดมา {senior} สอนจีบมือ คุณหันปลายนิ้วเข้าในจนกระจกไม่เห็นรูปมือ
+SPEECH|{senior}หมุนมือช้า "ลองส่งจีบออกมาพอให้คนดูเห็น ไม่ต้องบิดจนตึง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ให้ฝึกหงายกับคว่ำจีบจากท่าพัก
+CHOICE|1|skill=arts|req=12|extra=0|label=เปลี่ยนจีบหงายเป็นคว่ำโดยรักษารูปนิ้ว|desc=คุมรายละเอียดมือ
+PASS|npc={senior}เห็นจีบครบจากด้านหน้าตลอดช่วงเปลี่ยน|fx=skill:arts+3,rel:senior+3,bond+2
+FAIL|npc={senior}ชี้ช่วงนิ้วคลายก่อนให้คุณลองเปลี่ยนช้าลง|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=ฝึกจีบข้างเดียวหน้ากระจก|desc=แยกมือก่อนรวม
+PASS|npc={buddy}ช่วยชี้มุมที่รูปมือเห็นชัดที่สุด|fx=skill:arts+2,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=วาดเส้นแนวมือไว้ในสมุดท่า|desc=จำจุดเริ่มและจบ
+PASS|npc={senior}ตรวจเส้นแล้วเติมทิศหมุนที่ขาด|fx=skill:arts+2,study+1
+EVENT|3|skippable=1|speaker=buddy
+TITLE|เท้าเดินก่อนมือพร้อม
+SCENE|สองสัปดาห์ต่อมาคุณยกมือทันแต่ก้าวเท้านำเพลง {buddy} ขอให้ลองแยกเดินตามจังหวะก่อน
+SPEECH|{buddy}เคาะพื้นเบา ๆ "ครั้งนี้ยังไม่ต้องจีบ มาดูว่าเท้าถึงจุดเมื่อไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ซ้อมก้าวเท้ากับเสียงเคาะช้าทีละแถว
+CHOICE|1|skill=arts|req=14|extra=1|label=รวมก้าวเท้ากับมือทีละช่วงเพลง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}เห็นเท้าคุณถึงรอยพร้อมมือเปิดวงพอดี|fx=skill:arts+3,rel:buddy+4,bond+3
+FAIL|npc={buddy}ให้หยุดมือไว้ก่อนตรงช่วงที่คุณเผลอก้าวแทรก|fx=skill:arts+1,rel:buddy+1
+CHOICE|2|skill=|req=0|extra=0|label=เดินตามรอยเท้าโดยพักแขน|desc=จำจังหวะก้าว
+PASS|npc={buddy}ค่อยลดเสียงเคาะเมื่อคุณเดินได้ตรงเพลง|fx=skill:arts+2,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=นั่งฟังท่อนที่จะใช้ก้าวซ้ำ|desc=แยกเสียงหนักเบา
+PASS|npc={advisor}ร้องจังหวะรับให้คุณชี้เวลาที่ต้องลงเท้า|fx=skill:arts+2,rel:advisor+2
+EVENT|4|skippable=0|speaker=captain
+TITLE|สายตายังค้างที่กระจก
+SCENE|คาบต่อมา {captain} ย้ายคนรำออกจากหน้ากระจก คุณหันแขนแล้วแต่หน้ายังมองจุดเดิม
+SPEECH|{captain}ชี้ปลายมือ "ส่งสายตาไปก่อน ท่าถึงจะดูเดินไปทางเดียวกัน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ให้แถวรำลองท่าหันโดยมองตามแนวมือ
+CHOICE|1|skill=arts|req=15|extra=0|label=ส่งสายตานำก่อนเปลี่ยนวงและก้าว|desc=เชื่อมทิศทั้งตัว
+PASS|npc={captain}เห็นท่าหันเป็นประโยคเดียวแทนแขนกับหน้าคนละทาง|fx=skill:arts+3,rel:captain+4,bond+3|flag=a_eye_line
+FAIL|npc={captain}ขอให้ลดมุมหันเพราะคุณรีบสะบัดหน้าเลยปลายมือ|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=มองจุดปลายมือก่อนลองเท้า|desc=จำเส้นสายตา
+PASS|npc={captain}ทำรอยบนผนังให้คุณใช้ตอนซ้อมลำพัง|fx=skill:arts+2,bond+2|flag=a_eye_line
+CHOICE|3|skill=|req=0|extra=0|label=ดูเพื่อนรำจากด้านคนชม|desc=เห็นผลของการหัน
+PASS|npc={buddy}ลองสองแบบให้คุณบอกว่าทางไหนอ่านท่าง่ายกว่า|fx=skill:arts+2,rel:buddy+2
+EVENT|5|skippable=1|speaker=advisor
+TITLE|ย่อตัวแล้วมือสูงเกินเพลง
+SCENE|กลางเทอม {advisor} เพิ่มช่วงย่อ คุณเก็บมือไว้ที่เดิมจนดูยกขึ้นตอนเข่าลด
+SPEECH|{advisor}รำช้า ๆ "มือเดินตามตัวด้วย ลองให้วงยังสัมพันธ์กับไหล่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}แยกซ้อมมือกับจังหวะย่อก่อนต่อท่าเต็ม
+CHOICE|1|skill=arts|req=16|extra=0|label=ปรับวงตามระดับตัวระหว่างย่อ|desc=รักษาทรงท่า
+PASS|npc={advisor}เห็นวงยังอยู่ระดับเดียวกับไหล่ตลอดช่วง|fx=skill:arts+3,rel:advisor+3,bond+3
+FAIL|npc={advisor}ให้พักเข่าแล้วเริ่มลดระดับตัวน้อยลง|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=ย่อตื้นตามช่วงที่ทำได้|desc=เก็บรูปก่อนความลึก
+PASS|npc={advisor}ให้คุณคงระดับนี้ไว้ในชุดแรก|fx=skill:arts+2,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ให้คู่หูดูแนวมือจากข้างตัว|desc=ได้มุมที่กระจกไม่เห็น
+PASS|npc={buddy}ชี้ตอนที่มือเริ่มลอยให้คุณแก้ได้ตรงจุด|fx=skill:arts+2,rel:buddy+3
+EVENT|6|skippable=0|speaker=senior
+TITLE|ท่าเชื่อมระหว่างสองจีบ
+SCENE|อีกสองจันทร์คุณจำท่าต้นกับท่าจบได้ แต่ระหว่างทางแขนตกเร็วเกินเพลง
+SPEECH|{senior}ลากแนวมือในอากาศ "มือต้องไปถึงที่ใหม่ ลองรักษาเส้นเดินให้เห็นด้วย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ทำท่าเชื่อมช้าให้สมาชิกตามทีละคู่
+CHOICE|1|skill=arts|req=18|extra=1|label=ต่อสองจีบด้วยแนวแขนที่ไม่ตกกลางทาง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}ดูแล้วบอกได้ว่าท่ากำลังพาไปทางไหนก่อนถึงท่าจบ|fx=skill:arts+3,rel:senior+4,bond+4
+FAIL|npc={senior}ขอให้เริ่มจากครึ่งทางเพราะแขนคุณยังรีบเปลี่ยน|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=ทำแนวแขนเปล่าก่อนใส่จีบ|desc=แยกเส้นทางมือ
+PASS|npc={senior}ร้องคิวเติมนิ้วเมื่อแนวแขนคุณเริ่มต่อเนื่อง|fx=skill:arts+2,rel:senior+2
+CHOICE|3|skill=|req=0|extra=0|label=ถ่ายท่าเชื่อมสั้นไว้ดูช้า|desc=เห็นช่วงที่ตก
+PASS|npc={buddy}หยุดภาพตรงแขนที่คุณอยากแก้ได้ทัน|fx=skill:arts+2,study+1
+EVENT|7|skippable=0|speaker=buddy
+TITLE|รอบซ้อมหันหลังให้กระจก
+SCENE|สองสัปดาห์ก่อนพักเทอม {buddy} ปิดกระจกด้วยฉาก คุณต้องรำจากเสียงเพลงแทนตามภาพตัวเอง
+SPEECH|{buddy}นั่งตรงหน้า "เราจะมองจากที่คนดูนั่ง ลองจบก่อนแล้วค่อยถามว่าติดตรงไหน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ซ้อมเป็นคนดูและเก็บคิวท่าที่สมาชิกยังติด
+CHOICE|1|skill=arts|req=19|extra=0|label=รำชุดพื้นฐานครบโดยไม่หันหากระจก|desc=ใช้เพลงนำท่า
+PASS|npc={buddy}เห็นคุณคืนท่าจบได้ตรงเสียงท้ายและขอให้เก็บรอบนี้ไว้|fx=skill:arts+3,rel:buddy+5,bond+3
+FAIL|npc={buddy}ส่งมือเตือนเบา ๆ ตอนคุณลืมหันช่วงกลางเพลง|fx=skill:arts+1,rel:buddy+2
+CHOICE|2|skill=|req=0|extra=0|label=ขอรุ่นพี่ยืนส่งคิวท่าห่างออกไป|desc=มีจุดช่วยจำ
+PASS|npc={senior}ลดคิวลงหลังคุณต่อท่าเองได้สองช่วง|fx=skill:arts+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=ฟังเพลงพร้อมชี้ท่าในสมุดก่อนลอง|desc=ทวนลำดับให้มั่น
+PASS|npc={buddy}ตรวจว่าคุณเปิดหน้าถูกก่อนเก็บสมุดออก|fx=skill:arts+2,bond+2
+EVENT|8|skippable=0|speaker=advisor
+TITLE|รำหน้าชุมนุมครั้งแรก
+SCENE|ปลายเทอมทุกคนเว้นพื้นที่กลางห้องให้คุณ เสียงเพลงเริ่มจากลำโพงข้างกระจกที่เคยใช้ดูท่า
+SPEECH|{advisor}นั่งกับเพื่อน "รำให้ถึงท้ายประโยค ค่อยวางมือเมื่อเพลงจบ"
+SPEECH_IF|a_wrist|{advisor}ลดแขนให้ดู "ใช้วงสบายที่เธอหาไว้ ไม่ต้องฝืนให้สูงขึ้นเพราะมีคนดู"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}เก็บคิวรำของคุณไว้ให้ลองหลังเพื่อนครบ
+CHOICE|1|skill=arts|req=21|extra=0|label=รำท่าพื้นฐานต่อเนื่องจนถึงท่าจบ|desc=ให้มือเท้าและสายตาไปด้วยกัน
+PASS|npc={advisor}รอคุณคืนมือครบก่อนปรบและขอชมท่าเชื่อมอีกครั้ง|fx=skill:arts+3,rel:advisor+5,bond+6,hap+2
+FAIL|npc={advisor}ส่งคิวทิศให้ครั้งหนึ่งแล้วรอจนคุณรำจบ|fx=skill:arts+1,rel:advisor+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=รำฉบับย่อตื้นที่ซ้อมจนคุ้น|desc=เลือกระยะที่คุมได้
+PASS|npc={buddy}เห็นคุณรักษารูปจนจบโดยไม่หลบมองกระจก|fx=skill:arts+2,rel:buddy+4,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอให้พี่ส่งคิวข้างห้องระหว่างรำ|desc=มีคนช่วยทวน
+PASS|npc={senior}ชูมือคิวแค่สองครั้งและคุณไปถึงท่าท้ายเอง|fx=skill:arts+2,rel:senior+3,bond+4
+EVENT|9|skippable=0|speaker=captain
+TITLE|บทเด่นกลางชุดรำใหม่
+SCENE|เปิดเทอมสอง {captain} แจกบทชุดรำเล่าเรื่องฝน คุณได้ลองคนที่ชวนเพื่อนออกมาตามหยดแรก
+SPEECH|{captain}แตะตำแหน่งกลาง "บทนี้ต้องมองส่งคนอื่นด้วย ลองให้คนดูรู้ว่าเธอกำลังชวนใคร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เปิดให้สมาชิกลองบทชวนฝนก่อนเลือกคิวแสดงท้ายปี
+CHOICE|1|skill=arts|req=21|extra=0|label=รำท่าเชิญโดยส่งสายตาให้เพื่อนรับ|desc=แปลบทเป็นท่า
+PASS|npc={captain}เห็นเพื่อนเริ่มขยับตามท่าคุณโดยไม่ต้องนับเพิ่ม|fx=skill:arts+3,rel:captain+4,bond+3
+FAIL|npc={captain}ขอให้ชัดว่าคุณชวนคนด้านไหนก่อนเพราะทั้งแถวลุกพร้อมกัน|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=อ่านบทฝนแล้วเลือกคนรับสายตาหนึ่งคน|desc=มีจุดหมายในท่า
+PASS|npc={buddy}ยืนจุดที่คุณเลือกและลองรับท่าช้า ๆ|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ลองท่าเชิญจากพื้นฐานที่ทำคล่อง|desc=ต่อของใหม่จากของเดิม
+PASS|npc={captain}เติมทิศทางให้โดยไม่เปลี่ยนแนวมือที่คุณคุ้น|fx=skill:arts+2,bond+2
+EVENT|10|skippable=0|speaker=senior
+TITLE|หันซ้ายแต่ชายผ้ายังเกี่ยว
+SCENE|อีกสองจันทร์คุณลองผ้าซ้อมยาวขึ้น ชายผ้าเกี่ยวเท้าตอนก้าวหันตามบทฝน
+SPEECH|{senior}จับผ้าพ้นเท้า "ปรับชายก่อน แล้วค่อยดูว่าก้าวต้องสั้นลงหรือไม่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ปรับผ้าซ้อมให้สมาชิกเดินหันได้ก่อนรำเต็ม
+CHOICE|1|skill=arts|req=23|extra=0|label=รำท่าหันด้วยผ้าที่ปรับแล้วโดยคงแนววง|desc=ให้เครื่องแต่งกายไปกับท่า
+PASS|npc={senior}เห็นชายผ้าไม่แตะรองเท้าและวงแขนยังไม่หลุดรูป|fx=skill:arts+3,rel:senior+4,bond+3
+FAIL|npc={senior}หยุดให้ปรับชายผ้าใหม่เมื่อเท้าคุณยังเขี่ยขอบผ้า|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=เดินท่าหันช้าก่อนลองกับเพลง|desc=ดูทางผ้ากับเท้า
+PASS|npc={senior}ทำรอยชายผ้าที่ควรเก็บไว้ให้คนแต่งตัว|fx=skill:arts+2,rel:senior+2
+CHOICE|3|skill=|req=0|extra=0|label=ขอผ้าซ้อมสั้นรอบจำท่าก่อน|desc=แยกปัญหาทีละเรื่อง
+PASS|npc={buddy}เห็นว่าทางเท้าคุณถูกแล้วและนัดกลับมาลองผ้ายาว|fx=skill:arts+2,bond+2
+EVENT|11|skippable=1|speaker=advisor
+TITLE|ท่าสื่อฝนที่ยังเหมือนโบกลา
+SCENE|คาบถัดมา {advisor} ให้คนที่ไม่อ่านบทดูรำ เพื่อนเดาว่าคุณกำลังลาแทนชวนมองฝน
+SPEECH|{advisor}มองปลายมือ "ลองเปลี่ยนสายตากับทิศมือให้พาไปข้างบนก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ลองท่าชวนมองฝนกับคนดูที่ยังไม่รู้บท
+CHOICE|1|skill=arts|req=25|extra=1|label=ปรับท่าชวนให้คนดูมองตามขึ้นไป|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc=เพื่อนเงยหน้าตามปลายมือก่อนตอบว่ากำลังมองเมฆ|fx=skill:arts+3,rel:advisor+4,bond+4
+FAIL|npc={advisor}ขอให้ลดการแกว่งมือที่ยังดูเหมือนโบกลา|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=ดูครูสาธิตแล้วลองเฉพาะสายตา|desc=เริ่มจากเจตนาท่า
+PASS|npc={advisor}ให้เติมแขนหลังคุณมองทิศได้ชัด|fx=skill:arts+2,rel:advisor+3
+CHOICE|3|skill=|req=0|extra=0|label=ถามคนดูว่าท่อนไหนทำให้นึกถึงลา|desc=รับความหมายจากคนชม
+PASS|npc={buddy}วงช่วงที่คนตอบในคลิปให้คุณกลับไปแก้|fx=skill:arts+2,study+1
+EVENT|12|skippable=0|speaker=buddy
+TITLE|ส่งบทให้แถวหลังทัน
+SCENE|กลางเทอมคุณยืนกลางแล้วบังมือเพื่อนด้านหลัง {buddy} ขอให้ลองเยื้องโดยยังส่งสายตาตามบท
+SPEECH|{buddy}ชี้รอยพื้น "ก้าวเข้ารอยนี้เราจะเห็นมือคุณและคนดูก็เห็นเราด้วย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ปรับแถวรำให้เห็นท่าส่งจากคนกลางถึงแถวหลัง
+CHOICE|1|skill=arts|req=26|extra=0|label=รำบทเด่นโดยเปลี่ยนมุมให้รับกับแถวหลัง|desc=รักษาภาพทั้งชุด
+PASS|npc={buddy}รับท่าได้ตรงเพลงและคนดูยังเห็นวงแขนทุกคน|fx=skill:arts+3,rel:buddy+5,bond+4|flag=a_eye_line
+FAIL|npc={buddy}ต้องขยับตามเมื่อคุณเลยรอยจนภาพแถวเบี้ยว|fx=skill:arts+1,rel:buddy+2
+CHOICE|2|skill=|req=0|extra=0|label=เดินตำแหน่งกับเพื่อนโดยยังไม่รำมือ|desc=จำทางกลางวง
+PASS|npc={captain}ขีดรอยยืนใหม่ให้ตรงเท้าคุณกับคู่หู|fx=skill:arts+2,rel:captain+3
+CHOICE|3|skill=|req=0|extra=0|label=ลองมองส่งจากรอยเดิมก่อนเพิ่มก้าว|desc=ไม่ขยับหลายอย่างพร้อมกัน
+PASS|npc={buddy}เห็นคิวสายตาทันแล้วชี้ว่าระยะนี้พอดี|fx=skill:arts+2,bond+2
+EVENT|13|skippable=1|speaker=senior
+TITLE|สีหน้าที่ต้องไปกับเพลง
+SCENE|อีกสองจันทร์ {senior} ดูคลิปแล้วเห็นคุณยิ้มค้างตอนบทฝนหยุด ทุกท่าจึงมีสีหน้าเดียวแม้อารมณ์เพลงเปลี่ยน
+SPEECH|{senior}หยุดภาพ "ลองนึกว่ากำลังรอฝนจริง ๆ ไม่ต้องทำหน้าใหญ่กว่าความรู้สึก"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ให้คนบทเด่นลองฟังเพลงแล้วเลือกสีหน้าตามช่วง
+CHOICE|1|skill=arts|req=28|extra=0|label=เปลี่ยนสีหน้าตามช่วงรอและช่วงเห็นฝน|desc=ให้บทมีอารมณ์
+PASS|npc={senior}อ่านได้ว่าคุณโล่งใจตอนไหนแม้ปิดเสียงคลิป|fx=skill:arts+3,rel:senior+4,bond+4
+FAIL|npc={senior}ขอให้ลดสีหน้าที่เกินเพลงก่อนลองใหม่|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=ลองฟังเพลงโดยยังไม่ทำท่า|desc=หาอารมณ์ก่อนใช้มือ
+PASS|npc={buddy}เห็นคุณเปลี่ยนสายตาตรงจุดเพลงเบาลง|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=เลือกหนึ่งจุดเปลี่ยนสีหน้าไว้ในบท|desc=ค่อยเพิ่มรายละเอียด
+PASS|npc={senior}ทำรอยในสมุดตรงช่วงที่คุณเลือก|fx=skill:arts+2,bond+2
+EVENT|14|skippable=0|speaker=advisor
+TITLE|ครูเลือกคนชวนฝน
+SCENE|เหลือสามคาบ {advisor} ดูรอบที่ทุกคนลองบท ครูส่งสายคาดของคนชวนฝนให้คุณรับผิดชอบจนจบปี
+SPEECH|{advisor}ยื่นสายคาด "บทเด่นต้องพาเพื่อนด้วย รักษาคิวที่แถวหลังเห็นไว้"
+SPEECH_IF|a_eye_line|{advisor}ชี้คู่หู "สายตาที่เธอฝึกส่งช่วยให้เขารับทัน ใช้อันนั้นตอนถือบทจริง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}เลือกคุณรับบทชวนฝนและฝากสายคาดไว้กับชุดซ้อม
+CHOICE|1|skill=arts|req=29|extra=0|label=ซ้อมบทชวนฝนเต็มชุดพร้อมส่งคิวให้เพื่อน|desc=รับบทเด่นด้วยภาพรวมวง
+PASS|npc={advisor}เห็นเพื่อนขึ้นท่าตามคุณครบแล้วให้เก็บสายคาดไว้กับชุด|fx=skill:arts+3,rel:advisor+5,bond+4
+FAIL|npc={advisor}ทวนคิวที่คุณหันช้าให้ใหม่ก่อนให้ซ้อมบทเด่นต่อ|fx=skill:arts+1,rel:advisor+2
+CHOICE|2|skill=|req=0|extra=0|label=ลองสายคาดกับท่าหันที่ใช้บ่อย|desc=ตรวจเครื่องแต่งกายก่อน
+PASS|npc={senior}ปรับให้สายไม่ตึงแขนตอนคุณยกวง|fx=skill:arts+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=ชวนเพื่อนทวนจุดรับท่าจากบทเด่น|desc=ยืนยันคิวร่วมกัน
+PASS|npc={buddy}ชี้รอยพื้นกับสายตาที่จะรอคุณได้ตรงกัน|fx=skill:arts+2,rel:buddy+3
+EVENT|15|skippable=0|speaker=captain
+TITLE|ท่าจบเมื่อเสียงเพลงเบาลง
+SCENE|จันทร์ก่อนคาบสุดท้ายเพลงจบเบากว่ารอบซ้อมเดิม คุณเกือบวางมือก่อนเพื่อนคนท้ายคืนท่า
+SPEECH|{captain}ส่งมือค้าง "รอให้ภาพครบวงก่อนค่อยคลายท่า คนดูยังมองอยู่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ซ้อมท่าจบให้คนกลางรอรับแถวท้ายครบ
+CHOICE|1|skill=arts|req=31|extra=1|label=รำทั้งชุดแล้วค้างท่าจบจนเพื่อนครบ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={captain}เห็นภาพจบเป็นวงเดียวก่อนคุณลดมืออย่างพร้อมกัน|fx=skill:arts+3,rel:captain+5,bond+5
+FAIL|npc={captain}ขอให้ซ้อมเฉพาะท้ายเพราะคุณลดวงก่อนคนหลังหันมา|fx=skill:arts+1,rel:captain+2
+CHOICE|2|skill=|req=0|extra=0|label=ลองท่าจบโดยให้คู่หูส่งคิวพัก|desc=นัดเวลาค้างภาพ
+PASS|npc={buddy}พยักหน้าหลังคนท้ายหยุดแล้วคุณจึงคืนมือ|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ดูคลิปจากมุมคนชมก่อนแก้ท้าย|desc=เห็นว่าใครยังเดิน
+PASS|npc={captain}เปิดตรงรอยที่คุณชี้ให้ทั้งแถวลองใหม่|fx=skill:arts+2,bond+3
+EVENT|16|skippable=0|speaker=advisor
+TITLE|บทชวนฝนในชุดรำท้ายปี
+SCENE|คาบสุดท้ายคุณถือบทเด่นกลางชุดรำ เพื่อนรับสายตาแล้วค่อยขยับตามเสียงเพลงจนท่าชวนฝนเปิดครบวง
+SPEECH|{advisor}รอข้างคนชม "เริ่มได้ คนที่เธอจะชวนยืนพร้อมทุกด้านแล้ว"
+ABSENT|ระหว่างที่คุณไม่อยู่ ชุดรำใช้คนสำรองรับบทชวนฝนและเก็บสายคาดให้คุณหลังคาบ
+CHOICE|1|skill=arts|req=33|extra=0|label=รำบทเด่นพร้อมพาแถวรับท่าจนจบ|desc=ใช้มือเท้าและสายตาร่วมวง
+PASS|npc=ภาพฝนเปิดครบก่อนทุกคนค้างท่าท้าย ครูปรบมือแล้วขอเก็บคลิปบทเด่นของคุณ|fx=skill:arts+3,rel:advisor+6,bond+7,hap+3
+FAIL|npc=คุณหันช้าหนึ่งจังหวะแต่คู่หูรอรับทัน ชุดรำยังไปถึงท่าจบครบทุกคน|fx=skill:arts+1,rel:buddy+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=ใช้ท่าเชื่อมฉบับเรียบที่ซ้อมกับแถวหลัง|desc=เก็บคิวบทเด่นให้ชัด
+PASS|npc={buddy}รับมือคุณแล้วส่งต่อจนถึงแถวท้ายก่อนคืนท่าพร้อมกัน|fx=skill:arts+2,rel:buddy+5,bond+4
+CHOICE|3|skill=|req=0|extra=0|label=ขอให้พี่ส่งคิวท้ายขณะคุณรำบทนำ|desc=ใช้คนช่วยที่นัดไว้
+PASS|npc={senior}ค้างมือรอคุณจบท่าและทั้งห้องปรบหลังวงสงบ|fx=skill:arts+2,rel:senior+4,bond+4
+ROUTE|B|skill=leadership
+SUMMARY|1|low|คุณช่วยนับชุดรำก่อนครูไปขอยืมของห้องละคร พอปิดเทอมมีชุดให้ลองครบทุกคนแล้ว
+SUMMARY|1|mid|คุณจัดคนลองชุดยืมจนรู้ว่าต้องแก้ตรงไหน สมุดรายการทำให้ครูรับปากให้ยืมได้โดยไม่ต้องคัดคนออก
+SUMMARY|1|high|ชุดยืมมีเจ้าของคิวพร้อมใบคืนครบทุกชิ้น คุณช่วยให้ชุมนุมวางแผนแสดงโดยไม่แบ่งคนตามจำนวนชุดเดิม
+SUMMARY|2|low|คุณช่วยเก็บชุดหลังทุกคนได้รำท้ายปี ถุงใบที่เคยว่างมีป้ายชื่อคนใส่กับรอยตรวจคืนครบ
+SUMMARY|2|mid|ทั้งชุมนุมได้แสดงในชุดที่ยืมและซ่อมร่วมกัน คุณดูคิวแต่งตัวจนคนสุดท้ายเข้าทันเพลง
+SUMMARY|2|high|ไม่มีใครต้องยืนถือชุดแทนขึ้นรำในคาบท้าย คุณฝากแผนยืม ดูแล และคืนที่ช่วยให้ทุกคนได้แสดงไว้กับตู้
+FLAG_SUMMARY|b_loan_list|คุณทำรายการชุดยืมที่ตามคืนได้ถึงชิ้นเล็ก
+FLAG_SUMMARY|b_change_queue|คุณจัดคิวแต่งตัวให้คนที่ต้องใช้ชุดร่วมได้เวลาพอ
+EVENT|1|skippable=0|speaker=captain
+TITLE|เสื้อรำในตู้มีไม่ถึงคน
+SCENE|คาบแรก {captain} เปิดตู้แล้วนับเสื้อได้ครึ่งสมาชิก คนที่เหลือเงียบเมื่อได้ยินว่าคงต้องเลือกคนขึ้นรำ
+SPEECH|{captain}ถือบัญชีเก่า "นับให้ครบก่อนดีไหม บางตัวอาจอยู่ถุงผ้าคลุม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}แยกถุงชุดและนับชิ้นที่ใช้ได้ก่อนแจ้งครู
+CHOICE|1|skill=leadership|req=10|extra=0|label=แบ่งคนตรวจเสื้อ ผ้านุ่ง และเครื่องประดับแยกกัน|desc=เห็นจำนวนจริงก่อนเลือกคน
+PASS|npc={captain}รวมได้ว่าขาดเสื้อแต่มีผ้านุ่งพอจึงไม่ต้องตัดสมาชิกครึ่งกลุ่ม|fx=skill:leadership+3,rel:captain+3,bond+2
+FAIL|npc={captain}ให้เริ่มเครื่องประดับใหม่เพราะสองกลุ่มที่คุณแบ่งนับถุงเดียวกัน|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=จดชิ้นที่ครูยืนยันว่าใช้ได้ลงบัญชี|desc=มีรายการเริ่มต้น
+PASS|npc={advisor}วางเสื้อที่ขาดตะขอแยกจากกองพร้อมใช้ให้คุณนับ|fx=skill:leadership+2,rel:advisor+2
+CHOICE|3|skill=|req=0|extra=0|label=ติดป้ายถุงที่ตรวจแล้วก่อนเปิดใบใหม่|desc=ไม่เผลอนับซ้ำ
+PASS|npc={buddy}หยิบเฉพาะถุงไม่มีป้ายไปตรวจต่อ|fx=skill:leadership+2,rel:buddy+2
+EVENT|2|skippable=0|speaker=buddy
+TITLE|ขนาดเสื้อไม่ตรงจำนวน
+SCENE|จันทร์ถัดมา {buddy} พบเสื้อหลายตัวขนาดใกล้กัน คนที่ลองแล้วแน่นจึงยังไม่มีชุดแม้บัญชีเขียนว่าพอ
+SPEECH|{buddy}วางเสื้อบนโต๊ะ "ขอให้ลองทีละคนแล้วจดว่าเคลื่อนไหวได้จริงไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ให้ลองเสื้อทับชุดนักเรียนเพื่อเช็กช่วงแขน
+CHOICE|1|skill=leadership|req=12|extra=0|label=จัดคิวลองโดยมีคนจดเฉพาะรหัสชุดกับจุดที่ติด|desc=นับชุดที่ใส่รำได้จริง
+PASS|npc={buddy}ได้ขยับแขนเต็มท่าก่อนคนจดสรุปว่าต้องหาชุดเพิ่มอีกกี่ตัว|fx=skill:leadership+3,rel:buddy+4,bond+3
+FAIL|npc={buddy}ต้องกลับมาลองเพราะคนจดที่คุณตั้งยังข้ามท่ายกแขน|fx=skill:leadership+1,rel:buddy+1
+CHOICE|2|skill=|req=0|extra=0|label=ช่วยจดรหัสเสื้อหลังแต่ละคนลองท่า|desc=ไม่สรุปจากการสวมเฉย ๆ
+PASS|npc={senior}เอารายการที่คุณจดไปคุยเรื่องขอยืมขนาดที่ขาด|fx=skill:leadership+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=เว้นมุมลองชุดให้คุยผลเป็นรายคน|desc=ไม่ต้องประกาศเรื่องขนาดหน้าห้อง
+PASS|npc={buddy}บอกจุดติดได้สบายขึ้นโดยไม่ต้องยืนรอคนมอง|fx=skill:leadership+2,bond+2
+EVENT|3|skippable=1|speaker=senior
+TITLE|เครื่องประดับมีรหัสไม่ครบคู่
+SCENE|สองสัปดาห์ต่อมา {senior} หาเครื่องประดับที่ควรอยู่คู่กันไม่เจอ ถุงเล็กถูกเก็บตามสีแทนชุด
+SPEECH|{senior}กางใบภาพ "จับเป็นคู่ก่อน เราจะได้ขอยืมเฉพาะที่หายจริง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}จับเครื่องประดับตามภาพเก่าและแยกชิ้นขาด
+CHOICE|1|skill=leadership|req=14|extra=1|label=แบ่งคนจับคู่จากภาพและคนติดรหัสหลังตรวจ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}พบคู่ครบเพิ่มสองชุดโดยไม่ต้องยืมซ้ำ|fx=skill:leadership+3,rel:senior+4,bond+3|flag=b_loan_list
+FAIL|npc={senior}ทวนรหัสที่คุณให้ติดก่อนตรวจจนคู่จากคนละชุดปนกัน|fx=skill:leadership+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=วางชิ้นที่ตรงภาพไว้ถาดเดียวกัน|desc=แยกจากของยังไม่แน่ใจ
+PASS|npc={senior}รับถาดคุณไปตรวจแล้วให้ติดป้ายพร้อมใช้|fx=skill:leadership+2,bond+2
+CHOICE|3|skill=|req=0|extra=0|label=ถ่ายถุงที่ขาดคู่ให้ครูช่วยยืนยัน|desc=เก็บหลักฐานก่อนขอยืม
+PASS|npc={advisor}ชี้ว่าชิ้นไหนเป็นเครื่องประดับคนละแบบจากภาพคุณ|fx=skill:leadership+2,rel:advisor+2
+EVENT|4|skippable=0|speaker=advisor
+TITLE|ห้องละครมีชุดให้ถาม
+SCENE|คาบต่อมา {advisor} บอกว่าห้องละครอาจให้ยืมชุดได้ ครูอยากเห็นรายการที่ขาดกับวันคืนก่อนเดินไปถาม
+SPEECH|{advisor}หยิบแฟ้ม "ขอแยกว่าต้องใช้ตัวไหนวันไหน ไม่ต้องขอทั้งตู้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}นำรายการขาดไปถามครูห้องละครเรื่องยืมชุด
+CHOICE|1|skill=leadership|req=15|extra=0|label=จัดรายการขอยืมตามคิวใช้และวันคืน|desc=ให้เจ้าของตู้ตรวจได้
+PASS|npc={advisor}เห็นว่าชุดละครยังเหลือสำหรับอีกคาบและนำรายการไปขอได้|fx=skill:leadership+3,rel:advisor+4,bond+3|flag=b_loan_list
+FAIL|npc={advisor}ขอให้เติมวันลองเพราะคุณจดแค่วันแสดง|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=คัดเฉพาะรหัสขนาดที่ยังขาดให้ครู|desc=ลดของที่ต้องยืม
+PASS|npc={advisor}เทียบกับรายการห้องละครแล้วพบตัวที่พอแทนได้|fx=skill:leadership+2,rel:advisor+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอไปดูชุดพร้อมครูโดยยังไม่เลือกแทนเพื่อน|desc=กลับมาลองก่อนรับปาก
+PASS|npc={buddy}ขอดูรูปที่คุณนำกลับมาแล้วเลือกคิวลอง|fx=skill:leadership+2,rel:buddy+2
+EVENT|5|skippable=1|speaker=captain
+TITLE|สีชุดยืมไม่ตรงแถว
+SCENE|กลางเทอม {captain} วางภาพชุดห้องละครข้างชุดเดิม สีต่างกันชัดแต่รูปแบบพอใช้ร่วมได้
+SPEECH|{captain}จับผ้าซ้อมสองสี "ลองแบ่งตามช่วงรำแทนบังคับให้ทุกแถวเหมือนกัน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ลองจัดแถวตามสีชุดที่อาจยืมได้
+CHOICE|1|skill=leadership|req=16|extra=0|label=แบ่งกลุ่มชุดตามช่วงเข้าโดยให้ทุกคนมีบท|desc=ใช้สีต่างเป็นส่วนของภาพ
+PASS|npc={captain}เห็นแถวใหม่รับสีเป็นระลอกโดยไม่มีใครต้องออกจากชุดรำ|fx=skill:leadership+3,rel:captain+4,bond+3
+FAIL|npc={captain}ขอปรับช่วงที่คุณแบ่งให้กลุ่มสีหลังยืนรอนานเกิน|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=ปักบัตรสีลงผังตามคนที่จะใส่|desc=เห็นภาพก่อนย้ายตัวจริง
+PASS|npc={senior}ยกผังของคุณให้ครูดูว่าใช้ชุดยืมได้ครบ|fx=skill:leadership+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=ถามเพื่อนว่าขยับแถวไหนยังจำท่าได้|desc=รับข้อจำกัดคนรำ
+PASS|npc={captain}เก็บคนที่เปลี่ยนแถวยากไว้ที่เดิมแล้วสลับคนอื่น|fx=skill:leadership+2,bond+2
+EVENT|6|skippable=0|speaker=buddy
+TITLE|ตะขอเสื้อที่ห้ามแก้เอง
+SCENE|อีกสองจันทร์ {buddy} พบตะขอชุดยืมเกือบหลุด เจ้าของชุดขอให้แจ้งก่อนเย็บหรือย้ายตำแหน่ง
+SPEECH|{buddy}จับด้ายเก่า "แยกชุดนี้ไว้ก่อน เราต้องถามครูที่ให้ยืมว่าจะซ่อมแบบไหน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}แยกเสื้อมีตะขอหลวมและแจ้งครูเจ้าของชุด
+CHOICE|1|skill=leadership|req=18|extra=1|label=ตั้งคนตรวจชุดก่อนลองกับคนรับคำอนุญาตซ่อม|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ได้ลองเสื้อสำรองระหว่างครูซ่อมตัวเดิมโดยคิวยังเดินต่อ|fx=skill:leadership+3,rel:buddy+5,bond+4
+FAIL|npc={advisor}เรียกกลับเสื้อที่คุณส่งให้ลองก่อนคนตรวจตอบ|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=ติดป้ายรอซ่อมข้างรหัสเสื้อ|desc=ไม่เผลอเอาไปใช้
+PASS|npc={senior}หยิบตัวสำรองแทนทันเมื่อเห็นป้ายคุณ|fx=skill:leadership+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=จดรอยหลวมพร้อมภาพให้เจ้าของตู้|desc=แจ้งตรงจุดที่พบ
+PASS|npc={advisor}ส่งภาพของคุณให้ครูห้องละครและได้วิธีซ่อมกลับมา|fx=skill:leadership+2,bond+2
+EVENT|7|skippable=0|speaker=senior
+TITLE|วันลองชุดต้องมีที่เก็บของ
+SCENE|สองสัปดาห์ก่อนพักเทอม {senior} เตรียมห้องลองแต่ถุงเครื่องประดับวางปนกับของส่วนตัว คิวคืนชิ้นเล็กเริ่มตามยาก
+SPEECH|{senior}ยกถาดว่าง "ให้มีถาดรับต่อคนก่อนลองเต็มชุด จะได้คืนไม่ตกหล่น"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}จัดถาดตามรหัสชุดสำหรับวันลองร่วม
+CHOICE|1|skill=leadership|req=19|extra=0|label=แบ่งคนส่งชุดกับคนเช็กคืนชิ้นเล็กประจำถาด|desc=คิวลองต่อได้โดยของไม่ปน
+PASS|npc={senior}เช็กได้ครบทุกชิ้นก่อนยกชุดต่อให้เพื่อนคนถัดไป|fx=skill:leadership+3,rel:senior+4,bond+4|flag=b_loan_list
+FAIL|npc={senior}ต้องตามคนที่ถือเครื่องประดับไปทั้งถาดเพราะคุณยังไม่กำหนดจุดคืน|fx=skill:leadership+1,rel:senior+2
+CHOICE|2|skill=|req=0|extra=0|label=วางรายการชิ้นเล็กไว้ก้นถาดแต่ละชุด|desc=เทียบก่อนส่งต่อ
+PASS|npc={buddy}อ่านตามรายการแล้วคืนชิ้นสุดท้ายได้ครบ|fx=skill:leadership+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=แยกที่วางถุงส่วนตัวออกจากโต๊ะชุด|desc=ลดของที่ปนกัน
+PASS|npc={senior}หาเครื่องประดับที่วางผิดได้ง่ายขึ้นก่อนเริ่มลอง|fx=skill:leadership+2,bond+3
+EVENT|8|skippable=0|speaker=advisor
+TITLE|ชุดยืมมาถึงครบถุง
+SCENE|ปลายเทอมครูห้องละครส่งชุดให้ยืมครบตามรายการ {advisor} ให้ทุกคนลองแล้วขยับท่าก่อนรับของ
+SPEECH|{advisor}ถือใบรับ "มีทางให้ทุกคนแสดงแล้ว ลองให้แน่ใจว่าแต่ละคนใช้ชุดไหน"
+SPEECH_IF|b_loan_list|{advisor}กางบัญชี "รายการที่เธอจัดไว้ช่วยให้เจ้าของตู้หยิบมาครบ เช็กตามรหัสเดิมได้เลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}รับชุดยืมครบและจดรหัสของแต่ละคนไว้ข้างแถวรำ
+CHOICE|1|skill=leadership|req=21|extra=0|label=จัดคิวลองรับชุดพร้อมคนตรวจรหัสและวันคืน|desc=ปิดข้อตกลงยืมให้ครบ
+PASS|npc={advisor}เซ็นรับหลังทุกคนได้ลองท่าและเจ้าของชุดได้รายการกลับหนึ่งชุด|fx=skill:leadership+3,rel:advisor+5,bond+6
+FAIL|npc={advisor}ช่วยเติมรหัสตัวที่คุณลืมแล้วรับของทั้งหมดไว้ได้ตามนัด|fx=skill:leadership+1,rel:advisor+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=แจกชุดตามใบที่ครูตรวจแล้ว|desc=ให้เจ้าตัวทวนรหัส
+PASS|npc={buddy}อ่านรหัสเสื้อตัวเองแล้วขยับวงแขนได้เต็มท่า|fx=skill:leadership+2,rel:buddy+4,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=คืนสำเนารายการให้ห้องละครหลังนับ|desc=ให้ทั้งสองห้องถือใบเดียวกัน
+PASS|npc={advisor}รับสำเนาจากคุณไปเก็บคู่ใบยืมที่เซ็นแล้ว|fx=skill:leadership+2,rel:advisor+3,bond+4
+EVENT|9|skippable=0|speaker=captain
+TITLE|จากมีชุดครบสู่แต่งให้ทัน
+SCENE|เปิดเทอมสอง {captain} ทดลองเวลาแต่งชุดจริง คนที่ต้องเปลี่ยนเครื่องประดับหลายชิ้นเข้าช้ากว่าคิวเพลง
+SPEECH|{captain}ชี้เวลาในผัง "จัดคนเริ่มก่อนตามขั้นตอนจริง ไม่ต้องแต่งตามลำดับยืนแถว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}จับเวลาแต่งชุดและทำคิวเริ่มก่อนหลัง
+CHOICE|1|skill=leadership|req=21|extra=0|label=แบ่งคิวแต่งตามเวลาที่แต่ละชุดใช้|desc=ให้พร้อมก่อนเข้าเพลง
+PASS|npc={captain}ขานชื่อแล้วทุกคนอยู่แถวพร้อมโดยคนชุดซับซ้อนได้เริ่มก่อน|fx=skill:leadership+3,rel:captain+4,bond+4|flag=b_change_queue
+FAIL|npc={captain}ต้องย้ายคนที่ช่วยแต่งกลับมาหาตัวเองเพราะคุณจัดงานซ้อน|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=จดเวลาลองแต่งของแต่ละรหัสให้ครู|desc=ตั้งคิวจากข้อมูลจริง
+PASS|npc={advisor}วงชุดใช้เวลานานเพื่อให้เริ่มก่อน|fx=skill:leadership+2,rel:advisor+3
+CHOICE|3|skill=|req=0|extra=0|label=เรียงถาดชุดตามคิวที่ครูแบ่ง|desc=หยิบได้ไม่ต้องค้น
+PASS|npc={buddy}เจอถาดแรกของตัวเองทันทีและเริ่มแต่งตรงเวลา|fx=skill:leadership+2,bond+2
+EVENT|10|skippable=0|speaker=senior
+TITLE|คนช่วยแต่งก็ต้องมีชุดตัวเอง
+SCENE|อีกสองจันทร์ {senior} ช่วยเก็บชายผ้าให้ทุกคนจนตัวเองยังไม่ได้ติดเครื่องประดับ คิวที่คิดว่าพอเลยยังขาดคนท้าย
+SPEECH|{senior}ยกถาดตัวเอง "แบ่งคนช่วยหลังพี่แต่งเสร็จได้ไหม จะได้ไม่เริ่มช้าคนเดียว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ให้เพื่อนช่วยกันเป็นคู่หลังแต่ละคนแต่งส่วนหลักเสร็จ
+CHOICE|1|skill=leadership|req=23|extra=0|label=จับคู่ช่วยแต่งหลังต่างคนเตรียมส่วนหลัก|desc=ไม่ฝากทุกชุดไว้กับพี่คนเดียว
+PASS|npc={senior}มีเวลาตรวจชุดตัวเองก่อนเดินดูคู่ที่ยังติด|fx=skill:leadership+3,rel:senior+4,bond+3
+FAIL|npc={senior}ขอสลับคู่ที่คุณจับให้คนยังแต่งไม่เป็นช่วยกันเองทั้งสองคน|fx=skill:leadership+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=แยกชิ้นที่ทุกคนใส่เองได้ออกก่อน|desc=ลดงานที่ต้องรอคนช่วย
+PASS|npc={buddy}ติดป้ายรหัสเองได้และรอพี่เฉพาะส่วนชายผ้า|fx=skill:leadership+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=เตือนคิวแต่งของพี่ก่อนเริ่มช่วยคนอื่น|desc=ให้มีเวลาของตัวเอง
+PASS|npc={senior}หยิบถาดตัวเองขึ้นก่อนแล้วฝากคุณช่วยเรียกคู่ถัดไป|fx=skill:leadership+2,bond+2
+EVENT|11|skippable=1|speaker=buddy
+TITLE|ถุงชุดเปียกหลังคาบฝน
+SCENE|คาบฝนตกกระเป๋าผ้าชุดหนึ่งชื้น {buddy} ไม่อยากเก็บเข้าตู้จนมีกลิ่นก่อนวันแสดง
+SPEECH|{buddy}วางถุงแยก "ขอครูหาที่ผึ่งก่อน ชุดยืมต้องคืนสภาพดีด้วย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}แจ้งครูและผึ่งถุงชื้นในจุดที่ครูจัด
+CHOICE|1|skill=leadership|req=25|extra=1|label=จัดคนตรวจถุงชื้นกับคนย้ายชุดไปเก็บแห้ง|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}เห็นว่าชุดข้างในยังแห้งและได้รับถุงใหม่ที่รหัสตรงกัน|fx=skill:leadership+3,rel:buddy+5,bond+4
+FAIL|npc={advisor}ขอหยุดย้ายเพราะคุณยังไม่ให้คนจดรหัสก่อนแยกถุง|fx=skill:leadership+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=ติดป้ายรอแห้งแล้วแจ้งเจ้าของชุดผ่านครู|desc=ดูแลตามข้อตกลงยืม
+PASS|npc={advisor}รับป้ายคุณไปวางกับถุงและบอกวิธีผึ่งที่ใช้ได้|fx=skill:leadership+2,rel:advisor+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอซองสำรองใส่เฉพาะใบรายการ|desc=ไม่ให้บัญชีเปียกตาม
+PASS|npc={buddy}เก็บรายการแห้งไว้กับถุงและนับของได้ต่อ|fx=skill:leadership+2,bond+2
+EVENT|12|skippable=0|speaker=advisor
+TITLE|ห้องละครขอชุดคืนก่อนหนึ่งวัน
+SCENE|กลางเทอมเจ้าของตู้ขอชุดบางตัวกลับไปใช้ก่อนวันเดิม {advisor} เปิดคิวลองที่ยังเหลือไว้สองรอบ
+SPEECH|{advisor}วางใบยืม "ตัดรอบใส่ชุดจริงที่ไม่จำเป็นได้ แต่ทุกคนต้องได้ลองกับเพลงก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ปรับวันลองชุดจริงให้ครบก่อนคืนตามนัดใหม่
+CHOICE|1|skill=leadership|req=26|extra=0|label=สลับคิวลองเพื่อให้ทุกคนได้ใส่จริงก่อนวันคืน|desc=รักษาทั้งการซ้อมและสัญญายืม
+PASS|npc={advisor}เห็นรายชื่อครบและนัดรับชุดกลับคืนก่อนแสดงได้|fx=skill:leadership+3,rel:advisor+5,bond+4|flag=b_change_queue
+FAIL|npc={advisor}เพิ่มคิวให้คนที่คุณเผลอวางไว้หลังวันส่งคืน|fx=skill:leadership+1,rel:advisor+2
+CHOICE|2|skill=|req=0|extra=0|label=ทำเครื่องหมายรหัสที่ต้องคืนเร็วก่อน|desc=ไม่ให้เก็บปนชุดอยู่ต่อ
+PASS|npc={senior}หยิบชุดจากรอยของคุณไปตรวจคืนได้ครบ|fx=skill:leadership+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=ให้เพื่อนยืนยันคิวลองใหม่ทีละคน|desc=เช็กว่ามาได้จริง
+PASS|npc={advisor}ย้ายคิวหนึ่งคนตามคำตอบที่คุณรับมาได้ทัน|fx=skill:leadership+2,bond+2
+EVENT|13|skippable=1|speaker=captain
+TITLE|ถาดเครื่องประดับเลื่อนหลังฉาก
+SCENE|อีกสองจันทร์ {captain} ลองขนถาดไปจุดแต่งใกล้ลาน ชิ้นเล็กไหลมุมถาดจนรหัสที่วางไว้ไม่ตรง
+SPEECH|{captain}ประคองถาด "ใส่ซองตามชุดก่อนขน แล้วลองเปิดจากจุดใช้งาน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}แยกชิ้นเล็กเข้าซองมีรหัสก่อนเคลื่อนถาด
+CHOICE|1|skill=leadership|req=28|extra=0|label=จัดคนแพ็กกับคนตรวจปลายทางก่อนแจก|desc=รหัสตามถึงจุดแต่ง
+PASS|npc={captain}เปิดทุกซองแล้วชิ้นตรงกับใบรายการโดยไม่ต้องเทียบใหม่|fx=skill:leadership+3,rel:captain+4,bond+4
+FAIL|npc={captain}ขอเรียกคืนซองที่คุณให้แจกก่อนนับปลายทาง|fx=skill:leadership+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=คั่นซองตามคิวคนใส่แทนวางชิ้นลอย|desc=ไม่ปนตอนขน
+PASS|npc={buddy}หยิบซองตัวเองได้โดยไม่ต้องเปิดของคนอื่น|fx=skill:leadership+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=วางรายการไว้ด้านบนถาดทุกใบ|desc=ตรวจได้เมื่อถึงลาน
+PASS|npc={senior}อ่านรายการทันทีที่คุณนำถาดมาวาง|fx=skill:leadership+2,bond+2
+EVENT|14|skippable=0|speaker=buddy
+TITLE|ทุกชื่อยังอยู่ในแถวรำ
+SCENE|เหลือสามคาบ {buddy} ตรวจผังคนแสดงเทียบกับรหัสชุด ชุดที่คืนไปก่อนกลับมายืมรอบแสดงได้แล้ว ไม่มีชื่อไหนต้องยืนดูเพราะไม่มีเสื้อ
+SPEECH|{buddy}ชี้ชื่อท้ายสุด "คิวแต่งของคนนี้เริ่มช้าหน่อย ขอให้วางตัวช่วยไว้ก่อนวันจริง"
+SPEECH_IF|b_change_queue|{buddy}เปิดคิวเก่า "ใช้แบบที่คุณเคยจัดได้ แค่เพิ่มเวลารอให้คนยืมชุดรอบหลัง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ยืนยันรายชื่อคนแสดงครบกับคิวแต่งที่ต้องช่วยเป็นพิเศษ
+CHOICE|1|skill=leadership|req=29|extra=0|label=ทดสอบคิวแต่งคนท้ายพร้อมคนช่วยก่อนเข้ารำ|desc=ให้ทุกชื่อขึ้นได้ตามเพลง
+PASS|npc={buddy}เห็นคนท้ายเดินถึงแถวก่อนดนตรีและขีดว่าพร้อมครบ|fx=skill:leadership+3,rel:buddy+5,bond+4
+FAIL|npc={buddy}ขอเพิ่มระยะเดินจากจุดแต่งเพราะคุณจับเฉพาะเวลาใส่ชุด|fx=skill:leadership+1,rel:buddy+2
+CHOICE|2|skill=|req=0|extra=0|label=เดินจากมุมแต่งถึงจุดรอพร้อมจับเวลา|desc=รวมเวลาทางเดินจริง
+PASS|npc={captain}เพิ่มช่วงเดินตามตัวเลขที่คุณให้ไว้ในผัง|fx=skill:leadership+2,rel:captain+3
+CHOICE|3|skill=|req=0|extra=0|label=ยืนยันคนช่วยปิดตะขอก่อนเรียกเข้าแถว|desc=มีคนดูส่วนสุดท้าย
+PASS|npc={senior}รับหน้าที่แล้วขอให้คุณวางถาดคืนรอไว้|fx=skill:leadership+2,bond+3
+EVENT|15|skippable=0|speaker=senior
+TITLE|ลองคืนของหลังซ้อมเต็ม
+SCENE|จันทร์ก่อนแสดง {senior} ให้แต่งครบแล้วคืนเหมือนวันจริง คนเหนื่อยจากรำวางชิ้นเล็กผิดซองง่ายกว่าตอนลองเงียบ ๆ
+SPEECH|{senior}ชี้ถาดคืน "รอให้เจ้าตัวอ่านรหัสก่อนรับของ ไม่ต้องรีบเททุกอย่างรวม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ซ้อมตรวจคืนทีละซองหลังชุดรำเต็ม
+CHOICE|1|skill=leadership|req=31|extra=1|label=จัดคิวคืนหลังรำให้ตรวจทีละชุดจนครบ|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}ปิดบัญชีได้ครบโดยไม่มีใครต้องย้อนมาหาของที่วางลอย|fx=skill:leadership+3,rel:senior+5,bond+5
+FAIL|npc={senior}หยุดกองที่คุณรับรวบไว้แล้วให้คัดรหัสกลับทีละซอง|fx=skill:leadership+1,rel:senior+2
+CHOICE|2|skill=|req=0|extra=0|label=วางถาดคืนตามทางออกจากจุดรำ|desc=ไม่ให้คนเดินข้ามกัน
+PASS|npc={buddy}เดินคืนตามแถวแล้วเก็บของได้โดยไม่ตัดคิวแต่ง|fx=skill:leadership+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ให้เพื่อนอ่านจำนวนชิ้นของตัวเองก่อนถอด|desc=จำสิ่งที่ต้องส่งคืน
+PASS|npc={senior}ตรวจตามที่แต่ละคนทวนได้ง่ายขึ้น|fx=skill:leadership+2,bond+3
+EVENT|16|skippable=0|speaker=advisor
+TITLE|ชุดครบคนรำครบ
+SCENE|คาบสุดท้ายทุกคนเดินออกมารำในชุดที่ยืมและจัดเตรียมร่วมกัน แถวท้ายเข้าทันเพลงและไม่มีใครต้องยืนถือถุงแทนรำ
+SPEECH|{advisor}รอข้างทางออก "ครบทุกชื่อแล้ว ฝากคืนของให้ครบเหมือนตอนรับด้วย"
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกทุกคนได้แสดงและครูช่วยตรวจชุดคืนตามบัญชี
+CHOICE|1|skill=leadership|req=33|extra=0|label=ดูคิวเข้าจนครบก่อนจัดตรวจคืนทุกชุด|desc=ให้ทุกคนได้รำและรักษาของยืม
+PASS|npc={advisor}รับบัญชีที่มีเครื่องหมายครบทั้งรายชื่อกับของคืนแล้วขอเก็บวิธีนี้ไว้กับตู้|fx=skill:leadership+3,rel:advisor+6,bond+7,hap+2
+FAIL|npc={advisor}ช่วยนับชิ้นที่คุณข้ามตอนรับคืน แต่คนทุกคนได้แสดงครบและของกลับครบหลังตรวจซ้ำ|fx=skill:leadership+1,rel:advisor+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=ให้คนท้ายส่งถุงชุดก่อนเก็บบัญชี|desc=ปิดงานหลังทุกคนจบจริง
+PASS|npc={buddy}คืนถาดสุดท้ายแล้วขอถ่ายรูปกับคนที่เคยคิดว่าจะไม่มีชุด|fx=skill:leadership+2,rel:buddy+5,bond+4
+CHOICE|3|skill=|req=0|extra=0|label=คืนรายการพร้อมภาพชุดให้ครูห้องละคร|desc=ฝากคำขอบคุณกับหลักฐานคืน
+PASS|npc={advisor}รับแฟ้มจากคุณไปส่งพร้อมชุดที่ทั้งชุมนุมใช้จนครบ|fx=skill:leadership+2,rel:advisor+4,bond+4
+ROUTE|C|skill=arts
+SUMMARY|1|low|คุณช่วยลองท่ารำเรื่องเสียงกริ่งบางช่วง บทกับท่าฉบับแรกจบลงตรงภาพเพื่อนแบ่งร่ม
+SUMMARY|1|mid|คุณช่วยต่อท่าประยุกต์จากเสียงกริ่งถึงฝนหน้าอาคาร บทกับท่าเสร็จก่อนพักเทอมและมีรอยส่งคิวครบ
+SUMMARY|1|high|เรื่องหนึ่งวันในโรงเรียนอ่านออกจากภาพรำโดยไม่ต้องพูดทุกคำ คุณช่วยแปลงการรอเพื่อนกับแบ่งร่มเป็นท่าที่ทั้งวงรับได้
+SUMMARY|2|low|คุณร่วมรำบนลานโรงเรียนจนท่าจบ คนที่เดินผ่านจำฉากแบ่งร่มได้ก่อนเดินกลับห้อง
+SUMMARY|2|mid|ชุดรำเรื่องวันฝนตกแสดงบนลานได้ครบ คุณช่วยปรับทิศทางจนเพื่อนคนดูสองด้านเห็นภาพเดียวกัน
+SUMMARY|2|high|การแสดงบนลานทำให้คนดูหลายห้องชี้จุดที่เหมือนเช้าของตัวเอง คุณฝากบทกับภาพท่าที่แก้จากลานจริงไว้ให้ชุมนุม
+FLAG_SUMMARY|c_bell_pose|คุณหาท่ารับเสียงกริ่งที่เริ่มเรื่องได้โดยไม่ต้องบรรยาย
+FLAG_SUMMARY|c_umbrella|คุณออกแบบภาพแบ่งร่มที่ยังเปิดให้คนดูเห็นหน้าเพื่อน
+EVENT|1|skippable=0|speaker=captain
+TITLE|เสียงกริ่งเข้ามาอยู่ในบท
+SCENE|คาบแรก {captain} ชวนทำชุดรำจากวันธรรมดาในโรงเรียน คุณได้ยินเสียงกริ่งจากทางเดินระหว่างทุกคนหาเรื่อง
+SPEECH|{captain}เคาะโต๊ะรับกริ่ง "เริ่มจากเช้านี้เลย ใครกำลังเดินมาแล้วต้องรีบเก็บอะไร"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}เก็บเรื่องเช้าโรงเรียนมาเลือกเป็นบทชุดรำ
+CHOICE|1|skill=arts|req=10|extra=0|label=ลองท่าเก็บสมุดรับเสียงกริ่งเป็นจุดเปิด|desc=แปลงเรื่องใกล้ตัวเป็นภาพ
+PASS|npc={captain}เห็นคนทั้งวงหยุดพร้อมกันแล้วรู้ว่าเรื่องเริ่มที่เข้าเรียน|fx=skill:arts+3,rel:captain+3,bond+2|flag=c_bell_pose
+FAIL|npc={captain}ขอให้ท่าหยุดชัดขึ้นเพราะยังเหมือนทุกคนเดินต่อ|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=เล่าภาพเช้าของตัวเองให้คนคิดท่าฟัง|desc=เริ่มจากเหตุการณ์จริง
+PASS|npc={buddy}เลือกจังหวะเก็บสมุดที่คุณเล่าไปลองเดิน|fx=skill:arts+2,rel:buddy+2
+CHOICE|3|skill=|req=0|extra=0|label=จดเสียงโรงเรียนที่คนในวงนึกถึง|desc=มีวัตถุดิบทำบท
+PASS|npc={captain}วงเสียงกริ่งกับฝนจากรายการคุณเป็นต้นและปลายเรื่อง|fx=skill:arts+2,bond+2
+EVENT|2|skippable=0|speaker=buddy
+TITLE|แถวหน้าห้องที่ไม่ใช่เดินสวน
+SCENE|จันทร์ถัดมา {buddy} ลองท่ารอหน้าห้อง แต่คนทั้งแถวเดินไปมาจนมองเหมือนกำลังหาที่นั่ง
+SPEECH|{buddy}ถือสมุดค้าง "ลองให้มีคนฟังเสียงจากหลังประตูก่อน คนดูจะรู้ว่าเรารอ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ทำท่ารอเปิดประตูจากภาพแถวหน้าห้อง
+CHOICE|1|skill=arts|req=12|extra=0|label=ออกแบบท่าฟังแล้วส่งความเงียบไปตามแถว|desc=ให้ภาพเล่าอาการรอ
+PASS|npc={buddy}มองจากหน้าแถวแล้วบอกได้ว่าทุกคนกำลังรอฟังคนข้างใน|fx=skill:arts+3,rel:buddy+4,bond+3
+FAIL|npc={buddy}ชี้ว่าการก้มของคุณยังเหมือนเก็บของจึงให้ลองทิศหูชัดขึ้น|fx=skill:arts+1,rel:buddy+1
+CHOICE|2|skill=|req=0|extra=0|label=ลองท่าฟังข้างเดียวก่อนต่อทั้งแถว|desc=ทำความหมายให้ชัด
+PASS|npc={senior}ดูท่าคุณแล้วเลือกจังหวะรับให้คนถัดไป|fx=skill:arts+2,rel:senior+3
+CHOICE|3|skill=|req=0|extra=0|label=ให้เพื่อนที่ยังไม่รู้บทดูท่ารอ|desc=ฟังคนดูตีความ
+PASS|npc={buddy}จดคำว่าแอบฟังที่คนตอบไว้เพื่อกลับไปลดท่าทาง|fx=skill:arts+2,study+1
+EVENT|3|skippable=1|speaker=senior
+TITLE|โต๊ะเรียนสมมติในมือเปล่า
+SCENE|สองสัปดาห์ต่อมา {senior} ขอให้เอาโต๊ะจริงออก ท่าขีดเขียนของแต่ละคนสูงต่ำไม่เท่ากันจนภาพโต๊ะเบี้ยว
+SPEECH|{senior}ชี้ระดับมือ "ลองให้ขอบโต๊ะอยู่ตรงเดียวกัน แม้ไม่มีของวาง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ซ้อมระดับมือเขียนหนังสือโดยไม่ใช้โต๊ะจริง
+CHOICE|1|skill=arts|req=14|extra=1|label=กำหนดระดับโต๊ะสมมติแล้วต่อท่าขีดเขียน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เห็นขอบโต๊ะจากมือทุกคนต่อเป็นภาพเดียว|fx=skill:arts+3,rel:senior+4,bond+3
+FAIL|npc={senior}ขอให้คุณคืนระดับหลังหมุนเพราะโต๊ะสมมติสูงขึ้นกลางท่า|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=วางมือระดับเดียวกับเพื่อนข้างตัวก่อน|desc=เทียบภาพทีละคู่
+PASS|npc={buddy}ต่อท่าเขียนจากมือคุณได้โดยไม่ต้องมองโต๊ะจริง|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ถ่ายภาพด้านหน้าตอนทุกคนค้างท่า|desc=เห็นระดับที่ยังต่าง
+PASS|npc={senior}ใช้ภาพคุณวงคนที่ต้องปรับระดับมือ|fx=skill:arts+2,bond+2
+EVENT|4|skippable=0|speaker=advisor
+TITLE|ฝนเริ่มโดยไม่มีผ้าฟ้า
+SCENE|คาบต่อมา {advisor} ไม่อยากใช้ผ้าฟ้าคลุมทั้งเวที ท่ามองหยดฝนจึงต้องทำให้คนดูรู้ก่อนเสียงประกอบมา
+SPEECH|{advisor}แตะฝ่ามือ "เริ่มจากหยดเดียวที่มือ แล้วค่อยให้หลายคนรับ"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ให้วงสร้างภาพฝนจากฝ่ามือแทนอุปกรณ์คลุม
+CHOICE|1|skill=arts|req=15|extra=0|label=เรียงท่ารับหยดจากคนเดียวไปทั้งวง|desc=ทำฝนให้ค่อยปรากฏ
+PASS|npc={advisor}เห็นภาพฝนเพิ่มจากท่าตอบของแต่ละคนโดยไม่ต้องเปิดเสียง|fx=skill:arts+3,rel:advisor+4,bond+3
+FAIL|npc={advisor}ขอให้เว้นจังหวะเพราะทุกคนรับพร้อมจนดูเป็นท่าทัก|fx=skill:arts+1,rel:advisor+1
+CHOICE|2|skill=|req=0|extra=0|label=ลองท่าหยดแรกกับคู่หูให้เข้าใจตรงกัน|desc=มีหน่วยเล็กก่อนต่อวง
+PASS|npc={buddy}เงยตามมือคุณแล้วทำท่ารับหยดต่อ|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ร่างลำดับคนรับหยดในสมุดบท|desc=เก็บจังหวะภาพ
+PASS|npc={captain}ลองเรียกตามร่างแล้ววงไม่เข้าพร้อมกันทั้งแถว|fx=skill:arts+2,bond+2
+EVENT|5|skippable=1|speaker=captain
+TITLE|ร่มบังหน้าเพื่อนหมด
+SCENE|กลางเทอม {captain} ลองร่มกระดาษในฉากกลับบ้าน คนสองคนยืนใต้ร่มแล้วหายจากมุมคนชม
+SPEECH|{captain}หมุนด้ามออกนิด "ลองแบ่งร่มโดยยังเห็นคนที่อยู่ข้างใน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ปรับมุมร่มให้เห็นหน้าและมือคนรำ
+CHOICE|1|skill=arts|req=16|extra=0|label=ออกแบบท่าแบ่งร่มที่เปิดหน้าเข้าคนดู|desc=ให้อุปกรณ์เล่าแทนบัง
+PASS|npc={captain}เห็นมือชวนเพื่อนเข้าร่มชัดทั้งจากหน้าและด้านข้าง|fx=skill:arts+3,rel:captain+4,bond+3|flag=c_umbrella
+FAIL|npc={captain}ขอให้ย้ายด้ามจากกลางหน้าเพราะคนดูยังเห็นแต่ร่ม|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=ใช้กรอบร่มเปล่าในรอบลอง|desc=ดูท่าคนก่อนผิวร่ม
+PASS|npc={buddy}หามุมยืนได้โดยไม่ต้องก้มหลบร่มคุณ|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอคนดูนั่งสองมุมแล้วบอกว่าหน้าหายตรงไหน|desc=รับข้อมูลก่อนแก้ท่า
+PASS|npc={senior}สลับมุมตามคุณแล้วชี้ตำแหน่งด้ามที่ควรเลื่อน|fx=skill:arts+2,bond+2
+EVENT|6|skippable=0|speaker=buddy
+TITLE|ฉากพักเที่ยงยังยาวกว่าฝน
+SCENE|อีกสองจันทร์ {buddy} ลองบทต่อกันแล้วพบฉากกินข้าวกินเวลาครึ่งเพลง ฉากแบ่งร่มเหลือเพียงท่าสั้นท้าย
+SPEECH|{buddy}กางบัตรฉาก "เลือกภาพพักเที่ยงที่ต้องรู้แค่ภาพเดียวพอไหม"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ย่อฉากพักเที่ยงให้เหลือภาพขยับที่นั่งรับเพื่อน
+CHOICE|1|skill=arts|req=18|extra=1|label=ย่อท่าพักเที่ยงให้เหลือภาพขยับที่นั่งรับเพื่อน|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={buddy}ต่อไปฉากฝนได้โดยยังรู้ว่าเพื่อนสองคนเพิ่งรู้จักกัน|fx=skill:arts+3,rel:buddy+5,bond+4
+FAIL|npc={buddy}ขอคืนท่าชวนเพราะฉบับที่คุณตัดเหลือแค่คนเดินผ่าน|fx=skill:arts+1,rel:buddy+1
+CHOICE|2|skill=|req=0|extra=0|label=เล่นเฉพาะภาพนั่งใกล้ก่อนตัดสินใจตัด|desc=รักษาแกนความสัมพันธ์
+PASS|npc={advisor}บอกว่าภาพนี้พอเชื่อมถึงการแบ่งร่มได้|fx=skill:arts+2,rel:advisor+3
+CHOICE|3|skill=|req=0|extra=0|label=จับเวลาท่าแต่ละฉากให้ทีมเลือก|desc=เห็นส่วนที่ยาวจริง
+PASS|npc={buddy}ตัดช่วงวนซ้ำจากตัวเลขที่คุณจด|fx=skill:arts+2,bond+2
+EVENT|7|skippable=0|speaker=senior
+TITLE|ต่อฉากโดยไม่เดินกลับแถว
+SCENE|สองสัปดาห์ก่อนพักเทอมทุกคนจบฉากแล้วกลับไปตั้งแถวเดิม {senior} เห็นเรื่องหยุดเหมือนหลายเพลงติดกัน
+SPEECH|{senior}ชี้ท่าหยิบสมุด "ใช้ท่านี้พาไปฉากใหม่เลย ไม่ต้องคืนตัวก่อน"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}สร้างท่าเชื่อมจากสมุดไปพักเที่ยงและจากพักไปฝน
+CHOICE|1|skill=arts|req=19|extra=0|label=รำเชื่อมฉากด้วยสมุดโดยไม่คืนแถวกลางทาง|desc=ให้เรื่องไหลทั้งวัน
+PASS|npc={senior}เห็นตัวละครเดิมเดินถึงฝนโดยไม่ขาดช่วง|fx=skill:arts+3,rel:senior+4,bond+4
+FAIL|npc={senior}ขอให้เก็บท่าหยิบสมุดไว้ชัดเพราะฉากใหม่ยังเกิดเร็วเกินเข้าใจ|fx=skill:arts+1,rel:senior+2
+CHOICE|2|skill=|req=0|extra=0|label=ลองเดินเชื่อมโดยถือบัตรฉาก|desc=จำเส้นทางก่อนท่า
+PASS|npc={captain}เก็บบัตรออกหลังเห็นทุกคนเดินถึงจุดใหม่ถูก|fx=skill:arts+2,rel:captain+3
+CHOICE|3|skill=|req=0|extra=0|label=ขีดท่าเชื่อมไว้ท้ายฉากในบท|desc=ไม่หลงกลับไปเริ่มต้น
+PASS|npc={buddy}เปิดบทแล้วต่อถึงท่ารับหยดได้ทัน|fx=skill:arts+2,bond+3
+EVENT|8|skippable=0|speaker=advisor
+TITLE|บทวันฝนตกกับท่าครบชุด
+SCENE|ปลายเทอมวงรำตั้งแต่กริ่งถึงแบ่งร่มได้ครบ {advisor} ดูโดยปิดคำบรรยายไว้และยังเล่าเรื่องกลับถูก
+SPEECH|{advisor}รับแฟ้ม "บทกับท่าเสร็จแล้ว เทอมหน้าค่อยเอาไปเจอลานจริง"
+SPEECH_IF|c_bell_pose|{advisor}ชี้ภาพแรก "ท่ากริ่งที่เธอช่วยคิดบอกต้นเรื่องได้ตั้งแต่ยังไม่มีเสียง"
+ABSENT|ระหว่างที่คุณไม่อยู่ วงสรุปบทและท่าครบชุดพร้อมเก็บคลิปก่อนพักเทอม
+CHOICE|1|skill=arts|req=21|extra=0|label=รำฉบับครบแล้วเก็บรอยเชื่อมทุกฉาก|desc=ปิดต้นฉบับเทอมแรก
+PASS|npc={advisor}ให้ใช้ฉบับที่คุณช่วยเก็บเป็นต้นทางสำหรับแสดงลาน|fx=skill:arts+3,rel:advisor+5,bond+6,hap+2
+FAIL|npc={advisor}เก็บฉบับก่อนหน้าที่ครบไว้และเติมท่ารอเพื่อนที่รอบคุณหลุด|fx=skill:arts+1,rel:advisor+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=วาดภาพค้างแต่ละฉากแนบกับบทจบ|desc=เปิดทวนได้หลังปิดเทอม
+PASS|npc={buddy}ชี้จากภาพคุณแล้วจำท่าเชื่อมกลับมาได้|fx=skill:arts+2,rel:buddy+4,bond+3
+CHOICE|3|skill=|req=0|extra=0|label=ส่งคลิปครบชุดให้คนในวงเช็กท่าตัวเอง|desc=เก็บบทที่ตรงกัน
+PASS|npc={captain}ตั้งชื่อฉบับเดียวกับแฟ้มแล้วเก็บไว้ใช้เทอมสอง|fx=skill:arts+2,rel:captain+3,bond+4
+EVENT|9|skippable=0|speaker=captain
+TITLE|ยืนกลางลานแล้วไม่เห็นขอบเวที
+SCENE|เปิดเทอมสอง {captain} พาชุดรำไปลานโรงเรียน ไม่มีขอบพื้นห้องให้กะตำแหน่งเหมือนตอนซ้อม
+SPEECH|{captain}วางจุดรอบเสา "ใช้รอยหลักไม่กี่จุดก็พอ อย่าให้ต้องก้มมองทุกก้าว"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ทำรอยตำแหน่งสำคัญบนลานสำหรับทั้งชุด
+CHOICE|1|skill=arts|req=21|extra=0|label=ปรับช่วงก้าวให้ภาพรำพอดีกับลาน|desc=ย้ายงานสู่พื้นที่จริง
+PASS|npc={captain}เห็นฉากแบ่งร่มอยู่ในแนวคนดูโดยไม่ล้นทางเดิน|fx=skill:arts+3,rel:captain+4,bond+4
+FAIL|npc={captain}ขอให้ลดก้าวช่วงกริ่งเพราะคุณเกือบเลยจุดปลอดคนเดิน|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=เดินตำแหน่งฉากหลักก่อนใส่ท่า|desc=จำจุดอ้างอิง
+PASS|npc={buddy}ชี้เสาต้นเดียวกับคุณเป็นแนวเปลี่ยนฉาก|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ถ่ายผังลานแนบกับภาพรำเดิม|desc=เทียบระยะก่อนปรับ
+PASS|npc={senior}ดูภาพคุณแล้วคัดจุดที่ต้องขยายแถว|fx=skill:arts+2,bond+2
+EVENT|10|skippable=0|speaker=buddy
+TITLE|คนดูด้านข้างเห็นแต่หลังร่ม
+SCENE|อีกสองจันทร์ {buddy} ลองเป็นคนเดินผ่านข้างลาน ฉากที่คนด้านหน้าเข้าใจกลับบังหน้าจากอีกมุม
+SPEECH|{buddy}ยืนริมเส้น "หมุนภาพแบ่งร่มนิดเดียวได้ไหม จะเห็นมือชวนจากฝั่งนี้"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ทดสอบฉากแบ่งร่มจากทางเดินด้านข้าง
+CHOICE|1|skill=arts|req=23|extra=0|label=ปรับวงยืนแบ่งร่มให้เปิดสองมุม|desc=ให้คนดูรอบลานอ่านภาพได้
+PASS|npc={buddy}เห็นคนสองคนใต้ร่มโดยคนหน้าลานยังมองมือครบ|fx=skill:arts+3,rel:buddy+4,bond+3|flag=c_umbrella
+FAIL|npc={buddy}ชี้ว่าคุณหมุนมากจนอีกฝั่งเริ่มเห็นหลังแทน|fx=skill:arts+1,rel:buddy+1
+CHOICE|2|skill=|req=0|extra=0|label=ค้างท่าแบ่งร่มให้เพื่อนเดินดูรอบ|desc=เลือกมุมจากภาพจริง
+PASS|npc={captain}กำหนดรอยหมุนจากจุดที่คุณเปิดหน้าได้ทั้งสองด้าน|fx=skill:arts+2,rel:captain+3
+CHOICE|3|skill=|req=0|extra=0|label=ให้คู่หูถือกรอบร่มขณะคุณดูข้างลาน|desc=ลองจากสายตาคนชม
+PASS|npc={buddy}ขยับตามจุดที่คุณชี้จนมือไม่ถูกบัง|fx=skill:arts+2,bond+2
+EVENT|11|skippable=1|speaker=senior
+TITLE|ลมพัดหน้าสมุดประกอบ
+SCENE|คาบถัดมาสมุดที่ใช้เล่าเรื่องกางเพราะลม {senior} ขอให้ถือปิดและใช้ท่าบอกเปิดหน้าแทน
+SPEECH|{senior}จับสันสมุด "อุปกรณ์ช่วยภาพได้ แต่ท่าต้องยังไปต่อถ้าหน้าไม่อยู่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}เปลี่ยนสมุดประกอบเป็นฉบับปิดแน่นสำหรับเล่นบนลาน
+CHOICE|1|skill=arts|req=25|extra=1|label=ปรับท่าเปิดสมุดให้เล่าได้แม้ถือเล่มปิด|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}ดูออกว่าคุณกำลังอ่านจากทิศมือกับสายตาโดยไม่เห็นหน้ากระดาษ|fx=skill:arts+3,rel:senior+4,bond+4
+FAIL|npc={senior}ขอให้เพิ่มจุดมองเพราะคุณยกเล่มปิดแล้วดูเหมือนถือรอ|fx=skill:arts+1,rel:senior+1
+CHOICE|2|skill=|req=0|extra=0|label=ลองท่าด้วยมือเปล่าก่อนคืนสมุด|desc=รักษาความหมายหลัก
+PASS|npc={buddy}เดาฉากอ่านได้ก่อนคุณถืออุปกรณ์กลับ|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอสมุดประกอบเบาที่ปิดค้างได้|desc=ให้ท่าเดิมใช้บนลาน
+PASS|npc={senior}หาเล่มที่คุณจับถนัดและไม่กางรับลม|fx=skill:arts+2,bond+2
+EVENT|12|skippable=0|speaker=advisor
+TITLE|เพลงเริ่มกลางเสียงพักเที่ยง
+SCENE|กลางเทอม {advisor} เปิดเสียงประกอบตรงเวลาคนเดินออกจากห้อง กริ่งเปิดเรื่องจมหายกับเสียงรองเท้าจริง
+SPEECH|{advisor}ชี้ท่าแรก "ให้คนรำเริ่มภาพก่อนเสียงนิดหนึ่ง คนผ่านจะรู้ว่ามีเรื่องให้ดู"
+ABSENT|ระหว่างที่คุณไม่อยู่ {advisor}ลองเปิดด้วยภาพค้างก่อนเสียงกริ่งประกอบ
+CHOICE|1|skill=arts|req=26|extra=0|label=เรียบเรียงภาพค้างก่อนรับกริ่งเปิดเรื่อง|desc=ดึงสายตาก่อนเสียง
+PASS|npc={advisor}เห็นเพื่อนเดินผ่านหยุดตั้งแต่ภาพยกสมุดยังนิ่ง|fx=skill:arts+3,rel:advisor+5,bond+4|flag=c_bell_pose
+FAIL|npc={advisor}ขอให้ค้างสั้นลงเพราะคนดูคิดว่ารอแก้ลำโพง|fx=skill:arts+1,rel:advisor+2
+CHOICE|2|skill=|req=0|extra=0|label=ลองท่าเปิดให้ชัดโดยยังไม่ใช้เสียง|desc=ให้ภาพเรียกคนดู
+PASS|npc={buddy}มองจากทางโรงอาหารแล้วรู้ว่าต้องหันมาที่วงรำ|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ชวนคนเดินผ่านบอกว่ารู้ว่าเริ่มตรงไหน|desc=ทดสอบคนไม่รู้บท
+PASS|npc={advisor}จดคำตอบที่คุณได้ไว้กำหนดเวลาค้างภาพ|fx=skill:arts+2,bond+2
+EVENT|13|skippable=1|speaker=captain
+TITLE|ครึ่งวงหลังเสารับคิวไม่ทัน
+SCENE|อีกสองจันทร์เสาลานบังคนให้คิวตรงกลาง {captain} ขอให้ลองส่งท่าต่อกันแทนรอมองคนเดียว
+SPEECH|{captain}ชี้คู่ริมวง "ใช้ท่ารับหยดที่อยู่ในเรื่องเป็นคิวได้ ไม่ต้องหันมารอพี่"
+ABSENT|ระหว่างที่คุณไม่อยู่ {captain}ซ้อมส่งคิวจากท่ารับหยดไปยังคนหลังเสา
+CHOICE|1|skill=arts|req=28|extra=0|label=ต่อท่ารับหยดเป็นคิวให้วงที่มองกลางไม่เห็น|desc=ใช้ภาษาแสดงแทนนับ
+PASS|npc={captain}เห็นครึ่งวงเปิดท่าตรงเพลงแม้เสายังบังคนกลาง|fx=skill:arts+3,rel:captain+4,bond+4
+FAIL|npc={captain}ขอให้ขยายท่าคิวเพราะคุณทำเล็กจนคนหลังเสามองไม่ทัน|fx=skill:arts+1,rel:captain+1
+CHOICE|2|skill=|req=0|extra=0|label=ลองเฉพาะคนริมสองฝั่งส่งท่าให้กัน|desc=ซ้อมจุดคอขวด
+PASS|npc={buddy}เห็นมือจากคนข้างแล้วไม่ต้องแอบมองกลางวง|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ย้ายจุดรับคิวเล็กน้อยให้พ้นแนวเสา|desc=ไม่ฝืนมองผ่านสิ่งบัง
+PASS|npc={captain}วาดรอยใหม่ให้คุณโดยยังคงภาพวงเดิม|fx=skill:arts+2,bond+2
+EVENT|14|skippable=0|speaker=buddy
+TITLE|ฉากจบต้องเหลือทางเดิน
+SCENE|เหลือสามคาบ {buddy} ทดลองคนเดินผ่านหลังฉากจบ วงแบ่งร่มปิดทางขึ้นบันไดพอดี
+SPEECH|{buddy}ชี้ช่องว่าง "เก็บภาพจบใกล้เดิมได้ไหม แต่คืนทางตรงนี้ให้คนกลับห้อง"
+SPEECH_IF|c_umbrella|{buddy}ค้างท่าเดิม "มุมร่มที่คุณเคยเปิดช่วยได้ ลองใช้ภาพนั้นในวงที่เล็กลง"
+ABSENT|ระหว่างที่คุณไม่อยู่ {buddy}ย่อวงจบให้เหลือทางขึ้นบันไดด้านข้าง
+CHOICE|1|skill=arts|req=29|extra=0|label=ปรับภาพแบ่งร่มจบให้กระชับโดยยังเห็นคนครบ|desc=ให้ลานใช้ร่วมกับทางเดิน
+PASS|npc={buddy}เดินผ่านได้โดยไม่แตะร่มและภาพเพื่อนสองคนยังชัด|fx=skill:arts+3,rel:buddy+5,bond+4
+FAIL|npc={buddy}ขอให้ถอยร่มอีกด้านเพราะปลายยังยื่นเข้าแนวกระเป๋าคนเดิน|fx=skill:arts+1,rel:buddy+2
+CHOICE|2|skill=|req=0|extra=0|label=ค้างท่าจบให้คนลองเดินผ่านก่อนขยับ|desc=วัดจากการใช้จริง
+PASS|npc={captain}ทำรอยวงเล็กตามที่คุณเห็นว่าพ้นทางเดิน|fx=skill:arts+2,rel:captain+3
+CHOICE|3|skill=|req=0|extra=0|label=วางป้ายคนดูไว้ด้านที่ไม่บังบันได|desc=ชวนให้หยุดดูถูกจุด
+PASS|npc={buddy}เห็นเพื่อนมองวงรำจากฝั่งที่คุณจัดไว้|fx=skill:arts+2,bond+3
+EVENT|15|skippable=0|speaker=senior
+TITLE|รอบเต็มก่อนลานมีคนดู
+SCENE|จันทร์ก่อนแสดง {senior} ให้รำจริงบนลานพร้อมอุปกรณ์ทุกชิ้น รอบเปิดดูดีแต่คนเก็บร่มเดินกลับตัดภาพจบ
+SPEECH|{senior}ชี้ขอบด้านข้าง "ให้เรื่องจบก่อนค่อยเก็บ เดินออกตามตัวละครได้เลย"
+ABSENT|ระหว่างที่คุณไม่อยู่ {senior}ซ้อมทางออกจากฉากแบ่งร่มก่อนคืนอุปกรณ์
+CHOICE|1|skill=arts|req=31|extra=1|label=รำเต็มชุดแล้วออกจากภาพจบอย่างยังอยู่ในบท|desc=ทุ่มเต็มที่ ใช้📘เพิ่ม 1
+PASS|npc={senior}เห็นสองคนเดินกลับห้องใต้ร่มก่อนทุกคนค่อยถอยเก็บ|fx=skill:arts+3,rel:senior+5,bond+5
+FAIL|npc={senior}ขอให้ค้างหลังท่าจบนานอีกนิดเพราะคุณรีบเดินออกก่อนเพลงลง|fx=skill:arts+1,rel:senior+2
+CHOICE|2|skill=|req=0|extra=0|label=ซ้อมเฉพาะตอนออกจากร่มถึงจุดเก็บ|desc=ปิดเรื่องให้เรียบร้อย
+PASS|npc={buddy}ตามคุณออกได้โดยไม่ย้อนตัดกลางวง|fx=skill:arts+2,rel:buddy+3
+CHOICE|3|skill=|req=0|extra=0|label=ตั้งถาดเก็บของให้พ้นแนวคนชม|desc=ไม่ลากเบื้องหลังเข้าฉาก
+PASS|npc={captain}รับอุปกรณ์ที่คุณย้ายแล้วไม่ต้องเดินมาหน้าเวทีลาน|fx=skill:arts+2,bond+3
+EVENT|16|skippable=0|speaker=advisor
+TITLE|เรื่องโรงเรียนรำอยู่กลางลาน
+SCENE|พักเที่ยงท้ายปีชุดรำเริ่มจากภาพสมุดรับกริ่ง คนจากหลายห้องหยุดดูจนเพื่อนสองคนเดินกลับใต้ร่มในฉากจบ
+SPEECH|{advisor}ยกมือจากข้างลาน "ภาพเปิดพร้อมแล้ว ฝากเรื่องวันนี้ให้คนดูด้วย"
+ABSENT|ระหว่างที่คุณไม่อยู่ วงรำฉบับย่อบนลานโรงเรียนจนถึงฉากแบ่งร่มท้ายเรื่อง
+CHOICE|1|skill=arts|req=33|extra=0|label=รำเรื่องเต็มจากกริ่งถึงร่มโดยเปิดภาพสองด้าน|desc=นำบทสู่คนดูบนลาน
+PASS|npc=คนดูชี้ฉากที่เหมือนเช้าของตัวเองหลังคุณจบท่า ครูขอเก็บทั้งบทและคลิปจากลานจริง|fx=skill:arts+3,rel:advisor+6,bond+7,hap+3
+FAIL|npc=ลมทำร่มหันผิดนิดหนึ่งแต่คู่หูหมุนรับทัน เรื่องยังจบด้วยภาพแบ่งที่ให้กัน|fx=skill:arts+1,rel:buddy+3,bond+3
+CHOICE|2|skill=|req=0|extra=0|label=ใช้ท่าเชื่อมฉบับสั้นที่ซ้อมบนลาน|desc=รักษาภาพหลักทุกฉาก
+PASS|npc={captain}ส่งคิวจบแล้วคนทั้งวงออกตามบทโดยไม่ตัดทางคนดู|fx=skill:arts+2,rel:captain+4,bond+4
+CHOICE|3|skill=|req=0|extra=0|label=ยึดท่ารับหยดเป็นคิวส่งให้คนหลังเสา|desc=ให้ครึ่งวงตามเรื่องทัน
+PASS|npc={buddy}รับจากคุณแล้วพาฉากฝนไปถึงคนท้ายก่อนเปิดร่มพร้อมกัน|fx=skill:arts+2,rel:buddy+5,bond+4

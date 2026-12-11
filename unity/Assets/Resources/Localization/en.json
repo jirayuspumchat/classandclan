@@ -8,9 +8,16 @@
   "menu.language": "Language",
   "menu.achievements": "Achievements",
   "menu.settings": "Settings",
+  "settings.music": "Music",
+  "settings.sfx": "Sound Effects",
   "menu.version": "Version {0}",
 
   "role.student": "Student",
+  "load.empty": "No saved games yet",
+  "load.auto": "Autosave",
+  "role.room_head": "Class Leader",
+  "role.party_leader": "Party Leader",
+  "role.acting_president": "Acting Student Council President",
 
   "slogan.01": "One voice can change the whole class.",
   "slogan.02": "A great class starts with someone brave enough to speak up.",

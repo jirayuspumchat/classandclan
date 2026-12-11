@@ -1,0 +1,114 @@
+// แคตตาล็อก 90 ชุมนุมเต็มสเกล (โรงเรียน 3,600 คน · 90 ห้อง · โควตารวม ~4,630 ที่นั่ง)
+// รูปแบบ: id|category|gradeBand|trackAffinity|capacity|accessKind|activityKind|skillHook|airCon|popularity|nameTh|nameEn|descTh|descEn
+// category: thai, math, science, social, english, health, arts, career, hs_elective
+// gradeBand: lower (ม.1-3), all (ม.1-6), upper (ม.4-6)
+// accessKind: audition, fast_fill, normal, overflow
+// activityKind: academic, lab, sports, music_stage, craft_cook, media, language, volunteer, politics, boardgame
+
+// ---------- 1. ภาษาไทย (8 ชุมนุม) ----------
+th_library|thai|lower|all|65|overflow|academic|speech|1|2|ชุมนุมห้องสมุดมีชีวิตและนักอ่านรุ่นเยาว์|Living Library & Young Readers|รีวิวหนังสือ จัดมุมอ่านหนังสือ ส่งเสริมรักการอ่าน|Book reviews, reading corners, and library activities
+th_calligraphy|thai|lower|all|55|overflow|craft_cook|arts|0|1|ชุมนุมคัดลายมือและภาษาไทยสร้างสรรค์|Thai Calligraphy & Creative Writing|ประกวดคัดลายมือ คำขวัญ และฝึกแต่งกลอนพื้นฐาน|Thai handwriting contests, slogans, and basic poetry
+th_chant|thai|lower|all|40|normal|music_stage|speech|0|1|ชุมนุมอ่านทำนองเสนาะและขับเสภา|Thai Rhythmic Recitation|อนุรักษ์การอ่านร้อยกรองและทักษะการออกเสียง|Traditional Thai rhythmic verse recitation and diction
+th_literature|thai|all|all|50|normal|academic|arts|1|3|ชุมนุมวรรณศิลป์และนักเขียนรุ่นเยาว์|Young Writers & Literary Arts|แต่งนิยาย เรื่องสั้น กวีนิพนธ์ และทำหนังสือทำมือ|Fiction, short stories, poetry, and student zines
+th_debate|thai|all|all|45|audition|politics|speech|1|4|ชุมนุมโต้วาทีและวาทศิลป์|Thai Debate & Rhetoric|ฝึกพูดต่อหน้าสาธารณะ พิธีกรงานโรงเรียน และแข่งโต้วาที|Public speaking, school emceeing, and debate tournaments
+th_broadcast|thai|all|all|45|fast_fill|media|speech|1|4|ชุมนุมเสียงตามสายและผู้ประกาศโรงเรียน|School Radio & Announcers|จัดรายการวิทยุพักเที่ยงและประกาศข่าวสารทั้งโรงเรียน|Lunchtime campus radio and daily school announcements
+th_critique|thai|upper|all|35|normal|academic|speech|1|2|ชุมนุมพินิจวรรณกรรมและวิจารณ์งานเขียน|Literary Criticism Club|วิเคราะห์วรรณคดีและวรรณกรรมร่วมสมัยเชิงลึก|In-depth analysis of classic and modern literature
+th_drama|thai|upper|all|45|audition|music_stage|arts|1|3|ชุมนุมเขียนบทและละครเวทีไทย|Thai Stage Drama & Scriptwriting|เขียนบท กำกับ และจัดแสดงละครเวทีงานโรงเรียน|Scriptwriting, directing, and campus stage productions
+
+// ---------- 2. คณิตศาสตร์ (8 ชุมนุม) ----------
+ma_speed|math|lower|all|50|normal|academic|cunning|1|3|ชุมนุมคณิตคิดเร็วและเกมตัวเลข|Speed Math & Number Games|เกม 24 คิดเลขเร็ว 180IQ ปูพื้นฐานแบบสนุก|24-Game, rapid mental math, and number puzzles
+ma_origami|math|lower|all|45|normal|craft_cook|arts|0|2|ชุมนุมเรขาคณิตและศิลปะพับกระดาษ|Origami & Geometry|สร้างงานพับกระดาษและโครงสร้างเรขาคณิตสามมิติ|Geometric paper folding and 3D structural origami
+ma_puzzle|math|lower|all|50|fast_fill|boardgame|cunning|1|4|ชุมนุมซูโดกุ รูบิก และปริศนาลับสมอง|Sudoku, Rubik & Brain Teasers|แข่งสปีดคิวบ์ ซูโดกุ และเกมตรรกะลับสมอง|Speedcubing, Sudoku, and logic puzzle challenges
+ma_amath|math|all|all|50|normal|boardgame|cunning|1|3|ชุมนุมเอแม็ทและคำคมคณิตศาสตร์|A-Math Competitive Club|ฝึกซ้อมและลงแข่ง A-Math ระดับเขตและระดับประเทศ|Competitive A-Math training and regional tournaments
+ma_chess|math|all|all|55|normal|boardgame|cunning|1|3|ชุมนุมหมากรุกและหมากล้อม|Chess & Go Club|หมากรุกไทย หมากรุกสากล และหมากล้อม|Thai chess, international chess, and Go strategy
+ma_boardgame|math|all|all|65|fast_fill|boardgame|cunning|1|5|ชุมนุมบอร์ดเกมกลยุทธ์และตรรกะ|Strategy Board Games|บอร์ดเกมวางแผน ชมรมยอดฮิตสำหรับสร้างเพื่อนต่างห้อง|Strategy tabletop games and cross-class socializing
+ma_olympiad|math|upper|all|35|audition|academic|cunning|1|2|ชุมนุมคณิตศาสตร์โอลิมปิกและพิสูจน์ทฤษฎี|Math Olympiad & Proofs|ติวเข้ม สอวน. และโจทย์แข่งขันระดับประเทศ|POSN Math Olympiad training and formal proofs
+ma_stats|math|upper|all|35|normal|academic|cunning|1|2|ชุมนุมสถิติ ความน่าจะเป็น และการวิเคราะห์ข้อมูล|Applied Statistics & Polling|ทำแบบสำรวจ วิเคราะห์ข้อมูล และโพลในโรงเรียน|School surveys, probability modeling, and polling
+
+// ---------- 3. วิทยาศาสตร์และเทคโนโลยี (10 ชุมนุม) ----------
+sc_jrlab|science|lower|all|45|normal|lab|cunning|1|3|ชุมนุมนักทดลองรุ่นเยาว์|Junior Science Lab|ทดลองวิทย์สนุกๆ จรวดขวดน้ำ และแล็บพื้นฐาน|Fun hands-on science experiments and water rockets
+sc_maker|science|lower|all|45|fast_fill|lab|cunning|1|4|ชุมนุมนักประดิษฐ์ STEM เบื้องต้น|Junior STEM Makers|ต่อวงจรง่ายๆ Micro:bit และสิ่งประดิษฐ์ ม.ต้น|Beginner circuits, Micro:bit coding, and junior STEM builds
+sc_nature|science|lower|all|40|normal|lab|arts|0|2|ชุมนุมธรรมชาติวิทยาและสัตว์เลี้ยงเพื่อการศึกษา|Natural History & Bio Garden|ส่องกล้องจุลทรรศน์ ดูแลตู้ปลาและสวนชีวะโรงเรียน|Microscopy, campus aquariums, and small-scale biology
+sc_env|science|all|all|65|overflow|volunteer|leadership|0|2|ชุมนุมอนุรักษ์สิ่งแวดล้อมและสวนพฤกษศาสตร์|Green Campus & Botany|แยกขยะ โครงการโรงเรียนสีเขียว และดูแลสวนพฤกษศาสตร์|Recycling drives, eco campus projects, and school botany
+sc_astro|science|all|all|45|normal|lab|cunning|1|3|ชุมนุมดาราศาสตร์และท้องฟ้าจำลอง|Astronomy & Stargazing|ตั้งกล้องโทรทรรศน์ ดูดาว และจัดค่ายดาราศาสตร์|Telescope observation, night sky mapping, and star camps
+sc_robot|science|all|all|50|audition|lab|cunning|1|4|ชุมนุมหุ่นยนต์และโค้ดดิ้ง|Robotics & Coding|เขียนโปรแกรมและประกอบหุ่นยนต์ลงแข่งระดับเขต|Programming and building competition robots
+sc_esports|science|all|all|65|fast_fill|boardgame|cunning|1|5|ชุมนุมอีสปอร์ตและพัฒนาเกม|Esports & Game Dev|แข่งอีสปอร์ตอย่างมีระบบควบคู่หัดออกแบบเกม|Organized esports tournaments and indie game prototyping
+sc_research|science|upper|all|40|audition|lab|cunning|1|3|ชุมนุมโครงงานวิทยาศาสตร์และนวัตกรรม|Science Research & Innovation|ทำวิจัยและโครงงานวิทย์ส่งประกวดระดับชาติ|National-level science fairs and research mentorship
+sc_drone|science|upper|all|40|fast_fill|lab|cunning|1|4|ชุมนุมโดรน อากาศยานจำลอง และ 3D Printing|Drones & 3D Printing|ออกแบบ CAD พิมพ์ 3 มิติ และฝึกบังคับโดรน|CAD modeling, 3D printing, and model drone piloting
+sc_cyber|science|upper|all|35|audition|lab|cunning|1|3|ชุมนุมความมั่นคงไซเบอร์และเขียนโปรแกรมแข่งขัน|Cybersecurity & CTF|โจทย์อัลกอริทึมและแข่งเจาะระบบเชิงป้องกัน CTF|Competitive programming and Capture The Flag security
+
+// ---------- 4. สังคมศึกษา ศาสนา และวัฒนธรรม (9 ชุมนุม) ----------
+so_guide|social|lower|all|45|normal|language|speech|0|2|ชุมนุมมัคคุเทศก์น้อยและประวัติศาสตร์ท้องถิ่น|Junior Tour Guide & Local History|นำชมโรงเรียน ชุมชน และเล่าเรื่องประวัติศาสตร์ท้องถิ่น|Campus guiding and local heritage storytelling
+so_ethics|social|lower|all|70|overflow|volunteer|leadership|0|1|ชุมนุมคุณธรรม มารยาทไทย และศาสนสัมพันธ์|Ethics & Thai Etiquette|ดูแลพิธีการ วันสำคัญ และประกวดมารยาทไทย|School ceremonies, etiquette contests, and ethics activities
+so_scout|social|lower|all|65|overflow|volunteer|leadership|0|2|ชุมนุมลูกเสือและยุวกาชาดจิตอาสา|Scout & Junior Red Cross Service|งานระเบียบ ช่วยกิจกรรมโรงเรียน และฝึกทักษะค่าย|Campus order, youth service, and outdoor camp skills
+so_volunteer|social|all|all|120|overflow|volunteer|leadership|0|3|ชุมนุมเยาวชนจิตอาสาและบำเพ็ญประโยชน์ (ชุมนุมกลาง)|Central Youth Volunteer Corps|ค่ายอาสา ช่วยงานโรงเรียน และชุมนุมกลางรองรับทุกคน|Campus service, charity camps, and open central club
+so_yc|social|all|all|45|normal|politics|speech|1|3|ชุมนุมนักเรียนเพื่อนที่ปรึกษา (YC)|Youth Counselor (YC)|ทำงานร่วมกับครูแนะแนว รับฟังและช่วยเหลือเพื่อนนักเรียน|Peer support and student counseling with guidance teachers
+so_prefect|social|all|all|50|audition|politics|leadership|0|2|ชุมนุมสารวัตรนักเรียนและจราจรอาสา|Student Prefects & Traffic Corps|ดูแลระเบียบวินัยและอำนวยความสะดวกหน้าประตูโรงเรียน|Campus discipline support and morning gate traffic duty
+so_geo|social|all|all|45|normal|academic|speech|1|2|ชุมนุมภูมิศาสตร์และอนุรักษ์วัฒนธรรมไทย|Geography & Thai Heritage|แผนที่ สังคมชุมชน และภูมิปัญญาท้องถิ่น|Map reading, cultural heritage, and community studies
+so_civic|social|upper|all|45|normal|politics|leadership|1|4|ชุมนุมสภาเยาวชนและพลเมืองวิพากษ์|Youth Parliament & Civics|เสวนาประเด็นสังคม สิทธิในโรงเรียน และการเมืองเยาวชน|Campus policy debates, student rights, and civic forums
+so_geopol|social|upper|all|35|normal|academic|speech|1|2|ชุมนุมประวัติศาสตร์โลกและภูมิรัฐศาสตร์|World History & Geopolitics|วิเคราะห์เหตุการณ์โลกและการเมืองระหว่างประเทศ|Global history seminars and international affairs analysis
+
+// ---------- 5. ภาษาต่างประเทศ (8 ชุมนุม) ----------
+en_fun|english|lower|all|55|fast_fill|language|speech|1|4|ชุมนุม English Fun & Games|English Fun & Games|เกมคำศัพท์ ร้องเพลง และฝึกกล้าสื่อสารภาษาอังกฤษ|Vocabulary games, songs, and playful English speaking
+en_scrabble|english|lower|all|45|normal|boardgame|cunning|1|3|ชุมนุม Crossword & Scrabble|Crossword & Scrabble|ต่อคำศัพท์ภาษาอังกฤษลงแข่งระดับโรงเรียนและเขต|Competitive English word building and tournaments
+en_asiapop|english|lower|all|65|fast_fill|language|arts|1|5|ชุมนุมภาษาและป๊อปคัลเจอร์เอเชีย|Asian Pop Culture & Languages|ญี่ปุ่น เกาหลี จีนเบื้องต้นผ่านอนิเมะ ซีรีส์ และเพลง|Intro Asian languages through anime, dramas, and pop music
+en_speaking|english|all|all|50|normal|language|speech|1|3|ชุมนุม English Speaking & Storytelling|English Speaking & Storytelling|สนทนากับครูต่างชาติ สุนทรพจน์ และเล่านิทานอังกฤษ|Foreign teacher conversation, speeches, and storytelling
+en_movie|english|all|all|65|fast_fill|media|arts|1|5|ชุมนุมภาพยนตร์และเพลงสากล|International Movies & Soundtracks|ดูหนังซับอังกฤษ แกะเพลง วิจารณ์หนังและฝึกออกเสียง|English-subtitled films, lyric breakdowns, and reviews
+en_dub|english|all|all|50|fast_fill|media|speech|1|4|ชุมนุมการแปล พากย์เสียง และซับไตเติล|Translation & Voice Dubbing|หัดแปลสื่อ พากย์เสียงการ์ตูน และทำซับไตเติล|Media translation, animated voice acting, and subtitling
+en_mun|english|upper|all|40|audition|politics|speech|1|4|ชุมนุมสหประชาชาติจำลองและโต้วาทีอังกฤษ|Model UN & English Debate|จำลองการทูตและโต้วาทีวิชาการภาษาอังกฤษระดับสูง|Simulated UN diplomacy and competitive English debate
+en_korean|english|upper|all|45|fast_fill|language|speech|1|4|ชุมนุมภาษาเกาหลีเพื่อการสื่อสาร|Practical Korean Club|ฝึกอ่านเขียนฮันกึล สนทนา และวัฒนธรรมเกาหลี|Hangul reading, conversational Korean, and culture
+
+// ---------- 6. สุขศึกษาและพลศึกษา (12 ชุมนุม) ----------
+hl_rec|health|lower|all|70|overflow|sports|sports|0|2|ชุมนุมนันทนาการและกีฬาพื้นบ้าน|Recreation & Traditional Games|เกมกลุ่ม กิจกรรมเข้าจังหวะ และกีฬาเบาๆ เข้าถึงง่าย|Group games, light recreation, and traditional Thai sports
+hl_petanque|health|lower|all|50|normal|sports|sports|0|2|ชุมนุมเปตองและกีฬาในลาน|Petanque & Courtyard Sports|กีฬาลานโรงเรียนยอดฮิต เล่นสนุกและมีแข่งระดับเขต|Precision petanque and outdoor courtyard matches
+hl_futsal|health|lower|all|55|fast_fill|sports|sports|0|4|ชุมนุมฟุตซอลเยาวชน|Junior Futsal Club|ปูพื้นฐานทีมฟุตซอลรุ่นเล็ก ซ้อมทักษะและทีมเวิร์ก|Junior futsal drills, footwork, and inter-class matches
+hl_football|health|all|all|75|audition|sports|sports|0|5|ชุมนุมฟุตบอลโรงเรียน|Varsity Football Club|ชมรมกีฬาใหญ่สุด ซ้อมสนามใหญ่และแข่งระหว่างโรงเรียน|Main field varsity football training and school cups
+hl_basket|health|all|all|70|audition|sports|sports|0|5|ชุมนุมบาสเกตบอล|Basketball Club|ซ้อมทีม แข่งลีกภายใน และตัวแทนโรงเรียน|Team basketball drills, campus leagues, and varsity play
+hl_volley|health|all|all|65|normal|sports|sports|0|4|ชุมนุมวอลเลย์บอล|Volleyball Club|ทีมหญิงและชาย ซ้อมเสิร์ฟ-ตบ แข่งต่อเนื่องตลอดปี|All-grade volleyball training and year-round matches
+hl_badminton|health|all|all|70|fast_fill|sports|sports|0|5|ชุมนุมแบดมินตัน|Badminton Club|กีฬายอดฮิตทั้งสายจริงจังและสายออกกำลังกาย|Popular indoor badminton for casual and competitive players
+hl_pingpong|health|all|all|50|normal|sports|sports|0|3|ชุมนุมเทเบิลเทนนิส (ปิงปอง)|Table Tennis Club|ซ้อมและแข่งขันปิงปองในร่ม|Indoor table tennis practice and singles ladders
+hl_track|health|all|all|60|normal|sports|sports|0|3|ชุมนุมกรีฑาและวิ่งเพื่อสุขภาพ|Track, Field & Running|ซ้อมวิ่งลู่-ลาน และปั้นตัวแทนกีฬาสีทั้ง 5 คณะสี|Track and field conditioning for school sports day
+hl_martial|health|all|all|50|normal|sports|sports|0|3|ชุมนุมศิลปะการป้องกันตัว|Martial Arts Club|ฝึกเทควันโด มวยไทย และยูโดเพื่อสุขภาพและการแข่งขัน|Taekwondo, Muay Thai, and Judo fundamentals
+hl_cheer|health|upper|all|55|audition|music_stage|leadership|0|4|ชุมนุมเชียร์ลีดเดอร์ คทากร และแอโรบิก|Cheerleading & Drum Major Corps|กำลังหลักงานกีฬาสี แปรอักษร และขบวนพาเหรด|Sports day cheer squads, baton twirling, and parades
+hl_fitness|health|upper|all|50|fast_fill|sports|leadership|1|4|ชุมนุมฟิตเนส วิทยาศาสตร์การกีฬา และปฐมพยาบาล|Fitness & First Aid Corps|เวทเทรนนิ่ง CPR และทีมพยาบาลประจำงานโรงเรียน|Strength training, sports science, and campus first aid
+
+// ---------- 7. ศิลปะ (11 ชุมนุม) ----------
+ar_water|arts|lower|all|50|normal|craft_cook|arts|0|3|ชุมนุมศิลปะสร้างสรรค์และสีน้ำ|Watercolor & Creative Art|สีน้ำ สีโปสเตอร์ และพื้นฐานการวาดระบายสี|Watercolor painting, poster color, and art basics
+ar_sculpt|arts|lower|all|40|normal|craft_cook|arts|0|2|ชุมนุมประติมากรรมและงานปั้น|Sculpture & Clay Craft|ปั้นดิน งานนูนต่ำ และสร้างโมเดลสร้างสรรค์|Clay sculpting, relief modeling, and creative miniatures
+ar_choir|arts|lower|all|50|normal|music_stage|arts|1|2|ชุมนุมขับร้องประสานเสียง|School Choir|ฝึกขับร้องหมู่ แสดงในงานพิธีการและประกวดขับร้อง|Group choral singing for school ceremonies and contests
+ar_band|arts|all|all|90|audition|music_stage|leadership|0|4|ชุมนุมวงโยธวาทิต|Marching Band|ชมรมเรือธงขนาดใหญ่ เดินสวนสนาม และแข่งระดับประเทศ|Flagship marching band, parades, and national competitions
+ar_thaimusic|arts|all|all|50|normal|music_stage|arts|0|2|ชุมนุมดนตรีไทย|Thai Classical Music|ปี่พาทย์ ระนาด จะเข้ ขิม บรรเลงงานไหว้ครูและงานประเพณี|Traditional Thai ensemble music for school traditions
+ar_dance|arts|all|all|50|audition|music_stage|arts|1|3|ชุมนุมนาฏศิลป์และโขนละคร|Thai Classical Dance|รำไทย นาฏศิลป์ประยุกต์ และการแสดงงานโรงเรียน|Classical Thai dance and traditional stage performances
+ar_popband|arts|all|all|60|audition|music_stage|arts|1|5|ชุมนุมดนตรีสากลและโฟล์กซอง|Modern Band & Folk Song|ฟอร์มวงสตริง อะคูสติก เล่นเปิดงานโรงเรียนและคอนเสิร์ต|Pop, rock, and acoustic bands for campus concerts
+ar_cover|arts|all|all|60|fast_fill|music_stage|arts|1|5|ชุมนุม Cover Dance และการเต้นร่วมสมัย|Cover Dance & Street Dance|ซ้อมเต้น แสดงงานโรงเรียน และลงประกวดระดับเยาวชน|Choreography practice, campus showcases, and dance contests
+ar_manga|arts|all|all|60|fast_fill|craft_cook|arts|1|5|ชุมนุมวาดภาพการ์ตูนและมังงะ|Comic & Manga Illustration|ออกแบบตัวละคร สตอรีบอร์ด และดิจิทัลอาร์ต|Character design, storyboarding, and manga drawing
+ar_portfolio|arts|upper|all|40|normal|craft_cook|arts|1|3|ชุมนุมทัศนศิลป์และสถาปัตยกรรม|Fine Arts & Architecture Portfolio|ดรอว์อิงก์ ออกแบบ และติวพอร์ตเข้าคณะศิลปกรรม/สถาปัตย์|Drawing, architecture sketching, and university portfolios
+ar_cosplay|arts|upper|all|45|normal|craft_cook|arts|1|4|ชุมนุมออกแบบแฟชั่น คอสเพลย์ และฉากเวที|Costume, Cosplay & Stage Design|ตัดเย็บชุดการแสดง ออกแบบพร็อพและฉากงานกีฬาสี|Costume tailoring, cosplay props, and stage set design
+
+// ---------- 8. การงานอาชีพ (9 ชุมนุม) ----------
+ca_agri|career|lower|all|65|overflow|volunteer|sports|0|2|ชุมนุมเกษตรพอเพียงและสวนครัวโรงเรียน|Campus Farming & Hydroponics|ปลูกผักไฮโดรโปนิกส์ เพาะเห็ด และดูแลแปลงเกษตร|Hydroponic vegetables, mushroom farming, and school gardens
+ca_diy|career|lower|all|50|normal|craft_cook|arts|0|2|ชุมนุมงานประดิษฐ์และตัดเย็บสร้างสรรค์|DIY & Creative Sewing|เย็บปักถักร้อย งานผ้า และของทำมือ|Handicrafts, textile sewing, and creative DIY gifts
+ca_floral|career|lower|all|45|normal|craft_cook|arts|0|2|ชุมนุมจัดดอกไม้ ร้อยมาลัย และตกแต่งงานพิธี|Floral Art & Ceremony Decor|ทำพานไหว้ครู บายศรี และจัดดอกไม้งานโรงเรียน|Garland weaving, Wai Khru trays, and floral design
+ca_cooking|career|all|all|55|fast_fill|craft_cook|arts|0|5|ชุมนุมคหกรรมและอาหารไทย|Thai Cooking & Culinary|ทำอาหารคาว-หวานไทย และจัดเลี้ยงงานโรงเรียน|Traditional Thai cooking and campus catering
+ca_bakery|career|all|all|60|fast_fill|craft_cook|arts|1|5|ชุมนุมเบเกอรี่และขนมหวาน|Bakery & Pastry Club|อบเค้ก คุกกี้ และขนมยอดฮิต เต็มไวอันดับต้นๆ|Cakes, cookies, and pastries - one of the fastest-filling clubs
+ca_av|career|all|all|55|audition|media|leadership|1|4|ชุมนุมโสตทัศนศึกษาและถ่ายภาพ|Audio-Visual & Photography|คุมเครื่องเสียง ไฟหอประชุม และถ่ายภาพงานสำคัญ|Stage sound, auditorium lighting, and official event photography
+ca_repair|career|all|all|55|normal|craft_cook|sports|0|2|ชุมนุมงานช่างและซ่อมบำรุงโรงเรียน|Workshop & Campus Repair|ช่างไม้ ช่างไฟ ซ่อมโต๊ะเก้าอี้และอุปกรณ์โรงเรียน|Woodwork, electrical basics, and repairing school facilities
+ca_barista|career|upper|all|45|fast_fill|craft_cook|speech|1|5|ชุมนุมบาริสต้าและเครื่องดื่มสร้างสรรค์|Barista & Beverage Craft|ชงเครื่องดื่ม ออกบูธขายงานโรงเรียน และฝึกบริการ|Craft beverages, mocktails, and campus booth pop-ups
+ca_coop|career|upper|all|45|normal|politics|cunning|1|3|ชุมนุมธุรกิจสหกรณ์และพาณิชย์อิเล็กทรอนิกส์|School Co-op & E-Commerce|บริหารร้านสหกรณ์นักเรียนและขายสินค้าออนไลน์|Running the student co-op store and online commerce
+
+// ---------- 9. กลุ่มวิชาเสริมและเฉพาะสาย ม.4-ม.6 (15 ชุมนุม) ----------
+hs_bio|hs_elective|upper|sci_group|45|audition|lab|cunning|1|4|ชุมนุมชีววิทยาและเตรียมสายวิทยาศาสตร์สุขภาพ|Pre-Med & Bio Lab|แล็บชีวะ ผ่าศึกษาตัวอย่าง เตรียมสายแพทย์/ทันตะ/เภสัช|Dissection labs and pre-medical biology preparation
+hs_chem|hs_elective|upper|sci_group|40|normal|lab|cunning|1|3|ชุมนุมเคมีประยุกต์และสมุนไพรเพื่อผลิตภัณฑ์|Applied Chemistry & Herbal Lab|แล็บเคมี วิเคราะห์สาร และทำผลิตภัณฑ์สมุนไพร|Applied chemistry experiments and herbal formulation
+hs_phys|hs_elective|upper|sci_group|45|audition|lab|cunning|1|4|ชุมนุมฟิสิกส์ประยุกต์และวิศวกรรมสร้างสรรค์|Applied Physics & Engineering|สะพานจำลอง วงจรอิเล็กทรอนิกส์ เตรียมสายวิศวกรรม|Bridge challenges, electronics, and pre-engineering
+hs_ai|hs_elective|upper|sci_group|45|fast_fill|lab|cunning|1|5|ชุมนุมปัญญาประดิษฐ์และวิทยาการข้อมูล|AI & Data Science|Python, Machine Learning และลงแข่ง Hackathon|Python data projects, machine learning, and hackathons
+hs_finance|hs_elective|upper|arts_math|45|fast_fill|academic|cunning|1|4|ชุมนุมเศรษฐศาสตร์ การเงิน และการลงทุน|Economics & Student Investing|จำลองพอร์ตหุ้น การเงินส่วนบุคคล และวิเคราะห์ตลาด|Simulated stock portfolios and personal finance
+hs_startup|hs_elective|upper|arts_math|40|normal|politics|leadership|1|3|ชุมนุมผู้ประกอบการรุ่นเยาว์และแผนธุรกิจ|Young Startup & Pitching|ทำแผนธุรกิจ แข่ง Pitching และเคสธุรกิจจริง|Business plans, startup pitching, and case competitions
+hs_zh|hs_elective|upper|arts_lang_zh|40|normal|language|speech|1|3|ชุมนุมภาษาจีนและศิลปวัฒนธรรมจีน|Chinese Language & Culture|พู่กันจีน ชงชา สุนทรพจน์จีน และเตรียมสอบ HSK|Chinese calligraphy, tea culture, and HSK prep
+hs_ja|hs_elective|upper|arts_lang_ja|45|fast_fill|language|speech|1|4|ชุมนุมภาษาญี่ปุ่นและวัฒนธรรมญี่ปุ่น|Japanese Language & Culture|พิธีชงชา แปลมังงะ วัฒนธรรมญี่ปุ่น และเตรียม JLPT|Japanese tea ceremony, manga translation, and JLPT prep
+hs_fr|hs_elective|upper|arts_lang_fr|35|normal|language|speech|1|2|ชุมนุมภาษาฝรั่งเศสและยุโรปศึกษา|French & European Studies|วัฒนธรรมยุโรป ศิลปะ อาหารฝรั่งเศส และเตรียม DELF|French culture, European art, and DELF preparation
+hs_euro|hs_elective|upper|arts_lang|35|normal|language|speech|1|2|ชุมนุมภาษาเยอรมันและสเปนเบื้องต้น|Intro German & Spanish|ภาษาที่สามทางเลือกเพิ่มเติมสำหรับเด็กสายภาษาและ EP|Introductory German and Spanish for language enthusiasts
+hs_epmedia|hs_elective|upper|ep_hs|40|normal|media|speech|1|3|ชุมนุมวรรณกรรมและพอดแคสต์ภาษาอังกฤษ|EP Media & English Podcast|ผลิตรายการพอดแคสต์และบทความภาษาอังกฤษประจำโรงเรียน|Student-run English podcasts and campus journals
+hs_law|hs_elective|upper|arts_social|40|normal|politics|speech|1|3|ชุมนุมนิติศาสตร์และศาลจำลอง|Law & Moot Court|กฎหมายเยาวชน ฝึกว่าความ และจัดศาลจำลอง|Youth law studies, legal debate, and mock trials
+hs_journal|hs_elective|upper|arts_social|40|audition|media|cunning|1|4|ชุมนุมวารสารศาสตร์และนักข่าวสืบสวนโรงเรียน|Investigative Campus Press|ทำเพจและหนังสือพิมพ์เจาะข่าวประเด็นร้อนในโรงเรียน|Investigative student journalism covering campus issues
+hs_film|hs_elective|upper|arts_general|45|fast_fill|media|arts|1|5|ชุมนุมภาพยนตร์สั้นและการตัดต่อ|Short Film Production|ถ่ายหนังสั้น มิวสิกวิดีโอ และส่งประกวดระดับเยาวชน|Filmmaking, video editing, and youth film festivals
+hs_graphic|hs_elective|upper|arts_general|45|fast_fill|media|arts|1|4|ชุมนุมกราฟิกดีไซน์และแอนิเมชัน|Graphic Design & Motion|ออกแบบโปสเตอร์ โลโก้ และสื่อประชาสัมพันธ์งานโรงเรียน|Posters, branding, and motion graphics for campus events

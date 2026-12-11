@@ -14,6 +14,7 @@ namespace ClassAndClan.School
         public string buildings = "";
         public string focus = "";
         public string difficulty = "";
+        public string romance = "";          // on · off (ระบบความรักในวัยเรียน · "" เซฟเก่า = on)
 
         public string Get(string point)
         {
@@ -26,6 +27,7 @@ namespace ClassAndClan.School
                 case "buildings": return buildings;
                 case "focus": return SchoolSettingsCatalog.Find("focus").Locked ? "balanced" : focus;
                 case "difficulty": return difficulty;
+                case "romance": return romance;
                 case "students": return "coed";
                 case "religion": return "general";
                 default: return "";
@@ -43,6 +45,7 @@ namespace ClassAndClan.School
                 case "buildings": buildings = value; break;
                 case "focus": focus = value; break;
                 case "difficulty": difficulty = value; break;
+                case "romance": romance = value; break;
             }
         }
 

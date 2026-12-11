@@ -3,7 +3,7 @@ using UnityEngine.UIElements;
 
 namespace ClassAndClan.Creation
 {
-    /// <summary>Vector symbols stay crisp at card and hero sizes, without relying on font glyphs.</summary>
+    /// <summary>ไอคอนราศีและกรุ๊ปเลือดสไตล์ Duolingo Cozy Flat Solid (ทรงโค้งมนอวบ สี Solid Color ไร้ Gradient)</summary>
     public class GuidanceIcon : VisualElement
     {
         readonly string _symbol;
@@ -21,76 +21,116 @@ namespace ClassAndClan.Creation
             Vector2 origin = contentRect.center - Vector2.one * 16f * scale;
             Vector2 P(float x, float y) => origin + new Vector2(x, y) * scale;
             var p = context.painter2D;
-            p.strokeColor = resolvedStyle.color;
-            p.fillColor = resolvedStyle.color;
-            p.lineWidth = 1.8f * scale;
+            var main = resolvedStyle.color;
+            float lum = 0.299f * main.r + 0.587f * main.g + 0.114f * main.b;
+            var light = lum >= 0.72f
+                ? new Color(main.r, main.g, main.b, main.a * 0.65f)
+                : new Color(Mathf.Lerp(main.r, 1f, 0.40f), Mathf.Lerp(main.g, 1f, 0.40f), Mathf.Lerp(main.b, 1f, 0.40f), main.a);
+            var soft = lum >= 0.72f
+                ? new Color(0.08f, 0.12f, 0.20f, main.a * 0.74f)
+                : new Color(Mathf.Lerp(main.r, 1f, 0.84f), Mathf.Lerp(main.g, 1f, 0.84f), Mathf.Lerp(main.b, 1f, 0.84f), main.a);
+
+            p.strokeColor = main;
+            p.fillColor = main;
+            p.lineWidth = 3.2f * scale;
             p.lineCap = LineCap.Round;
             p.lineJoin = LineJoin.Round;
-            void Line(params float[] points)
+
+            void Line(Color c, params float[] points)
             {
+                p.strokeColor = c;
                 p.BeginPath(); p.MoveTo(P(points[0], points[1]));
                 for (int i = 2; i < points.Length; i += 2) p.LineTo(P(points[i], points[i + 1]));
                 p.Stroke();
             }
-            void Circle(float x, float y, float radius)
+            void FillRing(float x, float y, float radius)
             {
-                p.BeginPath(); p.Arc(P(x, y), radius * scale, 0, 360); p.ClosePath(); p.Stroke();
+                p.fillColor = main;
+                p.BeginPath(); p.Arc(P(x, y), (radius + 1.5f) * scale, 0, 360); p.ClosePath(); p.Fill();
+                p.fillColor = soft;
+                p.BeginPath(); p.Arc(P(x, y), Mathf.Max(1.5f, radius - 1.6f) * scale, 0, 360); p.ClosePath(); p.Fill();
             }
-            void Curve(float x, float y, float a, float b, float c, float d, float ex, float ey)
+            void Curve(Color c, float x, float y, float a, float b, float d1, float d2, float ex, float ey)
             {
-                p.BeginPath(); p.MoveTo(P(x, y)); p.BezierCurveTo(P(a, b), P(c, d), P(ex, ey)); p.Stroke();
+                p.strokeColor = c;
+                p.BeginPath(); p.MoveTo(P(x, y)); p.BezierCurveTo(P(a, b), P(d1, d2), P(ex, ey)); p.Stroke();
             }
+
             switch (_symbol)
             {
                 case "blood":
-                    p.BeginPath(); p.MoveTo(P(16, 2));
-                    p.BezierCurveTo(P(13, 8), P(5, 14), P(5, 21));
-                    p.BezierCurveTo(P(5, 34), P(27, 34), P(27, 21));
-                    p.BezierCurveTo(P(27, 14), P(19, 8), P(16, 2));
-                    p.ClosePath(); p.Fill(); break;
+                    p.fillColor = main;
+                    p.BeginPath(); p.MoveTo(P(16, 2.4f));
+                    p.BezierCurveTo(P(13.2f, 8.2f), P(5.2f, 14.2f), P(5.2f, 20.8f));
+                    p.BezierCurveTo(P(5.2f, 32.8f), P(26.8f, 32.8f), P(26.8f, 20.8f));
+                    p.BezierCurveTo(P(26.8f, 14.2f), P(18.8f, 8.2f), P(16, 2.4f));
+                    p.ClosePath(); p.Fill();
+                    p.lineWidth = 2.6f * scale;
+                    Curve(light, 10.6f, 22.8f, 9.6f, 19.6f, 10.4f, 16.4f, 12.6f, 13.8f);
+                    break;
                 case "aries":
-                    Curve(16, 27, 16, 0, 0, 1, 6, 13);
-                    Curve(16, 27, 16, 0, 32, 1, 26, 13); break;
+                    Curve(light, 16, 27, 16, 2, 32, 2, 26, 13);
+                    Curve(main, 16, 27, 16, 2, 0, 2, 6, 13);
+                    break;
                 case "taurus":
-                    Circle(16, 20, 8);
-                    Curve(6, 4, 6, 16, 26, 16, 26, 4); break;
+                    Curve(light, 6, 4.5f, 6, 15.5f, 26, 15.5f, 26, 4.5f);
+                    FillRing(16, 20.5f, 7.2f);
+                    break;
                 case "gemini":
-                    Line(10, 6, 10, 26); Line(22, 6, 22, 26);
-                    Curve(5, 4, 11, 8, 21, 8, 27, 4);
-                    Curve(5, 28, 11, 24, 21, 24, 27, 28); break;
+                    Line(light, 10.5f, 6.5f, 10.5f, 25.5f);
+                    Line(light, 21.5f, 6.5f, 21.5f, 25.5f);
+                    Curve(main, 5, 4.5f, 11, 8.5f, 21, 8.5f, 27, 4.5f);
+                    Curve(main, 5, 27.5f, 11, 23.5f, 21, 23.5f, 27, 27.5f);
+                    break;
                 case "cancer":
-                    Circle(9, 12, 4); Circle(23, 21, 4);
-                    Curve(5, 12, 5, 1, 22, 3, 27, 8);
-                    Curve(27, 21, 27, 32, 10, 30, 5, 25); break;
+                    Curve(main, 5.2f, 12, 5.2f, 1.8f, 22, 3.2f, 26.8f, 8.4f);
+                    Curve(light, 26.8f, 20.6f, 26.8f, 30.8f, 10, 29.4f, 5.2f, 24.2f);
+                    FillRing(9.2f, 12, 4.0f);
+                    FillRing(22.8f, 20.6f, 4.0f);
+                    break;
                 case "leo":
-                    Circle(8, 23, 5);
-                    Curve(12, 20, 26, -6, 3, -1, 15, 14);
-                    Curve(15, 14, 33, 34, 22, 31, 27, 23); break;
+                    Curve(main, 12, 20, 26, -5, 3, 0, 15, 14);
+                    Curve(light, 15, 14, 32, 33, 22, 31, 26.8f, 23);
+                    FillRing(8.2f, 22.8f, 4.8f);
+                    break;
                 case "virgo":
-                    Line(5, 25, 5, 8);
-                    Curve(5, 12, 5, 4, 12, 4, 12, 12); Line(12, 12, 12, 25);
-                    Curve(12, 12, 12, 4, 19, 4, 19, 12); Line(19, 12, 19, 22, 26, 28);
-                    Curve(19, 22, 33, 4, 19, 2, 23, 19); break;
+                    Line(main, 5.2f, 25, 5.2f, 8.2f);
+                    Curve(main, 5.2f, 12, 5.2f, 4.5f, 12, 4.5f, 12, 12); Line(main, 12, 12, 12, 25);
+                    Curve(main, 12, 12, 12, 4.5f, 18.8f, 4.5f, 18.8f, 12); Line(main, 18.8f, 12, 18.8f, 21.8f, 25.8f, 27.6f);
+                    Curve(light, 18.8f, 21.8f, 32.5f, 4.5f, 18.8f, 2.5f, 22.8f, 19);
+                    break;
                 case "libra":
-                    Line(4, 26, 28, 26); Line(4, 19, 10, 19);
-                    Curve(10, 19, 1, 3, 31, 3, 22, 19); Line(22, 19, 28, 19); break;
+                    Line(light, 4.5f, 26, 27.5f, 26);
+                    Line(main, 4.5f, 19, 10, 19);
+                    Curve(main, 10, 19, 1.5f, 3.5f, 30.5f, 3.5f, 22, 19);
+                    Line(main, 22, 19, 27.5f, 19);
+                    break;
                 case "scorpio":
-                    Line(4, 25, 4, 8);
-                    Curve(4, 12, 4, 4, 11, 4, 11, 12); Line(11, 12, 11, 25);
-                    Curve(11, 12, 11, 4, 18, 4, 18, 12);
-                    Line(18, 12, 18, 22, 28, 22, 25, 18); Line(28, 22, 25, 26); break;
+                    Line(main, 4.4f, 24.8f, 4.4f, 8.2f);
+                    Curve(main, 4.4f, 12, 4.4f, 4.5f, 11.2f, 4.5f, 11.2f, 12); Line(main, 11.2f, 12, 11.2f, 24.8f);
+                    Curve(main, 11.2f, 12, 11.2f, 4.5f, 18, 4.5f, 18, 12);
+                    Line(main, 18, 12, 18, 22, 27.5f, 22);
+                    Line(light, 24.2f, 18, 27.8f, 22, 24.2f, 26);
+                    break;
                 case "sagittarius":
-                    Line(5, 27, 26, 6, 16, 6); Line(26, 6, 26, 16); Line(7, 13, 19, 25); break;
+                    Line(light, 7.5f, 13.5f, 18.5f, 24.5f);
+                    Line(main, 5.2f, 26.8f, 25.8f, 6.2f);
+                    Line(main, 16, 6.2f, 25.8f, 6.2f, 25.8f, 16);
+                    break;
                 case "capricorn":
-                    Line(3, 9, 8, 6, 12, 23, 17, 8);
-                    Curve(17, 8, 20, 2, 24, 6, 20, 19);
-                    Curve(20, 19, 32, 9, 32, 31, 21, 25); break;
+                    Line(main, 3.6f, 9.2f, 8.2f, 6.2f, 12.2f, 23, 17, 8.2f);
+                    Curve(main, 17, 8.2f, 20, 2.5f, 24, 6.2f, 20, 19);
+                    Curve(light, 20, 19, 31.5f, 9.5f, 31.5f, 30.5f, 21, 25);
+                    break;
                 case "aquarius":
-                    Line(3, 13, 8, 8, 13, 13, 18, 8, 23, 13, 28, 8);
-                    Line(3, 24, 8, 19, 13, 24, 18, 19, 23, 24, 28, 19); break;
+                    Line(main, 3.5f, 13, 8.5f, 8.2f, 13.5f, 13, 18.5f, 8.2f, 23.5f, 13, 28.5f, 8.2f);
+                    Line(light, 3.5f, 23.8f, 8.5f, 19, 13.5f, 23.8f, 18.5f, 19, 23.5f, 23.8f, 28.5f, 19);
+                    break;
                 case "pisces":
-                    Curve(5, 4, 15, 9, 15, 23, 5, 28);
-                    Curve(27, 4, 17, 9, 17, 23, 27, 28); Line(5, 16, 27, 16); break;
+                    Line(light, 5.5f, 16, 26.5f, 16);
+                    Curve(main, 5.5f, 4.5f, 15, 9.5f, 15, 22.5f, 5.5f, 27.5f);
+                    Curve(main, 26.5f, 4.5f, 17, 9.5f, 17, 22.5f, 26.5f, 27.5f);
+                    break;
             }
         }
     }

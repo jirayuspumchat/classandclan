@@ -94,5 +94,12 @@
   "school.option.country.thailand": "Thailand",
   "school.effect.country.thailand.good": "Kehidupan sekolah di Thailand",
   "school.effect.country.thailand.bad": "Tidak ada konsekuensi tambahan",
-  "school.locked.focus": "Fokus sekolah belum tersedia"
+  "school.locked.focus": "Fokus sekolah belum tersedia",
+  "school.point.romance": "Cinta masa sekolah",
+  "school.option.romance.on": "Aktif",
+  "school.option.romance.off": "Nonaktif",
+  "school.effect.romance.on.good": "Naksir, pacaran, dan patah hati seperti kehidupan SMA sungguhan",
+  "school.effect.romance.on.bad": "Ada drama cinta yang harus dihadapi",
+  "school.effect.romance.off.good": "Fokus penuh pada persahabatan, belajar, dan politik",
+  "school.effect.romance.off.bad": "Tak ada yang mendekati dan tak ada topik cinta selama permainan ini"
 }

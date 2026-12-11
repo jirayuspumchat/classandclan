@@ -33,6 +33,14 @@ namespace ClassAndClan.UI
         // เล่นแอนิเมชันเปิดตัวครั้งเดียวต่อการเปิดแอป กลับมาหน้านี้อีกจะไม่เล่นซ้ำ
         static bool s_introPlayed;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void ConfigureRuntimePerformance()
+        {
+            // Android ล็อกเฟรมเรตไว้ที่ 30 FPS โดยค่าเริ่มต้นหากไม่กำหนด targetFrameRate
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = 60;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => s_introPlayed = false;
 
@@ -46,14 +54,17 @@ namespace ClassAndClan.UI
         int _sloganIndex;
         bool _armed;
         IVisualElementScheduledItem _disarm;
+        IVisualElementScheduledItem _sloganTick;
         Label _version;
         LanguagePopup _languagePopup;
+        SettingsPopup _settingsPopup;
         CharacterCreationScreen _creation;
         CharacterData _save;
         ChibiView _saveFace;
         LoadingScreen _loading;
         GameScreen _game;
         PlacementScreen _placement;
+        LoadGameScreen _loadScreen;
 
         /// <summary>หน้าสร้างตัวละครที่เปิดอยู่ (ใช้ตอนทดสอบ)</summary>
         public CharacterCreationScreen Creation => _creation;
@@ -84,15 +95,16 @@ namespace ClassAndClan.UI
 
             LocBinder.Bind(root);
             _languagePopup = new LanguagePopup(root.Q("language-popup"));
+            _settingsPopup = new SettingsPopup(root.Q("settings-popup"));
             Loc.Changed += OnLanguageChanged;
 
             OnTap(_continue, ContinueGame);
             OnTap(_newGame, NewGame);
             OnTap(root.Q("multiplayer"), () => Debug.Log("[MainMenu] Multiplayer: not designed yet"));
-            OnTap(root.Q("load"), () => Debug.Log("[MainMenu] Load: slot list not built yet"));
+            OnTap(root.Q("load"), OpenLoad, SfxId.PageFlip);
             OnTap(root.Q("language"), () => _languagePopup.Open());
             OnTap(root.Q("achievements"), () => Debug.Log("[MainMenu] Achievements: not built yet"));
-            OnTap(root.Q("settings"), () => Debug.Log("[MainMenu] Settings: settings card not built yet"));
+            OnTap(root.Q("settings"), () => _settingsPopup.Open());
             root.Q<Button>("social-youtube").clicked += () => Application.OpenURL("https://www.youtube.com/@ClassandClan");
             root.Q<Button>("social-instagram").clicked += () => Application.OpenURL("https://www.instagram.com/ClassandClan");
             root.Q<Button>("social-x").clicked += () => Application.OpenURL("https://x.com/ClassandClan");
@@ -126,7 +138,13 @@ namespace ClassAndClan.UI
         void OnDisable()
         {
             _notebook?.SetPlaying(false);
+            _sloganTick?.Pause();
             Loc.Changed -= OnLanguageChanged;
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused) SaveSlots.FlushPendingWrites();
         }
 
         void Update()
@@ -142,7 +160,19 @@ namespace ClassAndClan.UI
 
             if (_game != null)
             {
-                if (kb != null && kb.escapeKey.wasPressedThisFrame) _game.Exit();
+                if (kb != null && kb.escapeKey.wasPressedThisFrame) _game.Back();
+                return;
+            }
+
+            if (_loadScreen != null)
+            {
+                if (kb != null && kb.escapeKey.wasPressedThisFrame) _loadScreen.Back();
+                return;
+            }
+
+            if (_settingsPopup != null && _settingsPopup.IsOpen)
+            {
+                if (kb != null && kb.escapeKey.wasPressedThisFrame) _settingsPopup.Close();
                 return;
             }
 
@@ -184,9 +214,13 @@ namespace ClassAndClan.UI
             Refresh();
         }
 
-        static void OnTap(VisualElement el, Action action)
+        static void OnTap(VisualElement el, Action action, SfxId sfx = SfxId.None)
         {
-            el.AddManipulator(new Clickable(action));
+            el.AddManipulator(new Clickable(() =>
+            {
+                action?.Invoke();
+                SfxPlayer.PlayTapFeedback(sfx);
+            }));
         }
 
         void Refresh()
@@ -229,13 +263,11 @@ namespace ClassAndClan.UI
         public void OpenCreation()
         {
             if (_creation != null) return;
-            _notebook.SetPlaying(false);
-            _screen.style.display = DisplayStyle.None;
+            HideMenu();
             _creation = new CharacterCreationScreen(_screen.parent, () =>
             {
                 _creation = null;
-                _screen.style.display = DisplayStyle.Flex;
-                _notebook.SetPlaying(true);
+                ShowMenu();
             }, c =>
             {
                 // ตัวละครใหม่ทับตัวเดิม เซฟเกมเก่าต้องหายไปด้วย แล้วสร้างโรงเรียนใหม่ทันที
@@ -257,6 +289,32 @@ namespace ClassAndClan.UI
             var state = GameSave.Load();
             if (state != null) OpenPlacedGame(state);
             else StartWorld(_save);
+        }
+
+        /// <summary>หน้าโหลดเกม: เลือกเซฟแล้วเข้าเกมทันที</summary>
+        public void OpenLoad()
+        {
+            if (_game != null || _loading != null || _placement != null || _loadScreen != null || _creation != null) return;
+            Disarm();
+            HideMenu();
+            _loadScreen = new LoadGameScreen(_screen.parent, state =>
+            {
+                _loadScreen = null;
+                // เกมที่โหลดกลายเป็นเกมปัจจุบัน: เล่นต่อจากหน้าเปิดเกมแล้วได้เกมนี้
+                try
+                {
+                    CharacterSave.Save(state.character);
+                    GameSave.Save(state);
+                }
+                catch (Exception e) { Debug.LogException(e); }
+                _save = state.character;
+                _hasSave = true;
+                OpenPlacedGame(state);
+            }, () =>
+            {
+                _loadScreen = null;
+                ShowMenu();
+            });
         }
 
         void StartWorld(CharacterData c)
@@ -302,6 +360,7 @@ namespace ClassAndClan.UI
         void HideMenu()
         {
             _notebook.SetPlaying(false);
+            _sloganTick?.Pause();
             _screen.style.display = DisplayStyle.None;
         }
 
@@ -309,6 +368,7 @@ namespace ClassAndClan.UI
         {
             _screen.style.display = DisplayStyle.Flex;
             _notebook.SetPlaying(true);
+            _sloganTick?.Resume();
             Refresh();
         }
 
@@ -342,7 +402,8 @@ namespace ClassAndClan.UI
             _slogans = Loc.GetList("slogan.").ToArray();
             _sloganIndex = _slogans.Length > 0 ? UnityEngine.Random.Range(0, _slogans.Length) : 0;
             BeginFirstSlogan(waitForIntro ? IntroDelaySeconds : 0f);
-            _screen.schedule.Execute(TickSlogan).Every(16);
+            _sloganTick?.Pause();
+            _sloganTick = _screen.schedule.Execute(TickSlogan).Every(33);
         }
 
         // เปลี่ยนภาษา: ล้างข้อความแล้วเริ่มพิมพ์ข้อเดิมในภาษาใหม่

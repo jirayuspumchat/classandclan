@@ -2,6 +2,7 @@
     <Style src="project://database/Assets/UI/Tokens.uss" />
     <Style src="project://database/Assets/UI/MainMenu/MainMenu.uss" />
     <ui:Template name="LanguagePopup" src="project://database/Assets/UI/LanguagePopup/LanguagePopup.uxml" />
+    <ui:Template name="SettingsPopup" src="project://database/Assets/UI/SettingsPopup/SettingsPopup.uxml" />
 
     <!-- ข้อความที่ขึ้นต้นด้วย @ คือคีย์ภาษา (Resources/Localization/*.json) LocBinder แทนให้ตอนเปิดหน้า -->
 
@@ -94,4 +95,5 @@
     </ui:VisualElement>
 
     <ui:Instance template="LanguagePopup" name="language-popup" class="overlay" />
+    <ui:Instance template="SettingsPopup" name="settings-popup" class="overlay" />
 </ui:UXML>

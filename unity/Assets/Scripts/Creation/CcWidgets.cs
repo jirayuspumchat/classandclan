@@ -14,10 +14,18 @@ namespace ClassAndClan.Creation
         public static string T(string key) => Loc.Get(key);
         public static string F(string key, params object[] args) => Loc.Format(key, args);
 
-        public static void Tap(VisualElement el, Action action)
+        /// <summary>
+        /// ผูกการแตะ: ทำงานของปุ่มก่อน แล้วเล่นเสียงตอบรับ (sfx หรือเสียงคลิกถ้าไม่ระบุ)
+        /// ถ้างานของปุ่มเล่นเสียงของตัวเองแล้ว เช่น เปิดแผ่นงาน จะไม่เล่นเสียงตอบรับซ้อน
+        /// </summary>
+        public static void Tap(VisualElement el, Action action, SfxId sfx = SfxId.None)
         {
             el.focusable = true;
-            el.AddManipulator(new Clickable(action));
+            el.AddManipulator(new Clickable(() =>
+            {
+                action?.Invoke();
+                SfxPlayer.PlayTapFeedback(sfx);
+            }));
             // ปุ่มจับเมาส์ไว้ตั้งแต่กด หน้าเลยไม่เห็นการลาก ส่งต่อให้หน้าตัดสินว่าเป็นการเลื่อนหรือไม่
             el.RegisterCallback<PointerMoveEvent>(e =>
             {
@@ -41,6 +49,21 @@ namespace ClassAndClan.Creation
             return l;
         }
 
+        /// <summary>
+        /// แสดงไอคอนเวกเตอร์สไตล์ Duolingo Cozy Flat Solid แทนระบบ Emoji เดิมทั้งหมด
+        /// คมชัดเหมือนกันทุกแพลตฟอร์ม (Windows/macOS/Android/iOS) โดยไม่พึ่งฟอนต์ Emoji ของระบบ
+        /// </summary>
+        public static Label EmojiGlyph(string emoji, params string[] classes)
+        {
+            var lb = new Label();
+            foreach (var c in classes)
+                if (!string.IsNullOrEmpty(c)) lb.AddToClassList(c);
+            lb.pickingMode = PickingMode.Ignore;
+            if (string.IsNullOrEmpty(emoji)) return lb;
+            LineIcon.AttachEmoji(lb, emoji);
+            return lb;
+        }
+
         public static LineIcon Icon(LineIconKind kind, string cls)
         {
             var i = new LineIcon { kind = kind };
@@ -58,7 +81,7 @@ namespace ClassAndClan.Creation
                 b.Add(Text(label, "cc-seg-label", id == selected ? "bold" : "medium"));
                 b.EnableInClassList("selected", id == selected);
                 var pick = id;
-                Tap(b, () => onPick(pick));
+                Tap(b, () => onPick(pick), SfxId.Select);
                 row.Add(b);
             }
             return row;
@@ -71,7 +94,7 @@ namespace ClassAndClan.Creation
             c.EnableInClassList("selected", selected);
             c.EnableInClassList("disabled", disabled);
             c.Add(Text(label, "cc-chip-label", selected ? "bold" : "medium"));
-            if (onTap != null) Tap(c, onTap);
+            if (onTap != null) Tap(c, onTap, disabled ? SfxId.None : SfxId.Select);
             return c;
         }
 
@@ -96,7 +119,7 @@ namespace ClassAndClan.Creation
                 ic.style.color = ink;
                 lb.style.color = ink;
             }
-            Tap(t, onTap);
+            Tap(t, onTap, SfxId.Select);
             cell.Add(t);
             return cell;
         }
@@ -215,7 +238,7 @@ namespace ClassAndClan.Creation
     /// </summary>
     public static class ScrollGestures
     {
-        const float Decide = 6f;
+        const float Decide = 8f;
 
         public static void Attach(ScrollView sv)
         {
@@ -224,9 +247,20 @@ namespace ClassAndClan.Creation
             int id = -1;
             Vector2 start = default;
             Vector2 last = default;
+            float lastTime = 0f;
+            float velY = 0f;
             int axis = 0;               // 0 ยังไม่รู้ · 1 แนวนอน · 2 แนวตั้ง
             bool mouse = false;
             IHorizontalDrag drag = null;
+            IVisualElementScheduledItem inertia = null;
+
+            void StopInertia()
+            {
+                inertia?.Pause();
+                inertia = null;
+            }
+
+            sv.RegisterCallback<DetachFromPanelEvent>(_ => StopInertia());
 
             host.RegisterCallback<PointerDownEvent>(e =>
             {
@@ -235,9 +269,12 @@ namespace ClassAndClan.Creation
                 var owner = e.target as VisualElement;
                 while (owner != null && !(owner is ScrollView)) owner = owner.parent;
                 if (owner != sv || id >= 0) return;
+                StopInertia();
                 id = e.pointerId;
                 start = e.position;
                 last = start;
+                lastTime = Time.realtimeSinceStartup;
+                velY = 0f;
                 axis = 0;
                 mouse = e.pointerType == UnityEngine.UIElements.PointerType.mouse;
                 drag = null;
@@ -278,22 +315,31 @@ namespace ClassAndClan.Creation
                         return;
                     }
                     axis = Mathf.Abs(d.x) > Mathf.Abs(d.y) ? 1 : 2;
-                    // เมาส์ลากแนวตั้ง: host จับเมาส์ไว้เอง ปุ่มที่กดค้างถูกยกเลิก ไม่นับเป็นการแตะ
-                    // (ถ้าให้ ScrollView จับ Unity จะส่งเหตุการณ์ให้ ScrollView ตัวเดียว ลากต่อไม่ได้และปล่อยเมาส์ไม่ออก)
-                    if (axis == 2 && mouse) host.CapturePointer(id);
+                    // ลากแนวตั้งทั้งเมาส์และจอสัมผัส: host จับ pointer ไว้เองเพื่อยกเลิก Clickable บนปุ่ม/การ์ด ไม่ให้ค้างหรือชนกับ ScrollView
+                    if (axis == 2)
+                    {
+                        last = e.position;
+                        lastTime = Time.realtimeSinceStartup;
+                        velY = 0f;
+                        host.CapturePointer(id);
+                    }
                 }
                 if (axis == 1 && drag != null)
                 {
                     drag.DragTo(e.position);
                     e.StopPropagation();
                 }
-                else if (axis == 2 && mouse)
+                else if (axis == 2)
                 {
                     // Apply only new movement and consume it even at an edge. An absolute
                     // offset from pointer-down accumulates overshoot, making reverse drags
                     // feel stuck; it also fights any legitimate layout/offset changes.
+                    float now = Time.realtimeSinceStartup;
+                    float dt = now - lastTime;
                     float dy = e.position.y - last.y;
                     last = e.position;
+                    lastTime = now;
+                    if (dt > 0.001f) velY = Mathf.Lerp(velY, -dy / dt, 0.45f);
                     float max = Mathf.Max(0f, sv.verticalScroller.highValue);
                     float y = Mathf.Clamp(sv.scrollOffset.y - dy, 0f, max);
                     sv.scrollOffset = new Vector2(sv.scrollOffset.x, y);
@@ -301,12 +347,35 @@ namespace ClassAndClan.Creation
                 }
             }
 
+            void StartInertia(float initialVel)
+            {
+                if (Mathf.Abs(initialVel) < 80f) return;
+                float v = Mathf.Clamp(initialVel, -2400f, 2400f);
+                float prev = Time.realtimeSinceStartup;
+                inertia = sv.schedule.Execute(() =>
+                {
+                    float now = Time.realtimeSinceStartup;
+                    float dt = Mathf.Min(0.05f, now - prev);
+                    prev = now;
+                    if (dt <= 0f) return;
+                    float max = Mathf.Max(0f, sv.verticalScroller.highValue);
+                    float cur = sv.scrollOffset.y;
+                    float next = Mathf.Clamp(cur + v * dt, 0f, max);
+                    sv.scrollOffset = new Vector2(sv.scrollOffset.x, next);
+                    v *= Mathf.Exp(-7.5f * dt);
+                    if (Mathf.Abs(v) < 18f || Mathf.Approximately(next, cur)) StopInertia();
+                }).Every(16);
+            }
+
             void Up(PointerUpEvent e)
             {
                 if (e.pointerId != id) return;
                 bool hostHad = host.HasPointerCapture(e.pointerId);
+                bool wasVerticalTouch = !mouse && axis == 2 && (Time.realtimeSinceStartup - lastTime) < 0.09f;
+                float releaseVel = velY;
                 End(e.pointerId);
                 if (hostHad) e.StopPropagation();
+                if (wasVerticalTouch) StartInertia(releaseVel);
             }
 
             // ชิ้นข้างในที่จับเมาส์ไว้ (ปุ่ม แถบเลื่อน) ส่งการลากมาทาง Forward และการปล่อยมาทาง ForwardUp
@@ -322,6 +391,73 @@ namespace ClassAndClan.Creation
             {
                 if (e.target == host) End(e.pointerId);
             });
+        }
+
+        /// <summary>รองรับการลากแนวนอนทั้งเมาส์และจอสัมผัสบน ScrollView แนวนอนที่มีปุ่มข้างใน</summary>
+        public static void AttachHorizontal(ScrollView sv)
+        {
+            sv.touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped;
+            int id = -1;
+            Vector2 start = default, last = default;
+            bool dragging = false;
+            bool mouse = false;
+
+            void End(int pointerId)
+            {
+                if (pointerId != id) return;
+                id = -1;
+                dragging = false;
+                if (sv.HasPointerCapture(pointerId)) sv.ReleasePointer(pointerId);
+            }
+
+            void Move(PointerMoveEvent e)
+            {
+                if (e.pointerId != id) return;
+                if (mouse && e.pressedButtons == 0)
+                {
+                    End(e.pointerId);
+                    return;
+                }
+                if (!dragging)
+                {
+                    var d = (Vector2)e.position - start;
+                    if (Mathf.Abs(d.x) < Decide) return;
+                    if (Mathf.Abs(d.y) > Mathf.Abs(d.x)) { id = -1; return; }
+                    dragging = true;
+                    last = e.position;
+                    sv.CapturePointer(id);
+                }
+                float dx = e.position.x - last.x;
+                last = e.position;
+                float max = Mathf.Max(0f, sv.horizontalScroller.highValue);
+                sv.scrollOffset = new Vector2(Mathf.Clamp(sv.scrollOffset.x - dx, 0f, max), sv.scrollOffset.y);
+                e.StopPropagation();
+            }
+
+            void Up(PointerUpEvent e)
+            {
+                if (e.pointerId != id) return;
+                bool had = sv.HasPointerCapture(e.pointerId);
+                End(e.pointerId);
+                if (had) e.StopPropagation();
+            }
+
+            sv.userData = new Hooks { move = Move, end = End };
+
+            sv.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (id >= 0) return;
+                id = e.pointerId;
+                start = last = e.position;
+                dragging = false;
+                mouse = e.pointerType == UnityEngine.UIElements.PointerType.mouse;
+            }, TrickleDown.TrickleDown);
+            sv.RegisterCallback<PointerMoveEvent>(e => { if (!sv.HasPointerCapture(e.pointerId)) Move(e); }, TrickleDown.TrickleDown);
+            sv.RegisterCallback<PointerMoveEvent>(e => { if (sv.HasPointerCapture(e.pointerId)) Move(e); });
+            sv.RegisterCallback<PointerUpEvent>(e => { if (!sv.HasPointerCapture(e.pointerId)) Up(e); }, TrickleDown.TrickleDown);
+            sv.RegisterCallback<PointerUpEvent>(e => { if (sv.HasPointerCapture(e.pointerId)) Up(e); });
+            sv.RegisterCallback<PointerCancelEvent>(e => End(e.pointerId), TrickleDown.TrickleDown);
+            sv.RegisterCallback<PointerCaptureOutEvent>(e => { if (e.target == sv) End(e.pointerId); });
         }
 
         /// <summary>
@@ -1008,7 +1144,7 @@ namespace ClassAndClan.Creation
             _onClose = onClose;
             Root = Ui.Box("cc-sheet-root");
             _scrim = Ui.Box("cc-sheet-scrim");
-            Ui.Tap(_scrim, Close);
+            Ui.Tap(_scrim, Close, SfxId.None);
             Root.Add(_scrim);
 
             var area = Ui.Box("cc-sheet-area");
@@ -1018,7 +1154,7 @@ namespace ClassAndClan.Creation
             head.Add(Ui.Text(title, "cc-sheet-title", "bold"));
             var close = Ui.Box("cc-sheet-close");
             close.Add(Ui.Icon(LineIconKind.Close, "cc-sheet-close-icon"));
-            Ui.Tap(close, Close);
+            Ui.Tap(close, Close, SfxId.None);
             head.Add(close);
             _wrap.Add(head);
 
@@ -1048,6 +1184,7 @@ namespace ClassAndClan.Creation
             area.Add(_wrap);
             Root.Add(area);
             host.Add(Root);
+            SfxPlayer.Play(SfxId.SheetOpen);
 
             Tween.Run(Root, 0.36f, t => t, t =>
             {
@@ -1070,6 +1207,7 @@ namespace ClassAndClan.Creation
         {
             if (_closing) return;
             _closing = true;
+            SfxPlayer.Play(SfxId.SheetClose);
             Tween.Run(Root, 0.18f, Easing.InCubic, t =>
             {
                 _scrim.style.opacity = 1f - t;
@@ -1093,7 +1231,7 @@ namespace ClassAndClan.Creation
             if (!string.IsNullOrEmpty(sub)) col.Add(Ui.Text(sub, "cc-list-sub"));
             r.Add(col);
             if (selected) r.Add(Ui.Icon(LineIconKind.Check, "cc-list-check"));
-            Ui.Tap(r, onTap);
+            Ui.Tap(r, onTap, SfxId.Select);
             return r;
         }
 
@@ -1108,7 +1246,7 @@ namespace ClassAndClan.Creation
         public static void Open(VisualElement host, VisualElement anchor, IList<(string label, string sub, bool selected, Action act)> items)
         {
             var root = Ui.Box("cc-float-root");
-            Ui.Tap(root, () => root.RemoveFromHierarchy());
+            Ui.Tap(root, () => { SfxPlayer.Play(SfxId.SheetClose); root.RemoveFromHierarchy(); }, SfxId.None);
             var card = Ui.Box("cc-float-card");
             float y = anchor.worldBound.yMax - host.worldBound.yMin + 6f;
             card.style.top = y;
@@ -1130,11 +1268,63 @@ namespace ClassAndClan.Creation
             card.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
             root.Add(card);
             host.Add(root);
+            SfxPlayer.Play(SfxId.SheetOpen);
             card.style.opacity = 0;
             Tween.Run(card, 0.2f, Easing.OutCubic, t =>
             {
                 card.style.opacity = t;
                 card.style.translate = new Translate(0, -8f * (1f - t));
+            });
+        }
+
+        /// <summary>
+        /// เมนูลอยแบบมีไอคอน (R17 การ์ดคน): ไอคอนเส้นขาวในวงกลมสีสด + ชื่อ + ได้อะไร
+        /// โผล่ใต้ปุ่ม ถ้าที่ด้านล่างไม่พอจะเด้งขึ้นเหนือปุ่มแทน และหยุดก่อนขอบจอ 12px
+        /// </summary>
+        public static void OpenWithIcons(VisualElement host, VisualElement anchor,
+            IList<(LineIconKind icon, string tone, string label, string sub, Action act)> items)
+        {
+            var root = Ui.Box("cc-float-root");
+            Ui.Tap(root, () => { SfxPlayer.Play(SfxId.SheetClose); root.RemoveFromHierarchy(); }, SfxId.None);
+            var card = Ui.Box("cc-float-card");
+            foreach (var (icon, tone, label, sub, act) in items)
+            {
+                var row = Ui.Box("cc-float-row");
+                var circ = Ui.Box("cc-float-circ");
+                if (!string.IsNullOrEmpty(tone)) circ.AddToClassList(tone);
+                circ.Add(Ui.Icon(icon, "cc-float-circ-icon"));
+                row.Add(circ);
+                var col = Ui.Box("cc-float-text");
+                col.Add(Ui.Text(label, "cc-float-label", "medium"));
+                if (!string.IsNullOrEmpty(sub)) col.Add(Ui.Text(sub, "cc-float-sub"));
+                row.Add(col);
+                Ui.Tap(row, () =>
+                {
+                    root.RemoveFromHierarchy();
+                    act();
+                });
+                card.Add(row);
+            }
+            card.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
+            root.Add(card);
+            host.Add(root);
+            SfxPlayer.Play(SfxId.SheetOpen);
+
+            float below = anchor.worldBound.yMax - host.worldBound.yMin + 6f;
+            card.style.top = below;
+            card.style.opacity = 0;
+            // วัดความสูงจริงหลังจัดวางแล้วค่อยตัดสินว่าจะวางใต้หรือเหนือปุ่ม
+            card.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                float h = card.resolvedStyle.height;
+                float hostH = host.worldBound.height;
+                if (below + h > hostH - 12f)
+                    card.style.top = Mathf.Max(12f, anchor.worldBound.yMin - host.worldBound.yMin - h - 6f);
+            });
+            Tween.Run(card, 0.2f, Easing.OutCubic, t =>
+            {
+                card.style.opacity = t;
+                card.style.translate = new Translate(0, 8f * (1f - t));
             });
         }
     }

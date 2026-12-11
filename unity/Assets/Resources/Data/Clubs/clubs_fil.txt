@@ -1,0 +1,91 @@
+// ชื่อและคำอธิบายชุมนุมภาษาฟิลิปปินส์ รูปแบบ: id|name|desc (ไม่มีแถวไหน ใช้ภาษาอังกฤษจาก clubs.txt)
+th_library|Buhay na Aklatan at Batang Mambabasa|Pagsusuri ng libro, reading corner, at gawain sa aklatan
+th_calligraphy|Kaligrapiyang Thai at Malikhaing Pagsulat|Paligsahan sa sulat-kamay na Thai, slogan, at batayang tula
+th_chant|Ritmikong Pagbigkas na Thai|Tradisyonal na pagbigkas ng tulang Thai na may ritmo at wastong diksiyon
+th_literature|Batang Manunulat at Panitikan|Piksiyon, maikling kuwento, tula, at zine ng mga estudyante
+th_debate|Debateng Thai at Retorika|Pagsasalita sa publiko, pagho-host sa paaralan, at paligsahan sa debate
+th_broadcast|Radyo ng Paaralan at Tagapagbalita|Radyo tuwing tanghalian at araw-araw na anunsiyo ng paaralan
+th_critique|Club ng Kritikang Pampanitikan|Malalimang pagsusuri ng klasiko at modernong panitikan
+th_drama|Dulang Thai at Pagsulat ng Iskrip|Pagsulat ng iskrip, pagdidirehe, at pagtatanghal sa paaralan
+ma_speed|Mabilisang Math at Laro ng Numero|24-Game, mabilisang pagkukuwenta sa isip, at palaisipang numero
+ma_origami|Origami at Heometriya|Heometrikong pagtiklop ng papel at 3D na origami
+ma_puzzle|Sudoku, Rubik at Palaisipan|Speedcubing, Sudoku, at hamon sa lohika
+ma_amath|A-Math Competitive Club|Pagsasanay sa A-Math at mga rehiyonal na torneo
+ma_chess|Club ng Chess at Go|Thai chess, international chess, at estratehiya sa Go
+ma_boardgame|Strategy Board Games|Mga larong pang-estratehiya at pakikisalamuha sa ibang klase
+ma_olympiad|Math Olympiad at Patunay|Pagsasanay sa POSN Math Olympiad at pormal na patunay
+ma_stats|Applied Statistics at Survey|Mga survey sa paaralan, modelo ng probabilidad, at botohan
+sc_jrlab|Junior Science Lab|Masayang eksperimento sa agham at water rocket
+sc_maker|Junior STEM Makers|Batayang circuit, coding sa Micro:bit, at mga proyektong STEM
+sc_nature|Likas na Kasaysayan at Bio Garden|Mikroskopyo, aquarium ng paaralan, at maliitang biyolohiya
+sc_env|Luntiang Kampus at Botanika|Recycling drive, eco project sa kampus, at botanika ng paaralan
+sc_astro|Astronomiya at Pagmamasid sa Bituin|Pagmamasid gamit ang teleskopyo, mapa ng kalangitan, at star camp
+sc_robot|Robotics at Coding|Pagpoprograma at paggawa ng robot para sa paligsahan
+sc_esports|Esports at Game Dev|Mga torneo ng esports at paggawa ng prototype ng indie game
+sc_research|Pananaliksik at Inobasyon sa Agham|Pambansang science fair at gabay sa pananaliksik
+sc_drone|Drone at 3D Printing|CAD modeling, 3D printing, at pagpapalipad ng model drone
+sc_cyber|Cybersecurity at CTF|Competitive programming at seguridad na Capture The Flag
+so_guide|Junior Tour Guide at Lokal na Kasaysayan|Paggabay sa kampus at pagkukuwento ng lokal na pamana
+so_ethics|Etika at Kagandahang-asal na Thai|Seremonya sa paaralan, paligsahan sa asal, at gawaing pang-etika
+so_scout|Scout at Junior Red Cross|Kaayusan sa kampus, serbisyo ng kabataan, at kasanayan sa kamping
+so_volunteer|Central Youth Volunteer Corps|Serbisyo sa kampus, charity camp, at central club na bukas sa lahat
+so_yc|Youth Counselor (YC)|Suporta ng kapwa estudyante at pagpapayo kasama ang guidance teacher
+so_prefect|Student Prefects at Traffic Corps|Tulong sa disiplina sa kampus at pag-aayos ng trapiko sa gate tuwing umaga
+so_geo|Heograpiya at Pamanang Thai|Pagbasa ng mapa, pamanang kultural, at pag-aaral ng komunidad
+so_civic|Youth Parliament at Sibika|Debate sa patakaran ng paaralan, karapatan ng estudyante, at civic forum
+so_geopol|Kasaysayan ng Mundo at Geopolitika|Seminar sa pandaigdigang kasaysayan at pagsusuri ng ugnayang internasyonal
+en_fun|English Fun at Laro|Laro sa bokabularyo, kanta, at masayang pagsasalita ng Ingles
+en_scrabble|Crossword at Scrabble|Paligsahan sa pagbuo ng salitang Ingles at mga torneo
+en_asiapop|Asian Pop Culture at Wika|Panimula sa mga wikang Asyano gamit ang anime, drama, at pop music
+en_speaking|English Speaking at Pagkukuwento|Pakikipag-usap sa dayuhang guro, talumpati, at pagkukuwento
+en_movie|Pandaigdigang Pelikula at Soundtrack|Pelikulang may English subtitle, pagsusuri ng liriko, at review
+en_dub|Pagsasalin at Voice Dubbing|Pagsasalin ng media, voice acting sa animation, at subtitling
+en_mun|Model UN at English Debate|Simulasyon ng diplomasya ng UN at paligsahan sa debate sa Ingles
+en_korean|Praktikal na Korean Club|Pagbasa ng Hangul, pakikipag-usap sa Korean, at kultura
+hl_rec|Libangan at Tradisyonal na Laro|Larong pangkatan, magaan na libangan, at tradisyonal na isports na Thai
+hl_petanque|Petanque at Isports sa Patyo|Petanque at mga laban sa patyo ng paaralan
+hl_futsal|Junior Futsal Club|Pagsasanay sa futsal, footwork, at laban ng mga klase
+hl_football|Varsity Football Club|Pagsasanay ng varsity sa main field at mga kopa ng paaralan
+hl_basket|Basketball Club|Pagsasanay ng koponan, liga sa kampus, at varsity
+hl_volley|Volleyball Club|Pagsasanay sa volleyball para sa lahat ng baitang at laban buong taon
+hl_badminton|Badminton Club|Sikat na indoor badminton para sa kaswal at seryosong manlalaro
+hl_pingpong|Table Tennis Club|Pagsasanay sa indoor table tennis at ranggo sa singles
+hl_track|Track, Field at Pagtakbo|Kondisyon sa track and field para sa sports day ng paaralan
+hl_martial|Martial Arts Club|Batayan ng Taekwondo, Muay Thai, at Judo
+hl_cheer|Cheerleading at Drum Major Corps|Cheer squad sa sports day, baton twirling, at parada
+hl_fitness|Fitness at First Aid Corps|Strength training, sports science, at first aid sa kampus
+ar_water|Watercolor at Malikhaing Sining|Pagpipinta sa watercolor, poster color, at batayan ng sining
+ar_sculpt|Iskultura at Gawang Luwad|Paghuhulma ng luwad, relief, at malikhaing miniature
+ar_choir|Koro ng Paaralan|Sabayang pag-awit para sa seremonya at paligsahan ng paaralan
+ar_band|Marching Band|Pangunahing marching band, parada, at pambansang paligsahan
+ar_thaimusic|Klasikal na Musikang Thai|Tradisyonal na Thai ensemble para sa mga tradisyon ng paaralan
+ar_dance|Klasikal na Sayaw na Thai|Klasikal na sayaw na Thai at tradisyonal na pagtatanghal
+ar_popband|Modern Band at Awiting Bayan|Pop, rock, at acoustic band para sa konsiyerto sa kampus
+ar_cover|Cover Dance at Street Dance|Pagsasanay sa koreograpiya, showcase sa kampus, at paligsahan sa sayaw
+ar_manga|Komiks at Manga Illustration|Disenyo ng karakter, storyboard, at pagguhit ng manga
+ar_portfolio|Portfolio sa Fine Arts at Arkitektura|Pagguhit, sketch ng arkitektura, at portfolio para sa unibersidad
+ar_cosplay|Kasuotan, Cosplay at Disenyo ng Entablado|Pananahi ng kasuotan, props ng cosplay, at disenyo ng entablado
+ca_agri|Bukid ng Kampus at Hydroponics|Gulay na hydroponic, pagpapatubo ng kabute, at hardin ng paaralan
+ca_diy|DIY at Malikhaing Pananahi|Gawang-kamay, pananahi ng tela, at malikhaing DIY na regalo
+ca_floral|Sining ng Bulaklak at Dekorasyon|Paghahabi ng garland, tray ng Wai Khru, at disenyo ng bulaklak
+ca_cooking|Lutong Thai at Culinary|Tradisyonal na pagluluto ng Thai at catering sa kampus
+ca_bakery|Bakery at Pastry Club|Cake, cookies, at pastry, isa sa pinakamabilis mapuno na club
+ca_av|Audio-Visual at Photography|Tunog ng entablado, ilaw ng auditorium, at opisyal na kuha sa mga event
+ca_repair|Workshop at Pagkukumpuni sa Kampus|Pagkakarpintero, batayang elektrisidad, at pag-aayos ng pasilidad
+ca_barista|Barista at Paggawa ng Inumin|Espesyal na inumin, mocktail, at pop-up booth sa kampus
+ca_coop|School Co-op at E-Commerce|Pagpapatakbo ng co-op store ng estudyante at online na tindahan
+hs_bio|Pre-Med at Bio Lab|Dissection lab at paghahanda sa biyolohiya para sa medisina
+hs_chem|Applied Chemistry at Herbal Lab|Eksperimento sa applied chemistry at paggawa ng herbal na pormula
+hs_phys|Applied Physics at Engineering|Bridge challenge, electronics, at paghahanda sa engineering
+hs_ai|AI at Data Science|Proyektong data sa Python, machine learning, at hackathon
+hs_finance|Ekonomiks at Pamumuhunan ng Estudyante|Simulasyon ng stock portfolio at personal na pananalapi
+hs_startup|Young Startup at Pitching|Business plan, startup pitching, at case competition
+hs_zh|Wika at Kulturang Tsino|Kaligrapiyang Tsino, kultura ng tsaa, at paghahanda sa HSK
+hs_ja|Wika at Kulturang Hapon|Seremonya ng tsaa ng Hapon, pagsasalin ng manga, at paghahanda sa JLPT
+hs_fr|Pranses at Pag-aaral sa Europa|Kulturang Pranses, sining ng Europa, at paghahanda sa DELF
+hs_euro|Panimulang German at Spanish|Panimulang German at Spanish para sa mahilig sa wika
+hs_epmedia|EP Media at English Podcast|Podcast sa Ingles at journal ng kampus na pinapatakbo ng estudyante
+hs_law|Batas at Moot Court|Pag-aaral ng batas para sa kabataan, debateng legal, at mock trial
+hs_journal|Investigative Campus Press|Imbestigatibong pamamahayag ng estudyante tungkol sa isyu sa kampus
+hs_film|Paggawa ng Short Film|Paggawa ng pelikula, video editing, at youth film festival
+hs_graphic|Graphic Design at Motion|Poster, branding, at motion graphics para sa mga event sa kampus

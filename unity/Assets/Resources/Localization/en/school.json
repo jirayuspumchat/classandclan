@@ -94,5 +94,12 @@
   "school.option.country.thailand": "Thailand",
   "school.effect.country.thailand.good": "School life in Thailand",
   "school.effect.country.thailand.bad": "No additional tradeoff",
-  "school.locked.focus": "School focus is not available yet"
+  "school.locked.focus": "School focus is not available yet",
+  "school.point.romance": "School romance",
+  "school.option.romance.on": "On",
+  "school.option.romance.off": "Off",
+  "school.effect.romance.on.good": "Crushes, dating, and heartbreak like real high school life",
+  "school.effect.romance.on.bad": "More love drama to deal with",
+  "school.effect.romance.off.good": "Focus fully on friendship, studies, and politics",
+  "school.effect.romance.off.bad": "No one will court you, and no love topics for this whole playthrough"
 }

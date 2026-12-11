@@ -50,7 +50,7 @@ namespace ClassAndClan.Game
             host.Add(Root);
             Root.RegisterCallback<DetachFromPanelEvent>(_ => _tick?.Pause());
 
-            _generator = new WorldGenerator(character, new System.Random().Next());
+            _generator = new WorldGenerator(character, WorldGenerator.NewUniqueSeed(character));
             _steps = _generator.Steps().GetEnumerator();
             _tick = Root.schedule.Execute(Tick).Every(16);
         }

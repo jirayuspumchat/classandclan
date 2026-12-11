@@ -869,11 +869,16 @@
 .cc-list-row.selected .cc-list-label { color: var(--bg); }
 .cc-list-row.selected .cc-list-sub { color: var(--night-ink-2); }
 .cc-list-check { width: 20px; height: 20px; color: var(--bg); }
-.cc-religion-row .cc-list-text { flex-direction: row; align-items: center; }
-.cc-religion-row .cc-list-label { width: 104px; flex-shrink: 1; margin-right: 10px; }
-.cc-religion-description { flex-grow: 1; flex-shrink: 1; flex-basis: 0; font-size: 11px; color: var(--ink-2); white-space: normal; -unity-font-style: normal; }
-.cc-religion-row.selected .cc-religion-description { color: var(--night-ink-2); }
-.cc-religion-row .cc-list-check { flex-shrink: 0; margin-left: 6px; }
+.cc-religion-icon { width: 22px; height: 22px; margin-right: 12px; color: var(--ink); flex-shrink: 0; }
+.cc-religion-row.selected .cc-religion-icon,
+.cc-job-row.selected .cc-religion-icon { color: var(--bg); }
+.cc-religion-row .cc-list-sub { white-space: normal; }
+.cc-job-row .cc-list-text { min-width: 0; }
+.cc-job-row .cc-list-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-job-income { font-size: 11px; color: var(--ink-2); flex-shrink: 0; margin-left: 8px; }
+.cc-job-row.selected .cc-job-income { color: var(--night-ink-2); }
+.cc-religion-row .cc-list-check,
+.cc-job-row .cc-list-check { flex-shrink: 0; margin-left: 8px; }
 
 /* ---------- เมนูลอย (#227) ---------- */
 
@@ -894,6 +899,18 @@
 .cc-float-label { font-size: var(--fs-body); color: var(--ink); }
 .cc-float-sub { font-size: 12px; color: var(--ink-2); white-space: normal; }
 .cc-float-check { width: 20px; height: 20px; color: var(--mint-deep); }
+/* เมนูลอยแบบมีไอคอน (R17 การ์ดคน): วงกลมสีสด ไอคอนเส้นขาว */
+.cc-float-circ {
+    width: 40px; height: 40px; border-radius: 20px; margin-right: 12px; flex-shrink: 0;
+    background-color: var(--ink); align-items: center; justify-content: center;
+}
+.cc-float-circ.shop { background-color: var(--act-shop); }
+.cc-float-circ.borrow { background-color: var(--act-borrow); }
+.cc-float-circ.copy { background-color: var(--act-copy); }
+.cc-float-circ.confess, .cc-float-circ.public, .cc-float-circ.reunion { background-color: var(--act-heart); }
+.cc-float-circ.breakup { background-color: var(--ink-2); }
+.cc-float-circ.bully { background-color: var(--act-more); }
+.cc-float-circ-icon { width: 20px; height: 20px; color: var(--bg); }
 
 /* ---------- บันทึกประจำตัวนักเรียน (ปพ.): แบบรายงานบนพื้นขาว หัวข้อกับเส้นคั่น ไม่ใช้กล่องเทา ---------- */
 
@@ -1038,3 +1055,14 @@
 .cc-pq-apply-label { font-size: var(--fs-card-title); color: var(--ink); -unity-text-align: middle-center; }
 .cc-pq-again { min-height: 44px; margin-top: 4px; justify-content: center; align-items: center; }
 .cc-pq-again-label { font-size: var(--fs-body); color: var(--bg); -unity-text-align: middle-center; }
+
+/* ===== สี CI เข้ม (#286 ผู้ออกแบบสั่ง 2026-12-11): พื้นทึบเฉดเข้มของตระกูลสี ตัวอักษรและไอคอนขาว ทั้งเกม
+   กติกาอยู่ใน .claude/skills/schoolstate-design/SKILL.md ข้อ 2 · บล็อกนี้อยู่ท้ายไฟล์เพื่อทับกฎสีอ่อนเดิม ===== */
+.cc-cat.tint-mint { background-color: var(--mint-deep); border-color: var(--mint-deep); color: #FFFFFF; }
+.cc-cat.tint-mint Label, .cc-cat.tint-mint LineIcon { color: #FFFFFF; }
+.cc-trait-card:active { background-color: var(--mint-deep); border-color: var(--mint-deep); color: #FFFFFF; }
+.cc-trait-card:active Label, .cc-trait-card:active LineIcon { color: #FFFFFF; }
+.cc-quiz-card { background-color: var(--mint-deep); border-color: var(--mint-deep); color: #FFFFFF; }
+.cc-quiz-card Label, .cc-quiz-card LineIcon { color: #FFFFFF; }
+.cc-cat.tint-mint .soc-chip Label, .cc-trait-card:active .soc-chip Label, .cc-quiz-card .soc-chip Label { color: var(--ink); }
+

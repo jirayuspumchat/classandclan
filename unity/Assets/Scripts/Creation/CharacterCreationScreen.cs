@@ -53,7 +53,6 @@ namespace ClassAndClan.Creation
         float _hairStripX = -1f;      // ระยะที่เลื่อนแถวตัวอย่างทรงผมไว้ (พิกเซล) · -1 = ยังไม่เลื่อน ให้เลื่อนไปหาทรงที่เลือก
         string _traitCat = "";
         float _traitTabsX;
-        static Font _traitEmojiFont;
         bool _leaveArmed;
         IVisualElementScheduledItem _disarm;
         bool _summary;
@@ -393,6 +392,7 @@ namespace ClassAndClan.Creation
 
         void RandomizeTab(int tab)
         {
+            SfxPlayer.Play(SfxId.PageShuffle);
             R.Randomize(_c, _rng, tab, Loc.Current == "th");
             _skipped.Clear();
             _orders.Clear();
@@ -491,7 +491,8 @@ namespace ClassAndClan.Creation
                 rel.Add(Tile(ReligionIcon(r), T("cc.rel." + r), _c.religion == r, () => SetReligion(r),
                     C.ReligionColors.TryGetValue(r, out var hex) ? hex : null));
             bool other = C.OtherReligions.Contains(_c.religion);
-            rel.Add(Tile(LineIconKind.More, other ? T("cc.rel." + _c.religion) : T("cc.rel.more"), other, OpenOtherReligions));
+            rel.Add(Tile(other ? ReligionIcon(_c.religion) : LineIconKind.More,
+                other ? T("cc.rel." + _c.religion) : T("cc.rel.more"), other, OpenOtherReligions));
             _content.Add(Labeled(T("cc.f.religion"), rel));
             AddBackNotes(_content, true);   // ของที่ใส่อยู่หรือของที่ชอบขัดกับศาสนา (#259)
 
@@ -532,6 +533,16 @@ namespace ClassAndClan.Creation
                 case "hinduism": return LineIconKind.Om;
                 case "bacon": return LineIconKind.Bacon;
                 case "none": return LineIconKind.NoReligion;
+                case "pastafarian": return LineIconKind.Pastafarian;
+                case "jediism": return LineIconKind.Jedi;
+                case "dudeism": return LineIconKind.Dudeism;
+                case "kopimism": return LineIconKind.Kopimism;
+                case "caodaism": return LineIconKind.Caodaism;
+                case "bahai": return LineIconKind.Bahai;
+                case "tenrikyo": return LineIconKind.Tenrikyo;
+                case "rastafari": return LineIconKind.Rastafari;
+                case "zoroastrianism": return LineIconKind.Zoroastrianism;
+                case "jainism": return LineIconKind.Jainism;
                 default: return LineIconKind.More;
             }
         }
@@ -783,13 +794,12 @@ namespace ClassAndClan.Creation
             foreach (var id in C.OtherReligions)
             {
                 var pick = id;
-                var row = Sheet.Row(T("cc.rel." + id), null, _c.religion == id, () =>
+                var row = Sheet.Row(T("cc.rel." + id), T("cc.rel.desc." + id), _c.religion == id, () =>
                 {
                     sheet.Close();
                     SetReligion(pick);
-                });
+                }, Icon(ReligionIcon(id), "cc-religion-icon"));
                 row.AddToClassList("cc-religion-row");
-                row.Q(className: "cc-list-text").Add(Text(T("cc.rel.desc." + id), "cc-religion-description"));
                 sheet.Body.Add(row);
             }
         }
@@ -807,19 +817,82 @@ namespace ClassAndClan.Creation
                 {
                     if (q != "" && !T("cc.job." + job.id).ToLowerInvariant().Contains(q)) continue;
                     var j = job;
-                    string sub = j.income > 0 ? F("cc.job.income", T("cc.income." + j.income)) : T("cc.income.0");
-                    sheet.Body.Add(Sheet.Row(T("cc.job." + j.id), sub, member.job == j.id, () =>
+                    string income = j.income > 0 ? T("cc.income." + j.income) : T("cc.income.0");
+                    var row = Sheet.Row(T("cc.job." + j.id), T("cc.job.desc." + j.id), member.job == j.id, () =>
                     {
                         member.job = j.id;
                         member.income = j.income;
                         sheet.Close();
                         RefreshContent();
-                    }));
+                    }, Icon(JobIcon(j.id), "cc-religion-icon"));
+                    row.AddToClassList("cc-job-row");
+                    var tag = Text(income, "cc-job-income");
+                    int idx = row.childCount - (member.job == j.id ? 1 : 0);
+                    row.Insert(idx, tag);
+                    sheet.Body.Add(row);
                 }
                 if (sheet.Body.childCount == 0) sheet.Body.Add(Text(T("cc.empty"), "cc-note", "center"));
             }
             sheet.AddSearch(T("cc.search"), Fill);
             Fill("");
+        }
+
+        static LineIconKind JobIcon(string id)
+        {
+            switch (id)
+            {
+                case "teacher": return LineIconKind.Book;
+                case "teacher_here": return LineIconKind.School;
+                case "lecturer":
+                case "student": return LineIconKind.GraduationCap;
+                case "business_owner":
+                case "civil_servant":
+                case "local_politician":
+                case "office_worker": return LineIconKind.Briefcase;
+                case "merchant":
+                case "shop_owner":
+                case "store_staff": return LineIconKind.Store;
+                case "police":
+                case "soldier":
+                case "security_guard": return LineIconKind.Shield;
+                case "doctor":
+                case "nurse":
+                case "pharmacist":
+                case "dentist":
+                case "vet": return LineIconKind.MedicalCross;
+                case "engineer": return LineIconKind.Gear;
+                case "programmer": return LineIconKind.Code;
+                case "accountant":
+                case "bank_staff": return LineIconKind.Calculator;
+                case "lawyer": return LineIconKind.Scale;
+                case "factory_worker":
+                case "laborer":
+                case "mechanic":
+                case "construction": return LineIconKind.Wrench;
+                case "farmer": return LineIconKind.Sprout;
+                case "fisher": return LineIconKind.Fish;
+                case "rider":
+                case "motorbike_taxi": return LineIconKind.Bike;
+                case "taxi_driver": return LineIconKind.Car;
+                case "cook":
+                case "restaurant_owner": return LineIconKind.Utensils;
+                case "barber": return LineIconKind.Scissors;
+                case "designer":
+                case "artist":
+                case "architect": return LineIconKind.Palette;
+                case "musician": return LineIconKind.MusicNote;
+                case "influencer":
+                case "journalist": return LineIconKind.Mic;
+                case "pilot":
+                case "flight_attendant": return LineIconKind.Plane;
+                case "scientist": return LineIconKind.Flask;
+                case "tour_guide":
+                case "hotel_staff": return LineIconKind.Globe;
+                case "athlete": return LineIconKind.Trophy;
+                case "homemaker": return LineIconKind.Home;
+                case "unemployed": return LineIconKind.Clock;
+                default: return LineIconKind.Briefcase;
+            }
         }
 
         // ================= แท็บ 2: รูปลักษณ์หน้าตา =================
@@ -1019,8 +1092,8 @@ namespace ClassAndClan.Creation
             ["glasses"] = new Rect(58, 62, 84, 84),
             ["neck"] = new Rect(55, 122, 90, 90),
             ["ears"] = new Rect(30, 48, 140, 140),
-            ["shirt"] = new Rect(10, 104, 180, 180),
-            ["sweater"] = new Rect(10, 104, 180, 180),
+            ["shirt"] = new Rect(30, 114, 140, 140),
+            ["sweater"] = new Rect(30, 114, 140, 140),
         };
 
         /// <summary>
@@ -1458,14 +1531,11 @@ namespace ClassAndClan.Creation
                 categories.schedule.Execute(() => categories.scrollOffset = new Vector2(savedTabsX, 0));
             }
             string[] categoryEmoji = { "💬", "📚", "💭", "⚖️", "🌿" };
-            if (_traitEmojiFont == null)
-                _traitEmojiFont = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji" }, 18);
             foreach (string cat in C.TraitCategories)
             {
                 var button = Box("cc-trait-tab");
                 button.EnableInClassList("selected", _traitCat == cat);
-                var emoji = Text(categoryEmoji[Array.IndexOf(C.TraitCategories, cat)], "cc-trait-tab-emoji");
-                if (_traitEmojiFont != null) emoji.style.unityFontDefinition = FontDefinition.FromFont(_traitEmojiFont);
+                var emoji = EmojiGlyph(categoryEmoji[Array.IndexOf(C.TraitCategories, cat)], "cc-trait-tab-emoji");
                 button.Add(emoji);
                 button.Add(Text(T("cc.traitcat.short." + cat), "cc-trait-tab-label", "medium"));
                 button.tooltip = T("cc.traitcat." + cat);
@@ -1778,6 +1848,7 @@ namespace ClassAndClan.Creation
         /// </summary>
         void ShowQuizResult(PersonalityQuiz.Result result, Sheet quizSheet, Sheet mbtiSheet, Action redrawQuiz)
         {
+            SfxPlayer.Play(SfxId.Positive);
             var root = Box("cc-sheet-root");
             var scrim = Box("cc-sheet-scrim");
             root.Add(scrim);
@@ -1994,8 +2065,6 @@ namespace ClassAndClan.Creation
                     pluses[j].SetEnabled(left > 0 && points[j] < max);
                 }
             }
-            if (_traitEmojiFont == null)
-                _traitEmojiFont = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji" }, 32);
             var grid = Box("cc-student-grid");
             VisualElement row = null;
             for (int i = 0; i < ids.Length; i++)
@@ -2015,9 +2084,7 @@ namespace ClassAndClan.Creation
                     if (e.newRect.width > 0 && Mathf.Abs(e.newRect.height - e.newRect.width) > 0.5f)
                         card.style.height = e.newRect.width;
                 });
-                var emoji = Text(emojis[i], "cc-student-emoji");
-                if (_traitEmojiFont != null) emoji.style.unityFontDefinition = FontDefinition.FromFont(_traitEmojiFont);
-                emoji.pickingMode = PickingMode.Ignore;
+                var emoji = EmojiGlyph(emojis[i], "cc-student-emoji");
                 card.Add(emoji);
                 string label = T("cc." + kind + "." + id);
                 card.tooltip = label;
@@ -2257,6 +2324,25 @@ namespace ClassAndClan.Creation
                 pers.Add(Text(string.Join(", ", _c.traits.Select(t => T("cc.trait." + t))), "cc-sum-text", "medium"));
             }
 
+            // ความถนัดทางวิชาตั้งต้น (คำนวณจากอาชีพครอบครัว นิสัย บุคลิก และความสนใจ: 0–3 วิชา)
+            var aptEval = SubjectAptitude.EvaluateInitial(_c);
+            var aptRows = new List<(string, string)>();
+            if (aptEval.StrongIndices.Length > 0)
+            {
+                foreach (int sIdx in aptEval.StrongIndices)
+                {
+                    string sId = SubjectAptitude.SubjectIds[sIdx];
+                    string sName = T("cc.apt.subj." + sId);
+                    string rKey = "cc.apt.reason." + aptEval.ReasonKeys[sIdx];
+                    aptRows.Add((sName, T(rKey)));
+                }
+            }
+            else
+            {
+                aptRows.Add((T("cc.apt.none_label"), T("cc.apt.none_desc")));
+            }
+            Section(T("cc.sum.aptitude"), aptRows);
+
             if (R.BreaksRules(_c)) scroll.Add(Text(T("cc.breaks.note"), "cc-warn-note"));
             scroll.Add(Box("cc-bottom-space-sm"));
 
@@ -2357,6 +2443,7 @@ namespace ClassAndClan.Creation
 
         void Finish()
         {
+            SfxPlayer.Play(SfxId.CameraShutter);
             R.ComputeIdeology(_c);
             _c.firstName = _c.firstName.Trim();
             _c.middleName = _c.middleName.Trim();

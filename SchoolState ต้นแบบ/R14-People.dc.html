@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SchoolState">
+<style>html,body{margin:0;min-height:100%;background:#E9ECF0}body{display:flex;min-height:100vh;min-height:100dvh}#dc-root{height:auto !important;flex:0 0 auto;margin:auto}#dc-root>.sc-host{height:auto !important}</style>
+<title>รอบ 14 ผู้คน</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer;transition:opacity 90ms ease}
+button:active{opacity:.82}
+button:focus-visible,a:focus-visible{outline:2px solid #00803C;outline-offset:2px}
+a{color:#0F172A}a:hover{color:#0F172A}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.sb:focus-within{box-shadow:0 0 0 2px #00803C}
+.sb input{font:inherit;font-size:16px;color:#0F172A;border:0;outline:none;background:transparent;flex-grow:1;min-width:0;height:44px;padding:0}
+.sb input::placeholder{color:#525866;opacity:1}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;box-sizing:border-box;background:#FFFFFF;font-family:'Google Sans',sans-serif;color:#0F172A;display:flex;flex-direction:column;overflow:hidden">
+
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}"><button type="button" aria-label="ปิดเมนู" onClick="{{closeMenu}}" style="position:absolute;left:0;top:0;right:0;bottom:0;z-index:4;border:0;padding:0;background:transparent;cursor:default"></button></sc-if>
+
+<header style="padding:28px 20px 0;display:flex;flex-direction:column;gap:14px">
+<h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.3px">ผู้คน</h1>
+<label class="sb" style="display:flex;align-items:center;gap:10px;height:48px;border-radius:24px;background:#F4F6F8;padding:0 2px 0 16px;box-sizing:border-box">
+<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;color:#525866"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z"></path><path d="M20 20l-4-4"></path></svg>
+<input type="text" value="{{query}}" onInput="{{onSearch}}" placeholder="ค้นหาใครก็ได้ในโรงเรียน" aria-label="ค้นหาคน" autocomplete="off">
+<sc-if value="{{hasQuery}}" hint-placeholder-val="{{false}}"><button type="button" aria-label="ล้างคำค้นหา" onClick="{{clearQuery}}" style="width:44px;height:44px;border:0;padding:0;border-radius:22px;background:transparent;color:#525866;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></sc-if>
+</label>
+<div role="group" aria-label="ทางลัด" style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
+<sc-for list="{{shortcuts}}" as="k" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{k.pressed}}" onClick="{{k.pick}}" style="height:52px;border:0;border-radius:20px;background:{{k.bg}};color:{{k.fg}};display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;box-sizing:border-box"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{k.icon}}"></path></svg><span style="font-size:14px;font-weight:700">{{k.label}}</span></button>
+</sc-for>
+</div>
+</header>
+
+<main class="scroll" style="flex-grow:1;min-height:0;overflow-y:auto;padding:6px 20px 12px">
+<sc-if value="{{showKnown}}" hint-placeholder-val="{{true}}">
+<section aria-label="คนที่รู้จักแล้ว">
+<sc-for list="{{knownGroups}}" as="g" hint-placeholder-count="1">
+<sc-if value="{{g.hasTitle}}" hint-placeholder-val="{{true}}"><h2 style="margin:14px 0 0;font-size:13px;font-weight:600;color:#525866">{{g.title}}</h2></sc-if>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">
+<sc-for list="{{g.rows}}" as="p" hint-placeholder-count="8">
+<li style="border-bottom:1px solid #EDEFF2">
+<button type="button" onClick="{{p.open}}" aria-label="{{p.aria}}" style="width:100%;min-height:72px;border:0;background:transparent;color:#0F172A;padding:10px 0;display:flex;align-items:center;gap:14px;text-align:left">
+<span style="position:relative;width:48px;height:48px;border-radius:24px;background:#F4F6F8;box-shadow:0 0 0 2px #FFFFFF, 0 0 0 5px {{p.ring}};display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:5px"><img src="{{p.face}}" width="36" height="36" alt="" style="display:block"><sc-if value="{{p.hasTag}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:7px;background:{{p.tagBg}};box-shadow:0 0 0 3px #FFFFFF"></span></sc-if></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+<span style="display:flex;align-items:center;gap:8px;min-width:0"><span style="font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.name}}</span></span>
+<span style="font-size:13px;color:#525866;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.sub}}</span><sc-if value="{{p.hasHint}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:600;color:{{p.hintColor}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.hint}}</span></sc-if>
+</span>
+<span style="font-size:13px;font-weight:600;color:{{p.wordColor}};flex-shrink:0">{{p.word}}</span>
+<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;color:#A9B3C4;stroke-width:2.2"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</li>
+</sc-for>
+</ul>
+</sc-for>
+</section>
+</sc-if>
+
+<sc-if value="{{showStrangers}}" hint-placeholder-val="{{false}}">
+<section aria-label="คนที่ยังไม่รู้จัก">
+<h2 style="margin:16px 0 0;font-size:13px;font-weight:600;color:#525866">ยังไม่รู้จัก</h2>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">
+<sc-for list="{{strangerRows}}" as="p" hint-placeholder-count="5">
+<li style="border-bottom:1px solid #EDEFF2;display:flex;align-items:center;gap:8px">
+<button type="button" onClick="{{p.open}}" aria-label="{{p.aria}}" style="flex-grow:1;min-width:0;min-height:72px;border:0;background:transparent;color:#525866;padding:10px 0;display:flex;align-items:center;gap:14px;text-align:left">
+<span style="width:48px;height:48px;border-radius:24px;background:#FFFFFF;outline:2px dashed #C3CBD8;outline-offset:2px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:5px"><img src="{{p.face}}" width="36" height="36" alt="" style="display:block;filter:grayscale(1);opacity:.45"></span>
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+<span style="font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.name}}</span>
+<span style="font-size:13px;color:#525866;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.sub}}</span><sc-if value="{{p.hasHint}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:600;color:{{p.hintColor}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.hint}}</span></sc-if>
+</span>
+</button>
+<button type="button" onClick="{{p.greet}}" aria-label="{{p.greetAria}}" style="min-height:44px;flex-shrink:0;border:0;border-radius:22px;background:#F4F6F8;color:#0F172A;padding:0 16px;font-size:14px;font-weight:600">{{p.greetLabel}}</button>
+</li>
+</sc-for>
+</ul>
+<sc-if value="{{manyStrangers}}" hint-placeholder-val="{{false}}"><p style="margin:14px 0 0;font-size:13px;line-height:1.5;color:#525866;text-align:center">ยังมีคนอีกเยอะ ลองกรองให้แคบลงอีกหน่อย</p></sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}"><p style="margin:48px 0 0;font-size:14px;line-height:1.6;color:#525866;text-align:center">ไม่เจอใครตามที่ค้นหา<br>ลองเปลี่ยนคำ หรือล้างตัวกรองดู</p></sc-if>
+<sc-if value="{{hasFoot}}" hint-placeholder-val="{{true}}"><p style="margin:16px 0 4px;font-size:13px;line-height:1.5;color:#525866;text-align:center">อยากรู้จักใครเพิ่ม ลองค้นหาชื่อ<br>หรือเลือกตัวกรองด้านล่าง</p></sc-if>
+</main>
+
+<div data-anchor="chips" style="position:relative;z-index:5;flex-shrink:0">
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+<div role="menu" aria-label="{{menuName}}" class="scroll" style="position:absolute;left:{{menuLeft}}px;bottom:100%;margin-bottom:4px;width:264px;max-height:320px;overflow-y:auto;box-sizing:border-box;background:#FFFFFF;border-radius:20px;padding:6px;box-shadow:0 12px 32px rgba(15,23,42,0.18), 0 1px 3px rgba(15,23,42,0.08);display:flex;flex-direction:column;animation:pop .18s ease both">
+<sc-if value="{{hasMenuTitle}}" hint-placeholder-val="{{false}}"><div style="padding:8px 12px 4px;font-size:12px;font-weight:600;color:#525866">{{menuTitle}}</div></sc-if>
+<sc-for list="{{menuItems}}" as="m" hint-placeholder-count="6">
+<button type="button" role="menuitemradio" aria-checked="{{m.checked}}" onClick="{{m.pick}}" style="min-height:48px;flex-shrink:0;border:0;border-radius:14px;background:{{m.bg}};color:#0F172A;display:flex;align-items:center;gap:10px;padding:8px 12px;text-align:left;font-size:15px;font-weight:{{m.weight}}">
+<span style="flex-grow:1;min-width:0">{{m.label}}</span>
+<sc-if value="{{m.on}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;color:#00803C;stroke-width:2.4"><path d="M5 12l5 5L20 7"></path></svg></sc-if>
+</button>
+</sc-for>
+</div>
+</sc-if>
+<div class="scroll" role="toolbar" aria-label="ตัวกรอง" style="display:flex;gap:8px;overflow-x:auto;padding:8px 20px">
+<sc-if value="{{anyFilter}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{clearAll}}" style="flex-shrink:0;min-height:44px;border:1px solid #C3CBD8;border-radius:22px;background:#FFFFFF;color:#0F172A;display:flex;align-items:center;gap:6px;padding:0 14px;font-size:14px;font-weight:600"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M18 6L6 18M6 6l12 12"></path></svg>ล้างตัวกรอง</button></sc-if>
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="7">
+<button type="button" aria-haspopup="menu" aria-expanded="{{c.expanded}}" onClick="{{c.toggle}}" style="flex-shrink:0;max-width:170px;min-height:44px;border:0;border-radius:22px;background:{{c.bg}};color:{{c.fg}};display:flex;align-items:center;gap:6px;padding:0 12px 0 16px;font-size:14px;font-weight:600"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.label}}</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;stroke-width:2.2;transform:{{c.rot}}"><path d="M6 15l6-6 6 6"></path></svg></button>
+</sc-for>
+</div>
+</div>
+
+<div style="padding:0 20px 16px;flex-shrink:0">
+<nav aria-label="แท็บหลัก" style="background:#F4F6F8;border-radius:28px;padding:6px;display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));box-shadow:0 2px 12px rgba(17,17,19,0.08)">
+<button type="button" style="border:0;background:transparent;color:#0F172A;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:48px;padding:4px 0"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect><path d="M11 18.5h2"></path></svg>มือถือ</button>
+<a href="R13-Main.dc.html" style="border:0;background:transparent;color:#0F172A;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:48px;padding:4px 0;text-decoration:none;box-sizing:border-box"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"></path></svg>ฉัน</a>
+<button type="button" aria-current="page" style="border:0;background:#00DB66;border-radius:22px;color:#0F172A;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;min-height:48px;padding:4px 0"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"></circle><path d="M2.5 20c.9-3.2 3.4-5 6.5-5s5.6 1.8 6.5 5"></path><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6"></path><path d="M17.5 15.3c2 .6 3.4 2.2 4 4.7"></path></svg>ผู้คน</button>
+<a href="R13-Election.dc.html" style="border:0;background:transparent;color:#0F172A;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:48px;padding:4px 0;text-decoration:none;box-sizing:border-box"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 21h18"></path><path d="M5 21V10l7-5 7 5v11"></path><path d="M10 21v-5h4v5"></path></svg>โรงเรียน</a>
+<button type="button" style="border:0;background:transparent;color:#0F172A;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:48px;padding:4px 0"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>ปฏิทิน</button>
+</nav>
+</div>
+
+<sc-if value="{{modalOpen}}" hint-placeholder-val="{{false}}">
+<div style="position:absolute;left:0;top:0;width:390px;height:844px;z-index:10;background:rgba(15,23,42,0.42);animation:fade .2s ease both">
+<button type="button" aria-label="ปิด" onClick="{{close}}" style="position:absolute;left:0;top:0;right:0;bottom:0;border:0;padding:0;background:transparent;cursor:default"></button>
+<div role="dialog" aria-modal="true" aria-label="{{cur.name}}" class="scroll" style="position:absolute;left:16px;right:16px;bottom:16px;max-height:800px;overflow-y:auto;box-sizing:border-box;background:#FFFFFF;border-radius:28px;padding:18px;display:flex;flex-direction:column;gap:16px;animation:rise .25s ease both;box-shadow:0 12px 40px rgba(15,23,42,0.22)">
+
+<div style="display:flex;align-items:center;gap:14px">
+<span style="width:60px;height:60px;border-radius:30px;background:{{cur.avBg}};box-shadow:{{cur.avShadow}};outline:{{cur.avOutline}};outline-offset:2px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:5px"><img src="{{cur.face}}" width="44" height="44" alt="" style="display:block;filter:{{cur.imgFilter}};opacity:{{cur.imgOpacity}}"></span>
+<div style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+<div style="font-size:20px;font-weight:700;line-height:1.3">{{cur.name}}</div>
+<div style="font-size:13px;color:#525866">{{cur.sub}}</div>
+</div>
+<button type="button" aria-label="ปิด" onClick="{{close}}" style="width:44px;height:44px;border:0;border-radius:22px;background:#F4F6F8;color:#525866;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;align-self:flex-start"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+</div>
+
+<sc-if value="{{profileView}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:16px">
+
+<p style="margin:0;background:{{cur.sayBg}};border-radius:14px;padding:{{cur.sayPad}};font-size:{{cur.saySize}};line-height:1.55;color:{{cur.sayColor}}">{{cur.say}}</p>
+
+<sc-if value="{{cur.pending}}" hint-placeholder-val="{{false}}">
+<a href="R13-Mission.dc.html" style="min-height:56px;box-sizing:border-box;border-radius:14px;background:#99EDBF;color:#0F172A;text-decoration:none;display:flex;align-items:center;gap:10px;padding:8px 12px">
+<span style="flex-grow:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:600">{{cur.pendingTitle}}</span><span style="font-size:12px;color:#525866">{{cur.pendingSub}}</span></span>
+<span style="flex-shrink:0;background:#0F172A;color:#FFFFFF;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700">ต้องตอบ</span>
+<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;stroke-width:2.2"><path d="M9 6l6 6-6 6"></path></svg>
+</a>
+</sc-if>
+
+<sc-if value="{{cur.known}}" hint-placeholder-val="{{true}}">
+<section aria-label="ความสัมพันธ์" style="display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{cur.bars}}" as="b" hint-placeholder-count="3">
+<div aria-label="{{b.label}} {{b.word}}" style="display:grid;grid-template-columns:76px minmax(0, 1fr) 88px;align-items:center;gap:10px">
+<span style="font-size:13px;color:#525866">{{b.label}}</span>
+<span aria-hidden="true" style="position:relative;height:6px;border-radius:3px;background:#E2E6EB;overflow:hidden">
+<span style="position:absolute;top:0;bottom:0;left:{{b.left}};width:{{b.width}};background:{{b.fill}};border-radius:3px;transition:width .5s ease, left .5s ease"></span>
+<sc-if value="{{b.centered}}" hint-placeholder-val="{{false}}"><span style="position:absolute;top:-2px;bottom:-2px;left:50%;width:2px;margin-left:-1px;background:#FFFFFF"></span></sc-if>
+</span>
+<span style="display:flex;align-items:baseline;justify-content:flex-end;gap:4px;font-size:13px;font-weight:600;color:{{b.wordColor}};white-space:nowrap">{{b.word}}<sc-if value="{{b.hasDelta}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;color:{{b.dColor}};animation:pop .4s ease both">{{b.delta}}</span></sc-if></span>
+</div>
+</sc-for>
+</section>
+</sc-if>
+
+<section aria-label="ทำอะไรได้บ้าง" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid #EDEFF2;padding-top:14px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px">
+<span style="font-size:15px;font-weight:700">{{cur.actTitle}}</span>
+<span aria-label="พลังงานวันนี้เหลือ {{energy}} จาก 50" style="display:flex;align-items:center;gap:2px"><img src="blob/0608979d7ce3c4afcd9f1de18dc4aed2.png" width="16" height="16" alt="" style="display:block"><span style="font-size:14px;font-weight:700">{{energy}}</span><span style="font-size:12px;color:#525866">/50</span></span>
+</div>
+<sc-for list="{{actions}}" as="a" hint-placeholder-count="4">
+<sc-if value="{{a.ok}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{a.run}}" style="border:0;border-radius:14px;background:#F4F6F8;color:#0F172A;min-height:52px;padding:8px 12px 8px 8px;display:flex;align-items:center;gap:10px;font-size:15px;text-align:left">
+<span style="width:36px;height:36px;border-radius:18px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="{{a.icon}}"></path></svg></span>
+<span style="flex-grow:1;min-width:0">{{a.label}}</span>
+<span style="display:flex;align-items:center;gap:8px;flex-shrink:0;font-size:12px;color:#525866">
+<sc-if value="{{a.hasMoney}}" hint-placeholder-val="{{false}}"><span aria-label="ใช้เงิน {{a.money}} บาท" style="display:flex;align-items:center;gap:2px"><img src="blob/934a36d1819ece82a0036c390762c08c.png" width="14" height="14" alt="" style="display:block">{{a.money}}</span></sc-if>
+<span aria-label="ใช้พลังงาน {{a.energy}}" style="display:flex;align-items:center;gap:1px"><img src="blob/0608979d7ce3c4afcd9f1de18dc4aed2.png" width="14" height="14" alt="" style="display:block">−{{a.energy}}</span>
+</span>
+</button>
+</sc-if>
+<sc-if value="{{a.locked}}" hint-placeholder-val="{{false}}">
+<button type="button" disabled="disabled" style="border:1px dashed #CFD5DD;border-radius:14px;background:#FFFFFF;color:#525866;min-height:52px;padding:8px 12px 8px 8px;display:flex;align-items:center;gap:10px;font-size:15px;text-align:left;cursor:not-allowed">
+<span style="width:36px;height:36px;border-radius:18px;background:#F4F6F8;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+<span style="flex-grow:1;min-width:0">{{a.label}}</span>
+<span style="font-size:12px;flex-shrink:0">{{a.why}}</span>
+</button>
+</sc-if>
+</sc-for>
+<sc-if value="{{hasMore}}" hint-placeholder-val="{{false}}">
+<button type="button" aria-expanded="{{moreAria}}" onClick="{{toggleMore}}" style="align-self:center;min-height:44px;border:0;background:transparent;color:#525866;display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;padding:0 12px">{{moreLabel}}<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2;transform:{{moreRotate}};transition:transform .2s ease"><path d="M6 9l6 6 6-6"></path></svg></button>
+</sc-if>
+</section>
+
+<sc-if value="{{cur.hasLayers}}" hint-placeholder-val="{{true}}">
+<section aria-label="สิ่งที่คุณรู้เกี่ยวกับ{{cur.name}}" style="display:flex;flex-direction:column;gap:12px;border-top:1px solid #EDEFF2;padding-top:14px">
+<sc-if value="{{cur.canFold}}" hint-placeholder-val="{{true}}"><button type="button" aria-expanded="{{cur.foldAria}}" onClick="{{toggleKnow}}" style="min-height:44px;margin:-10px 0;border:0;background:transparent;color:#0F172A;padding:0;display:flex;align-items:center;gap:8px;text-align:left"><span style="font-size:15px;font-weight:700;flex-shrink:0">สิ่งที่คุณรู้</span><span style="flex-grow:1;min-width:0;font-size:13px;color:#525866;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{cur.foldSummary}}</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;color:#525866;stroke-width:2.2;transform:{{cur.foldRot}};transition:transform .2s ease"><path d="M6 9l6 6 6-6"></path></svg></button></sc-if>
+<sc-if value="{{cur.showLayers}}" hint-placeholder-val="{{false}}">
+<sc-for list="{{cur.layers}}" as="l" hint-placeholder-count="4">
+<div style="display:grid;grid-template-columns:76px minmax(0, 1fr);gap:10px;align-items:start">
+<span style="font-size:13px;color:#525866;padding-top:3px">{{l.label}}</span>
+<sc-if value="{{l.open}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{l.isChips}}" hint-placeholder-val="{{true}}"><span style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{l.chips}}" as="c" hint-placeholder-count="2"><span style="background:#F4F6F8;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600">{{c.t}}</span></sc-for></span></sc-if>
+<sc-if value="{{l.isText}}" hint-placeholder-val="{{false}}"><span style="font-size:14px;line-height:1.5;padding-top:2px">{{l.text}}</span></sc-if>
+<sc-if value="{{l.isRumors}}" hint-placeholder-val="{{false}}"><span style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{l.rumors}}" as="r" hint-placeholder-count="2"><span style="display:flex;flex-direction:column;gap:6px;background:#F4F6F8;border-radius:14px;padding:10px 12px"><span style="font-size:14px;line-height:1.5">{{r.t}}</span><span style="display:flex;align-items:center;gap:8px;font-size:12px;color:#525866">{{r.src}}<span style="background:#FFFFFF;border-radius:999px;padding:2px 8px;font-weight:600;color:#0F172A">{{r.cred}}</span></span></span></sc-for></span></sc-if>
+</sc-if>
+<sc-if value="{{l.locked}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#525866;padding-top:3px"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><rect x="5" y="11" width="14" height="9.5" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>{{l.lockText}}</span></sc-if>
+</div>
+</sc-for>
+</sc-if>
+</section>
+</sc-if>
+
+
+
+</div>
+</sc-if>
+
+<sc-if value="{{resultView}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:14px;animation:pop .4s ease both">
+<p style="margin:0;background:#F4F6F8;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.55">{{res.say}}</p>
+<p style="margin:0;font-size:15px;line-height:1.6">{{res.text}}</p>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{res.chips}}" as="c" hint-placeholder-count="3">
+<span style="display:flex;align-items:center;gap:3px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;background:{{c.bg}};color:{{c.fg}};animation:pop .35s cubic-bezier(.34,1.56,.64,1) both;animation-delay:{{c.delay}}"><sc-if value="{{c.bolt}}" hint-placeholder-val="{{false}}"><img src="blob/0608979d7ce3c4afcd9f1de18dc4aed2.png" width="14" height="14" alt="" style="display:block"></sc-if><sc-if value="{{c.coin}}" hint-placeholder-val="{{false}}"><img src="blob/934a36d1819ece82a0036c390762c08c.png" width="14" height="14" alt="" style="display:block"></sc-if>{{c.t}}</span>
+</sc-for>
+</div>
+<button type="button" onClick="{{back}}" style="height:52px;border:0;border-radius:20px;background:#0F172A;color:#FFFFFF;font-size:16px;font-weight:600">ตกลง</button>
+</div>
+</sc-if>
+
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["list","filter","stranger","person"],"default":"list"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const F = { maprang: 'blob/ce49222bf4c602de687b810516499b47.png', namwan: 'blob/107a6c5f63759f91d0d72cd284e56952.png', fon: 'blob/89504397e283642176a644311246a8fd.png', boyA: 'blob/76d277c2a5da74796baeb1d3eb975b75.png', boyB: 'blob/525daca1f2d780724c56ac17e9c73cce.png', boyC: 'blob/e0fa466e28e7a20d273846606050db71.png', girlA: 'blob/ce49222bf4c602de687b810516499b47.png', girlB: 'blob/107a6c5f63759f91d0d72cd284e56952.png', pan: 'blob/b3e34699f0797227ff68ce82c5158461.png', manA: 'blob/469855a1e7ec4cfa029da3fd60ad38f5.png', womanA: 'blob/ad29f2c86710467bc486fe461561a90b.png', womanB: 'blob/67fa606a3769d40216757641af02d1b8.png', tWoman: 'blob/5dcb2782fa380e42c9f45689674e8d39.png', tManA: 'blob/ca94bb97e7bcbf21dffbfeddc5c64254.png', tManB: 'blob/22af36bab598e95b5ade7d84e8454d08.png', person: 'blob/d911b300c84ede933c162c7937e43cfd.png' };
+const RING = { none: '#C3CBD8', flag: '#3B82F6', back: '#EC4899', lib: '#8B5CF6' };
+const PARTY = { flag: 'พรรคเสาธง', back: 'พรรคหลังห้อง', lib: 'พรรคห้องสมุด' };
+const IC = {
+chat: 'M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z',
+snack: 'M4 11h16v9H4z M3 7h18v4H3z M12 7v13 M12 7c-1-3-5-3.5-5-1s3 1 5 1 M12 7c1-3 5-3.5 5-1s-3 1-5 1',
+tutor: 'M12 6.5C10.3 5 7.8 4.5 4 4.5v13c3.8 0 6.3.5 8 2 1.7-1.5 4.2-2 8-2v-13c-3.8 0-6.3.5-8 2z M12 6.5v13',
+outing: 'M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z M12 10h.01',
+help: 'M7 11V6a1.5 1.5 0 0 1 3 0v5 M10 10V4.5a1.5 1.5 0 0 1 3 0V10 M13 10V5.5a1.5 1.5 0 0 1 3 0V12 M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L4 15a1.5 1.5 0 0 1 2.5-1.6L7 14',
+vote: 'M5 10h14v10H5z M9 6l2.5 2.5L16 4 M9 15h6',
+gossip: 'M4 12h1.5 M8 8.5v7 M12 5v14 M16 8.5v7 M19.5 12H20',
+insult: 'M7 14V4 M7 4H4v10h3 M7 14l4 6a2 2 0 0 0 3-2l-1-4h5a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 16.8 4H7',
+threat: 'M12 4l9 16H3z M12 10v4 M12 17h.01',
+greet: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8.5 14c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2 M9 9.5v.5 M15 9.5v.5',
+ask: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9.5 9a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 2-2.3 3.5 M12 17h.01',
+chore: 'M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8',
+advice: 'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
+party: 'M4 10v4h3l7 4V6L7 10z M18 9a4 4 0 0 1 0 6',
+endorse: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z',
+intro: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2.5 20c.6-2.8 2.7-4.5 5.5-4.5 M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M21.5 20c-.6-2.8-2.7-4.5-5.5-4.5 M9.5 16h5'
+};
+const STU = ['chat', 'snack', 'tutor', 'outing', 'help', 'vote'];
+const TEA = ['greet', 'ask', 'chore', 'advice'];
+const LEAD = ['chat', 'party', 'endorse'];
+const P = [
+{ id: 'maprang', type: 'student', lvl: 1, room: 'ม.1/7', grp: 'กลุ่มเด็กเรียน', party: '', pos: '', name: 'มะปราง', sub: 'เพื่อนร่วมห้อง', face: F.maprang, known: true, c: 42, t: 60, r: 55, pending: true, pendingTitle: 'ขอให้ช่วยติวคณิต', pendingSub: 'สอบย่อยวันศุกร์', say: '“ศุกร์นี้สอบย่อยแล้ว บทที่ 3 ยังงงอยู่เลย”', nicks: ['เด็กขยัน'], rumors: [], traits: ['ขี้กังวล', 'ซื่อตรง'], motives: null, memory: 'จำได้ว่าคุณแจกลูกอมทั้งห้องเมื่อวันจันทร์', acts: STU },
+{ id: 'namwan', type: 'student', lvl: 1, room: 'ม.1/7', grp: 'กลุ่มเด็กกิจกรรม', party: '', pos: '', name: 'น้ำหวาน', sub: 'เพื่อนร่วมห้อง', face: F.namwan, known: true, c: 64, t: 72, r: 40, say: '“พักเที่ยงไปโรงอาหารด้วยกันไหม”', nicks: ['ราชินีเพจ'], rumors: [{ t: 'ว่ากันว่าน้ำหวานเป็นคนเปิดเพจเมาท์โรงเรียนเอง', src: 'เพื่อนในห้องเล่ากัน', cred: 'ไม่แน่ใจ' }], traits: ['ปากไว', 'ติดโซเชียล'], motives: ['ความมันส์', 'พวกพ้อง'], memory: 'จำได้ว่าคุณนั่งข้างเธอตั้งแต่วันปฐมนิเทศ', acts: STU },
+{ id: 'fon', type: 'student', lvl: 1, room: 'ม.1/7', grp: 'กลุ่มเด็กเรียน', party: '', pos: '', name: 'ฝน', sub: 'เพื่อนร่วมห้อง', face: F.fon, known: true, c: 24, t: 45, r: 50, say: '“ห้องเราควรมีกติกาที่ยุติธรรมกว่านี้นะ”', nicks: ['คนตรงไปตรงมา'], rumors: [], traits: ['ซื่อตรง'], motives: null, memory: null, acts: STU },
+{ id: 'peem', type: 'student', lvl: 1, room: 'ม.1/7', grp: '', party: 'flag', pos: 'ผู้สมัครหัวหน้าห้อง', name: 'ภีม', sub: 'ผู้สมัครหัวหน้าห้อง พรรคเสาธง', face: F.boyB, known: true, c: 12, t: 38, r: 58, say: '“พรรคเสาธงยังเปิดรับอยู่นะ ลองคิดดูอีกที”', nicks: ['ดาวเสาธง'], rumors: [], traits: ['เนิร์ด'], motives: null, memory: 'จำได้ว่าคุณยังไม่ตอบเรื่องเข้าพรรค', acts: STU },
+{ id: 'bank', type: 'student', lvl: 1, room: 'ม.1/7', grp: 'แก๊งหลังห้อง', party: 'back', pos: '', name: 'แบงค์', sub: 'รู้จักกันตอนแจกใบปลิว', face: F.boyC, known: true, isNew: true, c: 6, t: 30, r: 25, say: '“ต้นข้าวใช้ให้แจกใบปลิวทั้งวัน เหนื่อยชะมัด”', nicks: [], rumors: [], traits: null, motives: null, memory: null, acts: STU },
+{ id: 'pan', type: 'student', lvl: 1, room: 'ม.1/7', grp: '', party: '', pos: '', name: 'ปั้น', sub: 'เพื่อนร่วมห้อง', face: F.pan, known: true, c: 0, t: 20, r: 20, say: '“อ๋อ… หวัดดี”', nicks: [], rumors: [], traits: null, motives: null, memory: null, acts: STU },
+{ id: 'tonkhao', type: 'student', lvl: 1, room: 'ม.1/7', grp: 'แก๊งหลังห้อง', party: 'back', pos: 'ผู้สมัครหัวหน้าห้อง', name: 'ต้นข้าว', sub: 'ผู้สมัครหัวหน้าห้อง พรรคหลังห้อง', face: F.boyA, known: true, c: -35, t: 15, r: 45, say: '“แจกลูกอมทั้งห้อง ใจป้ำจังนะคุณผู้สมัคร”', nicks: ['ตัวแสบหลังห้อง'], rumors: [{ t: 'ได้ยินว่าต้นข้าวแอบเลี้ยงขนมเพื่อนแถวหลังห้อง ให้ช่วยหาเสียง', src: 'เพจเมาท์โรงเรียน', cred: 'ไม่แน่ใจ' }, { t: 'เพื่อนบางคนบอกว่าต้นข้าวเคยแพ้เลือกตั้งหัวหน้าห้องตอนประถม', src: 'เพื่อนในห้องเล่ากัน', cred: 'น่าเชื่อ' }], traits: ['เจ้าเล่ห์', 'ปากไว'], motives: null, memory: 'จำได้ว่าคุณลงสมัครหัวหน้าห้องแข่งกับเขา', acts: STU },
+{ id: 'napa', type: 'teacher', lvl: 0, room: '', grp: '', party: '', pos: 'ครูที่ปรึกษาห้อง', name: 'ครูนภา', sub: 'ครูที่ปรึกษาห้อง สอนคณิตศาสตร์', face: F.tWoman, known: true, c: 30, t: 55, r: 48, say: '“การบ้านบทที่ 3 ส่งวันศุกร์นะจ๊ะ”', nicks: ['ครูใจดี'], rumors: [], traits: ['ใจดี'], motives: ['อุดมการณ์', 'ความถูกต้อง'], memory: 'จำได้ว่าคุณตั้งใจเรียนคาบคณิตทุกคาบ', acts: TEA },
+{ id: 'somsri', type: 'teacher', lvl: 0, room: '', grp: '', party: '', pos: '', name: 'ครูสมศรี', sub: 'สอนภาษาไทย', face: F.womanB, known: true, c: 15, t: 40, r: 30, say: '“เรียงความเรื่องโรงเรียนในฝัน ส่งสัปดาห์หน้านะ”', nicks: [], rumors: [], traits: ['ใจดี'], motives: null, memory: null, acts: TEA },
+{ id: 'teera', type: 'teacher', lvl: 0, room: '', grp: '', party: '', pos: '', name: 'ครูธีระ', sub: 'สอนวิทยาศาสตร์', face: F.tManA, known: true, c: -5, t: 30, r: 20, say: '“ใครคุยกันในคาบ ครูเห็นหมดนะ”', nicks: ['ครูโหด'], rumors: [{ t: 'นักเรียนบอกว่าครูธีระเก็บสมุดไปตรวจโดยไม่บอกล่วงหน้า', src: 'เพื่อนในห้องเล่ากัน', cred: 'น่าเชื่อ' }], traits: ['โหด'], motives: null, memory: 'จำได้ว่าคุณคุยกับเพื่อนในคาบวิทย์', acts: TEA },
+{ id: 'jenny', type: 'teacher', lvl: 0, room: '', grp: '', party: '', pos: '', name: 'ครูเจนนี่', sub: 'สอนภาษาอังกฤษ', face: F.womanA, known: true, c: 4, t: 35, r: 15, say: '“จันทร์หน้าสอบคำศัพท์ อย่าลืมล่ะ”', nicks: [], rumors: [], traits: ['โหด'], motives: null, memory: null, acts: TEA },
+{ id: 'prayoon', type: 'teacher', lvl: 0, room: '', grp: '', party: '', pos: '', name: 'ครูประยูร', sub: 'สอนสังคมศึกษา', face: F.manA, known: true, c: 12, t: 35, r: 20, say: '“ลองอ่านข่าวการเมืองโรงเรียนบ้างนะ จะได้เห็นภาพ”', nicks: [], rumors: [], traits: ['ใจดี'], motives: null, memory: null, acts: TEA },
+{ id: 'wandee', type: 'teacher', lvl: 0, room: '', grp: '', party: '', pos: '', name: 'ครูวันดี', sub: 'สอนประวัติศาสตร์', face: F.womanB, known: true, c: 0, t: 30, r: 15, say: '“คาบนี้ใครไม่ส่งงาน ครูจดชื่อไว้แล้ว”', nicks: [], rumors: [], traits: ['โหด'], motives: null, memory: null, acts: TEA },
+{ id: 'chatree', type: 'teacher', lvl: 0, room: '', grp: '', party: '', pos: '', name: 'ครูชาตรี', sub: 'สอนพลศึกษา', face: F.tManB, known: true, c: 20, t: 40, r: 25, say: '“วิ่งรอบสนามก่อน แล้วค่อยคุยกัน”', nicks: [], rumors: [], traits: ['ใจดี'], motives: null, memory: null, acts: TEA },
+{ id: 'arunee', type: 'teacher', lvl: 0, room: '', grp: '', party: '', pos: '', name: 'ครูอรุณี', sub: 'สอนศิลปะ', face: F.tWoman, known: true, c: 18, t: 40, r: 22, say: '“ภาพวาดของเธอมีสีสันดีนะ”', nicks: [], rumors: [], traits: ['ใจดี'], motives: null, memory: null, acts: TEA },
+{ id: 'aom', type: 'student', lvl: 4, room: 'ม.4/2', grp: 'กลุ่มเด็กกิจกรรม', party: '', pos: '', name: 'พี่ออม', sub: 'รุ่นพี่พี่เลี้ยง ชั้น ม.4', face: F.person, known: true, c: 35, t: 50, r: 45, say: '“มีอะไรถามพี่ได้ตลอดนะ”', nicks: [], rumors: [], traits: ['ใจนักเลง'], motives: null, memory: 'จำได้ว่าพาคุณทัวร์โรงเรียนวันปฐมนิเทศ', acts: ['chat', 'snack', 'advice', 'endorse'] },
+{ id: 'baibua', type: 'student', lvl: 1, room: 'ม.1/3', grp: 'กลุ่มเด็กเรียน', party: '', pos: '', name: 'ใบบัว', sub: 'ห้อง ม.1/3', face: F.girlB, known: false, nicks: ['หนอนหนังสือ'], mutual: ['maprang'], acts: STU },
+{ id: 'kan', type: 'student', lvl: 1, room: 'ม.1/12', grp: 'กลุ่มเด็กกิจกรรม', party: '', pos: '', name: 'กันต์', sub: 'ห้อง ม.1/12', face: F.boyA, known: false, nicks: ['เสียงดังที่สุดในห้อง'], mutual: ['namwan'], acts: STU },
+{ id: 'ploy', type: 'student', lvl: 1, room: 'ม.1/9', grp: '', party: '', pos: '', name: 'พลอย', sub: 'ห้อง ม.1/9', face: F.girlA, known: false, nicks: [], mutual: ['pan'], acts: STU },
+{ id: 'tham', type: 'student', lvl: 2, room: 'ม.2/1', grp: '', party: 'flag', pos: '', name: 'ธาม', sub: 'พรรคเสาธง ห้อง ม.2/1', face: F.boyB, known: false, nicks: [], mutual: ['peem'], acts: STU },
+{ id: 'fahsai', type: 'student', lvl: 2, room: 'ม.2/5', grp: 'กลุ่มเด็กกิจกรรม', party: '', pos: '', name: 'ฟ้าใส', sub: 'ห้อง ม.2/5', face: F.girlB, known: false, nicks: [], mutual: ['aom'], acts: STU },
+{ id: 'nont', type: 'student', lvl: 3, room: 'ม.3/9', grp: 'แก๊งหลังห้อง', party: '', pos: '', name: 'นนท์', sub: 'ห้อง ม.3/9', face: F.boyC, known: false, nicks: ['รุ่นพี่สายชิล'], mutual: ['bank'], acts: STU },
+{ id: 'gai', type: 'student', lvl: 3, room: 'ม.3/4', grp: 'แก๊งหลังห้อง', party: 'back', pos: 'ส.ส.', name: 'พี่กาย', sub: 'ส.ส. พรรคหลังห้อง ชั้น ม.3', face: F.boyA, known: false, nicks: [], mutual: ['bank'], acts: LEAD },
+{ id: 'tae', type: 'student', lvl: 5, room: 'ม.5/8', grp: 'แก๊งหลังห้อง', party: 'back', pos: 'หัวหน้าพรรค', name: 'พี่เต้', sub: 'หัวหน้าพรรคหลังห้อง ชั้น ม.5', face: F.boyC, known: false, nicks: ['เจ้าถิ่นหลังห้อง'], mutual: ['bank', 'tonkhao'], acts: LEAD },
+{ id: 'mintra', type: 'student', lvl: 5, room: 'ม.5/2', grp: 'กลุ่มเด็กเรียน', party: 'lib', pos: 'ประธานสภาฯ', name: 'พี่มินตรา', sub: 'ประธานสภาฯ พรรคห้องสมุด ชั้น ม.5', face: F.girlA, known: false, nicks: ['คนคุมประชุม'], mutual: [], acts: LEAD },
+{ id: 'thana', type: 'student', lvl: 6, room: 'ม.6/3', grp: 'กลุ่มเด็กกิจกรรม', party: 'flag', pos: 'ประธานนักเรียน', name: 'พี่ธนา', sub: 'ประธานนักเรียน พรรคเสาธง ชั้น ม.6', face: F.boyB, known: false, nicks: ['คนนิ่งๆ'], mutual: [], acts: LEAD },
+{ id: 'plum', type: 'student', lvl: 6, room: 'ม.6/2', grp: 'กลุ่มเด็กกิจกรรม', party: 'flag', pos: 'หัวหน้าพรรค', name: 'พี่ปลื้ม', sub: 'หัวหน้าพรรคเสาธง ชั้น ม.6', face: F.manA, known: false, nicks: ['ตัวพ่อพรรคเสาธง'], mutual: ['peem'], acts: LEAD },
+{ id: 'baitoey', type: 'student', lvl: 6, room: 'ม.6/1', grp: 'กลุ่มเด็กเรียน', party: 'lib', pos: 'หัวหน้าพรรค', name: 'พี่ใบเตย', sub: 'หัวหน้าพรรคห้องสมุด ชั้น ม.6', face: F.womanA, known: false, nicks: ['บรรณารักษ์ตัวจริง'], mutual: ['fon'], acts: LEAD },
+{ id: 'manop', type: 'teacher', lvl: 0, room: '', grp: '', party: '', pos: 'ครูฝ่ายปกครอง', name: 'ครูมานพ', sub: 'ครูฝ่ายปกครอง', face: F.tManB, known: false, nicks: ['ตาเหยี่ยว'], mutual: [], acts: TEA }
+];
+const byId = {};
+P.forEach((p) => { byId[p.id] = p; });
+const isRival = (p) => p.id === 'tonkhao';
+const A = {
+chat: { label: 'ชวนคุย', icon: IC.chat, e: 3, run: (p) => p.c < 0 ? { say: '“มีอะไร ว่างมากเหรอ”', text: p.name + 'ตอบห้วนๆ แต่ก็ยอมคุยด้วยนิดหน่อย', d: { c: 1 } } : { say: '“เมื่อวานดูคลิปนั้นยัง ขำมากเลย”', text: 'คุณกับ' + p.name + 'คุยกันเรื่อยเปื่อยจนหมดเวลาพัก', d: { c: 3 } } },
+snack: { label: 'เลี้ยงขนม', icon: IC.snack, e: 2, m: 20, run: (p) => isRival(p) ? { say: '“ซื้อเสียงกันโต้งๆ เลยนะ”', text: 'ต้นข้าวไม่รับขนม แถมพูดเสียงดังให้ทั้งห้องได้ยิน', d: { c: -2, t: -3 } } : { say: '“ใจดีจัง ขอบใจนะ”', text: p.name + 'รับขนมไปแบบยิ้มแก้มปริ', d: { c: 4 } } },
+tutor: { label: 'ติวให้', icon: IC.tutor, e: 10, run: (p) => isRival(p) ? { say: '“ไม่ต้องหรอก เก่งเองได้”', text: 'ต้นข้าวปฏิเสธทันที แต่แอบชำเลืองดูสมุดของคุณ', d: { r: 2 } } : { say: '“เข้าใจแล้ว ขอบคุณมากนะ”', text: 'คุณติวให้' + p.name + 'จนทำโจทย์เองได้', d: { c: 5, r: 4 } } },
+outing: { label: 'ชวนไปเที่ยววันหยุด', icon: IC.outing, e: 15, lock: () => 'ชวนได้วันศุกร์' },
+help: { label: 'ขอความช่วยเหลือ', icon: IC.help, e: 2, run: (p) => p.c >= 30 ? { say: '“ได้สิ ว่ามาเลย”', text: p.name + 'รับปากว่าจะช่วยคุณ', d: {}, chip: p.name + 'รับปากจะช่วย' } : { say: '“ขอโทษนะ ช่วงนี้ไม่ค่อยว่างเลย”', text: p.name + 'บ่ายเบี่ยงแบบเกรงใจ', d: { c: -1 } } },
+vote: { label: 'ขอเสียงวันเลือกตั้ง', icon: IC.vote, e: 3, run: (p) => isRival(p) ? { say: '“ฝันไปเถอะ”', text: 'ต้นข้าวหัวเราะใส่หน้า เพื่อนแถวนั้นหันมามองกันหมด', d: { c: -2 } } : (p.c >= 40 ? { say: '“เลือกอยู่แล้ว ไม่ต้องห่วง”', text: p.name + 'ตบไหล่คุณเบาๆ', d: {}, chip: 'คะแนนเสียง +1' } : { say: '“ขอคิดดูก่อนนะ”', text: p.name + 'ยังไม่ตัดสินใจ ต้องสนิทกันกว่านี้ถึงจะกล้ารับปาก', d: {} }) },
+gossip: { label: 'นินทาคนอื่นให้ฟัง', icon: IC.gossip, e: 2, run: (p) => ({ say: '“จริงดิ ไม่น่าเชื่อเลย”', text: p.name + 'ฟังตาโต เรื่องนี้อาจไปถึงหูคนอื่นได้นะ', d: { c: 2, t: -3 } }) },
+insult: { label: 'พูดจาดูถูก', icon: IC.insult, e: 1, run: (p) => ({ say: '“พูดแบบนี้ได้ไงอะ”', text: p.name + 'หน้าเสียแล้วเดินหนีไป', d: { c: -8, t: -4 } }) },
+threat: { label: 'ข่มขู่', icon: IC.threat, e: 5, run: (p) => ({ say: '“…ก็ได้ ตามใจ”', text: p.name + 'ยอมตามแต่ปาก และจะจำเรื่องนี้ไปอีกนาน', d: { c: -10, t: -10 } }) },
+greet: { label: 'ไหว้ทักทาย', icon: IC.greet, e: 1, run: (p) => p.traits && p.traits[0] === 'โหด' ? { say: '“อืม”', text: p.name + 'พยักหน้ารับนิดเดียว', d: { c: 1 } } : { say: '“สวัสดีจ้ะ ตั้งใจเรียนนะ”', text: p.name + 'ยิ้มรับไหว้', d: { c: 2 } } },
+ask: { label: 'ถามเรื่องที่เรียนไม่เข้าใจ', icon: IC.ask, e: 6, run: (p) => ({ say: '“ถามแบบนี้แสดงว่าตั้งใจฟังนะ”', text: p.name + 'อธิบายให้ใหม่จนคุณเข้าใจ', d: { c: 2, r: 4 } }) },
+chore: { label: 'อาสาช่วยงานครู', icon: IC.chore, e: 10, run: (p) => ({ say: '“ขอบใจมากนะ ช่วยครูได้เยอะเลย”', text: 'คุณช่วย' + p.name + 'ยกสมุดการบ้านไปห้องพักครู', d: { c: 5, r: 3 } }) },
+advice: { label: 'ขอคำแนะนำเรื่องหาเสียง', icon: IC.advice, e: 4, run: (p) => ({ say: '“ลองไปคุยกับคนที่ยังไม่ตัดสินใจดูสิ”', text: p.name + 'บอกว่าห้องเรายังมีคนลังเลอยู่อีกหลายคน', d: { c: 2 } }) },
+party: { label: 'ถามเรื่องพรรค', icon: IC.party, e: 4, run: (p) => ({ say: '“พรรคเราอยากให้ทุกห้องมีเสียงเท่ากัน”', text: p.name + 'เล่าเรื่องพรรคให้ฟังยาวเหยียด', d: { c: 2 } }) },
+endorse: { label: 'ขอให้ช่วยรับรอง', icon: IC.endorse, e: 5, lock: (p) => p.c >= 50 ? '' : 'ต้องสนิทกันกว่านี้' }
+};
+const DARK = ['gossip', 'insult', 'threat'];
+const FILTERS = [
+['rel', 'ความสัมพันธ์', ['เพื่อนสนิท', 'ไม่ถูกกัน', 'รู้จักแล้ว', 'ยังไม่รู้จัก']],
+['party', 'พรรค', ['พรรคเสาธง', 'พรรคหลังห้อง', 'พรรคห้องสมุด', 'ไม่สังกัดพรรค']],
+['pos', 'ตำแหน่ง', ['ประธานนักเรียน', 'ประธานสภาฯ', 'ส.ส.', 'หัวหน้าพรรค', 'ผู้สมัครหัวหน้าห้อง', 'ครูที่ปรึกษาห้อง', 'ครูฝ่ายปกครอง']],
+['lvl', 'ชั้น', ['ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6']],
+['room', 'ห้อง', null],
+['grp', 'กลุ่ม', ['แก๊งหลังห้อง', 'กลุ่มเด็กเรียน', 'กลุ่มเด็กกิจกรรม']]
+];
+const st = this.state || {};
+const start = this.props.start ?? 'list';
+const openId = st.open === undefined ? ({ stranger: 'kan', person: 'tonkhao' }[start] || null) : st.open;
+const filters = st.filters || (start === 'filter' ? { party: 'พรรคเสาธง' } : {});
+const menu = st.menu === undefined ? (start === 'filter' ? 'party' : null) : st.menu;
+const query = st.query === undefined ? '' : st.query;
+const delta = st.delta || {};
+const stage = st.stage || {};
+const energy = st.energy === undefined ? 30 : st.energy;
+const result = st.result || null;
+const more = !!st.more;
+const introUsed = !!st.introUsed;
+const know = !!st.know;
+const UP = '#00803C';
+const DOWN = '#B3261E';
+const sign = (n) => (n > 0 ? '+' : '−') + Math.abs(n);
+const isKnown = (p) => !!p.known || (stage[p.id] || 0) >= 2;
+const val = (p) => { const d = delta[p.id] || {}; return { c: Math.max(-100, Math.min(100, (p.c === undefined ? 5 : p.c) + (d.c || 0))), t: Math.max(0, Math.min(100, (p.t === undefined ? 15 : p.t) + (d.t || 0))), r: Math.max(0, Math.min(100, (p.r === undefined ? 15 : p.r) + (d.r || 0))), d: d }; };
+const cWord = (c) => (c >= 60 ? 'สนิทมาก' : c >= 30 ? 'สนิท' : c >= 10 ? 'รู้จักกัน' : c > -10 ? 'เฉยๆ' : c > -50 ? 'ไม่ถูกกัน' : 'เกลียดกัน');
+const tWord = (t) => (t >= 70 ? 'เชื่อใจมาก' : t >= 40 ? 'พอเชื่อใจ' : t >= 20 ? 'ยังไม่ค่อยเชื่อ' : 'ไม่เชื่อเลย');
+const rWord = (r) => (r >= 70 ? 'นับถือมาก' : r >= 40 ? 'ยอมรับ' : r >= 20 ? 'เฉยๆ' : 'ยังไม่ประทับใจ');
+const partyLabel = (p) => (p.type === 'teacher' ? '' : (PARTY[p.party] || 'ไม่สังกัดพรรค'));
+const matchFilters = (p) => {
+const v = p.known || isKnown(p) ? val(p) : null;
+if (filters.type === 'ครู' && p.type !== 'teacher') return false;
+if (filters.type === 'เพื่อน' && !(p.type === 'student' && p.lvl === 1)) return false;
+if (filters.type === 'รุ่นพี่' && !(p.type === 'student' && p.lvl > 1)) return false;
+if (filters.lvl && p.lvl !== Number(filters.lvl.slice(2))) return false;
+if (filters.room && p.room !== filters.room) return false;
+if (filters.grp && p.grp !== filters.grp) return false;
+if (filters.party && partyLabel(p) !== filters.party) return false;
+if (filters.pos && p.pos !== filters.pos) return false;
+if (filters.rel === 'เพื่อนสนิท' && !(v && v.c >= 30)) return false;
+if (filters.rel === 'ไม่ถูกกัน' && !(v && v.c <= -10)) return false;
+if (filters.rel === 'รู้จักแล้ว' && !isKnown(p)) return false;
+if (filters.rel === 'ยังไม่รู้จัก' && isKnown(p)) return false;
+return true;
+};
+const q = query.trim();
+const nickHit = (p) => (q && p.name.indexOf(q) === -1 ? ((p.nicks || []).find((n) => n.indexOf(q) !== -1) || null) : null);
+const matchQuery = (p) => !q || p.name.indexOf(q) !== -1 || p.room.indexOf(q) !== -1 || p.sub.indexOf(q) !== -1 || (p.nicks || []).some((n) => n.indexOf(q) !== -1);
+const anyFilter = Object.keys(filters).length > 0;
+const active = anyFilter || !!q;
+
+const makeResult = (p, a, out, extra) => {
+const chips = [{ t: '−' + a.e, tone: 'n', bolt: true }];
+if (a.m) chips.push({ t: '−' + a.m + ' บาท', tone: 'n', coin: true });
+const NAMES = { c: 'สนิท', t: 'เชื่อใจ', r: 'นับถือ' };
+['c', 't', 'r'].forEach((x) => { if (out.d && out.d[x]) chips.push({ t: NAMES[x] + ' ' + sign(out.d[x]), tone: out.d[x] > 0 ? 'g' : 'b' }); });
+if (out.chip) chips.push({ t: out.chip, tone: 'g' });
+(extra || []).forEach((c) => chips.push(c));
+return { say: out.say, text: out.text, chips: chips };
+};
+const applyOut = (p, e, m, out, patch) => {
+const d = Object.assign({}, delta[p.id] || {});
+['c', 't', 'r'].forEach((x) => { if (out.d && out.d[x]) d[x] = (d[x] || 0) + out.d[x]; });
+const nd = Object.assign({}, delta); nd[p.id] = d;
+return Object.assign({ delta: nd, energy: energy - e, money: (st.money === undefined ? 340 : st.money) - m, open: p.id }, patch);
+};
+const doGreet = (p) => {
+const s = stage[p.id] || 0;
+const ns = Math.min(2, s + 1);
+const teacher = p.type === 'teacher';
+const out = s === 0
+? { say: teacher ? '“สวัสดี เธอห้องไหนนะ”' : '“อ้าว หวัดดี เรายังไม่ได้คุยกันเลยใช่ไหม”', text: 'คุณเดินเข้าไปทัก' + p.name + ' อีกฝ่ายตอบสั้นๆ แต่ก็ยิ้มให้', d: {} }
+: { say: teacher ? '“อ้าว เธอเองเหรอ จำได้แล้ว”' : '“เจอกันอีกแล้วนะ ว่างคุยไหม”', text: 'คุณกับ' + p.name + 'คุยกันนานขึ้น จนเริ่มรู้ว่าอีกฝ่ายเป็นคนยังไง', d: { c: 1 } };
+const a = { e: 3 };
+const r = makeResult(p, a, out, [ns >= 2 ? { t: 'รู้จักกันแล้ว', tone: 'g' } : { t: 'เพิ่งทักกัน', tone: 'n' }]);
+const ng = Object.assign({}, stage); ng[p.id] = ns;
+this.setState(applyOut(p, 3, 0, out, { stage: ng, result: r }));
+};
+const doIntro = (p, f) => {
+const out = { say: '“ยินดีที่ได้รู้จักนะ”', text: f.name + 'พาคุณไปแนะนำตัวกับ' + p.name + ' เริ่มคุยกันได้ไม่เก้อเลย', d: { c: 2 } };
+const r = makeResult(p, { e: 4 }, out, [{ t: 'รู้จักกันแล้ว', tone: 'g' }]);
+const ng = Object.assign({}, stage); ng[p.id] = 2;
+this.setState(applyOut(p, 4, 0, out, { stage: ng, result: r, introUsed: true }));
+};
+
+const knownList = P.filter((p) => isKnown(p) && matchFilters(p) && matchQuery(p) && (active || p.known || true)).sort((a, b) => ((b.pending ? 1 : 0) - (a.pending ? 1 : 0)) || (val(b).c - val(a).c));
+const strangerList = active ? P.filter((p) => !isKnown(p) && matchFilters(p) && matchQuery(p)).sort((a, b) => ((stage[b.id] || 0) - (stage[a.id] || 0)) || ((b.mutual || []).length - (a.mutual || []).length)) : [];
+const knownRows = knownList.map((p) => {
+const v = val(p);
+const fresh = !p.known || !!p.isNew;
+const hasPending = !!p.pending && !(delta[p.id] && delta[p.id].answered);
+const word = cWord(v.c);
+const nk = nickHit(p);
+return { cat: p.type === 'teacher' ? 'teacher' : (p.lvl === 1 ? 'friend' : 'other'), hasHint: !!nk, hint: nk ? 'ฉายา “' + nk + '”' : '', hintColor: '#525866', name: p.name, sub: hasPending ? 'รอคุณตอบ ' + p.pendingTitle : p.sub, face: p.face, ring: RING[p.party || 'none'] || RING.none, hasTag: hasPending || fresh, tag: hasPending ? 'ต้องตอบ' : 'เพิ่งรู้จัก', tagBg: hasPending ? '#0F172A' : '#00DB66', tagFg: '', word: word, wordColor: v.c >= 30 ? UP : (v.c <= -10 ? DOWN : '#525866'), aria: p.name + ' ' + (hasPending ? 'รอคุณตอบ ' + p.pendingTitle : (fresh ? 'เพิ่งรู้จัก ' + p.sub : p.sub)) + ' ' + word, open: () => this.setState({ open: p.id, result: null, more: false, know: false }) };
+});
+const strangerRows = strangerList.map((p) => {
+const s = stage[p.id] || 0;
+const nk = nickHit(p);
+const mf = (p.mutual || []).map((id) => byId[id]).filter((x) => x && isKnown(x))[0];
+return { hasHint: !!(nk || mf), hint: nk ? 'ฉายา “' + nk + '”' : (mf ? mf.name + 'รู้จักคนนี้' : ''), hintColor: nk ? '#525866' : '#00803C', name: p.name, sub: s === 1 ? 'เพิ่งทักกัน ' + p.sub : p.sub, face: p.face, aria: p.name + ' ' + p.sub + ' ยังไม่รู้จัก', greetLabel: s === 1 ? 'คุยต่อ' : 'ทัก', greetAria: (s === 1 ? 'คุยต่อกับ' : 'ทัก') + p.name, open: () => this.setState({ open: p.id, result: null, more: false, know: false }), greet: () => doGreet(p) };
+});
+
+const menuKey = menu;
+let menuItems = [];
+let menuName = '';
+if (menuKey) {
+const fd = FILTERS.find((f) => f[0] === menuKey);
+menuName = fd[1];
+let opts;
+if (menuKey === 'room') {
+const L = filters.lvl ? Number(filters.lvl.slice(2)) : 1;
+opts = [];
+for (let n = 1; n <= 15; n++) { const v = 'ม.' + L + '/' + n; opts.push({ v: v, label: n === 1 ? v + ' ห้อง Gifted' : n === 2 ? v + ' ห้อง EP' : (L === 1 && n === 7) ? v + ' ห้องของฉัน' : v }); }
+} else {
+opts = fd[2].map((v) => ({ v: v, label: v }));
+}
+const setF = (v) => { const nf = Object.assign({}, filters); if (v === null) { delete nf[menuKey]; } else { nf[menuKey] = v; } if (menuKey === 'lvl' && nf.room && nf.room.indexOf('ม.' + nf.lvl.slice(2) + '/') !== 0) { delete nf.room; } this.setState({ filters: nf, menu: null }); };
+menuItems = [{ label: 'ทั้งหมด', on: !filters[menuKey], checked: !filters[menuKey] ? 'true' : 'false', bg: !filters[menuKey] ? '#F4F6F8' : 'transparent', weight: !filters[menuKey] ? '700' : '500', pick: () => setF(null) }].concat(opts.map((o) => { const on = filters[menuKey] === o.v; return { label: o.label, on: on, checked: on ? 'true' : 'false', bg: on ? '#F4F6F8' : 'transparent', weight: on ? '700' : '500', pick: () => setF(o.v) }; }));
+}
+const SC = [['เพื่อน', 'M9 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2.5 20c.9-3.2 3.4-5 6.5-5s5.6 1.8 6.5 5 M15.5 5.2a3.5 3.5 0 0 1 0 6.6 M17.5 15.3c2 .6 3.4 2.2 4 4.7'], ['ครู', 'M12 6.5C10.3 5 7.8 4.5 4 4.5v13c3.8 0 6.3.5 8 2 1.7-1.5 4.2-2 8-2v-13c-3.8 0-6.3.5-8 2z M12 6.5v13']];
+const shortcuts = SC.map((k) => { const on = filters.type === k[0]; return { label: k[0], icon: k[1], pressed: on ? 'true' : 'false', bg: on ? '#0F172A' : '#F4F6F8', fg: on ? '#FFFFFF' : '#0F172A', pick: () => { const nf = Object.assign({}, filters); if (on) { delete nf.type; } else { nf.type = k[0]; } this.setState({ filters: nf, menu: null }); } }; });
+const chips = FILTERS.map((f) => {
+const on = !!filters[f[0]];
+const open = menuKey === f[0];
+return { label: on ? filters[f[0]] : f[1], bg: on ? '#0F172A' : '#F4F6F8', fg: on ? '#FFFFFF' : '#0F172A', expanded: open ? 'true' : 'false', rot: open ? 'rotate(180deg)' : 'none', toggle: (e) => { let left = 20; try { const r = e.currentTarget.getBoundingClientRect(); const p = e.currentTarget.closest('[data-anchor]').getBoundingClientRect(); left = Math.max(12, Math.min(390 - 264 - 12, Math.round(r.left - p.left))); } catch (err) {} this.setState({ menu: open ? null : f[0], menuLeft: left }); } };
+});
+
+const cp = openId ? byId[openId] : null;
+let cur = { name: '', sub: '', face: '', layers: [], bars: [] };
+let actions = [];
+let hasMore = false;
+if (cp) {
+const known = isKnown(cp);
+const s = stage[cp.id] || 0;
+const v = val(cp);
+const bar = (label, word, value, centered, wc, dv) => {
+const pct = centered ? Math.abs(value) / 2 : value;
+return { label: label, word: word, centered: centered, left: centered ? (value >= 0 ? '50%' : (50 - pct) + '%') : '0%', width: pct + '%', fill: value < 0 ? DOWN : '#0F172A', wordColor: wc, hasDelta: !!dv, delta: dv ? sign(dv) : '', dColor: dv > 0 ? UP : DOWN };
+};
+const mk = (label, kind, data, lockText) => ({ label: label, open: !!data, locked: !data, lockText: lockText, isChips: kind === 'chips', isText: kind === 'text', isRumors: kind === 'rumors', chips: kind === 'chips' && data ? data.map((t) => ({ t: t })) : [], text: kind === 'text' && data ? data : '', rumors: kind === 'rumors' && data ? data : [] });
+const layers = [];
+if (cp.nicks && cp.nicks.length) layers.push(mk('ฉายา', 'chips', cp.nicks, ''));
+if (known && cp.rumors && cp.rumors.length) layers.push(mk('ข่าวลือ', 'rumors', cp.rumors, ''));
+if (known) {
+layers.push(mk('นิสัย', 'chips', cp.traits, 'ยังดูไม่ออก'));
+layers.push(mk('ให้ค่ากับ', 'chips', cp.motives, 'ต้องสนิทกันกว่านี้ถึงจะรู้'));
+layers.push(mk('เรื่องที่จำได้', 'text', cp.memory, 'ยังไม่มีเรื่องที่จำฝังใจ'));
+}
+const hasPending = !!cp.pending && !(delta[cp.id] && delta[cp.id].answered);
+const say = known ? (cp.say || '“หวัดดี ว่างคุยไหม”') : (s === 1 ? 'ทักกันแล้วครั้งหนึ่ง คุยอีกสักหน่อยจะเริ่มรู้จักกัน' : 'คุณยังไม่เคยคุยกับ' + cp.name + 'เลย');
+cur = {
+name: cp.name, sub: cp.sub, face: cp.face, known: known,
+avBg: known ? '#F4F6F8' : '#FFFFFF', avShadow: known ? '0 0 0 2px #FFFFFF, 0 0 0 5px ' + (RING[cp.party || 'none'] || RING.none) : 'none', avOutline: known ? 'none' : '2px dashed #C3CBD8',
+imgFilter: known ? 'none' : 'grayscale(1)', imgOpacity: known ? '1' : '.45',
+say: say, sayColor: known ? '#0F172A' : '#525866', sayBg: known ? '#F4F6F8' : 'transparent', sayPad: known ? '10px 14px' : '0', saySize: known ? '15px' : '14px',
+pending: hasPending, pendingTitle: cp.pendingTitle || '', pendingSub: cp.pendingSub || '',
+bars: known ? [bar('ความสนิท', cWord(v.c), v.c, true, v.c <= -10 ? DOWN : '#0F172A', v.d.c), bar('ความเชื่อใจ', tWord(v.t), v.t, false, '#0F172A', v.d.t), bar('ความนับถือ', rWord(v.r), v.r, false, '#0F172A', v.d.r)] : [],
+layers: layers, hasLayers: layers.length > 0, canFold: known && layers.length > 0, showLayers: !(known && layers.length > 0) || know, foldAria: know ? 'true' : 'false', foldRot: know ? 'rotate(180deg)' : 'none', foldSummary: know ? '' : (() => { const ls = layers.filter((l) => l.open).map((l) => l.label); return ls.length > 1 ? ls.slice(0, -1).join(' ') + ' และ' + ls[ls.length - 1] : ls.join(''); })(),
+actTitle: known ? 'ทำอะไรด้วยกันดี' : 'อยากรู้จักกัน'
+};
+const energyOk = (e) => e <= energy;
+if (!known) {
+actions.push({ label: s === 1 ? 'คุยต่อ' : 'เข้าไปทัก', icon: IC.greet, energy: 3, money: 0, hasMoney: false, ok: energyOk(3), locked: !energyOk(3), why: 'พลังงานไม่พอ', run: () => doGreet(cp) });
+const f = (cp.mutual || []).map((id) => byId[id]).filter((x) => x && isKnown(x))[0];
+if (f) actions.push({ label: 'ให้' + f.name + 'แนะนำให้', icon: IC.intro, energy: 4, money: 0, hasMoney: false, ok: !introUsed && energyOk(4), locked: introUsed || !energyOk(4), why: introUsed ? 'ขอให้แนะนำได้สัปดาห์ละครั้ง' : 'พลังงานไม่พอ', run: () => doIntro(cp, f) });
+hasMore = false;
+} else {
+const keys = cp.type === 'student' && cp.acts === STU ? cp.acts.concat(more ? DARK : []) : (cp.acts || STU);
+hasMore = cp.type === 'student' && cp.acts === STU;
+const pv = Object.assign({}, cp, { c: v.c });
+actions = keys.map((k) => {
+const a = A[k];
+const why = a.lock ? a.lock(pv) : '';
+const short = !why && a.e > energy ? 'พลังงานไม่พอ' : '';
+const reason = why || short;
+return { label: a.label, icon: a.icon, energy: a.e, money: a.m || 0, hasMoney: !!a.m, ok: !reason, locked: !!reason, why: reason, run: () => { const out = a.run(pv); this.setState(applyOut(cp, a.e, a.m || 0, out, { result: makeResult(cp, a, out) })); } };
+});
+}
+}
+const TONE = { n: { bg: '#F4F6F8', fg: '#0F172A' }, g: { bg: '#CCF7DF', fg: UP }, b: { bg: '#FBE9E7', fg: DOWN } };
+const res = result ? { say: result.say, text: result.text, chips: result.chips.map((c, i) => Object.assign({ t: c.t, bolt: !!c.bolt, coin: !!c.coin, delay: (i * 110) + 'ms' }, TONE[c.tone])) } : { say: '', text: '', chips: [] };
+return {
+query: query, hasQuery: query !== '',
+onSearch: (e) => this.setState({ query: e.target.value, menu: null }),
+clearQuery: () => this.setState({ query: '' }),
+knownRows: knownRows, strangerRows: strangerRows, knownGroups: active ? [{ title: 'รู้จักแล้ว', hasTitle: strangerRows.length > 0, rows: knownRows }] : [['friend', 'เพื่อน'], ['teacher', 'ครู'], ['other', 'คนอื่นๆ']].map((g) => ({ title: g[1], hasTitle: true, rows: knownRows.filter((r) => r.cat === g[0]) })).filter((g) => g.rows.length > 0),
+showKnown: knownRows.length > 0, showStrangers: strangerRows.length > 0,
+showHeads: knownRows.length > 0 && strangerRows.length > 0,
+manyStrangers: strangerRows.length >= 8,
+isEmpty: active && knownRows.length === 0 && strangerRows.length === 0,
+hasFoot: !active,
+menuLeft: st.menuLeft === undefined ? 114 : st.menuLeft, menuOpen: !!menuKey, hasMenuTitle: menuKey === 'room', menuTitle: 'ห้องของชั้น ' + (filters.lvl || 'ม.1'), menuItems: menuItems, menuName: menuName, closeMenu: () => this.setState({ menu: null }),
+chips: chips, shortcuts: shortcuts, anyFilter: anyFilter, clearAll: () => this.setState({ filters: {}, menu: null }),
+modalOpen: !!cp, profileView: !!cp && !result, resultView: !!cp && !!result,
+cur: cur, actions: actions, energy: energy, res: res,
+hasMore: hasMore, moreLabel: more ? 'ซ่อน' : 'ทำอย่างอื่น', moreAria: more ? 'true' : 'false', moreRotate: more ? 'rotate(180deg)' : 'none',
+toggleKnow: () => this.setState({ know: !know }),
+toggleMore: () => this.setState({ more: !more }),
+close: () => this.setState({ open: null, result: null, more: false, know: false }),
+back: () => this.setState({ result: null })
+};
+}
+}
+</script>
+</body>
+</html>
