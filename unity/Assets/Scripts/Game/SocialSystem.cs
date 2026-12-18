@@ -43,20 +43,22 @@ namespace ClassAndClan.Game
             public readonly string UnlockedLabel;
             public readonly int EnergySpent;
             public readonly int FatigueDelta;
-            public readonly int DeltaClose, DeltaTrust, DeltaRespect, DeltaNpcPain, DeltaNpcHap;
+            public readonly int DeltaClose, DeltaTrust, DeltaRespect, DeltaNpcPain, DeltaNpcHap, DeltaNpcStress;
             public readonly int PlayerHapDelta;   // ความสุขผู้เล่นที่เปลี่ยนจริง (หลังปรับตามระดับและคุยซ้ำ)
             public readonly int RepDelta;         // ชื่อเสียงกับกลุ่มของเพื่อนที่เปลี่ยนจริง
             public readonly int TopicAffinity;    // เพื่อนชอบหัวข้อนี้แค่ไหน (คะแนนเดียวกับที่ใช้คิดผลการคุย)
             public readonly bool HasTopic;
+            public readonly ChibiEmotion? Reaction;
 
             public TalkOutcome(bool ok, bool acted, string reply, string echo, string statusNote, string unlocked,
                 int energy, int fatigue, int dc, int dt, int dr, int dp, int dh,
-                int playerHap = 0, int rep = 0, int topicAff = 0, bool hasTopic = false)
+                int playerHap = 0, int rep = 0, int topicAff = 0, bool hasTopic = false, int npcStressDelta = 0,
+                ChibiEmotion? reaction = null)
             {
                 Ok = ok; Acted = acted; Reply = reply; MemoryEcho = echo; StatusChangeNote = statusNote;
                 UnlockedLabel = unlocked; EnergySpent = energy; FatigueDelta = fatigue;
-                DeltaClose = dc; DeltaTrust = dt; DeltaRespect = dr; DeltaNpcPain = dp; DeltaNpcHap = dh;
-                PlayerHapDelta = playerHap; RepDelta = rep; TopicAffinity = topicAff; HasTopic = hasTopic;
+                DeltaClose = dc; DeltaTrust = dt; DeltaRespect = dr; DeltaNpcPain = dp; DeltaNpcHap = dh; DeltaNpcStress = npcStressDelta;
+                PlayerHapDelta = playerHap; RepDelta = rep; TopicAffinity = topicAff; HasTopic = hasTopic; Reaction = reaction;
             }
         }
 
@@ -75,6 +77,7 @@ namespace ClassAndClan.Game
 
         public readonly struct SocialEventOutcome
         {
+            public readonly string ResultKey;
             public readonly string Headline;
             public readonly string Detail;
             public readonly int Tone; // 1 · 0 · -1
@@ -84,8 +87,9 @@ namespace ClassAndClan.Game
             public readonly List<(int who, string dim, int delta)> Effects;
 
             public SocialEventOutcome(string headline, string detail, int tone, string longNote, List<(string, string, bool)> hi,
-                List<(int, string, int)> effects = null)
+                List<(int, string, int)> effects = null, string resultKey = null)
             {
+                ResultKey = resultKey;
                 Headline = headline; Detail = detail; Tone = tone; LongTermNote = longNote; Highlights = hi;
                 Effects = effects ?? new List<(int, string, int)>();
             }
@@ -117,6 +121,14 @@ namespace ClassAndClan.Game
             if (soc.pendingInvites == null) soc.pendingInvites = new List<NpcInvite>();
             if (soc.gossipPool == null) soc.gossipPool = new List<GossipItem>();
             HostilitySystem.EnsureMigrated(state); // เซฟจากระบบความเกลียดเดิม ย้ายครั้งเดียว
+
+            // ล้างความสัมพันธ์ที่ชี้เข้าหาตัวผู้เล่นเองจากเซฟเก่า (บั๊ก P3)
+            if (state.relations != null && state.player != null && state.player.studentId >= 0)
+            {
+                int myId = state.player.studentId;
+                if (state.relations.RemoveAll(r => r == null || r.student == myId) > 0)
+                    state.studentRelIndexCount = -1;
+            }
 
             // กันเซฟเก่าที่ค้างเหตุการณ์หรือ Mini-Arc ที่ถูกตัดออกแล้ว ไม่ให้หน้าต่างค้าง
             if (soc.pendingEvent.active && SocialCatalog.FindEvent(soc.pendingEvent.eventId) == null)
@@ -392,7 +404,7 @@ namespace ClassAndClan.Game
             if (c.traits != null)
             {
                 int shared = 0, clashes = 0;
-                foreach (var tr in c.traits)
+                foreach (var tr in PersonalityGrowth.PlayerTraits(state))
                 {
                     if (npcTraits.Contains(tr)) shared++;
                     foreach (var op in CreationCatalog.Opposites)
@@ -458,7 +470,7 @@ namespace ClassAndClan.Game
             string npcMbti = PeopleSystem.EffectiveMbtiOf(state, s);
             string myMbti = state?.character?.mbti ?? "";
             var npcTraits = new HashSet<string>(PeopleSystem.EffectiveTraitsOf(state, s));
-            var myTraits = new HashSet<string>(state?.character?.traits ?? new List<string>());
+            var myTraits = new HashSet<string>(PersonalityGrowth.PlayerTraits(state));
             int mbtiChem = MbtiChemistry(myMbti, npcMbti);
 
             // ตรวจ 8 สถานะพิเศษ / ผสมอดีต (1+2) ก่อนตามลำดับความสำคัญ
@@ -479,11 +491,15 @@ namespace ClassAndClan.Game
                 || npcMbti == "ENTP" || npcMbti == "ESTP" || npcMbti == "ENFP";
             if (close >= 52 && close < 86 && chaoticVibe && (rel.hangoutDays >= 2 || (rel.talkCount >= 6 && rel.conflictCount >= 1)))
                 return MarkClose(rel, 11); // chaotic_duo (คู่หูสายปั่น)
+            if (close >= 50 && close < 86 && (ActivityMemorySystem.HasTag(rel, "uno_betrayal") || ActivityMemorySystem.HasTag(rel, "chaotic_mishap")))
+                return MarkClose(rel, 11); // chaotic_duo จากการเล่นป่วนด้วยกัน
 
             bool introvertOrQuiet = (myMbti.StartsWith("I") && npcMbti.StartsWith("I"))
                 || npcTraits.Contains("listener") || npcTraits.Contains("observant") || myTraits.Contains("listener");
             if (close >= 64 && close < 88 && trust >= 58 && (mbtiChem >= 10 || (introvertOrQuiet && mbtiChem >= 7 && rel.deepTopicsCount >= 1)))
                 return MarkClose(rel, 10); // kindred_mind (คนรู้ใจไม่ต้องพูดเยอะ)
+            if (close >= 65 && close < 88 && ActivityMemorySystem.RegularCount(rel) >= 2)
+                return MarkClose(rel, 10); // kindred_mind จากกิจกรรมประจำคู่ 2 อย่างขึ้นไป
 
             bool diffCircle = s != null && state?.Me != null && (s.room != state.world.playerRoom || s.group != state.Me.group);
             if (diffCircle && trust >= 65 && close >= 45 && close < 85 && (rel.sharedSecret || rel.deepTopicsCount >= 2 || npcTraits.Contains("secret_keeper") || npcTraits.Contains("loner")))
@@ -513,8 +529,8 @@ namespace ClassAndClan.Game
             var npcTraits = new HashSet<string>(PeopleSystem.EffectiveTraitsOf(state, s));
 
             // 8 สถานะพิเศษ / ผสมอดีต
-            if (rel.helpedInCrisis && trust >= 78)
-                return MarkTrust(rel, 14); // crisis_anchor (หลักยึดยามวิกฤต)
+            if ((rel.helpedInCrisis && trust >= 78) || (trust >= 60 && ActivityMemorySystem.HasTag(rel, "crisis_anchor_moment")))
+                return MarkTrust(rel, 14); // crisis_anchor (หลักยึดยามวิกฤต) รวมถึงเคยพาไปพักใจตอนแย่ที่สุด
 
             if ((peak >= 62 && trust < 36) || (rel.defaultedLoans > 0 && trust < 42))
             {
@@ -575,6 +591,8 @@ namespace ClassAndClan.Game
             if (s != null && state?.player != null && Math.Abs(s.study - state.player.study) <= 12
                 && resp >= 62 && resp < 91 && (rel.rivalSpars >= 1 || npcTraits.Contains("competitive") || npcMbti.Contains("NT") || npcMbti.EndsWith("TJ")))
                 return MarkRespect(rel, 9);  // worthy_rival (คู่แข่งสมศักดิ์ศรี)
+            if (rel.activityRivalry >= 4 && resp >= 55 && resp < 91)
+                return MarkRespect(rel, 9);  // worthy_rival จากการแข่งเกมกันอย่างสูสี
 
             if ((rel.tutorSessions >= 2 || (rel.tutorSessions >= 1 && rel.subjectSparks >= 2) || rel.subjectSparks >= 3) && resp >= 55 && resp < 91)
                 return MarkRespect(rel, 10); // academic_patron (ที่พึ่งสายวิชาการ)
@@ -677,6 +695,30 @@ namespace ClassAndClan.Game
 
         public static bool IsGraduatedOrInactive(Student s) =>
             s == null || s.grade > GameCatalog.Grades || s.room < 0;
+
+        internal static Dictionary<int, List<Student>> ActiveNpcRooms(GameState state)
+        {
+            var rooms = new Dictionary<int, List<Student>>();
+            foreach (var s in state.world.students)
+            {
+                if (IsGraduatedOrInactive(s) || s.id == state.player.studentId) continue;
+                if (!rooms.TryGetValue(s.room, out var members))
+                    rooms[s.room] = members = new List<Student>(GameCatalog.StudentsPerRoom);
+                members.Add(s);
+            }
+            return rooms;
+        }
+
+        // IDs stay stable across promotions and transfers. The original seat range does not.
+        public static List<Student> ActiveClassmates(GameState state)
+        {
+            var peers = new List<Student>(GameCatalog.StudentsPerRoom);
+            if (state?.world?.students == null || state.world.playerRoom < 0) return peers;
+            foreach (var s in state.world.students)
+                if (!IsGraduatedOrInactive(s) && s.room == state.world.playerRoom && s.id != state.player.studentId)
+                    peers.Add(s);
+            return peers;
+        }
 
         public static bool IsCrossRoom(GameState state, Student s) =>
             s != null && state?.world != null && s.room >= 0 && s.room != state.world.playerRoom;
@@ -790,6 +832,15 @@ namespace ClassAndClan.Game
             if ((h % 9u) == 0) return "rumor_target";
             return "normal";
         }
+
+        static bool RecoveredFromSituation(Relation rel) => rel.situationId switch
+        {
+            "hurt_by_player" => rel.npcPain < 58,
+            "feeling_lonely" or "friend_drama" => rel.npcPain < 65,
+            "family_pressure" or "sleep_deprived" or "club_rush" => rel.npcStress < 62,
+            "exam_crunch" => rel.npcStress < 42,
+            _ => false
+        };
 
         public static void RefreshNpcSituation(GameState state, Student s, Relation rel, bool forceRoll = false)
         {
@@ -1097,6 +1148,7 @@ namespace ClassAndClan.Game
 
             var rel = PeopleSystem.FindOrCreateStudentRelation(state, s);
             EnsureNpcMind(state, s, rel);
+            int stressBefore = rel.npcStress;
             bool wasUnknown = !rel.known;
             string oldCloseId = wasUnknown ? "" : EvaluateCloseStatus(state, s, rel).Id;
             string oldTrustId = wasUnknown ? "" : EvaluateTrustStatus(state, s, rel).Id;
@@ -1122,8 +1174,10 @@ namespace ClassAndClan.Game
                 rel.actsToday = actsSoFar + 1;
                 rel.close = Clamp(rel.close - 3, 0, 100);
                 rel.npcStress = Clamp(rel.npcStress + 7, 0, 100);
+                NpcLifeSystem.ApplyInteraction(state, s, -2, 7);
                 SyncRelationExtremesAndStatuses(state, s, rel);
-                return new TalkOutcome(false, true, Loc.Format("game.people.reply.annoyed", nick), "", "", "", 0, 0, -3, 0, 0, 0, 0);
+                return new TalkOutcome(false, true, Loc.Format("game.people.reply.annoyed", nick), "", "", "", 0, 0, -3, 0, 0, 0, 0,
+                    npcStressDelta: rel.npcStress - stressBefore, reaction: ChibiEmotion.Annoyed);
             }
 
             // หักพลังงานและปรับ Fatigue ตามสถานะความสัมพันธ์ (คำนวณหลังบ้าน)
@@ -1420,8 +1474,18 @@ namespace ClassAndClan.Game
 
             rel.trust = Clamp(rel.trust + dTrust, 0, 100);
             rel.respect = Clamp(rel.respect + dRespect, 0, 100);
+            // Positive replies start at 6. Gentle support helps more, repeated chats give diminishing relief.
+            int relief = reaction >= 6 && dPain <= 0 && dHap > 0
+                ? Math.Max(1, ((reaction >= 22 ? 10 : 5) + (tone <= 35 && style <= 50 ? 4 : 0)) * repeatPct / 100)
+                : 0;
+            if (relief > 0 && dPain == 0) dPain = -Math.Max(1, relief / 2);
+            int painBefore = rel.npcPain, happinessBefore = rel.npcHappiness;
             rel.npcPain = Clamp(rel.npcPain + dPain, 0, 100);
             rel.npcHappiness = Clamp(rel.npcHappiness + dHap, 0, 100);
+            rel.npcStress = Clamp(rel.npcStress - relief, 0, 100);
+            int moodDelta = relief > 0 ? Math.Max(1, dHap * repeatPct / 100)
+                : reaction < 0 ? Math.Min(0, dHap) : 0;
+            NpcLifeSystem.ApplyInteraction(state, s, moodDelta, -relief);
             if (reaction < -12) { rel.hadRift = true; rel.lastHurtTurn = turn; }
 
             // เชื่อมผลลัพธ์การคุยเข้ากับ "ความสุข" และ "ความนิยม" ของผู้เล่นโดยตรง
@@ -1493,7 +1557,7 @@ namespace ClassAndClan.Game
                 QueueConsequence(state, s.id, s.id, turn + grudgeDelay, "grudge_flare", topic.Id, subParam, -2, -3, -2, extraPain, -5, isSilent: true);
             }
 
-            RefreshNpcSituation(state, s, rel, forceRoll: Math.Abs(dPain) >= 12);
+            RefreshNpcSituation(state, s, rel, forceRoll: Math.Abs(dPain) >= 12 || (relief > 0 && RecoveredFromSituation(rel)));
             SyncRelationExtremesAndStatuses(state, s, rel);
 
             // เชื่อม Clique Ecosystem: แรงกระเพื่อมระดับแก๊ง + รักษาสถานะ Upkeep + แรงชักจูงเปลี่ยนกลุ่มจากผู้เล่น
@@ -1526,13 +1590,14 @@ namespace ClassAndClan.Game
             var heartHook = RomanceSystem.OnTalk(state, s, rel, topic, tone, style, mentionId, mentionSlant, reaction);
             if (!string.IsNullOrEmpty(heartHook.Replace)) reply = heartHook.Replace + mentionNote;
             reply += heartHook.Append;
+            reply += ActivityMemorySystem.TalkCallback(state, s, rel, topic, reaction, turn);
 
             // Long-Term Memory ทำงานหลังบ้านเป็นหลัก ไม่ส่งข้อความกรอบระบบขึ้นหน้าจอ
             // ผลดีเมื่อปฏิกิริยาไม่ติดลบและความสัมพันธ์รวมไม่ลดลง (คุมสีผลลัพธ์บนการ์ดคน)
             bool goodOutcome = reaction >= 0 && dClose + dTrust + dRespect >= 0;
             return new TalkOutcome(goodOutcome, true, reply, "", statusNote, unlockedLabel,
-                ep.TalkEnergy, ep.TalkFatigue, dClose, dTrust, dRespect, dPain, dHap,
-                hapApplied, repApplied, topicAff, true);
+                ep.TalkEnergy, ep.TalkFatigue, dClose, dTrust, dRespect, rel.npcPain - painBefore, rel.npcHappiness - happinessBefore,
+                hapApplied, repApplied, topicAff, true, rel.npcStress - stressBefore);
         }
 
         /// <summary>
@@ -1562,7 +1627,9 @@ namespace ClassAndClan.Game
             }
 
             // 2. การรื้อฟื้นความทรงจำเฉพาะเรื่องหลังผ่านไปหลายสัปดาห์ (เงียบหลังบ้าน)
-            var old = rel.memories.FirstOrDefault(m => !m.recalled && turn - m.turn >= 4 && (m.kind == "talk" || m.kind == "event" || m.kind == "activity"));
+            // ความทรงจำกิจกรรมที่มีแท็ก เก็บไว้ให้ NPC หยิบมาเล่าเป็นคำพูด (ActivityMemorySystem.TalkCallback)
+            var old = rel.memories.FirstOrDefault(m => !m.recalled && turn - m.turn >= 4 && string.IsNullOrEmpty(m.memoryTag)
+                && (m.kind == "talk" || m.kind == "event" || m.kind == "activity"));
             if (old == null) return;
             old.recalled = true;
             state.social.totalEchoesTriggered++;
@@ -1772,7 +1839,8 @@ namespace ClassAndClan.Game
 
         /// <summary>พลังงานจริงกับคนนี้ หักส่วนลด "ที่ประจำของคู่เรา" แล้ว (สัปดาห์ละครั้ง)</summary>
         public static int ActivityEnergyCostFor(GameState state, Student s, EnergyProfile ep, SocialCatalog.ActivityDef act) =>
-            Math.Max(1, ActivityEnergyCost(ep, act) - RomanceSystem.RitualDiscountFor(state, s, act));
+            Math.Max(1, ActivityEnergyCost(ep, act) - Math.Min(2, RomanceSystem.RitualDiscountFor(state, s, act)
+                + ActivityMemorySystem.RegularDiscount(PeopleSystem.FindStudentRelation(state, s.id), act)));
 
         /// <summary>
         /// เหตุผลที่ชวนทำกิจกรรมนี้ไม่ได้ตอนนี้ (null = ชวนได้) ใช้ทั้งในหน้าต่างและตอนกดจริงให้ตรงกัน
@@ -1791,6 +1859,8 @@ namespace ClassAndClan.Game
                 return Loc.Format("game.hos.block.too_hostile", GameText.Nick(s));
             if (!act.IsOutOfSchool && rel != null && rel.lastActivityAskTurn == turn)
                 return Loc.Format("game.soc.act.already_today", GameText.Nick(s));
+            string avoid = ActivityMemorySystem.AvoidReason(state, s, rel, act);
+            if (avoid != null) return avoid;
             int costE = ActivityEnergyCostFor(state, s, EvaluateTalkEnergy(state, s, rel), act);
             if (state.player.energy < costE) return Loc.Format("game.people.act.no_energy", costE);
             if (act.MoneyCost > 0 && state.player.money < act.MoneyCost) return Loc.Format("game.soc.act.no_money", GameText.Number(act.MoneyCost));
@@ -1814,6 +1884,7 @@ namespace ClassAndClan.Game
             public string FeedKey;
             public bool Great;
             public bool Rough;
+            public int DeltaNpcHappiness, DeltaNpcStress;
         }
 
         /// <param name="asDate">ชวนไปกันสองคน (เดต) · ใช้กับกิจกรรมนอกโรงเรียนเท่านั้น (ทางเลือกเสริมของระบบความรัก)</param>
@@ -1821,7 +1892,11 @@ namespace ClassAndClan.Game
             TryScheduleActivity(state, s, activityId, asDate, out _);
 
         /// <param name="played">เล่นในโรงเรียนสำเร็จ = ผลที่เกิดทันที · นัดนอกโรงเรียนหรือโดนปฏิเสธ = null</param>
-        public static PeopleSystem.InteractResult TryScheduleActivity(GameState state, Student s, string activityId, bool asDate, out ActivityOutcome played)
+        public static PeopleSystem.InteractResult TryScheduleActivity(GameState state, Student s, string activityId, bool asDate, out ActivityOutcome played) =>
+            TryScheduleActivity(state, s, activityId, asDate, out played, false);
+
+        /// <param name="deferInSchoolResolve">true = รับคำชวนและหักพลังงานแล้วรอให้มินิเกมจบก่อนเรียก CompleteDeferredInSchoolActivity</param>
+        public static PeopleSystem.InteractResult TryScheduleActivity(GameState state, Student s, string activityId, bool asDate, out ActivityOutcome played, bool deferInSchoolResolve)
         {
             played = null;
             var soc = Ensure(state);
@@ -1849,6 +1924,7 @@ namespace ClassAndClan.Game
             if (rel.situationId == "exam_crunch" && act.Id != "library_chill") acceptChance -= 20;
             if (rel.situationId == "short_money" && act.MoneyCost >= 80) acceptChance -= 25;
             if (rel.npcPain >= 60 && act.PainHeal >= 8) acceptChance += 18; // ชวนเดินเล่น/คาเฟ่ตอนกำลังเศร้าจะตอบรับง่าย!
+            acceptChance += ActivityMemorySystem.AcceptBonus(state, s, rel, act); // กิจกรรมประจำคู่ และชื่อเสียงของผู้เล่นทั้งโรงเรียน
             if (asDate) acceptChance += RomanceSystem.DateAcceptBonus(state, s, act);
             else if (RomanceSystem.IsDating(state, s.id)) acceptChance += 25; // แฟนชวนไปไหนก็ไป
 
@@ -1874,6 +1950,11 @@ namespace ClassAndClan.Game
             RomanceSystem.OnActivityScheduled(state, s, act, ritualOff > 0);
             if (!act.IsOutOfSchool)
             {
+                if (deferInSchoolResolve)
+                {
+                    SyncRelationExtremesAndStatuses(state, s, rel);
+                    return new PeopleSystem.InteractResult(true, "", "");
+                }
                 var rng = new Random(unchecked((int)Hash(state.seed ^ 0x41AC, turn, s.id * 31 + StableHash(act.Id) + state.player.energy)));
                 played = ResolveActivity(state, s, act, rng);
                 CliqueSystem.TouchPlayerCliqueInteraction(state, s, 4);
@@ -1918,8 +1999,22 @@ namespace ClassAndClan.Game
             }
         }
 
+        /// <summary>สรุปผลกิจกรรมในโรงเรียนหลังเล่นมินิเกมจบ (หรือกดข้าม)</summary>
+        public static ActivityOutcome CompleteDeferredInSchoolActivity(GameState state, Student s, string activityId, Minigames.MinigameResult mg)
+        {
+            if (state == null || s == null) return null;
+            var act = SocialCatalog.FindActivity(activityId);
+            if (act == null) return null;
+            int turn = state.clock.Turn;
+            var rng = new Random(unchecked((int)Hash(state.seed ^ 0x41AC, turn, s.id * 31 + StableHash(act.Id) + state.player.energy)));
+            int bonus = mg != null ? mg.RollBonus : 0;
+            var played = ResolveActivity(state, s, act, rng, bonus, false, mg);
+            CliqueSystem.TouchPlayerCliqueInteraction(state, s, 4);
+            return played;
+        }
+
         /// rollBonus: เพื่อนเป็นฝ่ายชวนเอง (คำชวนตอนเริ่มเทิร์น) ผลออกมาดีง่ายกว่า · isDate: ไปกันสองคน (เดต)
-        internal static ActivityOutcome ResolveActivity(GameState state, Student s, SocialCatalog.ActivityDef act, Random rng, int rollBonus = 0, bool isDate = false)
+        internal static ActivityOutcome ResolveActivity(GameState state, Student s, SocialCatalog.ActivityDef act, Random rng, int rollBonus = 0, bool isDate = false, Minigames.MinigameResult mg = null)
         {
             var rel = PeopleSystem.FindOrCreateStudentRelation(state, s);
             EnsureNpcMind(state, s, rel);
@@ -1932,6 +2027,7 @@ namespace ClassAndClan.Game
             // กรณีเกมลงแรงค์ / กิจกรรมเดิมพันสูง อาจมีจังหวะแพ้หัวร้อนหรือชนะรวดสุดมัน
             bool great = roll >= 78;
             bool rough = act.HighStakes && roll < 26;
+            if (mg != null && mg.Outcome == Minigames.MinigameOutcome.Win) rough = false;
 
             int dClose = rough ? -2 : act.CloseGain + (great ? 4 : 0);
             int dTrust = rough ? -1 : act.TrustGain + (great ? 3 : 0);
@@ -1939,13 +2035,23 @@ namespace ClassAndClan.Game
             int dHap = rough ? -4 : act.HappyGain + (great ? 4 : 0);
             int painHeal = rough ? -5 : act.PainHeal + (great ? 4 : 0);
 
-            int painBefore = rel.npcPain;
+            if (mg != null && mg.Outcome != Minigames.MinigameOutcome.Skipped)
+            {
+                dClose += Clamp(mg.ExtraClose, -4, 8);
+                dTrust += Clamp(mg.ExtraTrust, -4, 8);
+                dResp += Clamp(mg.ExtraRespect, -4, 8);
+                dHap += Clamp(mg.ExtraHappy, -4, 8);
+            }
+
+            int painBefore = rel.npcPain, happinessBefore = rel.npcHappiness;
             rel.close = Clamp(rel.close + dClose, 0, 100);
             rel.trust = Clamp(rel.trust + dTrust, 0, 100);
             rel.respect = Clamp(rel.respect + dResp, 0, 100);
             rel.npcHappiness = Clamp(rel.npcHappiness + dHap, 0, 100);
             rel.npcPain = Clamp(rel.npcPain - painHeal, 0, 100);
-            rel.npcStress = Clamp(rel.npcStress - (rough ? -6 : 8), 0, 100);
+            int stressBefore = rel.npcStress;
+            int stressDelta = rough ? 6 : -8;
+            rel.npcStress = Clamp(rel.npcStress + stressDelta, 0, 100);
             if (!rough)
             {
                 rel.hangoutDays++;
@@ -1972,15 +2078,22 @@ namespace ClassAndClan.Game
                 icon = rough ? "FaceWarn" : "Smile", key = feedKey,
                 args = new[] { "s:" + s.id, actKeyArg },
             });
-            RecordMemory(state, rel, "activity", act.Id, "", 50, 50, -1, 50, rough ? -18 : great ? 32 : 16,
-                great || rough || act.IsOutOfSchool,
-                "game.soc.mem.activity", "s:" + s.id, actKeyArg);
+            // ความทรงจำ สถิติคู่ ชื่อเสียง และผลสะท้อนล่าช้าของกิจกรรม (ครบ 32 กิจกรรม)
+            ActivityMemorySystem.OnActivityResolved(state, s, rel, act, great, rough, isDate, painBefore, mg);
+            GrowthSystem.RecordActivity(state, s, act.Id);
+            PersonalityGrowth.Interaction(state, s.id, "activity", rough ? -1 : 1);
+            NpcLifeSystem.ApplyInteraction(state, s, dHap, stressDelta);
+            if (!rough && RecoveredFromSituation(rel)) RefreshNpcSituation(state, s, rel, forceRoll: true);
 
             // เกมเดิมแต่บรรยากาศเปลี่ยนเมื่อมีเคมีหัวใจ · เดตสองต่อสอง · ที่ประจำของคู่เรา
             RomanceSystem.OnActivityResolved(state, s, act, isDate, great, rough);
 
             SyncRelationExtremesAndStatuses(state, s, rel);
-            return new ActivityOutcome { FeedKey = feedKey, Great = great, Rough = rough };
+            return new ActivityOutcome
+            {
+                FeedKey = feedKey, Great = great, Rough = rough,
+                DeltaNpcHappiness = rel.npcHappiness - happinessBefore, DeltaNpcStress = rel.npcStress - stressBefore
+            };
         }
 
         // ================= อัลกอริทึม 4: ให้เพื่อนติว (เลือกวิชา + ข้อเสนอค่าตอบแทน) =================
@@ -2148,8 +2261,8 @@ namespace ClassAndClan.Game
             string summaryKey, params string[] summaryArgs)
         {
             var soc = Ensure(state);
-            if (rel.memories == null) rel.memories = new List<SocialMemory>();
-            rel.memories.Add(new SocialMemory
+            if (rel != null) PersonalityGrowth.Interaction(state, rel.student, kind, sentiment);
+            AddMemory(state, rel, new SocialMemory
             {
                 id = soc.nextMemoryId++,
                 week = state.clock.week,
@@ -2167,12 +2280,31 @@ namespace ClassAndClan.Game
                 summaryKey = summaryKey ?? "",
                 summaryArgs = summaryArgs ?? Array.Empty<string>(),
             });
+        }
+
+        /// <summary>
+        /// เพิ่มความทรงจำแล้วตัดคิวให้เหลือ 24 รายการ ตามลำดับ: ทั่วไปที่เก่าสุด → ฝังใจที่เคยถูกรื้อฟื้นแล้ว → ฝังใจที่เก่าสุด
+        /// ระดับ 3 (ไม่มีวันลืม) ไม่ถูกลบ แต่เก็บได้ไม่เกิน 6 ต่อคน เกินแล้วอันเก่าสุดลดเป็นฝังใจ
+        /// </summary>
+        public static void AddMemory(GameState state, Relation rel, SocialMemory mem)
+        {
+            var soc = Ensure(state);
+            if (rel.memories == null) rel.memories = new List<SocialMemory>();
+            rel.memories.Add(mem);
             soc.totalMemoriesCreated++;
-            // เก็บความทรงจำสูงสุด 24 รายการต่อ NPC โดยไม่ลบความทรงจำฝังใจระยะยาว (longImpact)
+
+            int pinned = 0;
+            foreach (var m in rel.memories) if (ActivityMemorySystem.Intensity(m) >= 3) pinned++;
+            for (int i = 0; i < rel.memories.Count && pinned > ActivityMemorySystem.MaxPinned; i++)
+                if (ActivityMemorySystem.Intensity(rel.memories[i]) >= 3) { rel.memories[i].intensity = 2; pinned--; }
+
             while (rel.memories.Count > 24)
             {
-                int drop = rel.memories.FindIndex(m => !m.longImpact);
-                if (drop < 0) drop = 0;
+                int drop = rel.memories.FindIndex(m => ActivityMemorySystem.Intensity(m) <= 1);
+                if (drop < 0) drop = rel.memories.FindIndex(m => ActivityMemorySystem.Intensity(m) == 2 && m.recalled);
+                if (drop < 0) drop = rel.memories.FindIndex(m => ActivityMemorySystem.Intensity(m) == 2);
+                if (drop < 0) break;
+                YearbookSystem.Archive(state, rel, rel.memories[drop]);
                 rel.memories.RemoveAt(drop);
             }
         }
@@ -2237,9 +2369,10 @@ namespace ClassAndClan.Game
 
             // 2c. ชีวิต NPC ทั้งโรงเรียน: แก๊งและความสัมพันธ์ทุกห้อง เป้าหมายส่วนตัว อารมณ์ ปัญหา และจุดยืน
             NpcLifeSystem.EnsureWholeSchool(state);
-            CliqueSystem.OnTurnAdvance(state, rng);
-            NpcGoalSystem.OnTurnAdvance(state);
-            NpcLifeSystem.OnTurnAdvance(state, rng);
+            var npcRooms = ActiveNpcRooms(state);
+            CliqueSystem.OnTurnAdvance(state, rng, npcRooms);
+            NpcGoalSystem.OnTurnAdvance(state, npcRooms);
+            NpcLifeSystem.AdvancePrepared(state);
 
             // 3. ตรวจกำหนดชำระหนี้ที่ยืมเพื่อน + ตรวจคำสัญญาเจรจา/แรงกดดันสายวิชาการ
             ProcessLoanDeadlines(state, turn);
@@ -2252,7 +2385,8 @@ namespace ClassAndClan.Game
             RomanceSystem.OnTurnAdvance(state, rng);
 
             // 4c. ระบบความเกลียดชัง ซึมเศร้า NPC สายบูลลี่ และ Bad Endings
-            HostilitySystem.OnTurnAdvance(state, rng);
+            npcRooms.TryGetValue(state.world.playerRoom, out var classmates);
+            HostilitySystem.OnTurnAdvance(state, rng, classmates ?? new List<Student>());
 
             // 5. สุ่มเหตุการณ์หลังกดเทิร์นต่อไปผ่าน Unified 3-Tier Engine + Shuffle Bag
             TryRollPostTurnEvent(state, rng);
@@ -2497,6 +2631,7 @@ namespace ClassAndClan.Game
 
             // 2. ส่งต่อการอยู่รอดของแก๊งข้ามห้อง, อัปเดตกราฟ NpcPeerEdge, Sync s.friend และ Group Migration ตอนเปิดปีใหม่
             CliqueSystem.OnNewAcademicYear(state, fromGrade, toGrade, rng);
+            ActivityMemorySystem.OnNewAcademicYear(state);
         }
 
         static void ProcessLoanDeadlines(GameState state, int turn)
@@ -2549,6 +2684,7 @@ namespace ClassAndClan.Game
 
                 if (c.targetStudentId < 0 || c.targetStudentId >= state.world.students.Count) continue;
                 var target = state.world.students[c.targetStudentId];
+                if ((c.kind == "act_rematch_vow" || c.kind == "act_ritual_invite") && IsGraduatedOrInactive(target)) continue;
                 var rel = PeopleSystem.FindOrCreateStudentRelation(state, target);
                 EnsureNpcMind(state, target, rel);
 
@@ -2559,6 +2695,12 @@ namespace ClassAndClan.Game
                 rel.npcHappiness = Clamp(rel.npcHappiness + c.deltaHappiness, 0, 100);
                 if (c.kind == "rumor_leak") { rel.hadBrokenTrust = true; rel.conflictCount++; }
                 SyncRelationExtremesAndStatuses(state, target, rel);
+
+                if (c.kind.StartsWith("act_", StringComparison.Ordinal))
+                {
+                    ActivityMemorySystem.ApplyConsequence(state, c, target, rel, turn);
+                    continue;
+                }
 
                 if (c.isSilent) continue;
 
@@ -3233,24 +3375,30 @@ namespace ClassAndClan.Game
             sliderValue = Clamp(sliderValue, 0, 100);
             float intensity = sliderValue / 100f;
 
-            var s1 = ev.primaryStudentId >= 0 && ev.primaryStudentId < state.world.students.Count ? state.world.students[ev.primaryStudentId] : null;
-            var s2 = ev.secondaryStudentId >= 0 && ev.secondaryStudentId < state.world.students.Count ? state.world.students[ev.secondaryStudentId] : null;
-            if (s1 == null) return default;
-
-            var r1 = PeopleSystem.FindOrCreateStudentRelation(state, s1);
-            EnsureNpcMind(state, s1, r1);
+            int myStudentId = state.player?.studentId ?? -1;
+            var s1 = ev.primaryStudentId >= 0 && ev.primaryStudentId < state.world.students.Count && ev.primaryStudentId != myStudentId
+                ? state.world.students[ev.primaryStudentId] : null;
+            var s2 = ev.secondaryStudentId >= 0 && ev.secondaryStudentId < state.world.students.Count && ev.secondaryStudentId != myStudentId
+                ? state.world.students[ev.secondaryStudentId] : null;
             var def = SocialCatalog.FindEvent(ev.eventId);
-            if (def == null || def.NeedsFriend) r1.known = true;
+            if (s1 == null && ev.eventId != "hos_depression_support") return default;
+
+            var r1 = s1 != null ? PeopleSystem.FindOrCreateStudentRelation(state, s1) : null;
+            if (s1 != null && r1 != null)
+            {
+                EnsureNpcMind(state, s1, r1);
+                if (def == null || def.NeedsFriend) r1.known = true;
+            }
             Relation r2 = s2 != null ? PeopleSystem.FindOrCreateStudentRelation(state, s2) : null;
             if (s2 != null && r2 != null) { EnsureNpcMind(state, s2, r2); r2.known = true; }
 
             var hi = new List<(string, string, bool)>();
             int tone = 1;
             bool failedRoll = false;
-            string n1 = GameText.Nick(s1);
+            string n1 = s1 != null ? GameText.Nick(s1) : "";
             string n2 = s2 != null ? GameText.Nick(s2) : "";
             var p = state.player;
-            var t1 = new HashSet<string>(PeopleSystem.EffectiveTraitsOf(state, s1));
+            var t1 = s1 != null ? new HashSet<string>(PeopleSystem.EffectiveTraitsOf(state, s1)) : new HashSet<string>();
             var t2 = s2 != null ? new HashSet<string>(PeopleSystem.EffectiveTraitsOf(state, s2)) : new HashSet<string>();
 
             int SkillOf(string skillId)
@@ -3260,7 +3408,7 @@ namespace ClassAndClan.Game
             }
             bool RollCheck(int chancePct, int salt = 0)
             {
-                int roll = (int)(Hash(state.seed ^ (0x50C1 + salt * 97), turn, s1.id * 31 + StableHash(choiceId)) % 100u);
+                int roll = (int)(Hash(state.seed ^ (0x50C1 + salt * 97), turn, (s1?.id ?? -1) * 31 + StableHash(choiceId)) % 100u);
                 return roll < Clamp(chancePct, 10, 92);
             }
             int TeacherRep() => p.reputation != null && GameCatalog.TeacherGroup < p.reputation.Length ? p.reputation[GameCatalog.TeacherGroup] : 50;
@@ -3811,15 +3959,22 @@ namespace ClassAndClan.Game
                     break;
 
                 default:
+                    int r1Close0 = r1?.close ?? 0, r1Trust0 = r1?.trust ?? 0;
                     if (HostilitySystem.TryResolveHostilityEvent(state, ev, choiceId, s1, s2, r1, r2, out string hResKey, out int hTone))
                     {
                         customResKey = hResKey;
                         tone = hTone;
+                        if (s1 != null && r1 != null)
+                        {
+                            AddFx(r1.student, "close", r1.close - r1Close0);
+                            AddFx(r1.student, "trust", r1.trust - r1Trust0);
+                            SyncRelationExtremesAndStatuses(state, s1, r1);
+                        }
                     }
                     break;
             }
 
-            if (def == null || def.NeedsFriend)
+            if (s1 != null && r1 != null && (def == null || def.NeedsFriend))
             {
                 RecordMemory(state, r1, "event", ev.eventId, choiceId, sliderValue, 50, s2?.id ?? -1, 50,
                     tone > 0 ? 28 : tone < 0 ? -28 : 4, true,
@@ -3830,20 +3985,24 @@ namespace ClassAndClan.Game
 
             string feedKey = "game.soc.feed.ev." + ev.eventId;
             if (Loc.Get(feedKey) != feedKey)
-                TurnEngine.AddFeed(state, tone < 0 ? "FaceWarn" : "Users", feedKey, "s:" + s1.id, s2 != null ? "s:" + s2.id : "");
+            {
+                if (s1 != null)
+                    TurnEngine.AddFeed(state, tone < 0 ? "FaceWarn" : "Users", feedKey, "s:" + s1.id, s2 != null ? "s:" + s2.id : "");
+                else
+                    TurnEngine.AddFeed(state, tone < 0 ? "FaceWarn" : "Heart", feedKey);
+            }
 
             string resKey = !string.IsNullOrEmpty(customResKey) ? customResKey : "game.soc.ev." + ev.eventId + ".res." + choiceId;
             string failKey = resKey + ".fail";
-            string headline = (failedRoll && Loc.Get(failKey) != failKey)
-                ? Loc.Format(failKey, n1, n2)
-                : Loc.Format(resKey, n1, n2);
+            string resolvedKey = failedRoll && Loc.Get(failKey) != failKey ? failKey : resKey;
+            string headline = Loc.Format(resolvedKey, n1, n2);
             AddFx(-1, "fatigue", p.fatigue - fat0);
             AddFx(-1, "money", p.money - money0);
             AddFx(-1, "health", p.health - health0);
             AddFx(-1, "conduct", p.conduct - conduct0);
             AddFx(-1, "energy", p.energy - energy0);
             fx.RemoveAll(e => e.delta == 0);
-            return new SocialEventOutcome(headline, "", tone, "", hi, fx);
+            return new SocialEventOutcome(headline, "", tone, "", hi, fx, resolvedKey);
         }
 
         static string BuildStatusTransitionNote(string oc, string nc, string ot, string nt, string orr, string nr)

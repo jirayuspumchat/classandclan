@@ -158,11 +158,12 @@ namespace ClassAndClan.UI
 
                 var names = new VisualElement();
                 names.AddToClassList("lp-names");
-                var native = new Label(lang.native);
+                var native = new Label(ThaiWordWrap.Wrap(lang.native));
                 native.AddToClassList("lp-native");
                 native.AddToClassList("bold");
                 var translated = new Label();
                 translated.AddToClassList("lp-translated");
+                ThaiWordWrap.Attach(translated);
                 names.Add(native);
                 names.Add(translated);
                 row.Add(names);
@@ -196,7 +197,7 @@ namespace ClassAndClan.UI
 
         void ApplyLanguage()
         {
-            _link.text = "<u>" + Loc.Get("lang.note.link") + "</u>";
+            _link.text = "<u>" + ThaiWordWrap.Wrap(Loc.Get("lang.note.link")) + "</u>";
             _search.textEdition.placeholder = Loc.Get("lang.search.placeholder");
 
             foreach (var r in _rows)

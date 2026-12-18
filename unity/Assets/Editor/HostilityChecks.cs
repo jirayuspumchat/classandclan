@@ -107,7 +107,8 @@ namespace ClassAndClan.EditorTools
                     Check(map.ContainsKey("game.hos.st." + t) && map.ContainsKey("game.hos.st." + t + ".desc"), $"Missing {lang} tag key {t}");
                 foreach (var d in HostilityCatalog.DefenseIds)
                     Check(map.ContainsKey("game.hos.inv.def." + d) && map.ContainsKey("game.hos.inv.def." + d + ".desc"), $"Missing {lang} defense key {d}");
-                foreach (var k in new[] { "game.hos.err.ended", "game.hos.err.unavailable", "game.hos.feed.inv_hint", "game.hos.inv.charge_many", "game.hos.apol.cost", "game.hos.apol.cost_money" })
+                foreach (var k in new[] { "game.hos.err.ended", "game.hos.err.unavailable", "game.hos.feed.inv_hint", "game.hos.inv.charge_many", "game.hos.apol.cost", "game.hos.apol.cost_money",
+                    "game.feed.load_older", "game.hos.inv.out.first_warn", "game.hos.feed.inv_warned", "game.hos.status_line.warned" })
                     Check(map.ContainsKey(k) && map[k].Length > 0, $"Missing {lang} key {k}");
             }
             if (keySets.ContainsKey("th"))
@@ -311,6 +312,68 @@ namespace ClassAndClan.EditorTools
             state4.Me.grade = 2;
             HostilitySystem.OnNewSchoolYear(state4);
             Check(state4.player.probationPoints == 1, "Clean academic year should decay probation by 1");
+
+            // 12. Regression checks for P3 (no self-relation), P4 (feed cap), and P6 (first minor warning, cooldown, no duplicate report)
+            var state6 = WorldGenerator.Generate(SampleCharacter(), 6262);
+            WorldGenerator.Place(state6, 5);
+            Check(PeopleSystem.FindOrCreateStudentRelation(state6, state6.Me) == null, "P3: FindOrCreateStudentRelation must never create self-relation");
+            foreach (var r in state6.relations) r.close = 10; // ensure no close friend helper
+            state6.player.depressed = true;
+            state6.social.pendingEvent = new PendingSocialEvent { active = true, eventId = "hos_depression_support", primaryStudentId = -1, secondaryStudentId = -1, turnKey = 10 };
+            var depOut1 = SocialSystem.ResolvePostTurnEvent(state6, "visit_guidance", 50);
+            Check(!state6.player.depressed && depOut1.Headline.Length > 0, "P3: visit_guidance without friend heals depression");
+            Check(state6.relations.All(r => r.student != state6.player.studentId), "P3: visit_guidance without friend must not create self-relation");
+
+            state6.player.depressed = true;
+            state6.social.pendingEvent = new PendingSocialEvent { active = true, eventId = "hos_depression_support", primaryStudentId = state6.player.studentId, secondaryStudentId = -1, turnKey = 12 };
+            var depOut2 = SocialSystem.ResolvePostTurnEvent(state6, "open_up_heal", 50);
+            Check(!state6.player.depressed && depOut2.Headline.Length > 0, "P3: open_up_heal without friend heals depression cleanly");
+            Check(state6.relations.All(r => r.student != state6.player.studentId), "P3: legacy self primaryStudentId must not create self-relation");
+
+            var friendHelper = state6.world.students.Skip(state6.MyRoom.firstStudent).Take(state6.MyRoom.studentCount).First(s => s.id != state6.player.studentId);
+            var friendRel = PeopleSystem.FindOrCreateStudentRelation(state6, friendHelper);
+            friendRel.known = true;
+            friendRel.close = 60;
+            int closeBefore = friendRel.close, trustBefore = friendRel.trust;
+            state6.player.depressed = true;
+            state6.social.pendingEvent = new PendingSocialEvent { active = true, eventId = "hos_depression_support", primaryStudentId = friendHelper.id, secondaryStudentId = -1, turnKey = 14 };
+            SocialSystem.ResolvePostTurnEvent(state6, "open_up_heal", 50);
+            Check(friendRel.close > closeBefore && friendRel.trust > trustBefore && state6.relations.All(r => r.student != state6.player.studentId),
+                "P3: real friend helper still gains bond without self-relation");
+
+            // P4: Feed cap
+            for (int i = 0; i < TurnEngine.MaxFeedEntries + 450; i++)
+            {
+                if (i % 8 == 0) state6.clock.Next();
+                TurnEngine.AddFeed(state6, "Info", "game.feed.allowance", "n:100");
+            }
+            Check(state6.feed.Count <= TurnEngine.MaxFeedEntries, "P4: Feed must stay bounded within MaxFeedEntries");
+
+            // P6: First minor warning, case cooldown, severe bypass, and no duplicate prosecution
+            var state7 = WorldGenerator.Generate(SampleCharacter(), 7373);
+            WorldGenerator.Place(state7, 5);
+            var vic7 = state7.world.students.Skip(state7.MyRoom.firstStudent).Take(state7.MyRoom.studentCount).First(s => s.id != state7.player.studentId);
+            var rel7 = PeopleSystem.FindOrCreateStudentRelation(state7, vic7);
+            rel7.hate = 80;
+            state7.player.skills[0] = 0;
+            Check(InvestigationSystem.FileCase(state7, vic7, "nt_looks_1", "game.hos.nt.nt_looks_1", 1, new List<int> { vic7.id }), "P6: minor case opens");
+            state7.social.investigation.openTurn = state7.clock.Turn;
+            InvestigationSystem.SubmitDefense(state7, "argue");
+            Check(state7.social.minorWarningUsed && state7.social.investigation.probationAdded == 0 && state7.player.probationPoints == 0,
+                "P6: first single minor offense gives official warning without probation");
+            InvestigationSystem.FinishInvestigation(state7);
+            Check(!InvestigationSystem.FileCase(state7, vic7, "nt_looks_2", "game.hos.nt.nt_looks_2", 1, null),
+                "P6: minor case blocked during same-week investigation cooldown");
+            Check(InvestigationSystem.FileCase(state7, vic7, "public_expose", "game.hos.bully.public_expose", 3, new List<int> { vic7.id }),
+                "P6: severe case (severity 3) still opens and gets punished");
+            state7.social.investigation.openTurn = state7.clock.Turn;
+            state7.social.recentIncidents.Add(new BullyIncident { actorId = state7.player.studentId, victimId = vic7.id, kind = "nt_looks_6", severity = 3, turn = state7.clock.Turn, reported = false });
+            InvestigationSystem.SubmitDefense(state7, "argue");
+            Check(state7.player.probationPoints > 0, "P6: severe case adds probation points");
+            InvestigationSystem.FinishInvestigation(state7);
+            for (int i = 0; i < InvestigationSystem.CaseCooldownTurns + 1; i++) state7.clock.Next();
+            HostilitySystem.FileReportFromConsequence(state7, vic7, rel7, "nt_looks_6", 3);
+            Check(!InvestigationSystem.HasCase(state7), "P6: already-adjudicated incident must not be prosecuted twice");
 
             passed = count - failures.Count;
             return failures;

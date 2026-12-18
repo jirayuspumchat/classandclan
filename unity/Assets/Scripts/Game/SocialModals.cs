@@ -94,7 +94,7 @@ namespace ClassAndClan.Game
             {
                 var scrim = Box("gm-modal-scrim", "sheet");
                 scrim.name = "gm-social-modal";
-                if (allowScrimClose) Tap(scrim, () => scrim.RemoveFromHierarchy());
+                if (allowScrimClose) Tap(scrim, () => { if (!scrim.ClassListContains("soc-result-scrim")) scrim.RemoveFromHierarchy(); });
                 page = Box("gm-person-sheet", "soc-page", "standalone");
                 page.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
                 scrim.Add(page);
@@ -182,23 +182,46 @@ namespace ClassAndClan.Game
         /// <summary>เปิดการ์ดผลลัพธ์ fill ใส่เนื้อหา แล้วต่อท้ายด้วยปุ่มไปต่อ (หรือ ctaText)</summary>
         /// ปุ่มย้อนกลับของเครื่องเทียบเท่ากดไปต่อ (GameScreen.Back อ่าน userData ของกรอบที่มีคลาส soc-result-scrim) ขั้นถัดไปจึงไม่หลุด
         internal static VisualElement OpenResultCard(VisualElement host, GameState state, string title, string emoji, Student who,
-            Action<ScrollView> fill, Action onContinue, string ctaText = null, Teacher teacher = null)
+            Action<ScrollView> fill, Action onContinue, string ctaText = null, Teacher teacher = null, int tone = 0)
         {
             if (host == null) { onContinue?.Invoke(); return null; }
             var (scrim, _, body) = OpenCenterDialog(host, title, "", who != null || teacher != null ? null : emoji,
                 allowScrimClose: false, forceStandalone: true, avatarState: state, avatar: who);
-            if (teacher != null && state != null)
+            var scene = InteractionDialog.Mount(body.parent, state, who, teacher: teacher);
+            scene?.React(tone);
+            if (scene != null)
+                body.parent.Q(className: "soc-page-head").Add(MoodTagOf(who != null ? PeopleSystem.MoodOf(state, who) : PeopleSystem.MoodOf(state, teacher)));
+            return FinishCard(scrim, body, fill, onContinue, ctaText);
+        }
+
+        static void Respond(VisualElement scrim, int tone, Action<ScrollView> fill, Action onContinue,
+            List<(int who, string dim, int delta)> effects = null, bool declined = false, ChibiEmotion? scripted = null)
+        {
+            if (scrim.ClassListContains("soc-result-scrim")) return;
+            var body = scrim.Q<ScrollView>(className: "soc-page-body");
+            var page = body.parent;
+            page.Q<InteractionSceneView>()?.React(tone, effects, scripted: scripted, declined: declined);
+            page.Q(className: "soc-footer")?.RemoveFromHierarchy();
+            foreach (var btn in page.Query(className: "gm-sheet-icon-btn").ToList())
             {
-                // การ์ดผลของครูหน้าตาเดียวกับของนักเรียน: รูปหัวครูหน้าชื่อ (ผู้ออกแบบสั่ง 2026-12-11)
-                var mini = Box("soc-page-av");
-                var chibi = new ChibiView { HeadOnly = true, Data = PeopleSystem.AppearanceOf(state, teacher) };
-                chibi.AddToClassList("gm-avatar-chibi");
-                mini.Add(chibi);
-                scrim.Q(className: "soc-page-title")?.Insert(0, mini);
+                btn.SetEnabled(false);
+                btn.style.visibility = Visibility.Hidden;
             }
-            // อารมณ์ของคนนั้นอยู่ขวาสุดของแถวรูปกับชื่อ สีตัวอักษรบอกอารมณ์ (ผู้ออกแบบสั่ง 2026-12-09)
-            if (state != null && (who != null || teacher != null))
-                scrim.Q(className: "soc-page-head")?.Add(MoodTagOf(who != null ? PeopleSystem.MoodOf(state, who) : PeopleSystem.MoodOf(state, teacher)));
+            body.SetEnabled(true);
+            body.Clear();
+            body.scrollOffset = Vector2.zero;
+            FinishCard(scrim, body, fill, onContinue);
+        }
+
+        static void RespondMessage(VisualElement scrim, bool acted, string message, bool good, Action<bool, string, bool> done)
+        {
+            Respond(scrim, good ? 1 : -1, b => b.Add(Text(message, "soc-fx-headline", "bold")),
+                () => done?.Invoke(acted, "", good));
+        }
+
+        static VisualElement FinishCard(VisualElement scrim, ScrollView body, Action<ScrollView> fill,
+            Action onContinue, string ctaText = null)
+        {
             body.AddToClassList("soc-result-body");
             fill?.Invoke(body);
             // ข้อความเนื้อหาจัดกึ่งกลาง และตัดบรรทัดให้ยาวใกล้เคียงกัน ไม่ทิ้งคำเดียวค้างบรรทัดสุดท้าย
@@ -217,7 +240,12 @@ namespace ClassAndClan.Game
                 onContinue?.Invoke();
             }
             Tap(cont, Continue);
-            body.Add(cont);
+            if (body.parent.ClassListContains("vn-card"))
+            {
+                cont.AddToClassList("vn-next");
+                body.parent.Add(cont);
+            }
+            else body.Add(cont);
             scrim.AddToClassList("soc-result-scrim");
             scrim.userData = (Action)Continue;
             return scrim;
@@ -265,7 +293,7 @@ namespace ClassAndClan.Game
         /// d* = ค่าที่เปลี่ยนจริงของความสัมพันธ์กับครู · energySpent = พลังงานที่ใช้ (ผู้ออกแบบสั่ง 2026-12-11)
         /// </summary>
         public static void OpenTeacherResultCard(VisualElement host, GameState state, Teacher t, string message,
-            int dClose, int dTrust, int dRespect, int energySpent, Action onContinue = null)
+            int dClose, int dTrust, int dRespect, int energySpent, Action onContinue = null, ScrollView inline = null)
         {
             if (string.IsNullOrEmpty(message) || t == null) { onContinue?.Invoke(); return; }
             var items = new List<(int who, string labelKey, string word, bool up, bool good)>();
@@ -274,11 +302,25 @@ namespace ClassAndClan.Game
             Rel("trust", dTrust);
             Rel("respect", dRespect);
             if (energySpent > 0) items.Add((-1, EnergyLabelKey, Loc.Format("game.soc.out.energy", energySpent, state.player.energy), false, false));
-            OpenResultCard(host, state, GameText.TeacherName(t), null, null, body =>
+            void Fill(ScrollView body)
             {
                 body.Add(Text(message, "soc-fx-headline", "bold"));
                 if (items.Count > 0) body.Add(EffectBox(state, items, t));
-            }, onContinue, null, t);
+            }
+            int score = dClose + dTrust + dRespect;
+            if (inline == null)
+            {
+                OpenResultCard(host, state, GameText.TeacherName(t), null, null, Fill, onContinue, null, t, score);
+                return;
+            }
+            inline.parent.Q<InteractionSceneView>()?.React(score);
+            inline.Clear();
+            inline.scrollOffset = Vector2.zero;
+            Fill(inline);
+            var next = Box("st-modal-cta");
+            next.Add(Text(Loc.Get("game.cev.continue"), "st-modal-cta-label", "bold"));
+            Tap(next, () => { if (next.panel != null) onContinue?.Invoke(); });
+            inline.Add(next);
         }
 
         /// <summary>
@@ -361,7 +403,7 @@ namespace ClassAndClan.Game
         /// <summary>
         /// เคาะบรรทัดให้สมดุล (ผู้ออกแบบสั่ง 2026-12-11 แทนแบบตัดที่ช่องว่าง ซึ่งทิ้งคำเดียวค้างบรรทัดเมื่อวลีไทยยาวไม่มีช่องว่าง)
         /// ไม่แทรกตัวขึ้นบรรทัดเอง แต่หาความกว้างแคบสุดที่ข้อความยังได้จำนวนบรรทัดเท่าเดิม แล้วบีบป้ายให้กว้างเท่านั้นและวางกึ่งกลาง
-        /// ตัวจัดข้อความแบบ advanced (ICU) จึงเลือกจุดตัดระหว่างคำไทยเอง บรรทัดยาวใกล้เคียงกัน ไม่ตัดกลางคำ และไม่เหลือคำเดียวค้าง
+        /// ทำงานร่วมกับ ThaiWordWrap (U+200B) จึงเลือกจุดตัดระหว่างคำไทยเท่านั้น บรรทัดยาวใกล้เคียงกัน ไม่ตัดกลางคำ และไม่เหลือคำเดียวค้าง
         /// คำนวณใหม่เมื่อพื้นที่ของกล่องแม่เปลี่ยน · ใช้กับข้อความจัดกึ่งกลาง
         /// </summary>
         public static void BalanceLines(Label label)
@@ -373,7 +415,12 @@ namespace ClassAndClan.Game
             {
                 var parent = label.parent;
                 if (parent == null || string.IsNullOrEmpty(label.text)) return;
-                float avail = parent.contentRect.width - label.resolvedStyle.marginLeft - label.resolvedStyle.marginRight;
+                string wrapped = ThaiWordWrap.Wrap(label.text);
+                if (!ReferenceEquals(wrapped, label.text) && !string.Equals(wrapped, label.text, StringComparison.Ordinal))
+                    ((INotifyValueChanged<string>)label).SetValueWithoutNotify(wrapped);
+                float padBorder = label.resolvedStyle.paddingLeft + label.resolvedStyle.paddingRight
+                    + label.resolvedStyle.borderLeftWidth + label.resolvedStyle.borderRightWidth;
+                float avail = parent.contentRect.width - label.resolvedStyle.marginLeft - label.resolvedStyle.marginRight - padBorder;
                 if (avail <= 1f || (Mathf.Abs(avail - lastAvail) < 1f && lastText == label.text)) return;
                 lastAvail = avail;
                 lastText = label.text;
@@ -393,7 +440,7 @@ namespace ClassAndClan.Game
                     float mid = (lo + hi) * 0.5f;
                     if (Height(mid) <= full + 0.5f) hi = mid; else lo = mid;
                 }
-                label.style.maxWidth = Mathf.Ceil(hi) + 1f;
+                label.style.maxWidth = Mathf.Ceil(hi + padBorder) + 2f;
                 label.style.alignSelf = Align.Center;
             });
         }
@@ -403,7 +450,7 @@ namespace ClassAndClan.Game
         {
             if (string.IsNullOrEmpty(message)) { onContinue?.Invoke(); return; }
             OpenResultCard(host, state, title, null, who,
-                body => body.Add(Text(message, "soc-fx-headline", "bold")), onContinue);
+                body => body.Add(Text(message, "soc-fx-headline", "bold")), onContinue, tone: 1);
         }
 
         /// <summary>ปุ่มหลักค้างล่างสุดของหน้าย่อย (น้ำเงินดำ) ข้อความซ้าย ค่าใช้จ่ายขวา</summary>
@@ -480,7 +527,7 @@ namespace ClassAndClan.Game
             var cells = new List<VisualElement>();
 
             var grid = Box("soc-status-grid");
-            void AddCell(string dim, SocialCatalog.StatusDef st)
+            void AddCell(string dim, SocialCatalog.StatusDef st, SocialCatalog.StatusDef[] statuses, int unlocked)
             {
                 string label = SocialSystem.StatusName(dim, st.Id);
                 var cell = StatusCell(Loc.Get("game.people.bar." + dim), Loc.Get("game.soc.st." + dim + "." + st.Id), st.Tone, st.IsSpecial);
@@ -492,14 +539,21 @@ namespace ClassAndClan.Game
                     cell.AddToClassList("selected");
                     descTitle.text = label;
                     descText.text = Loc.Get("game.soc.st." + dim + "." + st.Id + ".desc");
+                    if (rel?.known == true)
+                    {
+                        var past = statuses.Where((item, i) => item.Id != st.Id && (unlocked & (1 << i)) != 0)
+                            .Select(item => SocialSystem.StatusName(dim, item.Id)).ToArray();
+                        if (past.Length > 0)
+                            descText.text += "\n" + Loc.Format("game.soc.mem.past", string.Join(", ", past));
+                    }
                     desc.style.display = DisplayStyle.Flex;
                 });
                 cells.Add(cell);
                 grid.Add(cell);
             }
-            AddCell("close", cSt);
-            AddCell("trust", tSt);
-            AddCell("respect", rSt);
+            AddCell("close", cSt, SocialCatalog.CloseStatuses, rel?.unlockedCloseMask ?? 0);
+            AddCell("trust", tSt, SocialCatalog.TrustStatuses, rel?.unlockedTrustMask ?? 0);
+            AddCell("respect", rSt, SocialCatalog.RespectStatuses, rel?.unlockedRespectMask ?? 0);
             if (rel != null && (rel.hate >= HostilityCatalog.HateTiers[1].MinHate || rel.tagBurned))
             {
                 var hSt = HostilitySystem.ViewOf(state, s, rel);
@@ -1113,7 +1167,10 @@ namespace ClassAndClan.Game
         public static VisualElement BuildMemoriesCard(GameState state, Student s, Relation rel)
         {
             var box = Box("gm-modal-box");
-            box.Add(Text(Loc.Get("game.soc.mem.title"), "gm-modal-section-title", "bold"));
+            if (rel != null && (rel.giftsGiven > 0 || rel.activityMercy > 0))
+                box.Add(Text(Loc.Format("game.soc.mem.pair", rel.giftsGiven, rel.activityMercy), "soc-mem-desc"));
+            if (rel?.apologyForgiven == true)
+                box.Add(Text(Loc.Get("game.soc.mem.forgiven"), "soc-mem-desc"));
 
             var activeLoan = SocialSystem.ActiveLoanWith(state, s.id);
             if (activeLoan != null)
@@ -1129,6 +1186,18 @@ namespace ClassAndClan.Game
                 box.Add(fav);
             }
 
+            // กิจกรรมที่ทำด้วยกันบ่อยที่สุด: ชื่อ สถิติ และป้ายของคู่ (ประจำคู่ คู่ปรับ ที่พักใจ เล่นทีไรตีกัน)
+            foreach (var (name, detail, bond) in ActivityMemorySystem.PairSummary(rel))
+            {
+                var row = Box("soc-mem-row");
+                var head = Box("soc-st-detail-head");
+                head.Add(Text(name, "soc-mem-desc", "bold"));
+                if (bond.Length > 0) head.Add(Text(bond, "soc-mini-pill", "good"));
+                row.Add(head);
+                row.Add(Text(detail, "soc-mem-date"));
+                box.Add(row);
+            }
+
             if (rel?.memories == null || rel.memories.Count == 0)
             {
                 box.Add(Text(Loc.Get("game.soc.mem.empty"), "gm-modal-locked-hint"));
@@ -1140,15 +1209,17 @@ namespace ClassAndClan.Game
             for (int i = rel.memories.Count - 1; i >= 0 && shown < 8; i--, shown++)
             {
                 var m = rel.memories[i];
+                if (m == null) continue;
                 var row = Box("soc-mem-row");
                 string dateText = GameText.DayTitle(m.week, m.day);
                 string desc = !string.IsNullOrEmpty(m.summaryKey)
-                    ? GameText.Feed(state, new FeedEntry { key = m.summaryKey, args = m.summaryArgs })
+                    ? GameText.Feed(state, new FeedEntry { key = m.summaryKey, args = m.summaryArgs ?? Array.Empty<string>() })
                     : m.topicId;
                 var top = Box("soc-st-detail-head");
                 top.Add(Text(dateText, "soc-mem-date"));
                 string heartTag = RomanceSystem.MemoryTag(m);
                 if (heartTag.Length > 0) top.Add(Text(heartTag, "soc-mini-pill", "good"));
+                else if (ActivityMemorySystem.Intensity(m) >= 3) top.Add(Text(Loc.Get("game.act.mem.pinned_tag"), "soc-mini-pill", "good"));
                 else if (m.recalled) top.Add(Text(Loc.Get("game.soc.mem.echoed_tag"), "soc-mini-pill", "good"));
                 else if (m.longImpact) top.Add(Text(Loc.Get("game.soc.mem.deep_tag"), "soc-mini-pill", "neutral"));
                 row.Add(top);
@@ -1174,6 +1245,7 @@ namespace ClassAndClan.Game
             string nick = GameText.Nick(s);
 
             var (scrim, card, body) = OpenCenterDialog(host, Loc.Format("game.soc.talk.title", nick), "", "💬");
+            InteractionDialog.Mount(body.parent, state, s);
 
             string searchQuery = "";
             int randomSalt = 0;
@@ -1510,7 +1582,7 @@ namespace ClassAndClan.Game
                 lastRes = res;
                 TalkDeck.RecordUse(state, chosen);
                 SaveQuiet(state);
-                ShowTalkOutcome(host, scrim, state, s, res, null); // ปิดหน้าคุยแล้ว Report ทำงานเองตอนหน้าหลุด
+                ShowTalkOutcome(host, scrim, state, s, res, null);
             });
         }
 
@@ -1524,9 +1596,10 @@ namespace ClassAndClan.Game
         static void ShowTalkOutcome(VisualElement host, VisualElement scrim, GameState state, Student s, SocialSystem.TalkOutcome res, Action onFinish)
         {
             if (res.Ok) SfxPlayer.Play(SfxId.Positive);
-            // ปิดหน้าคุยก่อน แล้วขึ้นผลเป็นการ์ดผลลัพธ์ (ผู้ออกแบบสั่ง 2026-12-06)
-            scrim.RemoveFromHierarchy();
-            OpenResultCard(host, state, GameText.Nick(s), null, s, body => FillTalkOutcome(body, state, s, res), onFinish);
+            int feeling = res.DeltaNpcHap - res.DeltaNpcPain;
+            if (feeling == 0) feeling = res.Ok ? (res.TopicAffinity >= 30 ? 4 : 1) : -1;
+            Respond(scrim, feeling, body => FillTalkOutcome(body, state, s, res), onFinish,
+                new List<(int, string, int)> { (s.id, "happiness", feeling) }, scripted: res.Reaction);
         }
 
         static void FillTalkOutcome(ScrollView body, GameState state, Student s, SocialSystem.TalkOutcome res)
@@ -1581,6 +1654,7 @@ namespace ClassAndClan.Game
                 AddRel("respect", res.DeltaRespect);
                 if (res.DeltaNpcHap != 0)
                     items.Add((s.id, EffectLabelKey("happiness"), EffectWord("happiness", res.DeltaNpcHap), res.DeltaNpcHap > 0, res.DeltaNpcHap > 0));
+                AddStressEffect(items, s.id, res.DeltaNpcStress);
                 // ผลต่อตัวผู้เล่น: ความสุขที่ได้จริง และชื่อเสียงกับกลุ่มของเพื่อน
                 if (res.PlayerHapDelta != 0)
                     items.Add((-1, EffectLabelKey("happiness"), EffectWord("happiness", res.PlayerHapDelta), res.PlayerHapDelta > 0, res.PlayerHapDelta > 0));
@@ -1598,7 +1672,7 @@ namespace ClassAndClan.Game
                 // พลังงานที่ใช้คุยครั้งนี้ อยู่ท้ายส่วนของคุณ (ทรัพยากรแสดงเป็นตัวเลขเหมือนการ์ดวันนี้ ไม่ใช่ผลดีหรือร้าย)
                 if (res.EnergySpent > 0)
                     items.Add((-1, EnergyLabelKey, Loc.Format("game.soc.out.energy", res.EnergySpent, state.player.energy), false, false));
-                if (items.Count > 0) body.Add(EffectBox(state, items));
+                if (items.Count > 0) body.Add(EffectBox(state, items, speaker: s, reaction: res.Reaction));
             }
         }
 
@@ -1659,6 +1733,8 @@ namespace ClassAndClan.Game
             var (scrim, _, body) = OpenCenterDialog(host,
                 Loc.Format("game.soc.gift.title", GameText.Nick(s)),
                 Loc.Get("game.soc.gift.sub"), "🎁");
+            InteractionDialog.Mount(body.parent, state, s, SceneTone.Friend);
+            bool committed = false;
 
             var cards = new List<VisualElement>();
             foreach (var stack in soc.inventory)
@@ -1675,11 +1751,12 @@ namespace ClassAndClan.Game
                 c.Add(chips);
                 Tap(c, () =>
                 {
+                    if (committed) return;
+                    committed = true;
                     var res = SocialSystem.TryGiveGift(state, s, itemId);
                     if (res.Acted) SaveQuiet(state);
                     if (res.Ok) SfxPlayer.Play(SfxId.Sparkle);
-                    scrim.RemoveFromHierarchy();
-                    onDone?.Invoke(res.Acted, res.Message, res.Ok);
+                    RespondMessage(scrim, res.Acted, res.Message, res.Ok, onDone);
                 });
                 cards.Add(c);
             }
@@ -1700,6 +1777,8 @@ namespace ClassAndClan.Game
             string nick = GameText.Nick(s);
 
             var (scrim, _, body) = OpenCenterDialog(host, Loc.Format("game.soc.act.modal_title", nick), "", "🎮");
+            InteractionDialog.Mount(body.parent, state, s, SceneTone.Joy);
+            bool committed = false;
 
             // แบนเนอร์นัดนอกโรงเรียนโผล่เฉพาะตอนอยู่แท็บนอกโรงเรียน
             bool outBooked = SocialSystem.HasScheduledOutOfSchoolActivity(state);
@@ -1763,17 +1842,20 @@ namespace ClassAndClan.Game
                     // เช็กเงื่อนไขเดียวกับตอนกดจริง การ์ดที่ชวนไม่ได้จางลงพร้อมบอกเหตุผล
                     string blockReason = SocialSystem.ActivityBlockReason(state, s, act) ?? (dateMode ? RomanceSystem.DateBlockReason(state, s) : null);
                     bool blocked = blockReason != null;
+                    // เพื่อนขอพักกิจกรรมนี้ (เข็ดจากรอบก่อน): การ์ดไม่จาง มีปุ่มง้อให้หายเคืองแทน
+                    bool sulking = blocked && blockReason == ActivityMemorySystem.AvoidReason(state, s, rel, act);
                     var c = Box("soc-card");
-                    if (blocked) c.AddToClassList("off");
+                    if (blocked && !sulking) c.AddToClassList("off");
                     c.Add(Emoji(act.Emoji, "soc-card-emoji"));
                     c.Add(Text(Loc.Get("game.soc.act." + act.Id), "soc-card-name", "bold"));
                     if (blocked) c.Add(Text(blockReason, "soc-card-why"));
+                    if (sulking) c.Add(MakeUpButton(act));
+                    // เหลือแค่ค่าใช้จ่ายจริง: พลังงาน และเงินเฉพาะกิจกรรมที่ต้องจ่าย (ผู้ออกแบบสั่งตัดชิป ฟรี มินิเกม ลุ้นเดือด 2026-12-11)
+                    // ส่วนลดของกิจกรรมประจำคู่สะท้อนอยู่ในตัวเลขพลังงานแล้ว
                     var chips = Box("soc-chips");
                     chips.Add(CostChip(LineIconKind.Bolt, costE.ToString()));
-                    chips.Add(act.MoneyCost > 0
-                        ? CostChip(null, Loc.Format("game.soc.money_baht", GameText.Number(act.MoneyCost)))
-                        : CostChip(null, Loc.Get("game.people.act.free"), "free"));
-                    if (act.HighStakes) chips.Add(CostChip(null, Loc.Get("game.soc.act.high_stakes"), "hot"));
+                    if (act.MoneyCost > 0)
+                        chips.Add(CostChip(null, Loc.Format("game.soc.money_baht", GameText.Number(act.MoneyCost))));
                     if (RomanceSystem.RitualDiscountFor(state, s, act) > 0) chips.Add(CostChip(LineIconKind.Heart, Loc.Get("game.rom.ritual_chip"), "free"));
                     c.Add(chips);
                     if (!blocked)
@@ -1786,43 +1868,110 @@ namespace ClassAndClan.Game
                             int e0 = state.player.energy, m0 = state.player.money, h0 = state.player.happiness;
                             int c0 = r0.close, t0 = r0.trust, p0 = r0.respect;
 
-                            var res = SocialSystem.TryScheduleActivity(state, s, capturedAct.Id, dateMode, out var played);
+                            bool hasMg = !capturedAct.IsOutOfSchool && Minigames.MinigameRegistry.HasMinigame(capturedAct.Id);
+                            if (committed) return;
+                            committed = true;
+                            var res = SocialSystem.TryScheduleActivity(state, s, capturedAct.Id, dateMode, out var played, deferInSchoolResolve: hasMg);
                             if (!res.Acted && !res.Ok)
                             {
+                                committed = false;
                                 // ทำไม่ได้ (ไม่น่าเกิดเพราะเช็กก่อนแล้ว) บอกเหตุผลบนการ์ดกิจกรรม
                                 c.AddToClassList("off");
                                 c.Add(Text(res.Message, "soc-card-why"));
                                 return;
                             }
-                            SaveQuiet(state);
-                            scrim.RemoveFromHierarchy();
-                            onDone?.Invoke(true, "", res.Ok); // รีเฟรชการ์ดคน ผลขึ้นในการ์ดผลลัพธ์แทน
 
-                            // การ์ดผลตอบรับด้านล่าง ทั้งเล่นในโรงเรียน นัดนอกโรงเรียน และโดนปฏิเสธ (ผู้ออกแบบสั่ง 2026-12-09)
-                            string actName = Loc.Get("game.soc.act." + capturedAct.Id);
-                            string headline = played != null ? Loc.Format(played.FeedKey, nick, actName) : res.Message;
-                            var r1 = PeopleSystem.FindOrCreateStudentRelation(state, s);
-                            var items = new List<(int who, string labelKey, string word, bool up, bool good)>();
-                            void Rel(string dim, int d) { if (d != 0) items.Add((s.id, EffectLabelKey(dim), EffectWord(dim, d), d > 0, d > 0)); }
-                            Rel("close", r1.close - c0);
-                            Rel("trust", r1.trust - t0);
-                            Rel("respect", r1.respect - p0);
-                            int dh = state.player.happiness - h0;
-                            if (dh != 0) items.Add((-1, EffectLabelKey("happiness"), EffectWord("happiness", dh), dh > 0, dh > 0));
-                            int dm = state.player.money - m0;
-                            if (dm != 0) items.Add((-1, EffectLabelKey("money"), Loc.Format("game.soc.money_baht", GameText.Number(Math.Abs(dm))), dm > 0, dm > 0));
-                            int de = e0 - state.player.energy;
-                            if (de > 0) items.Add((-1, EnergyLabelKey, Loc.Format("game.soc.out.energy", de, state.player.energy), false, false));
-                            OpenResultCard(host, state, nick, null, s, b =>
+                            void ShowActivityResult(SocialSystem.ActivityOutcome outcome, string extraHighlight)
                             {
-                                b.Add(Text(headline, "soc-fx-headline", "bold"));
-                                if (items.Count > 0) b.Add(EffectBox(state, items));
-                            }, null);
+                                SaveQuiet(state);
+
+                                // การ์ดผลตอบรับด้านล่าง ทั้งเล่นในโรงเรียน นัดนอกโรงเรียน และโดนปฏิเสธ (ผู้ออกแบบสั่ง 2026-12-09)
+                                string actName = Loc.Get("game.soc.act." + capturedAct.Id);
+                                string headline = outcome != null ? Loc.Format(outcome.FeedKey, nick, actName) : res.Message;
+                                var r1 = PeopleSystem.FindOrCreateStudentRelation(state, s);
+                                var items = new List<(int who, string labelKey, string word, bool up, bool good)>();
+                                void Rel(string dim, int d) { if (d != 0) items.Add((s.id, EffectLabelKey(dim), EffectWord(dim, d), d > 0, d > 0)); }
+                                Rel("close", r1.close - c0);
+                                Rel("trust", r1.trust - t0);
+                                Rel("respect", r1.respect - p0);
+                                if (outcome != null)
+                                {
+                                    Rel("happiness", outcome.DeltaNpcHappiness);
+                                    AddStressEffect(items, s.id, outcome.DeltaNpcStress);
+                                }
+                                int dh = state.player.happiness - h0;
+                                if (dh != 0) items.Add((-1, EffectLabelKey("happiness"), EffectWord("happiness", dh), dh > 0, dh > 0));
+                                int dm = state.player.money - m0;
+                                if (dm != 0) items.Add((-1, EffectLabelKey("money"), Loc.Format("game.soc.money_baht", GameText.Number(Math.Abs(dm))), dm > 0, dm > 0));
+                                int de = e0 - state.player.energy;
+                                if (de > 0) items.Add((-1, EnergyLabelKey, Loc.Format("game.soc.out.energy", de, state.player.energy), false, false));
+                                Respond(scrim, res.Ok ? 1 : -1, b =>
+                                {
+                                    if (!string.IsNullOrEmpty(extraHighlight))
+                                        b.Add(Text(extraHighlight, "soc-mem-banner-txt", "medium"));
+                                    b.Add(Text(headline, "soc-fx-headline", "bold"));
+                                    if (items.Count > 0) b.Add(EffectBox(state, items));
+                                }, () => onDone?.Invoke(true, "", res.Ok));
+                            }
+
+                            if (hasMg && res.Ok)
+                            {
+                                body.SetEnabled(false);
+                                Minigames.MinigameModal.Open(host, state, s, capturedAct, mgRes =>
+                                {
+                                    // พลังงานหักไปแล้วตอนตอบรับ: สรุปผลกิจกรรมเสมอ ไม่ว่าจะเล่นจบ กดข้าม หรือหน้าต่างถูกปิดไปเอง
+                                    var outcome = SocialSystem.CompleteDeferredInSchoolActivity(state, s, capturedAct.Id, mgRes);
+                                    if (mgRes != null && mgRes.Aborted)
+                                    {
+                                        // หน้าต่างถูกถอดออกจากจอ (ออกจากหน้าเกม ล้างหน้าจอ) บันทึกผลอย่างเดียว ไม่เปิดการ์ดบนหน้าที่กำลังปิด
+                                        SaveQuiet(state);
+                                        return;
+                                    }
+                                    ShowActivityResult(outcome, mgRes != null ? mgRes.HighlightText : "");
+                                });
+                                return;
+                            }
+                            ShowActivityResult(played, "");
                         });
                     }
                     cards.Add(c);
                 }
                 listHost.Add(CardGrid(cards));
+            }
+
+            // ปุ่มง้อบนการ์ดกิจกรรมที่เพื่อนขอพัก: ใช้พลังงานเท่าคุย ง้อได้วันละครั้ง ผลขึ้นการ์ดผลลัพธ์
+            VisualElement MakeUpButton(SocialCatalog.ActivityDef act)
+            {
+                string why = ActivityMemorySystem.MakeUpBlockReason(state, s, rel, act);
+                var btn = Box("soc-card-makeup");
+                if (why != null)
+                {
+                    btn.AddToClassList("disabled");
+                    btn.Add(Text(why, "soc-card-makeup-txt", "bold"));
+                    return btn;
+                }
+                btn.Add(Text(Loc.Get("game.act.makeup.btn"), "soc-card-makeup-txt", "bold"));
+                btn.Add(Icon(LineIconKind.Bolt, "soc-card-makeup-icon"));
+                btn.Add(Text(ActivityMemorySystem.MakeUpEnergy(state, s, rel).ToString(), "soc-card-makeup-txt", "bold"));
+                Tap(btn, () =>
+                {
+                    var r1 = PeopleSystem.FindOrCreateStudentRelation(state, s);
+                    if (committed) return;
+                    committed = true;
+                    var mk = ActivityMemorySystem.MakeUp(state, s, r1, act);
+                    if (mk.Energy == 0) { committed = false; return; }
+                    SaveQuiet(state);
+                    var items = new List<(int who, string labelKey, string word, bool up, bool good)>();
+                    if (mk.DClose != 0) items.Add((s.id, EffectLabelKey("close"), EffectWord("close", mk.DClose), mk.DClose > 0, mk.DClose > 0));
+                    if (mk.DTrust != 0) items.Add((s.id, EffectLabelKey("trust"), EffectWord("trust", mk.DTrust), mk.DTrust > 0, mk.DTrust > 0));
+                    items.Add((-1, EnergyLabelKey, Loc.Format("game.soc.out.energy", mk.Energy, state.player.energy), false, false));
+                    Respond(scrim, mk.Ok ? 1 : -1, b =>
+                    {
+                        b.Add(Text(mk.Headline, "soc-fx-headline", "bold"));
+                        b.Add(EffectBox(state, items));
+                    }, () => onDone?.Invoke(true, "", mk.Ok));
+                });
+                return btn;
             }
 
             VisualElement SubTab(string labelKey, int count)
@@ -1868,6 +2017,8 @@ namespace ClassAndClan.Game
             var (scrim, card, body) = OpenCenterDialog(host,
                 Loc.Format("game.soc.loan.title", nick),
                 Loc.Format("game.soc.shop.money_now", GameText.Number(state.player.money)), "💸");
+            InteractionDialog.Mount(body.parent, state, s);
+            bool committed = false;
 
             var activeLoan = SocialSystem.ActiveLoanWith(state, s.id);
             if (activeLoan != null)
@@ -1890,11 +2041,12 @@ namespace ClassAndClan.Game
                 else
                     Tap(repayBtn, () =>
                     {
+                        if (committed) return;
+                        committed = true;
                         var res = SocialSystem.TryRepayLoan(state, s);
                         if (res.Acted) SaveQuiet(state);
                         if (res.Ok) SfxPlayer.Play(SfxId.Money);
-                        scrim.RemoveFromHierarchy();
-                        onDone?.Invoke(res.Acted, res.Message, res.Ok);
+                        RespondMessage(scrim, res.Acted, res.Message, res.Ok, onDone);
                     });
                 return;
             }
@@ -1947,6 +2099,8 @@ namespace ClassAndClan.Game
             Tap(askBtn, () =>
             {
                 if (askBtn.ClassListContains("off")) return;
+                if (committed) return;
+                committed = true;
                 int requested = amount; // จำยอดที่ขอตอนกด ข้อเสนอบางส่วนใช้ยอดนี้เสมอ
                 var eval = SocialSystem.EvaluateLoanRequest(state, s, requested);
                 evalHost.Clear();
@@ -1955,32 +2109,32 @@ namespace ClassAndClan.Game
                     var res = SocialSystem.CommitLoan(state, s, requested, eval.OfferedAmount, refused: false);
                     SaveQuiet(state);
                     SfxPlayer.Play(SfxId.Money);
-                    scrim.RemoveFromHierarchy();
-                    onDone?.Invoke(true, res.Message, true);
+                    RespondMessage(scrim, true, res.Message, true, onDone);
                 }
                 else if (eval.Decision == "partial")
                 {
+                    committed = false;
+                    scrim.Q<InteractionSceneView>()?.React(0);
                     var offerCard = Box("soc-echo-card");
                     offerCard.Add(Text(Loc.Format("game.soc.loan.partial_offer", nick, GameText.Number(eval.OfferedAmount), GameText.Number(requested)), "soc-echo-txt", "bold"));
                     var acceptBtn = Box("soc-cta", "inline");
                     acceptBtn.Add(Text(Loc.Format("game.soc.loan.accept_partial", GameText.Number(eval.OfferedAmount)), "soc-cta-label", "bold"));
                     Tap(acceptBtn, () =>
                     {
+                        if (committed || acceptBtn.panel == null) return;
+                        committed = true;
                         var res = SocialSystem.CommitLoan(state, s, requested, eval.OfferedAmount, refused: false);
                         SaveQuiet(state);
-                        scrim.RemoveFromHierarchy();
-                        onDone?.Invoke(true, res.Message, true);
+                        RespondMessage(scrim, true, res.Message, true, onDone);
                     });
                     offerCard.Add(acceptBtn);
                     evalHost.Add(offerCard);
                 }
                 else
                 {
-                    // โดนปฏิเสธ: บันทึกผล ปิดหน้า แล้วให้ข้อความขึ้นบนการ์ดคนเป็นผลไม่ดี
                     var res = SocialSystem.CommitLoan(state, s, requested, 0, refused: true);
                     if (res.Acted) SaveQuiet(state);
-                    scrim.RemoveFromHierarchy();
-                    onDone?.Invoke(res.Acted, Loc.Format(eval.ReasonKey, nick), false);
+                    RespondMessage(scrim, res.Acted, Loc.Format(eval.ReasonKey, nick), false, onDone);
                 }
             });
         }
@@ -1992,6 +2146,8 @@ namespace ClassAndClan.Game
             var st = StudyPlan.Ensure(state);
             string nick = GameText.Nick(s);
             var (scrim, _, body) = OpenCenterDialog(host, Loc.Format("game.soc.copy.title", nick), "", "📝");
+            InteractionDialog.Mount(body.parent, state, s, SceneTone.Mystery);
+            bool committed = false;
 
             var risk = Box("soc-note", "warn");
             risk.Add(Icon(LineIconKind.Info, "soc-note-icon"));
@@ -2042,12 +2198,12 @@ namespace ClassAndClan.Game
                 int taskId = task.id;
                 if (!off) Tap(c, () =>
                 {
+                    if (committed) return;
+                    committed = true;
                     var res = StudyPlan.TryCopyHomework(state, s.id, taskId);
                     string msg = StudyPlan.FormatTaskResult(state, res);
                     if (res.Ok) SaveQuiet(state);
-                    scrim.RemoveFromHierarchy();
-                    // ลอกแล้วโดนครูจับได้ถือว่าเกิดขึ้นแล้วแต่ผลไม่ดี
-                    onDone?.Invoke(res.Ok, msg, res.Ok && res.Key != "game.study.copy.caught");
+                    RespondMessage(scrim, res.Ok, msg, res.Ok && res.Key != "game.study.copy.caught", onDone);
                 });
                 cards.Add(c);
             }
@@ -2091,6 +2247,8 @@ namespace ClassAndClan.Game
             var (scrim, card, body) = OpenCenterDialog(host,
                 Loc.Format("game.soc.tutor.title", nick),
                 Loc.Get(freeOk ? "game.soc.tutor.sub_free" : "game.soc.tutor.sub_offer"), "📚");
+            InteractionDialog.Mount(body.parent, state, s, SceneTone.Friend);
+            bool committed = false;
 
             // คนที่ขอให้ติวไม่ได้เลย (ยังไม่รู้จัก ศิษย์เก่าที่สนิทไม่พอ) บอกเหตุผลบนสุด
             string personBlock = SocialSystem.TutorPersonBlockReason(state, s);
@@ -2231,10 +2389,11 @@ namespace ClassAndClan.Game
             Tap(go, () =>
             {
                 if (go.ClassListContains("off") || selectedSubj < 0) return;
+                if (committed) return;
+                committed = true;
                 var res = SocialSystem.TryTutorWithOffer(state, s, selectedSubj, selectedOffer);
                 if (res.Acted) SaveQuiet(state);
-                scrim.RemoveFromHierarchy();
-                onDone?.Invoke(res.Acted, res.Message, res.Ok);
+                RespondMessage(scrim, res.Acted, res.Message, res.Ok, onDone);
             });
         }
 
@@ -2247,16 +2406,57 @@ namespace ClassAndClan.Game
             var def = SocialCatalog.FindEvent(ev.eventId);
             if (def == null) { ev.active = false; onDone?.Invoke(); return; }
 
-            var s1 = ev.primaryStudentId >= 0 && ev.primaryStudentId < state.world.students.Count ? state.world.students[ev.primaryStudentId] : null;
-            var s2 = ev.secondaryStudentId >= 0 && ev.secondaryStudentId < state.world.students.Count ? state.world.students[ev.secondaryStudentId] : null;
-            if (s1 == null) { ev.active = false; onDone?.Invoke(); return; }
+            int myStudentId = state.player?.studentId ?? -1;
+            var s1 = ev.primaryStudentId >= 0 && ev.primaryStudentId < state.world.students.Count && ev.primaryStudentId != myStudentId
+                ? state.world.students[ev.primaryStudentId] : null;
+            var s2 = ev.secondaryStudentId >= 0 && ev.secondaryStudentId < state.world.students.Count && ev.secondaryStudentId != myStudentId
+                ? state.world.students[ev.secondaryStudentId] : null;
+            if (s1 == null && def.Id != "hos_depression_support") { ev.active = false; onDone?.Invoke(); return; }
 
-            string n1 = GameText.Nick(s1);
+            string n1 = s1 != null ? GameText.Nick(s1) : "";
             string n2 = s2 != null ? GameText.Nick(s2) : "";
             // การ์ดตัวเลือกไม่มีบรรทัดคำนำใต้หัว (ผู้ออกแบบสั่ง 2026-12-09) หัวเรื่องกับกล่องเล่าเรื่องพอแล้ว
             var (scrim, _, body) = OpenCenterDialog(host,
                 Loc.Get("game.soc.ev." + def.Id + ".title"),
                 "", def.Emoji, allowScrimClose: false);
+            // Some event records carry a placeholder student even though the story has no student speaker.
+            var theme = InteractionSceneTheme.EventTone(def.Id);
+            if (def.Id == "react_teacher_warning")
+            {
+                int room = state.world.playerRoom;
+                int teacherId = room >= 0 && room < state.world.rooms.Count ? state.world.rooms[room].homeroomTeacher : -1;
+                if (teacherId >= 0 && teacherId < state.world.teachers.Count)
+                    InteractionDialog.Mount(body.parent, state, null, theme, teacher: state.world.teachers[teacherId])?.Begin(ChibiEmotion.Thinking);
+            }
+            else if (def.Id == "hos_depression_support")
+            {
+                if (s1 != null)
+                    InteractionDialog.Mount(body.parent, state, s1, theme)?.Begin(ChibiEmotion.Nervous);
+                else
+                {
+                    var guidance = state.world.teachers?.FirstOrDefault(t => t != null && t.role == "guidance");
+                    if (guidance != null)
+                        InteractionDialog.Mount(body.parent, state, null, theme, teacher: guidance)?.Begin(ChibiEmotion.Thinking);
+                }
+            }
+            else if (def.NeedsFriend)
+            {
+                var scene = InteractionDialog.Mount(body.parent, state, s1, theme, def.NeedsTwoFriends ? s2 : null);
+                switch (def.Id)
+                {
+                    case "dilemma_night_before_due": scene.Begin(ChibiEmotion.Crying); break;
+                    case "react_gratitude_return": scene.Begin(ChibiEmotion.Happy); break;
+                    case "sol_forgot_pe_kit": scene.Begin(ChibiEmotion.Surprised); break;
+                    case "npc_crisis_reachout":
+                    case "react_strict_family_warn":
+                    case "dilemma_exam_cheat_whisper": scene.Begin(ChibiEmotion.Nervous); break;
+                    case "hos_witness_bully":
+                        scene.Begin(ChibiEmotion.Nervous);
+                        scene.Begin(ChibiEmotion.Angry, 1);
+                        break;
+                    case "hos_toxic_provoke": scene.Begin(ChibiEmotion.Angry); break;
+                }
+            }
 
             var descBox = Box("st-quiz-box");
             descBox.Add(Text(Loc.Format("game.soc.ev." + def.Id + ".desc", n1, n2), "st-quiz-q", "medium"));
@@ -2284,9 +2484,7 @@ namespace ClassAndClan.Game
             {
                 bool anyGood = o.Effects != null && o.Effects.Any(e => e.dim == "fatigue" ? e.delta < 0 : e.delta > 0);
                 if (anyGood) SfxPlayer.Play(SfxId.Positive);
-                // ผลขึ้นเป็นการ์ดผลลัพธ์ใบใหม่ (ผู้ออกแบบสั่ง 2026-12-06) ปุ่มย้อนกลับจึงเทียบเท่ากดไปต่อ คิวถัดไปไม่หลุด
-                scrim.RemoveFromHierarchy();
-                OpenResultCard(host, state, Loc.Get("game.soc.ev." + def.Id + ".title"), def.Emoji, null, b =>
+                Respond(scrim, o.Tone, b =>
                 {
                     // ฉากก่อน ตัวเลขทีหลัง (#240): ประโยคสรุปตัวหนา แล้วค่อยเป็นกล่องเทาเดียวแยกตามคน ใส่สีแค่ลูกศรกับคำ (ผู้ออกแบบเลือก 2026-11-30)
                     b.Add(Text(o.Headline, "soc-fx-headline", "bold"));
@@ -2303,26 +2501,27 @@ namespace ClassAndClan.Game
                 {
                     SaveQuiet(state);
                     onDone?.Invoke();
-                });
+                }, o.Effects, scripted: InteractionReactionResolver.SpeakerForResult(o.ResultKey));
             }
 
+            bool resolved = false;
             foreach (string choiceId in def.Choices)
             {
                 string cid = choiceId;
-                var row = Box("st-proj-approach");
-                row.Add(ChoiceTitleRow(Loc.Format("game.soc.ev." + def.Id + ".c." + cid, n1, n2), ChoiceSkills(def.Id + "." + cid)));
-                row.Add(Text(Loc.Format("game.soc.ev." + def.Id + ".c." + cid + ".desc", n1, n2), "st-proj-app-desc"));
                 // ตัวเลือกที่ทำไม่ได้ตอนนี้ (เช่น เงินไม่พอคืนหนี้) จางลงพร้อมเหตุผล ไม่ให้กดแล้วโดนลงโทษ
                 string choiceBlock = SocialSystem.EventChoiceBlockReason(state, ev, cid);
+                // ปุ่มทึบสีประจำหัวข้อ: เหตุการณ์ความขัดแย้งสีแดง เหตุการณ์ทั่วไปสีเขียว CI (ผู้ออกแบบสั่ง 2026-12-11)
+                var row = ChoiceButton(Loc.Format("game.soc.ev." + def.Id + ".c." + cid, n1, n2),
+                    def.Id.StartsWith("hos_") ? "hot" : "mint", null, ChoiceSkills(def.Id + "." + cid), choiceBlock);
                 if (choiceBlock != null)
                 {
-                    row.AddToClassList("disabled");
-                    row.Add(Text(choiceBlock, "st-proj-app-desc", "warn"));
                     body.Add(row);
                     continue;
                 }
                 Tap(row, () =>
                 {
+                    if (resolved) return;
+                    resolved = true;
                     var outcome = SocialSystem.ResolvePostTurnEvent(state, cid, sliderVal);
                     SaveQuiet(state);
                     ShowEventResult(outcome);
@@ -2355,8 +2554,22 @@ namespace ClassAndClan.Game
             var (scrim, card, body) = OpenCenterDialog(host,
                 heartInv ? RomanceSystem.InviteTitle(state, inv, s) : Loc.Format("game.soc.invite.title." + inv.kind, nick, actName),
                 "", heartInv ? RomanceSystem.InviteEmoji(inv) : act?.Emoji ?? InviteEmoji(inv.kind), allowScrimClose: false);
+            InteractionDialog.Mount(body.parent, state, s, heartInv ? SceneTone.Heart : SceneTone.Friend);
 
             // คำพูดของคนชวน
+            if (!heartInv && (inv.reason == "friend_of" || inv.reason == "needs_tutor" || inv.reason == "fame" || inv.reason == "random"))
+            {
+                string reason = inv.reason;
+                string friend = "";
+                if (reason == "friend_of")
+                {
+                    if (inv.reasonArg >= 0 && inv.reasonArg < state.world.students.Count
+                        && PeopleSystem.FindStudentRelation(state, inv.reasonArg)?.known == true)
+                        friend = GameText.Nick(state.world.students[inv.reasonArg]);
+                    else reason = "random";
+                }
+                body.Add(Text(Loc.Format("game.soc.invite.reason." + reason, NpcLifeSystem.RoomLabel(state, s), friend), "gm-modal-quote"));
+            }
             var say = Box("st-quiz-box");
             say.Add(Text(heartInv ? RomanceSystem.InviteSpeech(state, inv, s) : InviteSpeech(state, inv, s, subj, actName), "st-quiz-q", "medium"));
             body.Add(say);
@@ -2365,23 +2578,24 @@ namespace ClassAndClan.Game
             string block = NpcInviteSystem.BlockReason(state, inv);
             int energy = NpcInviteSystem.EnergyCost(state, inv);
             int money = NpcInviteSystem.MoneyCost(inv);
-            var yes = Box("st-proj-approach");
-            yes.Add(Text(Loc.Get("game.soc.invite.accept." + inv.kind), "st-proj-app-title", "bold"));
-            yes.Add(Text(money > 0 ? Loc.Format("game.soc.invite.cost_money", energy, GameText.Number(money))
-                : energy <= 0 ? Loc.Get("game.people.act.free")
-                : Loc.Format("game.soc.invite.cost", energy), "st-proj-app-desc"));
-            if (block != null)
-            {
-                yes.AddToClassList("disabled");
-                yes.Add(Text(block, "st-proj-app-desc", "warn"));
-            }
+            // ปุ่มทึบสีประจำหัวข้อ ค่าใช้จ่ายเป็นไอคอนใต้ชื่อ (ผู้ออกแบบสั่ง 2026-12-11)
+            string inviteTone = heartInv ? "heart" : "mint";
+            var yesCosts = new List<(LineIconKind, string)>();
+            if (energy > 0) yesCosts.Add((LineIconKind.Bolt, GameText.Number(energy)));
+            if (money > 0) yesCosts.Add((LineIconKind.Coin, GameText.Number(money)));
+            // กิจกรรมในโรงเรียนที่มีมินิเกม: ปุ่มตอบรับแยกเป็น "เล่นด้วยกัน" (เปิดมินิเกม) กับ "รู้ผลเลย" (สรุปผลทันทีแบบเดิม)
+            bool mgInvite = !heartInv && act != null && !act.IsOutOfSchool && Minigames.MinigameRegistry.HasMinigame(act.Id);
+            var yes = ChoiceButton(Loc.Get(mgInvite ? "game.soc.invite.accept.activity_play" : "game.soc.invite.accept." + inv.kind), inviteTone, yesCosts, null, block);
             body.Add(yes);
+            VisualElement quick = null;
+            if (mgInvite)
+            {
+                quick = ChoiceButton(Loc.Get("game.soc.invite.accept.activity_quick"), inviteTone, yesCosts, null, block);
+                body.Add(quick);
+            }
 
             // ไว้คราวหน้า
-            bool known = PeopleSystem.FindStudentRelation(state, s.id)?.known ?? false;
-            var no = Box("st-proj-approach");
-            no.Add(Text(Loc.Get("game.soc.invite.decline"), "st-proj-app-title", "bold"));
-            no.Add(Text(Loc.Format(known ? "game.soc.invite.decline_desc" : "game.soc.invite.decline_desc_new", nick), "st-proj-app-desc"));
+            var no = ChoiceButton(Loc.Get("game.soc.invite.decline"), inviteTone);
             body.Add(no);
 
             bool done = false;
@@ -2389,14 +2603,24 @@ namespace ClassAndClan.Game
             {
                 if (done) return;
                 done = true;
+                var relation = PeopleSystem.FindStudentRelation(state, s.id);
+                int before = relation?.close ?? 0;
                 NpcInviteSystem.Decline(state, inv);
                 SaveQuiet(state);
-                scrim.RemoveFromHierarchy();
-                onDone?.Invoke();
+                Respond(scrim, -1, b =>
+                {
+                    b.Add(Text(Loc.Format(relation?.known == true ? "game.soc.invite.decline_desc" :
+                        "game.soc.invite.decline_desc_new", nick), "soc-fx-headline", "bold"));
+                    int delta = (relation?.close ?? 0) - before;
+                    if (delta != 0) b.Add(EffectBox(state, new List<(int, string, string, bool, bool)> {
+                        (s.id, EffectLabelKey("close"), EffectWord("close", delta), delta > 0, delta > 0)
+                    }));
+                }, onDone, declined: true);
             });
 
             if (block != null) return;
-            Tap(yes, () =>
+
+            void AcceptNow()
             {
                 if (done) return;
                 var res = NpcInviteSystem.Accept(state, inv);
@@ -2409,14 +2633,37 @@ namespace ClassAndClan.Game
                     return;
                 }
                 ShowInviteResult(host, scrim, state, s, res, onDone);
+            }
+
+            Tap(yes, () =>
+            {
+                if (done) return;
+                if (!mgInvite) { AcceptNow(); return; }
+                done = true;
+                body.SetEnabled(false);
+                // ยังไม่หักพลังงานระหว่างเล่น: คำชวนค้างในคิวจนมินิเกมจบ แล้วค่อยตอบรับพร้อมผลเกมครั้งเดียว
+                Minigames.MinigameModal.Open(host, state, s, act, mgRes =>
+                {
+                    var res = NpcInviteSystem.Accept(state, inv, mgRes);
+                    SaveQuiet(state);
+                    // หน้าต่างถูกถอดออกจากจอ (ออกจากหน้าเกม ล้างหน้าจอ): บันทึกผลอย่างเดียว คิวที่เหลือขึ้นตอนสร้างหน้าใหม่
+                    if (mgRes != null && mgRes.Aborted) return;
+                    if (!res.Ok)
+                    {
+                        scrim.RemoveFromHierarchy();
+                        onDone?.Invoke();
+                        return;
+                    }
+                    ShowInviteResult(host, scrim, state, s, res, onDone);
+                });
             });
+            if (quick != null) Tap(quick, AcceptNow);
         }
 
         static void ShowInviteResult(VisualElement host, VisualElement scrim, GameState state, Student s, NpcInviteSystem.InviteResult res, Action onDone)
         {
             if (res.Ok) SfxPlayer.Play(SfxId.Positive);
-            scrim.RemoveFromHierarchy();
-            OpenResultCard(host, state, GameText.Nick(s), null, s, body => FillInviteResult(body, state, res), onDone);
+            Respond(scrim, 1, body => FillInviteResult(body, state, res), onDone, res.Effects);
         }
 
         static void FillInviteResult(ScrollView body, GameState state, NpcInviteSystem.InviteResult res)
@@ -2446,7 +2693,7 @@ namespace ClassAndClan.Game
             switch (inv.kind)
             {
                 case "help":
-                    string other = s.problemArg >= 0 && s.problemArg < state.world.students.Count && (s.problem == "fight" || s.problem == "left_out" || s.problem == "heartbroken")
+                    string other = s.problemArg >= 0 && s.problemArg < state.world.students.Count && (s.problem == "fight" || s.problem == "left_out" || s.problem == "heartbroken" || s.problem == "bullied")
                         ? GameText.Nick(state.world.students[s.problemArg])
                         : s.problemArg >= 0 && s.problemArg < GameCatalog.Subjects.Length ? StudyPlan.SubjectName(GameCatalog.Subjects[s.problemArg]) : "";
                     return Loc.Format("game.soc.invite.say.help." + (string.IsNullOrEmpty(s.problem) ? "lonely" : s.problem), other);
@@ -2456,13 +2703,17 @@ namespace ClassAndClan.Game
                     var who = g != null && g.a >= 0 && g.a < state.world.students.Count ? state.world.students[g.a] : null;
                     return Loc.Format("game.soc.invite.say.gossip", who != null ? NpcLifeSystem.RoomLabel(state, who) : "");
                 case "tutor": return Loc.Format("game.soc.invite.say.tutor", subj);
-                case "activity": return Loc.Format("game.soc.invite.say.activity", actName);
+                case "room_visit": return Loc.Format("game.soc.invite.say.room_visit", NpcLifeSystem.RoomLabel(state, s));
+                case "activity":
+                    if (inv.reason == "rematch") return Loc.Format("game.soc.invite.say.rematch", actName);
+                    if (inv.reason == "ritual") return Loc.Format("game.soc.invite.say.ritual", actName);
+                    return Loc.Format("game.soc.invite.say.activity", actName);
                 default: return Loc.Get("game.soc.invite.say.chat");
             }
         }
 
         static string InviteEmoji(string kind) =>
-            kind == "tutor" ? "📚" : kind == "help" ? "🫂" : kind == "gossip" ? "🤫" : "💬";
+            kind == "tutor" ? "📚" : kind == "help" ? "🫂" : kind == "gossip" ? "🤫" : kind == "room_visit" ? "🏫" : "💬";
 
         // ================= Helper UI =================
 
@@ -2502,8 +2753,12 @@ namespace ClassAndClan.Game
         /// แถวละค่า: ชื่อค่า ซ้าย · ลูกศรกับคำ ขวา (ลูกศรตามทิศของค่า สีตามดีหรือแย่) · who = -1 คือตัวผู้เล่น ไว้ท้ายสุด
         /// </summary>
         /// who: studentId · -1 = ผู้เล่น · -2 = ครู (ต้องส่ง teacher มาด้วย)
-        static VisualElement EffectBox(GameState state, List<(int who, string labelKey, string word, bool up, bool good)> items, Teacher teacher = null)
+        static VisualElement EffectBox(GameState state, List<(int who, string labelKey, string word, bool up, bool good)> items, Teacher teacher = null,
+            Student speaker = null, ChibiEmotion? reaction = null)
         {
+            // แบบใหม่ (ผู้ออกแบบสั่ง 2026-12-11): ต่อคน 1 แถว · ซ้ายเป็นรูปครึ่งตัวในกรอบ 1 : 1.5 พื้นขาว
+            // ขวาเป็นชื่อชิดซ้ายบนสุด แล้วตารางช่องสถานะ 2 คอลัมน์ (4 ช่องต่อบล็อก เกินนั้นเพิ่มแถว)
+            // ช่องสถานะ: ไอคอน + ชื่อสถานะ แล้วลูกศรกับคำ · พื้นทึบตามผล (ดีเขียวเข้ม แย่แดง พลังงานที่ใช้เทาเข้ม) ตัวขาว
             var box = Box("soc-fx-box");
             var order = items.Select(e => e.who).Distinct().Where(w => w != -2 || teacher != null).OrderBy(w => w == -1 ? 1 : 0).ToList();
             int shown = 0;
@@ -2512,33 +2767,132 @@ namespace ClassAndClan.Game
                 if (who >= state.world.students.Count) continue;
                 if (shown++ > 0) box.Add(Box("soc-fx-divider"));
 
-                var head = Box("soc-fx-who-row");
-                var av = Box("soc-fx-av");
+                var person = Box("soc-fx-person");
+                var portrait = Box("soc-fx-portrait");
                 var chibi = new ChibiView
                 {
-                    HeadOnly = true,
-                    Data = who == -1 ? state.character : who < 0 ? PeopleSystem.AppearanceOf(state, teacher) : PeopleSystem.AppearanceOf(state, state.world.students[who]),
+                    Animate = false,
+                    ScenePortrait = true,
+                    Data = who == -1
+                        ? state.character.WithEmotion(PeopleSystem.EmotionOf(state, state.Me))
+                        : who < 0 ? PeopleSystem.AppearanceOf(state, teacher) : PeopleSystem.AppearanceOf(state, state.world.students[who]),
                 };
-                chibi.AddToClassList("soc-fx-av-chibi");
-                av.Add(chibi);
-                head.Add(av);
-                string name = who == -1 ? Loc.Get("game.soc.fx.you") : who < 0 ? GameText.TeacherName(teacher) : GameText.Nick(state.world.students[who]);
-                head.Add(Text(name, "soc-fx-who", "bold"));
-                box.Add(head);
+                if (who == speaker?.id && reaction.HasValue) chibi.SetEmotion(reaction.Value, true);
+                chibi.AddToClassList("soc-fx-portrait-chibi");
+                portrait.Add(chibi);
+                person.Add(portrait);
 
+                var side = Box("soc-fx-side");
+                string name = who == -1 ? Loc.Get("game.soc.fx.you") : who < 0 ? GameText.TeacherName(teacher) : GameText.Nick(state.world.students[who]);
+                side.Add(Text(name, "soc-fx-who", "bold"));
+
+                var cells = new List<VisualElement>();
                 foreach (var e in items.Where(x => x.who == who))
                 {
-                    var fxRow = Box("soc-fx-row");
-                    fxRow.Add(Text(e.labelKey.StartsWith(LiteralPrefix) ? e.labelKey.Substring(LiteralPrefix.Length) : Loc.Get(e.labelKey), "soc-fx-label"));
                     bool isEnergy = e.labelKey == EnergyLabelKey;
-                    var right = Box("soc-fx-right", isEnergy ? "neutral" : e.good ? "up" : "down");
-                    right.Add(Icon(isEnergy ? LineIconKind.Bolt : e.up ? LineIconKind.ArrowUp : LineIconKind.ArrowDown, "soc-fx-arrow"));
-                    right.Add(Text(e.word, "soc-fx-word", "medium"));
-                    fxRow.Add(right);
-                    box.Add(fxRow);
+                    // ไอคอนใหญ่อยู่กลางแนวตั้งด้านซ้าย · ขวาเป็นชื่อสถานะตัวใหญ่ แล้วลูกศรกับคำบรรทัดล่าง ชิดซ้ายแนวเดียวกับชื่อ (ผู้ออกแบบสั่ง 2026-12-11)
+                    var cell = Box("soc-fx-cell", isEnergy ? "neutral" : e.good ? "up" : "down");
+                    cell.Add(Icon(EffectIcon(e.labelKey), "soc-fx-cell-icon"));
+                    var txt = Box("soc-fx-cell-txt");
+                    var label = Text(e.labelKey.StartsWith(LiteralPrefix) ? e.labelKey.Substring(LiteralPrefix.Length) : Loc.Get(e.labelKey), "soc-fx-cell-label", "bold");
+                    FitOneLine(label, 15f, 11f);
+                    txt.Add(label);
+                    var bottom = Box("soc-fx-cell-bottom");
+                    if (!isEnergy) bottom.Add(Icon(e.up ? LineIconKind.ArrowUp : LineIconKind.ArrowDown, "soc-fx-cell-arrow"));
+                    var word = Text(e.word, "soc-fx-cell-word", "medium");
+                    FitOneLine(word, 13f, 10f); // คำยาวเกินช่องให้ตัวเล็กลง ไม่ตัดขึ้นบรรทัดใหม่กลางคำ (ผู้ออกแบบสั่ง 2026-12-11)
+                    bottom.Add(word);
+                    txt.Add(bottom);
+                    cell.Add(txt);
+                    cells.Add(cell);
                 }
+                side.Add(EffectGrid(cells));
+                person.Add(side);
+                box.Add(person);
             }
             return box;
+        }
+
+        /// <summary>
+        /// ข้อความบรรทัดเดียวที่ย่อขนาดเองเมื่อยาวเกินพื้นที่ (ผู้ออกแบบสั่ง 2026-12-11): ไม่ขึ้นบรรทัดใหม่กลางคำ
+        /// ขนาดตัวอักษรลดตามสัดส่วนความกว้างที่เหลือ ระหว่าง maxSize ถึง minSize
+        /// เล็กสุดแล้วยังไม่พอ: ขึ้นบรรทัดใหม่ได้ ตรงช่องว่างหรือจุดตัดคำที่มองไม่เห็น (U+200B) ในข้อความไทยเท่านั้น ไม่ตัดกลางคำ
+        /// </summary>
+        public static void FitOneLine(Label label, float maxSize, float minSize)
+        {
+            if (label == null) return;
+            label.style.whiteSpace = WhiteSpace.NoWrap;
+            label.style.fontSize = maxSize;
+            float lastAvail = -1f;
+            label.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                var parent = label.parent;
+                if (parent == null || string.IsNullOrEmpty(label.text)) return;
+                float used = 0f;
+                var dir = parent.resolvedStyle.flexDirection;
+                if (dir == FlexDirection.Row || dir == FlexDirection.RowReverse)
+                    foreach (var c in parent.Children())
+                        if (c != label) used += c.layout.width + c.resolvedStyle.marginLeft + c.resolvedStyle.marginRight;
+                float avail = parent.contentRect.width - used - label.resolvedStyle.marginLeft - label.resolvedStyle.marginRight;
+                if (avail <= 1f || Mathf.Abs(avail - lastAvail) < 0.5f) return;
+                lastAvail = avail;
+                float size = label.resolvedStyle.fontSize;
+                float w = label.MeasureTextSize(label.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
+                if (size <= 0f || w <= 0f) return;
+                // ความกว้างแปรตามขนาดตัวอักษร: หาขนาดที่พอดีพื้นที่ แล้วจำกัดในช่วงที่กำหนด
+                float target = Mathf.Clamp(Mathf.Floor(size * avail / w * 2f) / 2f, minSize, maxSize);
+                if (Mathf.Abs(target - size) >= 0.5f) label.style.fontSize = target;
+                bool tooLong = target <= minSize && w * target / size > avail;
+                label.style.whiteSpace = tooLong ? WhiteSpace.Normal : WhiteSpace.NoWrap;
+            });
+        }
+
+        /// <summary>ตารางช่องสถานะ 2 คอลัมน์ · ช่องเดี่ยวแถวสุดท้ายกว้างเท่าช่องอื่น (ตั้งความกว้างจริงหลังจัดหน้า)</summary>
+        static VisualElement EffectGrid(IList<VisualElement> cells)
+        {
+            var grid = Box("soc-fx-grid");
+            foreach (var c in cells) grid.Add(c);
+            if (cells.Count >= 3 && cells.Count % 2 == 1)
+            {
+                var first = cells[0];
+                var last = cells[cells.Count - 1];
+                last.AddToClassList("solo");
+                grid.RegisterCallback<GeometryChangedEvent>(_ =>
+                {
+                    float w = first.resolvedStyle.width;
+                    if (w > 0f && Mathf.Abs(last.resolvedStyle.width - w) > 0.5f) last.style.width = w;
+                });
+            }
+            return grid;
+        }
+
+        /// <summary>ไอคอนประจำสถานะในช่องผล</summary>
+        static void AddStressEffect(List<(int who, string labelKey, string word, bool up, bool good)> items, int id, int delta)
+        {
+            if (delta == 0) return;
+            items.Add((id, "game.soc.fx.stress", Loc.Get(delta < 0 ? "game.soc.fx.relaxed" : "game.soc.fx.tense"), delta > 0, delta < 0));
+        }
+
+        static LineIconKind EffectIcon(string labelKey)
+        {
+            if (labelKey == null || labelKey.StartsWith(LiteralPrefix)) return LineIconKind.Users;
+            switch (labelKey)
+            {
+                case "game.people.bar.close": return LineIconKind.Heart;
+                case "game.people.bar.trust": return LineIconKind.Shield;
+                case "game.people.bar.respect": return LineIconKind.Star;
+                case "game.stat.happiness": return LineIconKind.Smile;
+                case "game.soc.fx.stress": return LineIconKind.FaceWarn;
+                case "game.soc.fx.fatigue": return LineIconKind.Moon;
+                case EnergyLabelKey: return LineIconKind.Bolt;
+                case "game.stat.money": return LineIconKind.Coin;
+                case "game.stat.study": return LineIconKind.Book;
+                case "game.stat.conduct": return LineIconKind.Flag;
+                case "game.stat.health": return LineIconKind.MedicalCross;
+                case "game.stat.popularity": return LineIconKind.Users;
+                case "game.hos.bar.hate": return LineIconKind.HeartCrit;
+                default: return LineIconKind.Info;
+            }
         }
 
         /// <summary>ป้ายในกล่องผลที่ประกอบข้อความเสร็จแล้ว (เช่น "ชื่อเสียงกับเด็กศิลป์") ไม่ต้องแปลคีย์ซ้ำ</summary>

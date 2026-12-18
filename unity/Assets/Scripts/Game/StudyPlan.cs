@@ -859,11 +859,13 @@ namespace ClassAndClan.Game
 
         static readonly string[] StudyStrongTraits = { "diligent", "quick_witted", "planner", "bookworm" };
 
-        public static int StudyTraitDelta(CharacterData c)
+        public static int StudyTraitDelta(CharacterData c) => StudyTraitBonus(c?.traits);
+
+        static int StudyTraitBonus(IEnumerable<string> traits)
         {
-            if (c?.traits == null || c.traits.Count == 0) return 0;
+            if (traits == null) return 0;
             int delta = 0;
-            foreach (var t in c.traits)
+            foreach (var t in traits)
             {
                 if (StudyStrongTraits.Contains(t)) delta += GameCatalog.StudyTraitStrongStep;
                 else if (StudyPlusTraits.Contains(t)) delta += GameCatalog.StudyTraitStep;
@@ -949,7 +951,7 @@ namespace ClassAndClan.Game
                 if (state.social.burnoutActive) hap -= GameCatalog.BurnoutStudyPenalty;
                 if (state.social.heavyPlayStreak >= 2) fat -= GameCatalog.HeavyPlayStudyPenalty;
             }
-            int trait = StudyTraitDelta(state?.character);
+            int trait = StudyTraitBonus(PersonalityGrowth.PlayerTraits(state));
             int seat = SeatOf(st?.seatZone).StudyDelta;
             int mastery = MasteryStudyDelta(state);
             int mbti = MbtiStudyDelta(state?.character);
@@ -1023,7 +1025,7 @@ namespace ClassAndClan.Game
             }
 
             var b = Breakdown(state);
-            st.studyEnergyMax = b.TotalMax;
+            st.studyEnergyMax = Math.Max(GameCatalog.MinStudyEnergyMax, b.TotalMax + RoomPillarSystem.StudyEnergyBonus(state));
 
             bool trimmed = false;
             int safety = 32;
@@ -1474,6 +1476,9 @@ namespace ClassAndClan.Game
             int termInYr = ((((classWeek - 1) / GameCatalog.TermWeeks)) % 2) + 1;
             int wInTerm = ((classWeek - 1) % GameCatalog.TermWeeks) + 1;
             var focusUnits = new List<(int subj, CurriculumCatalog.UnitDef unit, bool fresh)>();
+            // ของหลักและ 7 เสาหลักห้องเรียน: กระดาน/โซนหน้าห้องกระทบความเข้าใจ · โต๊ะ/โซนที่นั่งกระทบคะแนนเข้าเรียน
+            int roomMasteryDelta = RoomPillarSystem.MasteryDelta(state) - RoomItemEffects.Total(state, RoomEffectKind.Mastery);
+            int roomScoreDeltaX10 = RoomPillarSystem.ClassScoreDeltaX10(state) - RoomItemEffects.Total(state, RoomEffectKind.ClassScore);
 
             for (int i = 0; i < GameCatalog.Subjects.Length; i++)
             {
@@ -1503,12 +1508,22 @@ namespace ClassAndClan.Game
                     continue;
                 }
 
-                // 1) ความเข้าใจบทเรียน (Mastery)
+                // 1) ความเข้าใจบทเรียน (Mastery) + บัฟวิชาการจากสถานที่โซน 1 (ห้องสมุด/แล็บ)
                 int aptBonus = st.aptitude[i] > 0 && (stance.Id == Focus || stance.Id == Normal) ? 1 : 0;
-                st.understanding[i] = Clamp(st.understanding[i] + stance.RawGain + aptBonus - decay, 0, 100);
+                int placeMasteryBonus = (stance.Id == Focus || stance.Id == Normal)
+                    ? PlaceSystem.ClassMasteryBonus(state, i, prevTurn)
+                    : 0;
+                int classGain = stance.RawGain + aptBonus + placeMasteryBonus;
+                if (stance.Id == Focus || stance.Id == Normal) classGain = Math.Max(0, classGain + roomMasteryDelta);
+                st.understanding[i] = Clamp(st.understanding[i] + classGain - decay, 0, 100);
 
                 // 2) คะแนนเข้าเรียนและมีส่วนร่วมในคาบ (หมวด 1 เพดาน 20.0 คะแนน — โปร่งใส ไม่เสกคะแนนลงหมวดการบ้าน/โครงงาน!)
                 int classGainX10 = ClassScoreGainX10(stance.Id, classesPerWk);
+                if (stance.Id == Focus || stance.Id == Normal)
+                {
+                    classGainX10 += PlaceSystem.ClassScoreBonusX10(state, classGainX10, prevTurn);
+                    classGainX10 = Math.Max(0, classGainX10 + roomScoreDeltaX10);
+                }
                 AddClassScoreX10(st, i, classGainX10);
 
                 // 3) สะพานเชื่อมบทเรียนรายสัปดาห์สู่ทักษะผู้เล่น (วาทศิลป์/ผู้นำ/กีฬา/ศิลปะ/ไหวพริบ)
@@ -1518,6 +1533,10 @@ namespace ClassAndClan.Game
                     if (curUnit != null && !string.IsNullOrEmpty(curUnit.SkillHook))
                         AddPlayerSkill(state, curUnit.SkillHook, 1);
                 }
+
+                // ตั้งใจเรียนวิชาการงานอาชีพ: ได้ทักษะช่าง (docs/classroom-items-damage-plan.md ส่วนที่ 3)
+                if (stance.Id == Focus && subject == "career")
+                    RoomRepairSystem.OnCareerClass(state, classWeek, classDay);
 
                 // 4) ตั้งใจเรียน: บันทึกไกด์หน่วยเรียนนี้ไว้ช่วยตัดชอยส์การบ้านและข้อสอบ
                 if (stance.Id == Focus)
@@ -2122,6 +2141,7 @@ namespace ClassAndClan.Game
                 return;
             }
 
+            PersonalityGrowth.StudySetback(state);
             var redoToAdd = new List<int>();
             foreach (var task in expired)
             {
@@ -3352,6 +3372,7 @@ namespace ClassAndClan.Game
             p.energy -= GameCatalog.CopyHomeworkEnergyCost;
             st.copyCount[task.subject]++;
             st.copyTotalTerm++;
+            PersonalityGrowth.StudySetback(state);
 
             var rel = PeopleSystem.FindOrCreateStudentRelation(state, friend);
             int turn = state.clock.Turn;

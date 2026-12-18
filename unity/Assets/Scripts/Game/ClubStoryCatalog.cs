@@ -7,7 +7,7 @@ using UnityEngine;
 namespace ClassAndClan.Game
 {
     /// <summary>
-    /// ตัวอ่านไฟล์เส้นเรื่องชุมนุมปีแรกจาก Resources/Data/ClubStories/{lang}/{clubId}.txt
+    /// ตัวอ่านไฟล์เส้นเรื่องชุมนุมจาก Resources/Data/ClubStories/{lang}/{clubId}.txt
     /// ถ้าภาษานั้นยังไม่มีไฟล์ จะใช้ภาษาไทย (th) แทนโดยอัตโนมัติ
     /// </summary>
     public static class ClubStoryCatalog
@@ -49,6 +49,7 @@ namespace ClassAndClan.Game
 
         public sealed class EventDef
         {
+            public string Slot = "", Standing = "", Variant = "";
             public int Index;               // 1..16
             public bool Skippable;          // เหตุการณ์ที่ 3, 5 (เทอม 1) และ 11, 13 (เทอม 2)
             public string SpeakerRole;      // "advisor", "captain", "buddy", "senior"
@@ -63,6 +64,8 @@ namespace ClassAndClan.Game
 
         public sealed class ChoiceDef
         {
+            public bool Reserve;
+            public string Requirement = "", Role = "", Successor = "";
             public int Index;               // 1..4
             public string Skill;            // "", "speech", "leadership", "sports", "arts", "cunning"
             public int Threshold;           // ระดับทักษะที่ต้องถึง (0 = ไม่ตรวจทักษะ สำเร็จเสมอ)
@@ -122,6 +125,20 @@ namespace ClassAndClan.Game
             var file = Load(clubId, lang);
             if (file == null || string.IsNullOrEmpty(routeId)) return null;
             return file.Routes.TryGetValue(routeId, out var r) ? r : null;
+        }
+
+        public static RouteDef YearRoute(string club, string route, int year) =>
+            LoadRoute(year <= 1 ? club : club + "_y" + year, route);
+
+        public static EventDef EventFor(ClubStoryProgress p, int index, bool farewell)
+        {
+            if (p.clubYear <= 1) return LoadRoute(p.clubId, p.route)?.GetEvent(index);
+            bool returning = index == 1 && p.returnYear == p.storyYear;
+            string variant = returning ? "return" : index != 16 ? "" : farewell ? "farewell" : "close";
+            int year = returning ? 2 : p.clubYear;
+            var route = YearRoute(p.clubId, p.route, year);
+            return route?.Events.Find(e => e.Index == index && e.Variant == variant)
+                ?? YearRoute(p.clubId, "*", year)?.Events.Find(e => e.Index == index && e.Standing == p.standing);
         }
 
         public static ClubStoryFile Parse(string clubId, string lang, string text)
@@ -197,6 +214,15 @@ namespace ClassAndClan.Game
                         curChoice = null;
                         break;
                     }
+                    case "SLOT":
+                        if (curEvent != null) curEvent.Slot = rest.Trim();
+                        break;
+                    case "STANDING":
+                        if (curEvent != null) curEvent.Standing = rest.Trim();
+                        break;
+                    case "VARIANT":
+                        if (curEvent != null) curEvent.Variant = rest.Trim();
+                        break;
                     case "TITLE":
                         if (curEvent != null) curEvent.Title = rest.Trim();
                         break;
@@ -234,6 +260,7 @@ namespace ClassAndClan.Game
                     case "ABSENT":
                         if (curEvent != null) curEvent.AbsentLine = rest.Trim();
                         break;
+                    case "RESERVE":
                     case "CHOICE":
                     {
                         if (curEvent == null) break;
@@ -241,13 +268,21 @@ namespace ClassAndClan.Game
                         var ch = new ChoiceDef
                         {
                             Index = parts.Length > 0 ? ParseInt(parts[0], curEvent.Choices.Count + 1) : curEvent.Choices.Count + 1,
+                            Reserve = tag == "RESERVE",
                             Skill = "",
                         };
                         for (int k = 1; k < parts.Length; k++)
                         {
                             ParseKv(parts[k], out string key, out string val);
                             if (key == "skill") ch.Skill = val;
-                            else if (key == "req") ch.Threshold = ParseInt(val, 0);
+                            else if (key == "successor") ch.Successor = val;
+                            else if (key == "req")
+                            {
+                                var req = val.Split(':');
+                                ch.Threshold = ParseInt(req[req.Length - 1], 0);
+                                if (req.Length > 1) ch.Requirement = req[0];
+                                if (req.Length == 3) ch.Role = req[1];
+                            }
                             else if (key == "extra") ch.ExtraEnergy = ParseInt(val, 0);
                             else if (key == "label") ch.Label = val;
                             else if (key == "desc") ch.Desc = val;

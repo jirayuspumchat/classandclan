@@ -1,0 +1,363 @@
+// การโต้ตอบปกติกับสิ่งของในห้องเรียนทั้งหมด 40 ชิ้น (+ โต๊ะ/เก้าอี้เพื่อน)
+// รูปแบบ: id|item|scope(all mine peer)|energy|money|tone|minCond|effects
+// effects: hap fat hlt pop con stu mst se mon fund susp sk0..sk4 cr0..cr3 repT repC mate mTrust mResp mHate teach care wear
+
+// ==================== 1. หน้าห้อง (Front) ====================
+
+// 1. board (กระดานหน้าห้อง) — 6 + 3 risky = 9
+board_summarize|board|all|2|0|study|15|mst:2,stu:1,sk0:1
+board_mindmap|board|all|2|0|social|15|mst:1,mate:2,mResp:1,sk3:1
+board_wipe_neat|board|all|1|0|care|0|con:1,teach:1,care:5
+board_announce|board|all|1|0|civic|15|sk1:1,pop:1,repC:1
+board_riddle|board|all|1|0|social|15|hap:2,mate:1,pop:1
+board_check_notes|board|all|0|0|observe|15|mst:1,se:1
+
+// 2. chalk_markers (ชอล์กและปากกา) — 6 + 2 risky = 8
+chalk_calligraphy|chalk_markers|all|1|0|creative|15|sk3:2,hap:1,wear:1
+chalk_sort_colors|chalk_markers|all|1|0|care|0|con:1,care:4,se:1
+chalk_lend_teacher|chalk_markers|all|1|0|teacher|15|teach:2,repT:1,con:1
+chalk_share_mate|chalk_markers|all|1|0|social|15|mate:2,mTrust:1,hap:1
+chalk_color_code|chalk_markers|all|2|0|study|15|mst:2,stu:1,wear:1
+chalk_test_ink|chalk_markers|all|0|0|observe|0|cr3:1,se:1
+
+// 3. board_eraser (แปรงลบกระดาน) — 6 + 2 risky = 8
+eraser_volunteer|board_eraser|all|1|0|teacher|15|teach:2,con:1,repT:1
+eraser_beat_dust|board_eraser|all|1|0|care|0|care:5,hlt:1,sk2:1
+eraser_help_mate|board_eraser|all|1|0|social|15|mate:2,mTrust:1,con:1
+eraser_tidy_tray|board_eraser|all|0|0|care|0|con:1,care:3,hap:1
+eraser_clear_exam|board_eraser|all|1|0|study|15|mst:1,teach:1,fat:1
+eraser_stretch_reach|board_eraser|all|1|0|rest|15|sk2:1,fat:-1,hlt:1
+
+// 4. geometry_set (ชุดเรขาคณิตใหญ่) — 6 + 2 risky = 8
+geo_practice_angles|geometry_set|all|2|0|study|15|mst:2,stu:1
+geo_draw_mandala|geometry_set|all|2|0|creative|15|sk3:2,hap:2
+geo_tutor_mate|geometry_set|all|2|0|social|15|mate:2,mResp:2,mst:1
+geo_measure_room|geometry_set|all|1|0|craft|15|cr0:2,se:1
+geo_align_set|geometry_set|all|0|0|care|0|con:1,care:4,teach:1
+geo_prep_class|geometry_set|all|1|0|teacher|15|teach:2,repT:1
+
+// 5. teacher_desk (โต๊ะครู) — 6 + 2 risky = 8
+tdesk_stack_papers|teacher_desk|all|1|0|teacher|0|teach:2,repT:1,con:1
+tdesk_ask_advice|teacher_desk|all|2|0|teacher|0|teach:2,mst:2,se:1
+tdesk_leave_note|teacher_desk|all|1|0|teacher|0|teach:1,mResp:1,con:1
+tdesk_dust_surface|teacher_desk|all|1|0|care|0|care:5,teach:1,con:1
+tdesk_check_sched|teacher_desk|all|0|0|observe|0|se:1,sk1:1
+tdesk_help_carry|teacher_desk|all|2|0|teacher|0|teach:2,sk2:1,repT:1
+
+// 6. teacher_chair (เก้าอี้ครู) — 6 + 2 risky = 8
+tchair_tuck_in|teacher_chair|all|0|0|care|0|con:1,teach:1,care:3
+tchair_wipe_seat|teacher_chair|all|1|0|care|0|care:5,teach:1,repT:1
+tchair_check_bolts|teacher_chair|all|1|0|craft|0|cr0:2,care:3
+tchair_move_aside|teacher_chair|all|1|0|civic|15|con:1,mate:1,sk1:1
+tchair_prepare_guest|teacher_chair|all|1|0|teacher|15|teach:2,repT:1,pop:1
+tchair_cushion_adjust|teacher_chair|all|0|0|observe|15|teach:1,hap:1
+
+// 7. room_shrine (หิ้งพระและของบูชา) — 6 + 2 risky = 8
+shrine_wai_pray|room_shrine|all|0|0|rest|0|hap:2,fat:-2,se:1
+shrine_exam_wish|room_shrine|all|1|0|study|15|se:2,hap:1,mst:1
+shrine_fresh_garland|room_shrine|all|1|20|care|0|care:6,con:2,hap:2,repT:1
+shrine_meditate|room_shrine|all|2|0|rest|15|fat:-3,hlt:1,se:2
+shrine_pray_with_mate|room_shrine|all|1|0|social|15|mate:2,mTrust:1,hap:1
+shrine_clean_shelf|room_shrine|all|1|0|care|0|care:5,con:1,teach:1
+
+// 8. av_display (จอโปรเจกเตอร์ / ทีวี) — 6 + 2 risky = 8
+av_practice_slides|av_display|all|2|0|study|35|sk0:2,mst:1,sk1:1
+av_watch_clip|av_display|all|2|0|study|35|mst:2,stu:1,hap:1
+av_host_quiz|av_display|all|2|0|social|35|mate:2,pop:2,sk1:1
+av_check_cables|av_display|all|1|0|craft|0|cr2:2,care:4
+av_help_teacher_setup|av_display|all|1|0|teacher|15|teach:2,cr2:1,repT:1
+av_design_poster|av_display|all|2|0|creative|35|sk3:2,pop:1,hap:1
+
+// 9. audio_mic (ไมค์และลำโพงห้อง) — 6 + 2 risky = 8
+mic_speech_drill|audio_mic|all|2|0|civic|15|sk0:2,pop:1,sk1:1
+mic_sound_check|audio_mic|all|1|0|craft|0|cr2:2,care:4
+mic_read_news|audio_mic|all|1|0|social|15|sk0:1,repC:1,mate:1
+mic_help_teacher_mic|audio_mic|all|1|0|teacher|15|teach:2,repT:1,con:1
+mic_play_lofi|audio_mic|all|1|0|rest|35|hap:2,fat:-2,mate:1
+mic_voice_acting|audio_mic|all|2|0|creative|15|sk3:1,sk0:1,hap:2
+
+// ==================== 2. ที่นั่ง (Seating) ====================
+
+// 10a. student_desks — โต๊ะของคุณ (mine) — 6 + 3 risky = 9
+desk_organize|student_desks|mine|1|0|care|0|care:5,se:1,con:1
+desk_self_study|student_desks|mine|2|0|study|15|mst:2,stu:1
+desk_power_nap|student_desks|mine|0|0|rest|15|fat:-3,se:1,hlt:1
+desk_sketch_notebook|student_desks|mine|1|0|creative|15|sk3:2,hap:2
+desk_chat_seatmate|student_desks|mine|1|0|social|15|mate:2,mTrust:1,hap:1
+desk_plan_goals|student_desks|mine|1|0|civic|15|sk1:1,se:2,con:1
+
+// 10b. student_desks — โต๊ะเพื่อน (peer) — 8 interactions!
+peer_desk_cheer_note|student_desks|peer|1|0|peer_kind|0|mate:2,mTrust:2,hap:1
+peer_desk_borrow_notes|student_desks|peer|1|0|peer_study|15|mst:2,mate:1,se:1
+peer_desk_help_tidy|student_desks|peer|1|0|peer_kind|0|mate:2,mResp:1,care:5,con:1
+peer_desk_study_pair|student_desks|peer|2|0|peer_study|15|mst:2,stu:1,mate:2
+peer_desk_share_snack|student_desks|peer|1|15|peer_kind|0|mate:3,mTrust:1,hap:2
+peer_desk_chat_lean|student_desks|peer|1|0|social|15|mate:2,hap:1,sk0:1
+peer_desk_check_doodle|student_desks|peer|0|0|observe|0|hap:1,sk3:1,mate:1
+peer_desk_hide_pen|student_desks|peer|1|0|peer_prank|0|hap:2,sk4:2,mHate:2,susp:2
+
+// 11a. student_chairs — เก้าอี้ของคุณ (mine) — 6 + 3 risky = 9
+chair_posture_stretch|student_chairs|mine|1|0|rest|15|hlt:2,fat:-2
+chair_check_frame|student_chairs|mine|1|0|craft|0|cr0:2,care:4
+chair_add_cushion|student_chairs|mine|1|15|self_care|15|hap:2,fat:-2,care:4
+chair_pull_circle|student_chairs|mine|1|0|social|15|mate:2,pop:1,sk0:1
+chair_quiet_read|student_chairs|mine|2|0|study|15|mst:2,se:1,fat:-1
+chair_tuck_neat|student_chairs|mine|0|0|care|0|con:1,care:4,teach:1
+
+// 11b. student_chairs — เก้าอี้เพื่อน (peer) — 8 interactions!
+peer_chair_pull_out|student_chairs|peer|0|0|peer_kind|0|mate:2,mResp:1,con:1
+peer_chair_sit_chat|student_chairs|peer|1|0|social|15|mate:2,hap:2,sk0:1
+peer_chair_check_wobble|student_chairs|peer|1|0|craft|0|cr0:1,care:5,mate:2
+peer_chair_swap_seat|student_chairs|peer|1|0|peer_kind|15|mate:2,mTrust:1,hap:1
+peer_chair_hang_bag|student_chairs|peer|0|0|peer_kind|15|mate:1,mTrust:1,con:1
+peer_chair_study_beside|student_chairs|peer|2|0|peer_study|15|mst:2,mate:2,mResp:1
+peer_chair_tuck_after|student_chairs|peer|1|0|care|0|care:4,mate:1,con:1
+peer_chair_spin_prank|student_chairs|peer|1|0|peer_prank|15|hap:2,sk4:1,mHate:2,susp:1
+
+// 12. desk_drawers (ลิ้นชักใต้โต๊ะ) — 6 + 2 risky = 8
+drawer_clear_paper|desk_drawers|all|1|0|care|0|care:5,con:1,se:1
+drawer_find_coins|desk_drawers|all|1|0|observe|0|mon:10,hap:1,sk4:1
+drawer_sort_worksheets|desk_drawers|all|1|0|study|15|mst:1,se:2
+drawer_share_stationery|desk_drawers|all|1|0|social|15|mate:2,mTrust:1,repC:1
+drawer_check_rails|desk_drawers|all|1|0|craft|0|cr0:2,care:3
+drawer_secret_diary|desk_drawers|all|1|0|rest|15|hap:2,fat:-2,sk3:1
+
+// 13. room_floor (พื้นห้องเรียน) — 6 + 2 risky = 8
+floor_stretch_yoga|room_floor|all|1|0|rest|35|hlt:2,fat:-2,sk2:1
+floor_pick_litter|room_floor|all|1|0|care|0|care:5,con:2,teach:1
+floor_sit_circle|room_floor|all|1|0|social|35|mate:2,hap:2,repC:1
+floor_board_game|room_floor|all|2|0|social|35|mate:2,hap:2,sk4:1
+floor_check_tiles|room_floor|all|0|0|observe|0|cr0:1,con:1
+floor_quick_sweep_spot|room_floor|all|1|0|care|0|care:4,hlt:1,con:1
+
+// 14. power_outlets (ปลั๊กไฟและสายพ่วง) — 6 + 2 risky = 8
+outlet_check_safety|power_outlets|all|1|0|craft|0|cr1:2,con:1,care:4
+outlet_share_charger|power_outlets|all|1|0|social|15|mate:2,mTrust:2,pop:1
+outlet_coil_cables|power_outlets|all|1|0|care|0|care:5,cr1:1,teach:1
+outlet_charge_tablet|power_outlets|all|1|0|study|15|mst:1,se:2,wear:1
+outlet_switch_off|power_outlets|all|0|0|civic|0|con:1,repT:1,care:2
+outlet_help_av_plug|power_outlets|all|1|0|teacher|15|teach:2,cr1:1
+
+// ==================== 3. ผนัง (Wall) ====================
+
+// 15. notice_board (บอร์ดประกาศห้อง) — 6 + 2 risky = 8
+notice_read_news|notice_board|all|0|0|observe|15|se:1,sk1:1,mst:1
+notice_design_decor|notice_board|all|2|0|creative|15|sk3:2,pop:1,care:5
+notice_pin_summary|notice_board|all|2|0|study|15|mst:2,repC:2,mResp:1
+notice_post_club_flyer|notice_board|all|1|0|civic|15|pop:2,sk0:1,repC:1
+notice_tidy_pins|notice_board|all|1|0|care|0|care:5,con:1,teach:1
+notice_discuss_events|notice_board|all|1|0|social|15|mate:2,hap:1,sk0:1
+
+// 16. duty_chart (ตารางเวรทำความสะอาด) — 6 + 2 risky = 8
+chart_check_shift|duty_chart|all|0|0|observe|0|con:1,se:1
+chart_volunteer_cover|duty_chart|all|2|0|social|15|mate:3,mTrust:2,con:2
+chart_coordinate_team|duty_chart|all|1|0|civic|15|sk1:2,repC:1,mate:1
+chart_update_names|duty_chart|all|1|0|care|0|care:5,sk1:1,teach:1
+chart_remind_class|duty_chart|all|1|0|civic|15|sk0:1,sk1:1,con:1
+chart_trade_fairly|duty_chart|all|1|0|social|15|mate:1,mTrust:1,fat:-2
+
+// 17. class_roster (รายชื่อและที่นั่งห้อง) — 7 + 1 risky = 8
+roster_memorize_names|class_roster|all|1|0|social|15|mate:2,sk0:1,repC:1
+roster_check_seating|class_roster|all|0|0|observe|15|sk4:1,se:1
+roster_help_attendance|class_roster|all|1|0|teacher|15|teach:2,repT:1,con:1
+roster_spot_absentees|class_roster|all|1|0|social|15|mate:2,mTrust:2,con:1
+roster_update_sheet|class_roster|all|1|0|care|0|care:5,sk1:1,teach:1
+roster_plan_groups|class_roster|all|2|0|civic|15|sk1:2,mResp:1,stu:1
+roster_birthday_list|class_roster|all|1|0|social|15|hap:2,pop:1,mate:1
+
+// 18. wall_clock (นาฬิกาแขวนผนัง) — 6 + 2 risky = 8
+clock_plan_schedule|wall_clock|all|0|0|study|15|se:2,con:1
+clock_pomodoro_focus|wall_clock|all|2|0|study|15|mst:2,stu:1,se:1
+clock_countdown_bell|wall_clock|all|0|0|rest|15|hap:2,fat:-1
+clock_sync_time|wall_clock|all|1|0|craft|0|cr2:1,care:4,teach:1
+clock_remind_mate|wall_clock|all|1|0|social|15|mate:2,mTrust:1,con:1
+clock_stretch_break|wall_clock|all|1|0|rest|15|fat:-2,hlt:1
+
+// 19. bookshelf (ชั้นหนังสือหลังห้อง) — 6 + 2 risky = 8
+shelf_read_reference|bookshelf|all|2|0|study|15|mst:2,stu:2
+shelf_read_comic|bookshelf|all|1|0|rest|15|hap:2,fat:-2
+shelf_sort_books|bookshelf|all|1|0|care|0|care:5,con:1,teach:1
+shelf_recommend_book|bookshelf|all|1|0|social|15|mate:2,mResp:1,sk0:1
+shelf_check_wood|bookshelf|all|1|0|craft|0|cr0:2,care:3
+shelf_donate_book|bookshelf|all|1|25|civic|15|con:2,repC:2,teach:1,care:4
+
+// 20. homework_tray (กล่องส่งการบ้าน) — 6 + 2 risky = 8
+tray_double_check|homework_tray|all|1|0|study|15|mst:1,con:1,se:1
+tray_sort_by_number|homework_tray|all|1|0|teacher|0|teach:2,repT:1,care:4
+tray_deliver_to_teacher|homework_tray|all|2|0|teacher|15|teach:3,repT:2,sk2:1
+tray_remind_mate_hw|homework_tray|all|1|0|social|15|mate:2,mTrust:2,con:1
+tray_review_rubric|homework_tray|all|1|0|study|15|mst:2,stu:1
+tray_label_subjects|homework_tray|all|1|0|care|0|care:5,sk3:1,con:1
+
+// ==================== 4. ไฟฟ้าและอากาศ (Utilities) ====================
+
+// 21. ac_unit (เครื่องปรับอากาศ) — 6 + 3 risky = 9
+ac_cool_down|ac_unit|all|0|0|rest|35|hap:2,fat:-2,se:1
+ac_set_eco_25|ac_unit|all|1|0|civic|15|con:2,repT:1,care:3
+ac_check_filter_dust|ac_unit|all|1|0|craft|0|cr2:2,care:4
+ac_ask_class_temp|ac_unit|all|1|0|social|15|mate:2,sk1:1,repC:1
+ac_study_cool_zone|ac_unit|all|2|0|study|35|mst:2,stu:1,fat:-1
+ac_off_after_class|ac_unit|all|0|0|care|0|con:1,teach:1,care:2
+
+// 22. ceiling_fans (พัดลมเพดาน) — 6 + 2 risky = 8
+fan_breeze_rest|ceiling_fans|all|0|0|rest|35|fat:-2,hap:1,se:1
+fan_adjust_speed|ceiling_fans|all|1|0|civic|15|mate:1,con:1,care:2
+fan_listen_motor|ceiling_fans|all|1|0|craft|0|cr1:2,cr2:1
+fan_turn_off_empty|ceiling_fans|all|0|0|care|0|con:2,teach:1
+fan_air_out_room|ceiling_fans|all|1|0|self_care|15|hlt:2,fat:-1
+fan_chat_under_fan|ceiling_fans|all|1|0|social|35|mate:2,hap:2
+
+// 23. ceiling_lights (หลอดไฟห้องเรียน) — 6 + 2 risky = 8
+light_read_bright|ceiling_lights|all|2|0|study|35|mst:2,stu:1,hlt:1
+light_save_power|ceiling_lights|all|0|0|civic|0|con:2,repT:1,care:2
+light_inspect_switch|ceiling_lights|all|1|0|craft|0|cr1:2,care:3
+light_prep_projector|ceiling_lights|all|1|0|teacher|15|teach:2,con:1
+light_eye_rest|ceiling_lights|all|0|0|rest|15|hlt:1,fat:-2
+light_photo_corner|ceiling_lights|all|1|0|creative|35|sk3:1,pop:1,hap:2,mate:1
+
+// 24. breaker_panel (ตู้เบรกเกอร์) — 7 + 1 risky = 8
+breaker_inspect_labels|breaker_panel|all|1|0|craft|0|cr1:2,con:1
+breaker_safety_check|breaker_panel|all|1|0|civic|0|con:2,teach:1,care:4
+breaker_study_circuit|breaker_panel|all|2|0|study|15|mst:2,cr1:2
+breaker_warn_mates|breaker_panel|all|1|0|social|15|mate:1,mResp:2,sk1:1
+breaker_log_status|breaker_panel|all|1|0|teacher|0|teach:2,repT:1,cr1:1
+breaker_shut_evening|breaker_panel|all|1|0|care|0|con:2,care:3,teach:1
+breaker_tidy_cover|breaker_panel|all|0|0|care|0|care:3,con:1
+
+// 25. windows (หน้าต่างและบานเกล็ด) — 6 + 2 risky = 8
+window_fresh_air|windows|all|0|0|rest|15|hlt:2,fat:-2,se:1
+window_open_breeze|windows|all|1|0|care|15|hlt:1,hap:1,mate:1
+window_daydream_view|windows|all|1|0|creative|15|hap:2,sk3:2,fat:-1
+window_watch_courtyard|windows|all|0|0|observe|15|sk4:1,hap:1
+window_close_rain|windows|all|1|0|civic|15|con:2,care:5,teach:1
+window_chat_by_sill|windows|all|1|0|social|15|mate:2,mTrust:1,hap:2
+
+// 26. curtains (ผ้าม่านกันแดด) — 6 + 2 risky = 8
+curtain_block_glare|curtains|all|0|0|care|15|se:1,mate:1,con:1
+curtain_tie_neatly|curtains|all|1|0|care|0|care:5,sk3:1,con:1
+curtain_check_stitches|curtains|all|1|0|craft|0|cr3:2,care:4
+curtain_let_sunlight|curtains|all|0|0|rest|15|hap:2,hlt:1
+curtain_prep_movie|curtains|all|1|0|social|15|mate:2,hap:2,pop:1
+curtain_dust_hem|curtains|all|1|0|care|0|care:4,hlt:1,cr3:1
+
+// ==================== 5. ประตู (Entrance) ====================
+
+// 27. door_lock (ประตูและลูกบิด) — 6 + 2 risky = 8
+door_hold_open|door_lock|all|0|0|social|15|mate:2,mResp:1,con:1
+door_greet_teacher|door_lock|all|1|0|teacher|15|teach:2,repT:1,sk0:1
+door_check_latch|door_lock|all|1|0|craft|0|cr0:2,care:4
+door_lock_after_school|door_lock|all|1|0|civic|15|con:2,teach:2,repT:1
+door_peek_hallway|door_lock|all|0|0|observe|15|sk4:2,hap:1
+door_welcome_mates|door_lock|all|1|0|social|15|pop:2,mate:1,sk0:1
+
+// 28. shoe_rack (ชั้นวางรองเท้าหน้าห้อง) — 6 + 2 risky = 8
+rack_align_shoes|shoe_rack|all|1|0|care|0|care:5,con:2,teach:1
+rack_return_dropped|shoe_rack|all|1|0|social|15|mate:2,mTrust:2,con:1
+rack_wipe_shelves|shoe_rack|all|1|0|care|0|care:5,hlt:1,con:1
+rack_check_joints|shoe_rack|all|1|0|craft|0|cr0:2,care:3
+rack_chat_outside|shoe_rack|all|1|0|social|15|mate:2,hap:2,sk0:1
+rack_label_slots|shoe_rack|all|1|0|civic|15|sk1:1,sk3:1,repC:1
+
+// 29. pa_speaker (ลำโพงประกาศของโรงเรียน) — 7 + 1 risky = 8
+pa_listen_news|pa_speaker|all|0|0|observe|15|se:1,sk1:1,mst:1
+pa_note_deadlines|pa_speaker|all|1|0|study|15|mst:1,stu:1,con:1
+pa_discuss_policy|pa_speaker|all|1|0|social|15|mate:2,sk0:2,repC:1
+pa_check_wiring|pa_speaker|all|1|0|craft|0|cr2:2,care:4
+pa_quiet_class|pa_speaker|all|1|0|civic|15|sk1:2,teach:2,con:1
+pa_enjoy_chime|pa_speaker|all|0|0|rest|15|hap:2,fat:-1
+pa_relay_to_mate|pa_speaker|all|1|0|social|15|mate:2,mTrust:1,sk0:1
+
+// 30. doormat (พรมเช็ดเท้า) — 6 + 2 risky = 8
+mat_wipe_shoes|doormat|all|0|0|care|0|con:1,hlt:1,care:2
+mat_shake_dust|doormat|all|1|0|care|0|care:5,sk2:1,hlt:1
+mat_flatten_corners|doormat|all|0|0|care|0|care:4,con:1,mate:1
+mat_remind_friends|doormat|all|1|0|civic|15|sk1:1,con:1,repC:1
+mat_check_weave|doormat|all|1|0|craft|0|cr3:2,care:3
+mat_dry_in_sun|doormat|all|1|0|care|0|care:6,hlt:1,teach:1
+
+// ==================== 6. อุปกรณ์ทำความสะอาด (Cleaning) ====================
+
+// 31. brooms (ไม้กวาด) — 6 + 2 risky = 8
+broom_quick_sweep|brooms|all|1|0|care|15|care:4,con:2,hlt:1
+broom_help_duty_mate|brooms|all|2|0|social|15|mate:3,mTrust:2,con:1
+broom_hang_neatly|brooms|all|0|0|care|0|care:4,con:1,teach:1
+broom_sweep_exercise|brooms|all|2|0|self_care|15|sk2:2,hlt:1,con:1
+broom_lead_cleanup|brooms|all|2|0|civic|15|sk1:2,repC:2,teach:1
+broom_trim_bristles|brooms|all|1|0|craft|0|cr3:2,care:5
+
+// 32. dustpan (ที่ตักขยะ) — 7 + 1 risky = 8
+dustpan_pair_sweep|dustpan|all|1|0|social|15|mate:2,mTrust:1,con:1
+dustpan_scoop_corner|dustpan|all|1|0|care|15|care:4,con:2,hlt:1
+dustpan_rinse_clean|dustpan|all|1|0|care|0|care:5,hlt:1,con:1
+dustpan_stack_with_broom|dustpan|all|0|0|care|0|care:3,con:1,teach:1
+dustpan_check_edge|dustpan|all|1|0|craft|0|cr3:2,care:3
+dustpan_clear_chalk_dust|dustpan|all|1|0|teacher|15|teach:2,hlt:1,con:1
+dustpan_speed_drill|dustpan|all|1|0|self_care|15|sk2:1,hap:1,con:1
+
+// 33. floor_mop (ไม้ถูพื้น) — 6 + 2 risky = 8
+mop_spot_clean|floor_mop|all|2|0|care|15|care:5,con:2,hlt:1
+mop_wring_dry|floor_mop|all|1|0|care|0|care:5,sk2:1,hlt:1
+mop_help_mate_mop|floor_mop|all|2|0|social|15|mate:3,mResp:1,con:1
+mop_air_out_head|floor_mop|all|1|0|care|0|care:6,hlt:2
+mop_arm_workout|floor_mop|all|2|0|self_care|15|sk2:2,hlt:1,fat:1
+mop_impress_teacher|floor_mop|all|2|0|teacher|15|teach:2,repT:2,con:2
+
+// 34. bucket_rag (ถังน้ำและผ้าขี้ริ้ว) — 6 + 2 risky = 8
+bucket_change_water|bucket_rag|all|1|0|care|15|care:5,hlt:1,con:1
+bucket_wipe_windowsill|bucket_rag|all|2|0|care|15|care:5,teach:2,con:1
+bucket_help_carry|bucket_rag|all|2|0|social|15|mate:2,sk2:2,mTrust:1
+bucket_rinse_rags|bucket_rag|all|1|0|care|0|care:6,hlt:1,cr3:1
+bucket_wash_hands_cool|bucket_rag|all|0|0|rest|15|fat:-2,hlt:1,se:1
+bucket_tidy_corner|bucket_rag|all|1|0|civic|0|con:1,care:4,repC:1
+
+// 35. trash_bin (ถังขยะ) — 6 + 2 risky = 8
+trash_empty_early|trash_bin|all|2|0|care|0|care:6,con:2,hlt:1
+trash_change_liner|trash_bin|all|1|0|care|0|care:5,con:1,teach:1
+trash_take_out_with_mate|trash_bin|all|2|0|social|0|mate:3,mTrust:1,con:2
+trash_separate_wet|trash_bin|all|1|0|civic|0|con:2,hlt:1,care:4
+trash_check_lost_item|trash_bin|all|1|0|observe|0|mon:8,sk4:1
+trash_wipe_lid|trash_bin|all|1|0|care|0|care:4,hlt:2
+
+// 36. recycle_bin (ถังแยกขวดรีไซเคิล) — 7 + 1 risky + 1 special Recycle = 9
+recycle_crush_bottles|recycle_bin|all|1|0|care|15|care:5,sk2:1,fund:10
+recycle_sort_plastic|recycle_bin|all|1|0|civic|0|care:5,con:2,repT:1
+recycle_invite_eco|recycle_bin|all|1|0|social|15|mate:2,sk1:1,fund:10
+recycle_make_craft|recycle_bin|all|2|0|creative|15|sk3:2,cr3:2,hap:2
+recycle_count_value|recycle_bin|all|0|0|observe|15|mst:1,sk4:1
+recycle_rinse_bottles|recycle_bin|all|1|0|care|0|care:5,hlt:1,con:1
+recycle_log_bottles|recycle_bin|all|1|0|civic|0|sk1:1,con:1,teach:1
+
+// ==================== 7. ของใช้ส่วนรวม (Shared) ====================
+
+// 37. hygiene_kit (ทิชชูและเจลล้างมือ) — 6 + 2 risky = 8
+hygiene_sanitize_hands|hygiene_kit|all|0|0|self_care|15|hlt:2,fat:-1
+hygiene_share_tissue|hygiene_kit|all|1|0|social|15|mate:2,mTrust:2,hap:1
+hygiene_wipe_own_desk|hygiene_kit|all|1|0|self_care|15|hlt:2,se:1,con:1
+hygiene_check_stock|hygiene_kit|all|0|0|observe|0|con:1,sk1:1
+hygiene_donate_pack|hygiene_kit|all|1|20|civic|0|care:6,con:2,repC:2,mate:1
+hygiene_offer_teacher|hygiene_kit|all|1|0|teacher|15|teach:2,repT:1,con:1
+
+// 38. first_aid_box (กล่องปฐมพยาบาล) — 7 + 1 risky = 8
+firstaid_rest_balm|first_aid_box|all|0|0|rest|15|hlt:2,fat:-3,se:1
+firstaid_treat_mate|first_aid_box|all|1|0|social|15|mate:3,mTrust:3,con:1
+firstaid_check_expiry|first_aid_box|all|1|0|care|0|care:5,hlt:1,teach:1
+firstaid_study_guide|first_aid_box|all|2|0|study|15|mst:2,hlt:2
+firstaid_donate_plaster|first_aid_box|all|1|20|civic|0|care:6,con:2,repC:2,teach:1
+firstaid_sort_tray|first_aid_box|all|1|0|care|0|care:5,con:1,se:1
+firstaid_cool_pack|first_aid_box|all|1|0|self_care|15|hlt:3,fat:-2,hap:1
+
+// 39. window_plants (ต้นไม้ริมหน้าต่าง) — 6 + 2 risky = 8
+plant_mist_leaves|window_plants|all|1|0|care|0|care:5,hap:2,hlt:1
+plant_admire_greenery|window_plants|all|0|0|rest|15|hap:2,fat:-2,se:1
+plant_sketch_botanical|window_plants|all|2|0|creative|15|sk3:2,mst:1,hap:1
+plant_talk_with_mate|window_plants|all|1|0|social|15|mate:2,mTrust:1,hap:2
+plant_study_biology|window_plants|all|2|0|study|15|mst:2,stu:1
+plant_trim_dry_leaf|window_plants|all|1|0|care|0|care:6,cr3:1,con:1
+
+// 40. class_fund_box (กระปุกเงินห้อง) — 6 + 2 risky + 1 special Donate = 9
+fund_audit_ledger|class_fund_box|all|1|0|civic|0|con:2,sk1:1,care:4,teach:1
+fund_plan_budget|class_fund_box|all|2|0|civic|15|sk1:2,mResp:2,mst:1
+fund_collect_voluntary|class_fund_box|all|2|0|fund|15|fund:20,sk0:1,mate:1
+fund_check_balance|class_fund_box|all|0|0|observe|0|se:1,sk4:1
+fund_organize_coins|class_fund_box|all|1|0|care|0|care:5,con:1,cr3:1
+fund_suggest_spend|class_fund_box|all|1|0|social|15|mate:2,mResp:1,sk0:1,repC:1

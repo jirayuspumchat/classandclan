@@ -43,6 +43,9 @@ namespace ClassAndClan.Game
                 var state = JsonUtility.FromJson<GameState>(SaveSlots.ReadSaveText(path));
                 if (!Valid(state)) return null;
                 state.character.Migrate();
+                PlaceSystem.Ensure(state);
+                RoomItemSystem.ComputeRoomCondition(state);
+                GrowthSystem.InitializeSchool(state, loading: true);
                 WorldGenerator.EnsureTeacherStaff(state); // เซฟเก่าที่มีครูวิชาละ 1 คน ย้ายเป็นครูประจำชั้นแบบใหม่ (2026-12-02)
                 return state;
             }

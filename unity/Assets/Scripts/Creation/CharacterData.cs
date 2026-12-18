@@ -4,10 +4,34 @@ using System.Linq;
 
 namespace ClassAndClan.Creation
 {
+    /// <summary>
+    /// อารมณ์สีหน้าและท่าทางของตัวละคร (ใช้ร่วมกันทั้งผู้เล่นและ NPC)
+    /// Neutral = สีหน้าตั้งต้นตามแถบปรับในหน้าสร้างตัวละคร
+    /// </summary>
+    public enum ChibiEmotion
+    {
+        Neutral = 0,
+        Happy,
+        Excited,
+        Confident,
+        Smug,
+        Thinking,
+        Shy,
+        Surprised,
+        Nervous,
+        Annoyed,
+        Angry,
+        Sad,
+        Crying,
+        Tired,
+    }
+
     /// <summary>ตัวละครของผู้เล่น ทุกค่าเก็บเป็น id ชื่อที่เห็นมาจากไฟล์ภาษา · เซฟด้วย JsonUtility</summary>
     [Serializable]
     public class CharacterData
     {
+        // อารมณ์แสดงผลขณะเล่น (ไม่เซฟลงไฟล์ · Neutral = ใช้ค่าแถบปรับตามปกติ)
+        [NonSerialized] public ChibiEmotion emotion = ChibiEmotion.Neutral;
         // ข้อมูลสังเขป
         public string firstName = "";
         public string middleName = "";
@@ -37,6 +61,42 @@ namespace ClassAndClan.Creation
         public string ears = "none";
         public string shirt = "shirt_short";
         public string sweater = "none";
+        // Keep the original IDs in saves. Only sleeve length is chosen by the student.
+        [NonSerialized] public bool teacherPortrait;
+        public bool SailorUniform => !teacherPortrait && gender == "female" && grade <= 3;
+        public bool LongSleeves => shirt == "shirt_long" || shirt == "sailor_long";
+        public string[] UniformOptions => SailorUniform ? CreationCatalog.SailorShirts : CreationCatalog.ButtonShirts;
+        // Old character files can contain a hidden sweater choice. Only show
+        // student layers explicitly equipped in the in-game wardrobe.
+        public bool layerEquipped;
+        public string Outerwear => (teacherPortrait || layerEquipped) && !string.IsNullOrEmpty(sweater) ? sweater : "none";
+
+        public void ApplySchoolUniform() => shirt = UniformOptions[LongSleeves ? 1 : 0];
+
+        // Outfit controls mutate their tuning maps in place. A cancelled preview
+        // must leave even the stored settings for unequipped items untouched.
+        public CharacterData OutfitDraft()
+        {
+            var draft = (CharacterData)MemberwiseClone();
+            draft.CopyOutfitFrom(this);
+            return draft;
+        }
+
+        public void CopyOutfitFrom(CharacterData source)
+        {
+            hair = source.hair;
+            hairColor = source.hairColor;
+            head = source.head;
+            glasses = source.glasses;
+            neck = source.neck;
+            ears = source.ears;
+            shirt = source.shirt;
+            SetItem("sweater", source.Outerwear);
+            ApplySchoolUniform();
+            hairTune = source.hairTune?.Clone() ?? new Looks();
+            itemTune = source.itemTune?.Clone() ?? new Looks();
+            itemColors = source.itemColors?.Clone() ?? new StringMap();
+        }
         // ปรับแต่งเครื่องประดับกับเสื้อกันหนาว (#257): key = "{ช่อง}.{ของ}" เช่น "glasses.round"
         // สี = id ใน CreationCatalog.ItemPalette หรือรหัสสี "#RRGGBB" ไม่เคยตั้ง = สีตั้งต้นของชิ้นนั้น
         // ขนาด key = "{ช่อง}.{ของ}.size" ค่า 0–1 ไม่เคยปรับ = 0.5 (ขนาดเดิม)
@@ -89,6 +149,14 @@ namespace ClassAndClan.Creation
             return copy;
         }
 
+        /// <summary>สำเนาตื้นที่ตั้งค่าอารมณ์แสดงผลขณะเล่น โดยไม่แก้ข้อมูลต้นฉบับ</summary>
+        public CharacterData WithEmotion(ChibiEmotion e)
+        {
+            var copy = (CharacterData)MemberwiseClone();
+            copy.emotion = e;
+            return copy;
+        }
+
         /// <summary>
         /// สำเนาที่ใช้ Preset นี้ของส่วนรูปลักษณ์ ใช้วาดภาพตัวอย่าง Preset บนตัวละครคนนี้
         /// looks เป็นสำเนาแยก ส่วนอื่นใช้ร่วมกับตัวจริง ห้ามแก้ค่าอื่นในสำเนา
@@ -123,8 +191,8 @@ namespace ClassAndClan.Creation
                 case "glasses": glasses = id; break;
                 case "neck": neck = id; break;
                 case "ears": ears = id; break;
-                case "shirt": shirt = id; break;
-                default: sweater = id; break;
+                case "shirt": shirt = id; ApplySchoolUniform(); break;
+                default: sweater = id; layerEquipped = id != "none"; break;
             }
         }
 
@@ -185,25 +253,45 @@ namespace ClassAndClan.Creation
         public void Migrate()
         {
             school = (school ?? School.SchoolSettings.CreateDefault()).Normalized();
-            if (gender != "lgbtq") return;
-            string birth = CreationCatalog.LgbtqInfo.TryGetValue(lgbtq ?? "", out var info) ? info.birthSex : "";
-            gender = birth != "" ? birth : pronoun == "she" ? "female" : "male";
+            if (gender == "lgbtq")
+            {
+                string birth = CreationCatalog.LgbtqInfo.TryGetValue(lgbtq ?? "", out var info) ? info.birthSex : "";
+                gender = birth != "" ? birth : pronoun == "she" ? "female" : "male";
+            }
+            ApplySchoolUniform();
         }
 
         public string FullName =>
             string.Join(" ", new[] { firstName, middleName, lastName }.Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()));
 
-        public int HeightCm => (int)Math.Round(CreationCatalog.HeightMinCm +
-            looks.Get("height") * (CreationCatalog.HeightMaxCm - CreationCatalog.HeightMinCm));
+        // Runtime link to the student's saved body. Keep the creation sliders intact.
+        [NonSerialized] public BodyMeasurements body;
+        public int HeightCm => body != null ? (int)Math.Round(body.heightCm) : StartingHeight(looks);
+        public static int StartingHeight(Looks source) => (int)Math.Round(CreationCatalog.HeightMinCm +
+            source.Get("height") * (CreationCatalog.HeightMaxCm - CreationCatalog.HeightMinCm));
 
         // Fictional character weight derived from the same build controls as the drawing.
         // Keep it derived so existing saves and preset/random changes stay consistent.
-        public int WeightKg => (int)Math.Round(30f + (HeightCm - CreationCatalog.HeightMinCm) * 0.4f
-            + looks.Get("chubby") * (20f + (HeightCm - CreationCatalog.HeightMinCm) * 0.3f)
-            + looks.Get("shoulders") * 3f);
+        public int WeightKg => (int)Math.Round(body?.WeightKg ??
+            BodyMeasurements.Weight(HeightCm, looks.Get("chubby"), looks.Get("shoulders")));
 
         public string Zodiac => !string.IsNullOrEmpty(zodiacGuide) ? zodiacGuide :
             birthDay <= 0 || birthMonth <= 0 ? "" : CreationRules.ZodiacOf(birthDay, birthMonth);
+    }
+
+    [Serializable]
+    public class BodyMeasurements
+    {
+        public float heightCm, fullness, shoulders;
+        // Derived from the school calendar and the student's own growth curve.
+        [NonSerialized] public float maturity;
+        public float WeightKg => Weight(heightCm, fullness, shoulders);
+
+        public static float Weight(float height, float fullness, float shoulders)
+        {
+            float aboveMin = height - CreationCatalog.HeightMinCm;
+            return 30f + aboveMin * 0.4f + fullness * (20f + aboveMin * 0.3f) + shoulders * 3f;
+        }
     }
 
     [Serializable]
@@ -226,6 +314,12 @@ namespace ClassAndClan.Creation
     [Serializable]
     public class StringMap
     {
+        public StringMap Clone() => new StringMap
+        {
+            keys = new List<string>(keys),
+            values = new List<string>(values)
+        };
+
         public List<string> keys = new List<string>();
         public List<string> values = new List<string>();
 

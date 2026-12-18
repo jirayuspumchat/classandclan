@@ -232,6 +232,7 @@ namespace ClassAndClan.Game
             ClassroomEventSystem.AutoResolvePending(state);
             ClubSystem.OnBeforeTurnAdvance(state, prevWeek, prevDay);
 
+            GrowthSystem.EndTurn(state);
             state.clock.Next();
             int week = state.clock.week, day = state.clock.day;
             var rng = new Random(unchecked(state.seed * 31 + state.clock.Turn * 7919));
@@ -280,7 +281,9 @@ namespace ClassAndClan.Game
                 p.money += allowance;
                 AddFeed(state, "Coin", "game.feed.allowance", "n:" + allowance);
                 foreach (var b in state.world.buildings)
-                    b.condition = Math.Max(0, b.condition - GameCatalog.BuildingDecayPerWeek);
+                    if (b.id != "classroom")
+                        b.condition = Math.Max(0, b.condition - GameCatalog.BuildingDecayPerWeek);
+                RoomItemSystem.OnMonday(state);
             }
 
             foreach (var entry in GameCatalog.Calendar)
@@ -301,6 +304,7 @@ namespace ClassAndClan.Game
             // NPC ยังไม่มีระบบเข้าพรรคอัตโนมัติในตอนนี้ ปล่อยกรอบพรรคว่างไว้ก่อน
             SocialSystem.OnTurnAdvance(state, rng);
             PeopleSystem.SimulateTurnEncounters(state, rng);
+            PlaceSystem.OnTurnStart(state);
         }
 
         static bool HasTrait(CharacterData c, string traitId) =>
@@ -421,6 +425,8 @@ namespace ClassAndClan.Game
                 p.fatigue -= 15;
             if (p.health < GameCatalog.StatCritBelow) p.fatigue += 14;
             else if (p.health < GameCatalog.StatWarnBelow) p.fatigue += 8;
+            // พัดลม เก้าอี้ และเสาหลัก Utilities/Shared ของห้องเรียน
+            p.fatigue += RoomItemEffects.Total(state, RoomEffectKind.Fatigue) + RoomPillarSystem.FatigueDelta(state);
             p.fatigue = Clamp(p.fatigue, 0, 100);
 
             // 2. การเรียน: หักเฉพาะโทษเพิ่มเติมเมื่อป่วย/เครียดหนัก/หมดไฟ
@@ -464,7 +470,10 @@ namespace ClassAndClan.Game
             int stressDecay =
                 (p.fatigue >= 85 ? 4 : p.fatigue >= 70 ? 2 : 0) +
                 (HasTrait(c, "anxious") && (preImpact.StudyTier > 0 || preImpact.PopularityTier > 0 || p.fatigue >= 60) ? 1 : 0) +
-                preImpact.ExtraHappinessDecay + isolationDrain + penaltyDrain + schoolDrain;
+                preImpact.ExtraHappinessDecay + isolationDrain + penaltyDrain + schoolDrain
+                // แอร์และบรรยากาศห้องเรียน (Utilities / Shared)
+                + RoomItemEffects.Total(state, RoomEffectKind.Happiness)
+                + RoomPillarSystem.HappinessDrainDelta(state);
 
             if (p.happiness > GameCatalog.NaturalStatFloor)
                 p.happiness = Math.Max(GameCatalog.NaturalStatFloor, p.happiness - baseHapDecay);
@@ -476,10 +485,10 @@ namespace ClassAndClan.Game
             if (p.happiness < GameCatalog.PassiveHapDrainFloor)
                 p.happiness = Math.Min(GameCatalog.PassiveHapDrainFloor, p.happiness + GameCatalog.LowHappinessRebound);
 
-            // 5. สุขภาพ
-            int healthDecay = GameCatalog.HealthDecayPerTurn;
-            if (healthDecay > 0)
-                p.health = Clamp(p.health - healthDecay, 0, 100);
+            // 5. สุขภาพ (รวมผลจากความสะอาดห้องเรียน Cleaning)
+            int healthDelta = -GameCatalog.HealthDecayPerTurn + RoomPillarSystem.HealthDelta(state);
+            if (healthDelta != 0)
+                p.health = Clamp(p.health + healthDelta, 0, 100);
         }
 
         static void ReportStatTransitions(
@@ -584,7 +593,9 @@ namespace ClassAndClan.Game
 
         public static void AddFeed(GameState state, string icon, string key, params string[] args)
         {
-            int tier = FeedTier(state, args);
+            // A shared activity is the player's own news, even when the other student is a distant acquaintance.
+            int tier = key is "game.soc.feed.act_good" or "game.soc.feed.act_great" or "game.soc.feed.act_rough"
+                ? FeedTierPlayer : FeedTier(state, args);
             // เรื่องของคนไกลตัวไม่ขึ้นฟีด ผู้เล่นรู้ได้จากเพื่อนสนิทเล่าเท่านั้น (ผู้ออกแบบสั่ง 2026-12-02)
             if (tier == FeedTierDistant && key != "game.feed.met_student" && !(key ?? "").StartsWith("game.soc.invite.")) return;
             state.feed.Add(new FeedEntry
@@ -593,10 +604,28 @@ namespace ClassAndClan.Game
                 icon = icon, key = key, args = args ?? new string[0],
                 prio = tier,
             });
+            TrimFeed(state);
         }
 
         public const int FeedTierPlayer = 0, FeedTierCloseFriend = 1, FeedTierKnown = 2, FeedTierDistant = 3;
         public const int FeedKnownPerDay = 3;          // เรื่องของเพื่อนร่วมห้องหรือคนรู้จัก ขึ้นได้ไม่เกินวันละ 3 เรื่อง
+        public const int MaxFeedEntries = 1800;        // เพดานรายการฟีดสูงสุดในเซฟ (กันโตไม่จำกัดหลายหมื่นรายการ)
+        public const int TrimFeedTarget = 1400;        // ตัดของเก่าทีละก้อนตามรอยต่อวัน เพื่อไม่ต้องเลื่อนลิสต์ทุกครั้งที่เพิ่ม
+
+        /// <summary>ตัดรายการฟีดเก่าทิ้งตามรอยต่อวันเมื่อเกินเพดาน คงประวัติช่วงล่าสุดไว้ไม่เกิน MaxFeedEntries</summary>
+        public static void TrimFeed(GameState state)
+        {
+            var feed = state?.feed;
+            if (feed == null || feed.Count <= MaxFeedEntries) return;
+            int remove = feed.Count - TrimFeedTarget;
+            int cutWeek = feed[remove].week, cutDay = feed[remove].day;
+            int aligned = remove;
+            while (aligned < feed.Count && feed[aligned].week == cutWeek && feed[aligned].day == cutDay)
+                aligned++;
+            // ถ้าวันเดียวกันยาวจนกินหมดทั้งก้อน ให้ตัดตามจำนวนเป้าแทนเพื่อไม่ให้ล้างวันปัจจุบันทิ้ง
+            int countToRemove = aligned < feed.Count ? aligned : remove;
+            if (countToRemove > 0) feed.RemoveRange(0, countToRemove);
+        }
 
         /// <summary>ระดับของเรื่องในฟีดจากคนที่ถูกพูดถึง (เอาคนที่ใกล้ผู้เล่นที่สุด) · ไม่มีใครถูกพูดถึง = เรื่องของผู้เล่นเอง</summary>
         public static int FeedTier(GameState state, string[] args)

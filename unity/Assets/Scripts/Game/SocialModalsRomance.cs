@@ -31,16 +31,38 @@ namespace ClassAndClan.Game
             key != null && ChoiceSkillMap.TryGetValue(key, out var ids) ? ids : Array.Empty<string>();
 
         /// <summary>
-        /// หัวแถวตัวเลือก: ชื่อตัวเลือกชิดซ้าย ป้ายทักษะชิดขวาบรรทัดเดียวกัน (ผู้ออกแบบสั่ง 2026-12-09)
-        /// ชื่อยาวขึ้นบรรทัดใหม่เอง ป้ายไม่ถูกบีบ
+        /// ปุ่มตัวเลือกของการ์ดตัดสินใจทุกแบบ (ผู้ออกแบบสั่ง 2026-12-11): พื้นทึบสีประจำหัวข้อ ชื่อการกระทำตัวใหญ่กึ่งกลาง ตัวขาว
+        /// ไม่มีคำอธิบายย่อย · เงื่อนไขที่ต้องใช้ (พลังงาน แต้มเรียน เงิน ทักษะ) เป็นไอคอนกับจำนวนใต้ชื่อ · ทำไม่ได้ = จางลงพร้อมเหตุผลบรรทัดเล็ก
+        /// tone: mint sea heart hot ink หรือ subj-{วิชา} (สีเดียวกับป้ายวิชาบนหัวการ์ด)
         /// </summary>
-        public static VisualElement ChoiceTitleRow(string title, IEnumerable<string> skillIds)
+        public static VisualElement ChoiceButton(string title, string tone, IList<(LineIconKind icon, string amount)> costs = null,
+            IEnumerable<string> skillIds = null, string blockReason = null)
         {
-            var top = Box("soc-choice-top");
-            top.Add(Text(title, "st-proj-app-title", "bold"));
-            var tags = SkillTagRow(skillIds);
-            if (tags != null) top.Add(tags);
-            return top;
+            var btn = Box("soc-choice-btn", "tone-" + (string.IsNullOrEmpty(tone) ? "mint" : tone));
+            btn.Add(Text(title, "soc-choice-title", "bold"));
+            var meta = Box("soc-choice-meta");
+            if (costs != null)
+                foreach (var (icon, amount) in costs)
+                {
+                    var c = Box("soc-choice-need");
+                    c.Add(Icon(icon, "soc-choice-need-icon"));
+                    c.Add(Text(amount, "soc-choice-need-txt", "bold"));
+                    meta.Add(c);
+                }
+            foreach (var id in skillIds ?? Array.Empty<string>())
+            {
+                var c = Box("soc-choice-need");
+                c.Add(Icon(ClubStorySystem.SkillIcon(id), "soc-choice-need-icon"));
+                c.Add(Text(Loc.Get("game.cev.skill." + id), "soc-choice-need-txt", "bold"));
+                meta.Add(c);
+            }
+            if (meta.childCount > 0) btn.Add(meta);
+            if (!string.IsNullOrEmpty(blockReason))
+            {
+                btn.AddToClassList("disabled");
+                btn.Add(Text(blockReason, "soc-choice-why"));
+            }
+            return btn;
         }
 
         /// <summary>แถวป้ายทักษะ (null ถ้าไม่ใช้ทักษะ)</summary>
@@ -89,6 +111,8 @@ namespace ClassAndClan.Game
             var first = RomanceSystem.ViewOf(state, sc);
             var (scrim, _, body) = OpenCenterDialog(host, first.Title, "", first.Emoji,
                 allowScrimClose: !fromQueue, forceStandalone: fromQueue);
+            var scene = InteractionDialog.Mount(body.parent, state, InteractionDialog.StudentAt(state, sc.studentId),
+                SceneTone.Heart, InteractionDialog.StudentAt(state, sc.otherId));
             bool finished = false;
             RomanceSystem.SceneOutcome outcome = null;
             bool reported = false;
@@ -113,22 +137,20 @@ namespace ClassAndClan.Game
                 body.Add(say);
                 foreach (var c in v.Choices)
                 {
-                    var row = Box("st-proj-approach");
-                    row.Add(Text(c.Label, "st-proj-app-title", "bold"));
+                    var row = ChoiceButton(c.Label, "heart", null, null, c.Block);
                     if (c.Block != null)
                     {
-                        row.AddToClassList("disabled");
-                        row.Add(Text(c.Block, "st-proj-app-desc", "warn"));
                         body.Add(row);
                         continue;
                     }
                     string cid = c.Id;
                     Tap(row, () =>
                     {
-                        if (finished) return;
+                        if (finished || row.panel == null) return;
                         var o = RomanceSystem.Choose(state, sc, cid);
                         if (o == null)
                         {
+                            scene?.React(0);
                             Render(); // จังหวะถัดไปของฉาก
                             return;
                         }
@@ -145,12 +167,8 @@ namespace ClassAndClan.Game
             {
                 bool anyGood = o.Effects != null && o.Effects.Exists(e => e.dim != "energy" && e.delta > 0);
                 if (anyGood) SfxPlayer.Play(SfxId.Sparkle);
-                // ปิดหน้าฉากแล้วขึ้นผลเป็นการ์ดผลลัพธ์ (ผู้ออกแบบสั่ง 2026-12-06)
-                // ขั้นถัดไป (ฉากถัดไปในคิว หรือรีเฟรชการ์ดคน) รอจนกดไปต่อบนการ์ดผลลัพธ์ ไม่เปิดซ้อนกัน
                 reported = true;
-                scrim.RemoveFromHierarchy();
-                OpenResultCard(host, state, first.Title, first.Emoji, null, b => FillRomanceResult(b, state, o),
-                    () => onClosed?.Invoke(outcome));
+                Respond(scrim, 0, b => FillRomanceResult(b, state, o), () => onClosed?.Invoke(o), o.Effects);
             }
 
             Render();

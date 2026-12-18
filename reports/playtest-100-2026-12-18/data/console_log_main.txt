@@ -1,0 +1,114 @@
+run   0 studious     th    turns  307 grade 3 end 'withdrawn' study 29 hap 2 hp 0 $ 56330 gpa 0.00 club so_scout 214.5s
+run   1 social       th    turns 1000 grade 3 end 'unfinished' study 5 hap 27 hp 0 $ 172445 gpa 0.00 club sc_robot 844.5s
+run   2 balanced     th    turns  624 grade 3 end 'withdrawn' study 7 hap 5 hp 0 $ 109585 gpa 0.73 club th_debate 535.6s
+run   3 lazy         th    turns   65 grade 1 end 'withdrawn' study 13 hap 5 hp 0 $ 12360 gpa 0.00 club so_volunteer 5.4s
+run   4 troublemaker th    turns    5 grade 1 end 'expelled' study 48 hap 0 hp 70 $ 970 gpa -1.00 club hl_petanque 1.0s
+run   5 chaos        th    turns    5 grade 1 end 'expelled' study 53 hap 0 hp 74 $ 1230 gpa -1.00 club th_library 0.9s
+run   6 studious     en    turns  473 grade 3 end 'withdrawn' study 6 hap 7 hp 0 $ 83055 gpa 1.00 club hl_rec 249.9s
+issues: 3
+run   7 social       en    turns 1000 grade 3 end 'unfinished' study 3 hap 32 hp 0 $ 169680 gpa 0.00 club ca_cooking 846.5s
+run   8 balanced     en    turns 1000 grade 3 end 'unfinished' study 6 hap 29 hp 0 $ 174590 gpa 1.00 club so_volunteer 867.1s
+run   9 lazy         en    turns  108 grade 1 end 'withdrawn' study 5 hap 5 hp 0 $ 19755 gpa 0.00 club so_volunteer 38.4s
+run  10 troublemaker en    turns    4 grade 1 end 'expelled' study 55 hap 2 hp 74 $ 1180 gpa -1.00 club ma_speed 4.2s
+run  11 chaos        en    turns   10 grade 1 end 'withdrawn' study 27 hap 5 hp 67 $ 2350 gpa -1.00 club en_dub 4.7s
+run  12 studious     id    turns   66 grade 1 end 'withdrawn' study 45 hap 2 hp 0 $ 13830 gpa 2.09 club ca_bakery 8.3s
+run  13 social       id    turns 1000 grade 3 end 'unfinished' study 4 hap 15 hp 0 $ 169995 gpa 0.00 club ca_agri 522.3s
+issues: 4
+run  14 balanced     id    turns 1000 grade 3 end 'unfinished' study 5 hap 16 hp 0 $ 173140 gpa 1.00 club sc_nature 839.0s
+run  15 lazy         id    turns   34 grade 1 end 'withdrawn' study 5 hap 4 hp 29 $ 6285 gpa -1.00 club so_volunteer 13.0s
+run  16 troublemaker id    turns    3 grade 1 end 'expelled' study 53 hap 30 hp 70 $ 1120 gpa -1.00 club hl_volley 3.1s
+run  17 chaos        id    turns    5 grade 1 end 'expelled' study 57 hap 26 hp 74 $ 1200 gpa -1.00 club th_debate 3.8s
+run  18 studious     zh-TW turns  772 grade 3 end 'withdrawn' study 7 hap 8 hp 0 $ 140195 gpa 1.00 club hl_track 731.8s
+run  19 social       zh-TW turns 1000 grade 3 end 'unfinished' study 4 hap 15 hp 0 $ 173725 gpa 0.00 club ar_popband 572.0s
+run  20 balanced     zh-TW turns 1000 grade 3 end 'unfinished' study 5 hap 21 hp 0 $ 171725 gpa 0.59 club ar_choir 322.8s
+issues: 4
+run  21 lazy         zh-TW turns   88 grade 1 end 'withdrawn' study 4 hap 7 hp 0 $ 15390 gpa 0.00 club so_volunteer 46.4s
+run  22 troublemaker zh-TW turns    2 grade 1 end 'expelled' study 47 hap 32 hp 70 $ 520 gpa -1.00 club ma_chess 3.2s
+run  23 chaos        zh-TW turns    5 grade 1 end 'expelled' study 50 hap 24 hp 70 $ 1235 gpa -1.00 club ca_diy 4.2s
+run  24 studious     fil   turns  510 grade 3 end 'withdrawn' study 6 hap 8 hp 0 $ 92250 gpa 0.41 club hl_martial 269.2s
+run  25 social       fil   turns  390 grade 3 end 'withdrawn' study 3 hap 5 hp 0 $ 68770 gpa 0.00 club ar_band 197.5s
+run  26 balanced     fil   turns   62 grade 1 end 'withdrawn' study 38 hap 2 hp 0 $ 12070 gpa 0.00 club ar_manga 23.4s
+run  27 lazy         fil   turns   36 grade 1 end 'withdrawn' study 4 hap 2 hp 43 $ 6870 gpa -1.00 club so_volunteer 15.1s
+issues: 3
+run  28 troublemaker fil   turns    3 grade 1 end 'expelled' study 49 hap 0 hp 70 $ 1120 gpa -1.00 club hl_martial 9.6s
+run  29 chaos        fil   turns    9 grade 1 end 'expelled' study 55 hap 31 hp 70 $ 2320 gpa -1.00 club ma_puzzle 7.9s
+run  30 studious     th    turns 1000 grade 3 end 'unfinished' study 14 hap 15 hp 0 $ 178565 gpa 1.00 club sc_robot 799.2s
+run  31 social       th    turns 1000 grade 3 end 'unfinished' study 4 hap 26 hp 0 $ 170205 gpa 0.82 club hl_rec 841.4s
+run  32 balanced     th    turns 1000 grade 3 end 'unfinished' study 5 hap 23 hp 0 $ 174340 gpa 1.00 club en_scrabble 569.8s
+run  33 lazy         th    turns  635 grade 3 end 'withdrawn' study 1 hap 6 hp 0 $ 113540 gpa 0.00 club so_volunteer 171.2s
+run  34 troublemaker th    turns    5 grade 1 end 'expelled' study 47 hap 2 hp 70 $ 1510 gpa -1.00 club sc_nature 0.6s
+issues: 4
+run  35 chaos        th    turns    7 grade 1 end 'expelled' study 36 hap 0 hp 70 $ 1750 gpa -1.00 club hl_badminton 11.4s
+run  36 studious     en    turns   87 grade 1 end 'withdrawn' study 14 hap 5 hp 0 $ 17490 gpa 3.05 club th_broadcast 41.1s
+run  37 social       en    turns  681 grade 3 end 'withdrawn' study 5 hap 2 hp 0 $ 120425 gpa 0.00 club ar_thaimusic 386.6s
+run  38 balanced     en    turns 1000 grade 3 end 'unfinished' study 4 hap 21 hp 0 $ 170110 gpa 0.82 club ma_speed 1073.3s
+run  39 lazy         en    turns  178 grade 2 end 'withdrawn' study 2 hap 5 hp 0 $ 32115 gpa 0.00 club so_volunteer 77.2s
+run  40 troublemaker en    turns    3 grade 1 end 'expelled' study 53 hap 20 hp 70 $ 1190 gpa -1.00 club ar_band 1.1s
+run  41 chaos        en    turns    6 grade 1 end 'expelled' study 40 hap 4 hp 70 $ 1830 gpa -1.00 club ma_boardgame 1.3s
+issues: 4
+run  42 studious     id    turns   86 grade 1 end 'withdrawn' study 26 hap 2 hp 0 $ 16980 gpa 2.57 club sc_esports 47.7s
+run  43 social       id    turns 1000 grade 3 end 'unfinished' study 5 hap 29 hp 0 $ 173080 gpa 0.00 club ca_agri 832.8s
+run  44 balanced     id    turns 1000 grade 3 end 'unfinished' study 3 hap 10 hp 0 $ 173270 gpa 0.91 club ar_sculpt 867.1s
+run  45 lazy         id    turns  432 grade 3 end 'withdrawn' study 2 hap 2 hp 0 $ 77195 gpa 0.00 club so_volunteer 209.6s
+run  46 troublemaker id    turns    4 grade 1 end 'expelled' study 57 hap 17 hp 70 $ 1260 gpa -1.00 club sc_esports 2.1s
+run  47 chaos        id    turns    5 grade 1 end 'expelled' study 42 hap 0 hp 70 $ 1120 gpa -1.00 club ar_water 2.3s
+run  48 studious     zh-TW turns 1000 grade 3 end 'unfinished' study 7 hap 15 hp 0 $ 179535 gpa 1.00 club ca_agri 427.4s
+run  49 social       zh-TW turns 1000 grade 3 end 'unfinished' study 4 hap 15 hp 0 $ 169285 gpa 0.91 club ca_bakery 243.9s
+issues: 4
+run  50 balanced     zh-TW turns 1000 grade 3 end 'unfinished' study 5 hap 30 hp 0 $ 176015 gpa 1.00 club hl_volley 817.6s
+run  51 lazy         zh-TW turns 1000 grade 3 end 'unfinished' study 1 hap 15 hp 0 $ 179485 gpa 0.00 club so_volunteer 811.0s
+run  52 troublemaker zh-TW turns    4 grade 1 end 'expelled' study 49 hap 0 hp 70 $ 1120 gpa -1.00 club ar_cover 4.0s
+run  53 chaos        zh-TW turns    3 grade 1 end 'expelled' study 52 hap 12 hp 70 $ 1280 gpa -1.00 club sc_env 4.0s
+run  54 studious     fil   turns   62 grade 1 end 'withdrawn' study 42 hap 6 hp 4 $ 11700 gpa 2.52 club hl_track 12.7s
+run  55 social       fil   turns 1000 grade 3 end 'unfinished' study 4 hap 15 hp 0 $ 173515 gpa 0.00 club ma_chess 577.7s
+run  56 balanced     fil   turns 1000 grade 3 end 'unfinished' study 13 hap 39 hp 0 $ 171280 gpa 1.00 club ar_choir 290.4s
+issues: 4
+run  57 lazy         fil   turns  249 grade 3 end 'withdrawn' study 2 hap 2 hp 0 $ 45375 gpa 0.00 club so_volunteer 173.9s
+run  58 troublemaker fil   turns    6 grade 1 end 'expelled' study 51 hap 0 hp 70 $ 2000 gpa -1.00 club so_volunteer 4.5s
+run  59 chaos        fil   turns    7 grade 1 end 'expelled' study 48 hap 4 hp 70 $ 1720 gpa -1.00 club ar_thaimusic 4.4s
+run  60 studious     th    turns   89 grade 1 end 'withdrawn' study 20 hap 2 hp 0 $ 17850 gpa 3.52 club sc_maker 28.3s
+run  61 social       th    turns 1000 grade 3 end 'unfinished' study 3 hap 15 hp 0 $ 172095 gpa 0.00 club en_scrabble 839.3s
+run  62 balanced     th    turns 1000 grade 3 end 'unfinished' study 5 hap 24 hp 0 $ 174350 gpa 0.82 club ca_repair 825.3s
+run  63 lazy         th    turns   28 grade 1 end 'withdrawn' study 5 hap 5 hp 54 $ 5550 gpa -1.00 club so_volunteer 7.2s
+issues: 3
+run  64 troublemaker th    turns    3 grade 1 end 'expelled' study 50 hap 3 hp 70 $ 1120 gpa -1.00 club ca_floral 9.3s
+run  65 chaos        th    turns    6 grade 1 end 'expelled' study 46 hap 0 hp 70 $ 1720 gpa -1.00 club so_guide 6.7s
+run  66 studious     en    turns 1000 grade 3 end 'unfinished' study 14 hap 15 hp 0 $ 179215 gpa 1.00 club ma_puzzle 827.2s
+run  67 social       en    turns  738 grade 3 end 'withdrawn' study 1 hap 5 hp 0 $ 129550 gpa 0.00 club ca_repair 706.9s
+run  68 balanced     en    turns 1000 grade 3 end 'unfinished' study 5 hap 22 hp 0 $ 174485 gpa 0.82 club sc_maker 592.1s
+run  69 lazy         en    turns   15 grade 1 end 'withdrawn' study 25 hap 6 hp 64 $ 3300 gpa -1.00 club so_volunteer 3.0s
+run  70 troublemaker en    turns    5 grade 1 end 'expelled' study 45 hap 0 hp 74 $ 1040 gpa -1.00 club so_geo 1.9s
+issues: 4
+run  71 chaos        en    turns    3 grade 1 end 'expelled' study 50 hap 26 hp 70 $ 1200 gpa -1.00 club ar_manga 9.5s
+run  72 studious     id    turns  116 grade 1 end 'withdrawn' study 20 hap 4 hp 0 $ 22215 gpa 2.66 club sc_astro 54.1s
+run  73 social       id    turns 1000 grade 3 end 'unfinished' study 3 hap 15 hp 0 $ 171375 gpa 0.00 club sc_maker 828.4s
+run  74 balanced     id    turns 1000 grade 3 end 'unfinished' study 4 hap 24 hp 0 $ 174885 gpa 1.00 club th_broadcast 861.7s
+run  75 lazy         id    turns   56 grade 1 end 'withdrawn' study 2 hap 5 hp 0 $ 10770 gpa -1.00 club so_volunteer 10.8s
+run  76 troublemaker id    turns    4 grade 1 end 'expelled' study 52 hap 0 hp 74 $ 1120 gpa -1.00 club ca_av 0.9s
+run  77 chaos        id    turns    3 grade 1 end 'expelled' study 49 hap 24 hp 70 $ 1200 gpa -1.00 club so_yc 1.0s
+issues: 4
+run  78 studious     zh-TW turns  451 grade 3 end 'withdrawn' study 9 hap 2 hp 0 $ 81465 gpa 1.00 club so_prefect 296.4s
+run  79 social       zh-TW turns 1000 grade 3 end 'unfinished' study 5 hap 15 hp 0 $ 169555 gpa 0.82 club ca_diy 915.3s
+run  80 balanced     zh-TW turns   60 grade 1 end 'withdrawn' study 42 hap 5 hp 0 $ 11740 gpa 0.14 club hl_badminton 21.3s
+run  81 lazy         zh-TW turns   26 grade 1 end 'withdrawn' study 6 hap 7 hp 59 $ 5130 gpa -1.00 club so_volunteer 9.6s
+run  82 troublemaker zh-TW turns    5 grade 1 end 'expelled' study 64 hap 20 hp 70 $ 1030 gpa -1.00 club en_speaking 3.5s
+run  83 chaos        zh-TW turns   11 grade 1 end 'withdrawn' study 33 hap 4 hp 67 $ 2110 gpa -1.00 club ca_cooking 5.3s
+run  84 studious     fil   turns 1000 grade 3 end 'unfinished' study 6 hap 15 hp 0 $ 180540 gpa 1.00 club hl_rec 714.0s
+issues: 3
+run  85 social       fil   turns 1000 grade 3 end 'unfinished' study 5 hap 28 hp 0 $ 173720 gpa 0.00 club hl_pingpong 839.0s
+run  86 balanced     fil   turns 1000 grade 3 end 'unfinished' study 5 hap 15 hp 0 $ 170780 gpa 0.91 club ca_av 871.0s
+run  87 lazy         fil   turns   46 grade 1 end 'withdrawn' study 8 hap 4 hp 11 $ 8565 gpa -1.00 club so_volunteer 15.5s
+run  88 troublemaker fil   turns    7 grade 1 end 'expelled' study 52 hap 0 hp 74 $ 1700 gpa -1.00 club th_chant 4.2s
+run  89 chaos        fil   turns    7 grade 1 end 'expelled' study 40 hap 0 hp 74 $ 1800 gpa -1.00 club en_scrabble 4.8s
+run  90 studious     th    turns  170 grade 2 end 'withdrawn' study 15 hap 5 hp 0 $ 31275 gpa 1.00 club so_prefect 63.4s
+run  91 social       th    turns 1000 grade 3 end 'unfinished' study 6 hap 19 hp 0 $ 168575 gpa 0.14 club ma_origami 507.9s
+issues: 4
+run  92 balanced     th    turns 1000 grade 3 end 'unfinished' study 5 hap 15 hp 0 $ 174155 gpa 0.82 club ca_cooking 855.3s
+run  93 lazy         th    turns   95 grade 1 end 'withdrawn' study 0 hap 2 hp 0 $ 17220 gpa 0.00 club so_volunteer 32.6s
+run  94 troublemaker th    turns    5 grade 1 end 'expelled' study 53 hap 0 hp 70 $ 1090 gpa -1.00 club hl_petanque 3.9s
+run  95 chaos        th    turns    5 grade 1 end 'expelled' study 49 hap 0 hp 70 $ 1100 gpa -1.00 club th_library 3.9s
+run  96 studious     en    turns   68 grade 1 end 'withdrawn' study 27 hap 2 hp 0 $ 13890 gpa 2.89 club th_chant 24.6s
+run  97 social       en    turns   56 grade 1 end 'withdrawn' study 11 hap 2 hp 0 $ 10655 gpa -1.00 club en_asiapop 20.6s
+run  98 balanced     en    turns 1000 grade 3 end 'unfinished' study 4 hap 15 hp 0 $ 173465 gpa 1.00 club ca_diy 840.8s
+run  99 lazy         en    turns   53 grade 1 end 'withdrawn' study 5 hap 6 hp 0 $ 9540 gpa -1.00 club so_volunteer 17.5s
+issues: 3

@@ -245,7 +245,21 @@ namespace ClassAndClan.Creation
 
         /// <summary>ผมยาวเกินระเบียบของทรงนั้น (C.HairLengthLimit)</summary>
         public static bool HairTooLong(CharacterData c) =>
-            C.HairLengthLimit.TryGetValue(c.hair, out float lim) && c.HairTune("length") > lim;
+            c.school?.DressCode != "relaxed" && C.HairLengthLimit.TryGetValue(c.hair, out float lim) && c.HairTune("length") > lim;
+
+        public static bool DressViolation(string code, string slot, string item)
+        {
+            if (code == "relaxed" || item == "none" || string.IsNullOrEmpty(item)) return false;
+            switch (slot)
+            {
+                case "hair": return item == "long_loose";
+                case "hairColor": return HairColorBreaks(item);
+                case "sweater": return item == "hoodie";
+                case "ears": return code == "strict" || item == "hoops";
+                case "head": return code == "strict" && (item == "headband" || item == "hairclip");
+                default: return false;
+            }
+        }
 
         /// <summary>
         /// สีผมผิดระเบียบไหม: สีในตาราง (id) ตามที่ตารางกำหนด · สีที่กำหนดเอง (รหัส "#RRGGBB") ผิดเมื่อสว่างเกิน
@@ -280,13 +294,15 @@ namespace ClassAndClan.Creation
 
         public static IEnumerable<string> RuleBreaks(CharacterData c)
         {
-            if (C.HairStyles.Any(h => h.id == c.hair && h.breaksRule)) yield return "hair";
+            string code = c.school?.DressCode;
+            if (DressViolation(code, "hair", c.hair)) yield return "hair";
             if (HairTooLong(c)) yield return "hairLength";
-            if (HairColorBreaks(c.hairColor)) yield return "hairColor";
+            if (DressViolation(code, "hairColor", c.hairColor)) yield return "hairColor";
             if (EyeColorBreaks(c.eyeColor)) yield return "eyeColor";
             if (C.LipColors.Any(l => l.id == c.lipColor && l.breaksRule) && c.looks.Get("lips") > C.LipRuleMin) yield return "lipColor";
-            if (c.ears == "hoops") yield return "ears";
-            if (c.sweater == "hoodie") yield return "sweater";
+            if (DressViolation(code, "head", c.head)) yield return "head";
+            if (DressViolation(code, "ears", c.ears)) yield return "ears";
+            if (DressViolation(code, "sweater", c.Outerwear)) yield return "sweater";
         }
 
         // ---------- สุ่ม ----------
@@ -828,7 +844,6 @@ namespace ClassAndClan.Creation
             bool ruleFollower = c.traits.Contains("rule_follower");
             bool stylish = c.traits.Contains("fashionista") || c.traits.Contains("show_off") || c.traits.Contains("social_media") || c.traits.Contains("good_looking") || arch?.id == "trendy";
             bool allowBreak = ruleBreaker && rng.NextDouble() < 0.25;
-            string region = RegionOf(c.province);
             int wealth = Wealth(c);
 
             bool fem = PreferFemPresentation(c, rng);
@@ -868,11 +883,9 @@ namespace ClassAndClan.Creation
             c.neck = Item("neck", (c.traits.Contains("superstitious") ? 0.50 : 0.28) * neckMult, 0.10 * neckMult, 0);
             double earsStrong = fem || stylish ? (wealth <= 1 ? 0.20 : wealth >= 4 ? 0.62 : 0.45) : 0.06;
             c.ears = Item("ears", earsStrong, fem || stylish ? 0.22 : 0.03, 0);
-            c.shirt = CreationMatch.PickItem(c, "shirt", C.Shirts, _ => false, rng, 1, 1, 1);
+            c.shirt = CreationMatch.PickItem(c, "shirt", c.UniformOptions, _ => false, rng, 1, 1, 1);
 
-            double coldBonus = (region == "north" ? 0.15 : 0.0) + (wealth >= 4 ? 0.08 : 0.0);
-            c.sweater = CreationMatch.PickItem(c, "sweater", C.Sweaters.Select(w => w.id),
-                id => C.Sweaters.Any(w => w.id == id && w.breaksRule), rng, 0.38 + coldBonus, 0.22 + coldBonus, 0.12 + coldBonus * 0.5, allowBreak);
+            c.sweater = "none";
 
             // สีผม: เด็กไทย ~96% ผมดำ/น้ำตาลเข้ม · ลูกครึ่งมีโอกาสผมน้ำตาลอ่อนขึ้น
             bool coverHead = c.head == "hijab" || c.head == "patka";
@@ -899,7 +912,6 @@ namespace ClassAndClan.Creation
                         int sc = colorView.Score(col);
                         if (sc > 0) w *= 2.2;
                         else if (sc < 0) w *= 0.3;
-                        if (slot == "sweater" && wealth >= 4 && (col == "navy" || col == "gray" || col == "charcoal")) w *= 1.6;
                         return w;
                     }, rng);
                     c.SetItemColor(slot, itemId, chosen);
@@ -915,7 +927,6 @@ namespace ClassAndClan.Creation
             TuneAccessory("glasses", c.glasses);
             TuneAccessory("neck", c.neck);
             TuneAccessory("ears", c.ears);
-            TuneAccessory("sweater", c.sweater);
         }
 
         static void RandomizeIdeology(CharacterData c, Archetype arch, Random rng)

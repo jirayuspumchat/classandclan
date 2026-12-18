@@ -333,7 +333,7 @@ namespace ClassAndClan.Game
                 pool[j] = tmp;
             }
             int pick = GameCatalog.ClubEventsPerTerm;
-            if (termNumber % 2 == 0 && ClubStorySystem.IsEligibleForYear1Story(state))
+            if (termNumber % 2 == 0 && ClubStorySystem.IsEligibleForStory(state))
             {
                 var progress = ClubStorySystem.FindProgress(state, cs.playerClubId);
                 // A late enrolment can leave more required events than fit in eight Mondays.
@@ -352,7 +352,7 @@ namespace ClassAndClan.Game
 
         static void ExtendStoryScheduleIfNeeded(GameState state, ClubState cs)
         {
-            if (state.clock == null || !ClubStorySystem.IsEligibleForYear1Story(state)) return;
+            if (state.clock == null || !ClubStorySystem.IsEligibleForStory(state)) return;
             var progress = ClubStorySystem.FindProgress(state, cs.playerClubId);
             if (progress == null || progress.nextEventIndex > GameCatalog.ClubEventsPerTerm * 2) return;
 
@@ -676,6 +676,7 @@ namespace ClassAndClan.Game
             RecountMembers(state);
             AppointCaptains(state);
             cs.waveFinalized = true;
+            if (ClubStorySystem.IsEligibleForStory(state)) ClubStorySystem.EnsureProgress(state, cs.playerClubId);
         }
 
         public static void AssignAllNpcClubsImmediately(GameState state)
@@ -762,11 +763,16 @@ namespace ClassAndClan.Game
                 {
                     // ผู้เล่นเป็นประธานได้เมื่ออยู่ชุมนุมเดิมต่อจากปีก่อน (เกณฑ์เดียวกับ NPC: ชั้นปี อายุสมาชิก ผลการเรียน)
                     if (!playerEligible) continue;
-                    score = PlayerCaptainScore(state);
+                    var story = ClubStorySystem.FindProgress(state, s.club);
+                    var bid = story?.electionYear == cs.academicYear ? story.candidacy : "";
+                    if (bid == "decline_captain") continue;
+                    score = PlayerCaptainScore(state) + (bid == "offer_captain" ? 30 : 0);
                 }
                 else
                 {
                     score = NpcCaptainScore(state, s);
+                    var story = ClubStorySystem.FindProgress(state, s.club);
+                    if (story?.electionYear == cs.academicYear && story.successorId == s.id) score += 30;
                 }
                 if (!bestByClub.TryGetValue(s.club, out var cur) || score > cur.score)
                     bestByClub[s.club] = (s.id, score);
@@ -942,8 +948,8 @@ namespace ClassAndClan.Game
             // ตั้งประธานใหม่หลังผู้เล่นย้ายเข้า/ออก (ถ้าคลื่นลงทะเบียนปิดแล้ว ไม่งั้นจะตั้งตอนปิดคลื่น)
             if (cs.waveFinalized) AppointCaptains(state);
 
-            // เตรียมความคืบหน้าเส้นเรื่องปีแรก (สุ่ม A/B/C และจับคู่คู่หู-รุ่นพี่)
-            if (cs.playerClubYears == 1 && !string.IsNullOrEmpty(newClubId))
+            // เริ่มหรือเล่นต่อจากเส้นเรื่องเดิม
+            if (!string.IsNullOrEmpty(newClubId))
                 ClubStorySystem.EnsureProgress(state, newClubId);
         }
 
@@ -1305,7 +1311,7 @@ namespace ClassAndClan.Game
             // ดึงบรรทัด "ระหว่างที่คุณไม่อยู่" ก่อนอัปเดตสถานะ
             outcome.AbsentNotes = ClubStorySystem.ConsumePendingAbsentNotes(state);
 
-            // ตรวจว่าสัปดาห์นี้มีเหตุการณ์ชุมนุมปีแรกหรือไม่ (ก่อนเปลี่ยน lastCheckedWeek)
+            // ตรวจว่าสัปดาห์นี้มีเหตุการณ์ชุมนุมหรือไม่ (ก่อนเปลี่ยน lastCheckedWeek)
             bool hasStory = ClubStorySystem.HasStoryEventToday(state);
             ClubStoryCatalog.EventDef storyEvent = null;
             if (hasStory)
@@ -1520,6 +1526,8 @@ namespace ClassAndClan.Game
             cs.lastResolvedMondayWeek = 0;
             cs.lastActivityDoneWeek = 0;
             RollActivityWeeks(state, newTerm);
+            if (newTerm % 2 == 0 && ClubStorySystem.IsEligibleForStory(state))
+                ClubStorySystem.EnsureProgress(state, cs.playerClubId);
             if (state.study != null) state.study.activityPass = true;
         }
 

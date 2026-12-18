@@ -62,9 +62,13 @@ namespace ClassAndClan.Game
         public List<NpcInvite> pendingInvites = new List<NpcInvite>(); // คำชวนที่รอผู้เล่นตอบในเทิร์นนี้ (การ์ดเด้ง)
         public List<GossipItem> gossipPool = new List<GossipItem>();   // เรื่องเด่นในชีวิต NPC ที่เพื่อนสนิทเอามาเล่าได้ (เก็บล่าสุด 60 เรื่อง)
         public int lastInviteTurn = -99;
+        public PlayerActivityReputation activityRep = new PlayerActivityReputation();
+        // Persist undelivered activity offers, not the relationship deltas that created them.
+        public List<NpcInvite> activityInviteOffers = new List<NpcInvite>();
         public List<TopicUse> topicUses = new List<TopicUse>();       // หัวข้อคุยที่ผู้เล่นเลือกบ่อย (จางลงตามเวลา) ใช้เรียงหน้าคุย · TalkDeck
 
         // ---------- ระบบความเกลียดชัง การสอบสวน และความขัดแย้งระดับแก๊ง/ห้อง (Hostility Patch) ----------
+        public bool npcRecoveryV1;
         public bool npcToxicInitV1;                                     // กำหนด NPC สายบูลลี่ 10-15% ให้เซฟเก่าแล้ว
         public bool hostilityV2;                                        // ย้ายเซฟเข้าระบบความเกลียดฉบับเขียนใหม่แล้ว (ระดับ 4 ขั้น ป้าย 2 แบบ ระดับเป็นที่สงสัย)
         public PendingInvestigation investigation = new PendingInvestigation();
@@ -73,9 +77,13 @@ namespace ClassAndClan.Game
         public int classHostility;                                      // 0..100 ความเกลียดชังระดับห้อง/ชั้นต่อผู้เล่น
         public int lastBullyEventTurn = -99;                            // กันอีเวนต์บูลลี่/กรรมตามสนองเด้งถี่เกินไป
         public int lastGuidanceHealTurn = -99;                          // เทิร์นล่าสุดที่ครูแนะแนวช่วยเยียวยาภาวะซึมเศร้า
+        public int lastInvestigationCloseTurn = -99;                    // เทิร์นล่าสุดที่ปิดห้องสอบสวน (เว้นระยะไม่ให้เปิดคดีใหม่ติดกันทุกวัน)
+        public bool minorWarningUsed;                                   // เคยใช้สิทธิ์ตักเตือนความผิดเบาครั้งแรกโดยไม่ลงทัณฑ์บนแล้ว
 
         // ---------- แคชระหว่างเล่น (ไม่เซฟ สร้างใหม่หลังโหลด) ----------
         [NonSerialized] public bool relationsNormalized;                        // ปรับ Relation จากเซฟเก่าแล้วในการโหลดครั้งนี้
+        [NonSerialized] public Dictionary<int, CliqueRecord> cliqueIndex;
+        [NonSerialized] public int cliqueIndexCount = -1;
         [NonSerialized] public Dictionary<long, NpcPeerEdge> edgeIndex;         // (a,b) -> edge
         [NonSerialized] public Dictionary<int, List<NpcPeerEdge>> edgeAdjacency; // studentId -> edge ทั้งหมดของคนนั้น
         [NonSerialized] public int edgeIndexCount = -1;                         // จำนวน peerEdges ตอนสร้างแคช
@@ -226,6 +234,40 @@ namespace ClassAndClan.Game
         public bool longImpact;                  // เป็นความทรงจำฝังใจระยะยาว (จะไม่ถูกลบเมื่อตัดคิว)
         public string summaryKey = "";           // คีย์ข้อความสรุป (GameText.Feed)
         public string[] summaryArgs = new string[0];
+        // ความทรงจำจากกิจกรรม (ActivityMemorySystem) · เซฟเก่าได้ "" กับ 0
+        public string memoryTag = "";            // flawless_win · clutch_comeback · nemesis_streak · undo_mercy · crisis_anchor_moment ...
+        public int intensity;                    // 1 ทั่วไป · 2 ฝังใจ · 3 ไม่มีวันลืม (ไม่ถูกลบ สูงสุด 6 ต่อคน) · 0 = เซฟเก่า (ดู ActivityMemorySystem.Intensity)
+    }
+
+    /// <summary>สถิติการทำกิจกรรมหนึ่งอย่างกับ NPC หนึ่งคน (สร้างเมื่อเล่นด้วยกันครั้งแรกเท่านั้น)</summary>
+    [Serializable]
+    public class ActivityPairStat
+    {
+        public string activityId = "";
+        public int playCount;
+        public int wins, losses, draws;          // เฉพาะมินิเกมที่มีแพ้ชนะ (ผู้เล่นชนะ / NPC ชนะ / เสมอ)
+        public int streak;                       // >0 ผู้เล่นชนะติด · <0 NPC ชนะติด
+        public int greatCount, roughCount;
+        public int mercyGiven;                   // ผู้เล่นออมมือ ยอมให้เดินใหม่ หรือปลอบใจระหว่างเล่น
+        public int mercyReceived;                // NPC ออมมือให้ผู้เล่น
+        public int harshCount;                   // ผู้เล่นจัดหนัก แซวแรง หรือไม่ยอมตามคำขอ
+        public int lastTurn = -1;
+        public int weekId = -1, weekPlays;       // นับครั้งที่เล่นในสัปดาห์เดียวกัน (กันฟาร์มชื่อเสียง)
+        public int avoidUntilTurn = -1;          // > เทิร์นปัจจุบัน = NPC ขอพักกิจกรรมนี้กับผู้เล่น
+        public string avoidTag = "";             // เหตุผลที่ขอพัก: meltdown · betrayal · cursed
+        public int lastMakeUpTurn = -99;         // เทิร์นล่าสุดที่ผู้เล่นไปง้อเรื่องกิจกรรมนี้ (ง้อได้วันละครั้ง)
+        public string bondLabel = "";            // "" · regular (ประจำคู่เรา) · rival_game (คู่ปรับ) · safe_space (ที่พักใจ) · cursed (เล่นทีไรตีกัน)
+        public int lastConsequenceTurn = -99;    // ผลสะท้อนจากกิจกรรมของคู่นี้ได้สัปดาห์ละครั้ง
+    }
+
+    /// <summary>ภาพลักษณ์ของผู้เล่นจากการทำกิจกรรม ส่งผลถึง NPC คนอื่นทั้งโรงเรียน</summary>
+    [Serializable]
+    public class PlayerActivityReputation
+    {
+        public bool init;                        // ตั้งค่าเริ่มต้นแล้ว (เซฟเก่าได้ false แล้วค่อยตั้ง sportsmanship = 50)
+        public int sportFame, boardFame, partyFame, chillFame; // 0..100
+        public int sportsmanship;                // 0..100 (ต่ำ = เล่นโหดไม่ไว้หน้า · สูง = น้ำใจนักกีฬา)
+        public string titleId = "";              // ฉายาที่โรงเรียนเรียกตอนนี้
     }
 
     /// <summary>ผลสะท้อนระยะยาวที่รอทำงานข้ามเทิร์น (มีทั้งแบบเงียบและแบบเปิดเผย)</summary>

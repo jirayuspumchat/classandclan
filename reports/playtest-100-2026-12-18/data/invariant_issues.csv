@@ -1,0 +1,17 @@
+﻿set,category,signature,occurrences,runs_affected,run_ids_sample,example
+main,FLOW,game did not end within 1000 turns,32,32,1 7 8 13 14 19 20 30 31 32 38 43 44 48 49 50 51 55 56 61,week 334
+main,LOGIC,romance scene with no open choice: confess,3,1,38,
+main,STATE,feed > 2000 entries (unbounded),64115,45,0 1 2 6 7 8 13 14 18 19 20 24 25 30 31 32 33 37 38 43,count 2018
+main,STATE,player dating more than one at once,5566,34,1 2 7 8 13 14 19 20 24 25 31 32 37 38 43 44 48 49 50 55,count 2 turn 273
+main,STATE,task list > 40 (unbounded growth?),2097,9,13 19 25 33 43 45 51 67 85,count 41 turn 959
+main,STATE,relation with self,83,1,75,
+control,FLOW,game did not end within 1000 turns,1,1,7,week 334
+control,STATE,feed > 2000 entries (unbounded),11786,11,0 1 2 3 6 7 8 9 12 13 14,count 2012
+control,STATE,player dating more than one at once,1280,7,1 2 7 8 12 13 14,count 2 turn 528
+control,STATE,task list > 40 (unbounded growth?),300,1,9,count 56 turn 359
+repro_runs_38_75,FLOW,game did not end within 1000 turns,1,1,38,week 334
+repro_runs_38_75,LOGIC,romance scene with no open choice: confess beat 0,3,1,38,turn 93 choices classroom=พลังงานวันนี้ไม่พอ (ต้องใช้ 2 หน่วย) / library=พลังงานวันนี้ไม่พอ (ต้องใช้ 2 หน่วย) / club=พลังงานวันนี้ไม่พอ (ต้องใช้ 2 หน่วย) / date=พลังงานวันนี้ไม่พอ (ต้องใช้ 2 หน่วย) / friend=พลังงานวันนี้ไม่พอ (ต้องใช้ 2 หน่วย)
+repro_runs_38_75,STATE,feed > 2000 entries (unbounded),1740,1,38,count 2005
+repro_runs_38_75,STATE,player dating more than one at once,112,1,38,count 2 turn 94
+repro_runs_38_75,STATE,relation with self,83,1,75,
+repro_runs_38_75,STATE,relation with self first created by: ResolvePostTurnEvent hos_depression_support.visit_guidance,1,1,75,turn 14

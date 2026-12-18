@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0105;CS0162;CS0168;CS0169;CS0219;CS0414;CS0649;CS0618;CS0067;CS8632;CS0436</NoWarn>
+    <AssemblyName>Run</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="C:/Users/watas/Documents/FlashthinkProject/SchoolStateProject/unity/Assets/Scripts/**/*.cs" />
+    
+    <Compile Include="Program.cs" />
+    <Compile Remove="C:/Users/watas/Documents/FlashthinkProject/SchoolStateProject/unity/Assets/Scripts/Game/CurriculumCatalog.cs" />
+    <Compile Remove="C:/Users/watas/Documents/FlashthinkProject/SchoolStateProject/unity/Assets/Scripts/Game/CurriculumQuestionBank.cs" />
+    <Compile Remove="C:/Users/watas/Documents/FlashthinkProject/SchoolStateProject/unity/Assets/Scripts/Game/ClubCatalog.cs" />
+    <Compile Remove="C:/Users/watas/Documents/FlashthinkProject/SchoolStateProject/unity/Assets/Scripts/Game/ClubStoryCatalog.cs" />
+    <Compile Remove="C:/Users/watas/Documents/FlashthinkProject/SchoolStateProject/unity/Assets/Scripts/Localization/ThaiWordWrap.cs" />
+    <Compile Remove="C:/Users/watas/Documents/FlashthinkProject/SchoolStateProject/unity/Assets/Scripts/Localization/Loc.cs" />
+    <Compile Remove="C:/Users/watas/Documents/FlashthinkProject/SchoolStateProject/unity/Assets/Scripts/Game/RoomDamageCatalog.cs" />
+    <Compile Include="patched/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="C:/Program Files/Unity/Hub/Editor/6000.6.3f1/Editor/Data/Managed/UnityEngine/UnityEngine*.dll" />
+    <Reference Include="C:/Users/watas/Documents/FlashthinkProject/SchoolStateProject/unity/Library/ScriptAssemblies/Unity.InputSystem.dll" />
+  </ItemGroup>
+</Project>

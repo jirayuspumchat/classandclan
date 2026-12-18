@@ -27,17 +27,28 @@ namespace ClassAndClan.Game
         {
             if (state?.world?.students == null || !state.placed) return;
             var soc = SocialSystem.Ensure(state);
-            CliqueSystem.Ensure(state);
             if (!soc.wholeSchoolLifeV1)
             {
+                CliqueSystem.Ensure(state);
                 foreach (int roomId in state.world.students
                     .Where(s => s != null && s.id != state.player.studentId && !SocialSystem.IsGraduatedOrInactive(s))
                     .Select(s => s.room).Distinct().ToList())
                     CliqueSystem.EnsureRoomCliques(state, roomId);
                 soc.wholeSchoolLifeV1 = true;
             }
-            foreach (var s in state.world.students)
+            EnsureStudentLives(state);
+        }
+
+        // Student IDs are append-only. A deserialized world starts with an empty cursor.
+        internal static void EnsureStudentLives(GameState state)
+        {
+            var students = state.world.students;
+            for (int i = state.world.lifeCheckedCount; i < students.Count; i++)
+            {
+                var s = students[i];
                 if (s != null && s.lifeInit == 0 && s.id != state.player.studentId) InitLife(state, s);
+            }
+            state.world.lifeCheckedCount = students.Count;
         }
 
         static void InitLife(GameState state, Student s)
@@ -50,8 +61,6 @@ namespace ClassAndClan.Game
             if (Has(s, "diligent") || Has(s, "planner") || Has(s, "serious")) dil += 18;
             if (Has(s, "lazy") || Has(s, "procrastinator") || Has(s, "easily_bored")) dil -= 18;
             s.diligence = Clamp(dil, 5, 95);
-            s.problem = "";
-            s.feeling = "";
         }
 
         static int MoodBaseline(Student s)
@@ -67,8 +76,14 @@ namespace ClassAndClan.Game
 
         public static void OnTurnAdvance(GameState state, Random rng)
         {
-            if (state?.world?.students == null || !state.placed || state.clock == null) return;
             EnsureWholeSchool(state);
+            AdvancePrepared(state);
+        }
+
+        // SocialSystem already prepared the school before updating cliques and goals.
+        internal static void AdvancePrepared(GameState state)
+        {
+            if (state?.world?.students == null || !state.placed || state.clock == null) return;
             int turn = state.clock.Turn;
             int week = state.clock.week, day = state.clock.day;
             int weekInTerm = ((week - 1) % GameCatalog.TermWeeks) + 1;
@@ -80,7 +95,6 @@ namespace ClassAndClan.Game
             foreach (var s in state.world.students)
             {
                 if (s == null || s.id == myId || SocialSystem.IsGraduatedOrInactive(s)) continue;
-                if (s.lifeInit == 0) InitLife(state, s);
                 uint h = Hash(state.seed ^ 0x2B7D, turn, s.id);
 
                 // 1. ช่วงขยันหรือขี้เกียจ: ราว 8% ต่อเทิร์นที่จะเปลี่ยนช่วง นิสัยดึงทิศทาง
@@ -165,7 +179,8 @@ namespace ClassAndClan.Game
                         var e = s.problemArg >= 0 ? CliqueSystem.FindEdge(state, s.id, s.problemArg) : null;
                         if (e == null || turn - s.problemSince > ProblemMaxTurns * 2) { clear = true; break; }
                         // ง้อกันเองได้ราว 12% ต่อเทิร์นหลังทะเลาะเกิน 1 สัปดาห์
-                        if (turn - s.problemSince >= 3 && h % 100u < 12u && s.problemArg < state.world.students.Count)
+                        if (s.personalGoal?.kind != NpcGoalKind.Reconcile && !NpcBrainSystem.Unsafe(s, s.problemArg, e)
+                            && turn - s.problemSince >= 3 && h % 100u < 12u && s.problemArg < state.world.students.Count)
                         {
                             e.bond = Clamp(Math.Max(e.bond, 0) + 22, -100, 100);
                             e.tension = Clamp(e.tension - 30, 0, 100);
@@ -176,6 +191,7 @@ namespace ClassAndClan.Game
                         clear = e.bond >= 15 && e.tension < 40;
                         break;
                     case "lonely": clear = HasCloseTie(state, s); break;
+                    case "depressed": clear = !s.depressed; break;
                     case "burned_out": clear = s.stress < 55; break;
                     default: clear = turn - s.problemSince > ProblemMaxTurns; break;
                 }
@@ -194,6 +210,14 @@ namespace ClassAndClan.Game
         static void PickDoing(GameState state, Student s, int turn, uint h)
         {
             s.doingArg = -1;
+            if (s.brain != null && s.brain.lastActionTurn == turn && s.brain.lastAction != NpcGoalKind.None)
+            {
+                var action = s.brain.lastAction;
+                s.doing = action == NpcGoalKind.Study ? "studying" : action == NpcGoalKind.Friendship
+                    ? "with_friend" : action.ToString().ToLowerInvariant();
+                s.doingArg = s.brain.actionPeer;
+                return;
+            }
             var c = s.cliqueId > 0 ? CliqueSystem.FindClique(state, s.cliqueId) : null;
             if (c != null && c.lastActivityTurn == turn && !string.IsNullOrEmpty(c.lastActivityKey))
             {
@@ -387,40 +411,80 @@ namespace ClassAndClan.Game
 
         // ---------------- บรรทัดบรรยายบนการ์ดคน ----------------
 
+        // Keep everyday mood in step with interactions instead of waiting for next turn's gradual drift.
+        internal static void ApplyInteraction(GameState state, Student s, int happiness, int stressDelta)
+        {
+            if (s.lifeInit == 0) InitLife(state, s);
+            AddMood(s, happiness);
+            s.stress = Clamp(s.stress + stressDelta, 0, 100);
+            if (stressDelta < 0 && s.problem == "burned_out" && s.stress < 55)
+                ClearProblem(s);
+            if (happiness > 0 && stressDelta < 0 && s.problem == "lonely")
+                ClearProblem(s);
+        }
+
+        internal static string PositiveInteractionThisTurn(Relation rel, int turn)
+        {
+            if (rel?.memories == null) return null;
+            for (int i = rel.memories.Count - 1; i >= 0; i--)
+            {
+                var memory = rel.memories[i];
+                if (memory == null || memory.turn != turn) continue;
+                if (memory.kind == "talk") return memory.sentiment >= 6 ? "talk" : null;
+                if (memory.kind == "activity") return memory.sentiment > 0 ? "activity" : null;
+            }
+            return null;
+        }
+
+        internal static bool HasRecentFeeling(Student s, int turn) =>
+            !string.IsNullOrEmpty(s.feeling) && turn >= s.feelingTurn && turn - s.feelingTurn <= FeelingTurns;
+
         /// <summary>
         /// บรรทัดคนเล่าบรรยายบนการ์ดคน (ผู้ออกแบบเลือก 2026-12-02): เลือกเรื่องสำคัญที่สุดตอนนั้น
         /// ปัญหา (พร้อมใบ้ว่าผู้เล่นช่วยอะไรได้) → ความรู้สึกพร้อมเหตุผล → สิ่งที่กำลังทำ → เป้าหมาย
         /// </summary>
-        public static string NarrativeOf(GameState state, Student s)
+        public static string NarrativeOf(GameState state, Student s, string moodId = null)
         {
             if (s == null || state?.clock == null) return "";
-            if (s.lifeInit == 0) InitLife(state, s);
             string nick = GameText.Nick(s);
             int turn = state.clock.Turn;
 
+            string interaction = PositiveInteractionThisTurn(PeopleSystem.FindStudentRelation(state, s.id), turn);
+            string relief = interaction == null ? "" : Loc.Format("game.npc.life.relief." + interaction, nick);
             if (!string.IsNullOrEmpty(s.problem))
             {
                 string arg = ArgText(state, s.problem == "fight" || s.problem == "left_out" || s.problem == "heartbroken" || s.problem == "bullied" || s.problem == "depressed" ? "s" : "subj", s.problemArg);
-                return Loc.Format("game.npc.life.problem." + s.problem, nick, arg) + " " + Loc.Get("game.npc.life.hint." + s.problem);
+                return Loc.Format("game.npc.life.problem." + s.problem, nick, arg) + " " + (interaction == null ? Loc.Get("game.npc.life.hint." + s.problem) : relief);
             }
-            bool lightFeeling = s.feeling == "fun_with_gang";
-            if (!string.IsNullOrEmpty(s.feeling) && !lightFeeling && turn - s.feelingTurn <= FeelingTurns)
+            moodId ??= PeopleSystem.MoodOf(state, s).Id;
+            if (interaction != null && moodId is "happy" or "excited" or "calm" or "fired_up" or "neutral")
+                return relief;
+            bool recent = HasRecentFeeling(s, turn);
+            if (moodId == "stressed")
+                return interaction != null ? Loc.Format("game.npc.life.mood.stressed", nick) + " " + relief
+                    : Loc.Format(recent && s.feeling == "fun_with_gang"
+                    ? "game.npc.life.mood.stressed_with_friends" : "game.npc.life.mood.stressed", nick);
+            if (moodId is "down" or "depressed" or "hurt" or "anxious_fear")
+                return Loc.Format("game.npc.life.mood.down", nick) + (interaction == null ? "" : " " + relief);
+            if (recent && moodId is "happy" or "excited" or "calm" or "fired_up")
                 return Loc.Format("game.npc.life.feeling." + s.feeling, nick, ArgText(state, "s", s.feelingArg));
-            if (s.stress >= 70) return Loc.Format("game.npc.life.mood.stressed", nick);
-            if (s.mood <= 35) return Loc.Format("game.npc.life.mood.down", nick);
             if (!string.IsNullOrEmpty(s.doing))
             {
                 string kind = s.doing == "cramming" ? "subj" : s.doing == "club" ? "club" : "s";
                 return Loc.Format("game.npc.life.doing." + s.doing, nick, ArgText(state, kind, s.doingArg));
             }
-            if (lightFeeling && turn - s.feelingTurn <= FeelingTurns)
-                return Loc.Format("game.npc.life.feeling.fun_with_gang", nick, ArgText(state, "s", s.feelingArg));
-            var g = s.personalGoal;
-            if (g != null && g.kind != NpcGoalKind.None)
-                return g.kind == NpcGoalKind.Study
-                    ? Loc.Format("game.npc.life.goal.study", nick)
-                    : Loc.Format("game.npc.life.goal.friendship", nick, ArgText(state, "s", g.partnerId));
             return Loc.Format("game.npc.life.mood.ok", nick);
+        }
+
+        public static string GoalText(GameState state, Student s)
+        {
+            var g = s?.personalGoal;
+            if (g == null || g.roomId != s.room || SocialSystem.IsGraduatedOrInactive(s)) return "";
+            if (g.kind == NpcGoalKind.Study) return Loc.Format("game.npc.life.goal.study", GameText.Nick(s));
+            if (g.kind == NpcGoalKind.Rest) return Loc.Format(NpcBrainSystem.GoalKey(g.kind), GameText.Nick(s));
+            if (g.kind == NpcGoalKind.None || g.partnerId < 0 || g.partnerId >= state.world.students.Count
+                || state.world.students[g.partnerId]?.room != s.room) return "";
+            return Loc.Format(NpcBrainSystem.GoalKey(g.kind), GameText.Nick(s), ArgText(state, "s", g.partnerId));
         }
 
         static string ArgText(GameState state, string kind, int arg)
@@ -470,7 +534,7 @@ namespace ClassAndClan.Game
             return (int)(Hash(state.seed ^ 0x3C1, s.id, 11) % (uint)n);
         }
 
-        static bool Has(Student s, string trait) => s?.traits != null && Array.IndexOf(s.traits, trait) >= 0;
+        static bool Has(Student s, string trait) => PersonalityGrowth.HasTrait(s, trait);
 
         static int Clamp(int v, int min, int max) => v < min ? min : v > max ? max : v;
 

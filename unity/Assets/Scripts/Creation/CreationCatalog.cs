@@ -393,7 +393,9 @@ namespace ClassAndClan.Creation
         // 💡 ตัวเลขนี้ Claude ตั้งเอง ปรับได้
         public const float EyeRuleMaxDistance = 0.12f;
 
-        public static readonly string[] Shirts = { "shirt_short", "shirt_long", "sailor_short", "sailor_long" };
+        public static readonly string[] ButtonShirts = { "shirt_short", "shirt_long" };
+        public static readonly string[] SailorShirts = { "sailor_short", "sailor_long" };
+        public static readonly string[] Shirts = ButtonShirts.Concat(SailorShirts).ToArray();
         public static readonly (string id, bool breaksRule)[] Sweaters =
             { ("none",false),("cardigan",false),("sweater",false),("track_jacket",false),("hoodie",true) };
 

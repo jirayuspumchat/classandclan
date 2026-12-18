@@ -226,15 +226,15 @@ namespace ClassAndClan.UI
         void Refresh()
         {
             Disarm();
-            _version.text = Loc.Format("menu.version", Application.version);
+            _version.text = ThaiWordWrap.Wrap(Loc.Format("menu.version", Application.version));
             _continue.EnableInClassList("hidden", !_hasSave);
             _newGame.EnableInClassList("primary", !_hasSave);
 
             if (!_hasSave) return;
 
             string name = _save.FullName;
-            _continue.Q<Label>("save-name").text = name;
-            _continue.Q<Label>("save-class").text = Loc.Format("cc.sum.class", _save.grade);
+            _continue.Q<Label>("save-name").text = ThaiWordWrap.Wrap(name);
+            _continue.Q<Label>("save-class").text = ThaiWordWrap.Wrap(Loc.Format("cc.sum.class", _save.grade));
             _continue.Q<Label>("save-initial").text = "";
             _saveFace.Data = _save;
             _saveFace.style.display = _save != null ? DisplayStyle.Flex : DisplayStyle.None;
@@ -249,7 +249,7 @@ namespace ClassAndClan.UI
             {
                 _armed = true;
                 _newGame.AddToClassList("armed");
-                _newGameLabel.text = Loc.Get("menu.start.confirm");
+                _newGameLabel.text = ThaiWordWrap.Wrap(Loc.Get("menu.start.confirm"));
                 _disarm?.Pause();
                 _disarm = _newGame.schedule.Execute(Disarm).StartingIn((long)(armSeconds * 1000f));
                 return;
@@ -377,7 +377,7 @@ namespace ClassAndClan.UI
             _armed = false;
             _disarm?.Pause();
             _newGame.RemoveFromClassList("armed");
-            _newGameLabel.text = Loc.Get("menu.start");
+            _newGameLabel.text = ThaiWordWrap.Wrap(Loc.Get("menu.start"));
         }
 
         // ---------- คำขวัญ: พิมพ์ทีละตัว ค้างให้อ่าน ลบ แล้วพิมพ์ข้อถัดไป รอบละ 10 วินาที ----------
@@ -481,13 +481,14 @@ namespace ClassAndClan.UI
             _slogan.text = hidden.Length == 0 ? visible : visible + "<alpha=#00>" + hidden;
         }
 
-        // ตัดเป็นกลุ่มที่พิมพ์พร้อมกัน: พยัญชนะพร้อมสระบน สระล่าง และวรรณยุกต์ที่เกาะอยู่
+        // ตัดเป็นกลุ่มที่พิมพ์พร้อมกัน: พยัญชนะพร้อมสระบน สระล่าง วรรณยุกต์ และจุดตัดคำ U+200B ที่เกาะอยู่
         static List<string> SplitThaiClusters(string s)
         {
+            s = ThaiWordWrap.Wrap(s);
             var list = new List<string>();
             foreach (char c in s)
             {
-                bool mark = c == 'ั' || (c >= 'ิ' && c <= 'ฺ') || (c >= '็' && c <= '๎');
+                bool mark = c == 'ั' || (c >= 'ิ' && c <= 'ฺ') || (c >= '็' && c <= '๎') || c == ThaiWordWrap.Zwsp;
                 if (mark && list.Count > 0) list[list.Count - 1] += c;
                 else list.Add(c.ToString());
             }

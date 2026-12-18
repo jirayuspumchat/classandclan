@@ -1,0 +1,13 @@
+// แผนปรับปรุงคุณภาพ: โครงข้อมูลรอระบบสภานักเรียน ยังไม่มีปุ่มในเกม (docs/classroom-items-damage-plan.md ส่วนที่ 2.4)
+// รูปแบบ: id|item|fromTier|toTier|cost|approval|effect
+board_whiteboard|board|1|2|4500|council|ไวต์บอร์ดเคลือบ ทนคราบปากกา
+board_smart|board|2|3|18000|council|กระดานอัจฉริยะ ต่อจอได้
+av_new_projector|av_display|1|2|12000|council|โปรเจกเตอร์ใหม่ หลอดอายุยาว
+av_smart_tv|av_display|2|3|25000|council|จอทีวีใหญ่แทนโปรเจกเตอร์
+ac_inverter|ac_unit|1|2|22000|council|แอร์อินเวอร์เตอร์ ประหยัดไฟ เสียช้าลง
+ac_two_units|ac_unit|2|3|40000|council|แอร์สองเครื่อง ห้องเย็นทั่วถึง
+breaker_new_panel|breaker_panel|1|2|6000|council|ตู้ไฟใหม่ รับโหลดได้มากขึ้น
+windows_aluminium|windows|1|2|15000|council|หน้าต่างอะลูมิเนียม กลอนแน่นหนา
+floor_vinyl|room_floor|1|2|9000|council|ปูพื้นไวนิล ทำความสะอาดง่าย
+outlets_rewire|power_outlets|1|2|8000|council|เดินสายใหม่ เพิ่มจุดเสียบ
+pa_new_amp|pa_speaker|1|2|5000|council|เครื่องขยายเสียงใหม่

@@ -96,7 +96,20 @@ namespace ClassAndClan.Game
         public static void EnsureMigrated(GameState state)
         {
             var soc = state?.social;
-            if (soc == null || soc.hostilityV2 || state.player == null) return;
+            if (soc == null || state.player == null) return;
+            // Older saves have lifetime counts but no record of previously resolved incidents.
+            if (!soc.npcRecoveryV1 && state.world?.students != null)
+            {
+                foreach (var s in state.world.students)
+                {
+                    if (s == null || s.depressed || s.bulliedCount < 2) continue;
+                    var rel = PeopleSystem.FindStudentRelation(state, s.id);
+                    if (s.bulliedCount >= 3) s.bulliedAtRecovery = s.bulliedCount;
+                    if (rel != null && rel.severeBullyHits >= 2) s.severeHitsAtRecovery = rel.severeBullyHits;
+                }
+                soc.npcRecoveryV1 = true;
+            }
+            if (soc.hostilityV2) return;
             soc.hostilityV2 = true;
             var p = state.player;
             if (p.sinScore > 0)
@@ -231,7 +244,7 @@ namespace ClassAndClan.Game
             rel.actsToday++;
 
             var npcTraits = new HashSet<string>(PeopleSystem.EffectiveTraitsOf(state, s));
-            var myTraits = new HashSet<string>(state.character?.traits ?? new List<string>());
+            var myTraits = new HashSet<string>(PersonalityGrowth.PlayerTraits(state));
             uint h = Hash(state.seed ^ 0x55B1, turn, s.id * 37 + StableHash(topic.Id));
 
             // คำนวณความแรงตามนิสัย + จุดอ่อนจริงของ NPC
@@ -319,8 +332,14 @@ namespace ClassAndClan.Game
                 topic.Category == "humiliate_public");
             if (!string.IsNullOrEmpty(escNote)) notes.Add(escNote);
 
-            // คิวผลสะท้อนภายหลัง (Consequences)
-            QueueHostilityConsequence(state, s, topic.ConsequenceKind, topic.Id, topic.Severity, turn, h);
+            // ตรวจว่าถึงลิมิตจน NPC ฟ้องครู/ผู้ใหญ่หรือไม่
+            // ฟ้องแล้วครูสืบเงียบ ผู้เล่นไม่รู้ตัว จึงไม่บอกในการ์ดผลลัพธ์ (แกน G ข้อ G1)
+            bool reportedNow = TryFileReport(state, s, rel, topic.Id, "game.hos.nt." + topic.Id, topic.Severity,
+                topic.ReportRisk + (hasWitness ? 14 : 0), hasWitness, h);
+
+            // คิวผลสะท้อนภายหลัง (Consequences) · ถ้าฟ้องครูไปแล้วในเทิร์นนี้ ไม่ตั้งคิว teacher_report ซ้ำจากเหตุการณ์เดิม
+            if (!(reportedNow && topic.ConsequenceKind == "teacher_report"))
+                QueueHostilityConsequence(state, s, topic.ConsequenceKind, topic.Id, topic.Severity, turn, h);
 
             // เชื่อมความรัก: ถ้าคบอยู่หรือหวั่นไหว -> เพิ่ม Toxicity / อาจกลายเป็น Teasing ถ้าระดับเบา
             RomanceSystem.OnHostileAct(state, s, rel, topic.Severity, isBully: false);
@@ -331,11 +350,6 @@ namespace ClassAndClan.Game
             SocialSystem.SyncRelationExtremesAndStatuses(state, s, rel);
             CliqueSystem.ApplyCliqueRipple(state, s, -22 - topic.Severity * 6, closeDrop, trustDrop);
             TurnEngine.AddFeed(state, "FaceCrit", "game.hos.feed.insult", "s:" + s.id, "k:game.hos.nt." + topic.Id);
-
-            // ตรวจว่าถึงลิมิตจน NPC ฟ้องครู/ผู้ใหญ่หรือไม่
-            // ฟ้องแล้วครูสืบเงียบ ผู้เล่นไม่รู้ตัว จึงไม่บอกในการ์ดผลลัพธ์ (แกน G ข้อ G1)
-            TryFileReport(state, s, rel, topic.Id, "game.hos.nt." + topic.Id, topic.Severity,
-                topic.ReportRisk + (hasWitness ? 14 : 0), hasWitness, h);
 
             string nick = GameText.Nick(s);
             string head = Loc.Format(replyKey, nick, topic.Label);
@@ -369,7 +383,7 @@ namespace ClassAndClan.Game
             s.lastBulliedBy = state.player.studentId;
 
             var npcTraits = new HashSet<string>(PeopleSystem.EffectiveTraitsOf(state, s));
-            var myTraits = new HashSet<string>(state.character?.traits ?? new List<string>());
+            var myTraits = new HashSet<string>(PersonalityGrowth.PlayerTraits(state));
             uint h = Hash(state.seed ^ 0x91E3, turn, s.id * 43 + StableHash(act.Id));
 
             int hateGain = act.HateDelta + (npcTraits.Contains("grudge") ? 6 : 0);
@@ -481,7 +495,7 @@ namespace ClassAndClan.Game
             rel.apologyCount++;
 
             var npcTraits = new HashSet<string>(PeopleSystem.EffectiveTraitsOf(state, s));
-            var myTraits = new HashSet<string>(state.character?.traits ?? new List<string>());
+            var myTraits = new HashSet<string>(PersonalityGrowth.PlayerTraits(state));
 
             int speech = SkillOf(state, "speech");
             int chance = apol.BaseSuccess
@@ -638,19 +652,13 @@ namespace ClassAndClan.Game
                 // หากทั้งห้องเกลียดถึงขั้นสุด (>= 65) แผ่ Hate ไปเพื่อนร่วมห้องทั้งหมด!
                 if (soc.classHostility >= 65)
                 {
-                    var myRoom = state.MyRoom;
-                    if (myRoom != null)
+                    foreach (var peer in SocialSystem.ActiveClassmates(state))
                     {
-                        int end = Math.Min(state.world.students.Count, myRoom.firstStudent + myRoom.studentCount);
-                        for (int i = myRoom.firstStudent; i < end; i++)
-                        {
-                            var peer = state.world.students[i];
-                            if (peer.id == state.player.studentId || peer.id == victim.id) continue;
-                            var pRel = PeopleSystem.FindOrCreateStudentRelation(state, peer);
-                            if (pRel.close >= 75) continue; // เพื่อนรักมากยังลังเล
-                            pRel.hate = Clamp(pRel.hate + 6, 0, 100);
-                            EvaluateHateStatus(state, peer, pRel);
-                        }
+                        if (peer.id == victim.id) continue;
+                        var pRel = PeopleSystem.FindOrCreateStudentRelation(state, peer);
+                        if (pRel.close >= 75) continue;
+                        pRel.hate = Clamp(pRel.hate + 6, 0, 100);
+                        EvaluateHateStatus(state, peer, pRel);
                     }
                     string classNote = Loc.Get(isWeak ? "game.hos.esc.class_weak_outrage" : "game.hos.esc.class_hate");
                     note = string.IsNullOrEmpty(note) ? classNote : note + "\n" + classNote;
@@ -732,14 +740,13 @@ namespace ClassAndClan.Game
 
             // รวบรวมพยานจากเพื่อนร่วมห้อง/แก๊ง
             var witnesses = new List<int>();
-            if (hasWitness && state.MyRoom != null)
+            if (hasWitness)
             {
-                int end = Math.Min(state.world.students.Count, state.MyRoom.firstStudent + state.MyRoom.studentCount);
-                for (int i = state.MyRoom.firstStudent; i < end && witnesses.Count < 3; i++)
+                foreach (var peer in SocialSystem.ActiveClassmates(state))
                 {
-                    var peer = state.world.students[i];
-                    if (peer.id == state.player.studentId || peer.id == victim.id) continue;
-                    if (peer.cliqueId == victim.cliqueId || peer.id == victim.friend || ((h + (uint)i) % 5u) == 0u)
+                    if (witnesses.Count == 3) break;
+                    if (peer.id == victim.id) continue;
+                    if ((peer.cliqueId > 0 && peer.cliqueId == victim.cliqueId) || peer.id == victim.friend || ((h + (uint)peer.id) % 5u) == 0u)
                         witnesses.Add(peer.id);
                 }
             }
@@ -755,6 +762,13 @@ namespace ClassAndClan.Game
         {
             if (state?.social == null || target == null || rel == null || rel.hate < HateHostile) return;
             if (InvestigationSystem.HasCase(state) && !InvestigationSystem.IsSilent(state)) return;
+            // ไม่ฟ้องเหตุการณ์เดิมซ้ำหากคดีของเหยื่อคนนี้ถูกตัดสินและบันทึก reported ไปแล้วทั้งหมด
+            if (state.social.recentIncidents != null && state.player != null)
+            {
+                bool hasUnreported = state.social.recentIncidents.Any(x =>
+                    x != null && x.actorId == state.player.studentId && x.victimId == target.id && !x.reported);
+                if (!hasUnreported) return;
+            }
             string label = HostilityCatalog.FindNegTalk(topicId) != null ? "game.hos.nt." + topicId
                 : HostilityCatalog.FindBullyAction(topicId) != null ? "game.hos.bully." + topicId : "";
             if (InvestigationSystem.FileCase(state, target, topicId, label, Clamp(severity, 1, 3), new List<int>()))
@@ -804,7 +818,10 @@ namespace ClassAndClan.Game
         }
 
         /// <summary>เดินระบบความเกลียดชัง ซึมเศร้า บาป NPC สายบูลลี่ และ Ending ทุกต้นเทิร์นใหม่</summary>
-        public static void OnTurnAdvance(GameState state, Random rng)
+        public static void OnTurnAdvance(GameState state, Random rng) =>
+            OnTurnAdvance(state, rng, SocialSystem.ActiveClassmates(state));
+
+        internal static void OnTurnAdvance(GameState state, Random rng, List<Student> classmates)
         {
             if (state?.player == null || state.social == null || state.clock == null) return;
             if (state.player.ended || (state.study != null && state.study.graduated)) return;
@@ -818,13 +835,13 @@ namespace ClassAndClan.Game
             if (state.player.ended) return;
 
             // 2. เดินภาวะซึมเศร้าและการฟื้นตัวของ NPC + Hate Decay ช้า ๆ เมื่อไม่มีเรื่อง
-            ProcessNpcDepressionAndHateDecay(state, turn, rng);
+            ProcessNpcDepressionAndHateDecay(state, turn, classmates);
 
             // 3. NPC สายบูลลี่เดินเกมในห้อง (แกล้ง NPC อื่น -> เกิดซึมเศร้า/โดนห้องเกลียด หรือหาเรื่องผู้เล่นผ่านอีเวนต์)
-            SimulateToxicNpcActions(state, turn, rng);
+            SimulateToxicNpcActions(state, turn, rng, classmates);
 
             // 4. เหตุการณ์ความขัดแย้ง (ไม่ทับคิวเหตุการณ์หลัก ไม่เกิดตอนห้องสอบสวนรอเปิด)
-            TryQueueHostilitySpecialEvent(state, turn, rng);
+            TryQueueHostilitySpecialEvent(state, turn, rng, classmates);
 
             // 5. ค่อย ๆ ลด classHostility และ cliqueHostility ทีละนิดเมื่อผู้เล่นไม่ก่อเรื่องใหม่
             if (turn % 2 == 0 && state.social.classHostility > 0)
@@ -874,7 +891,7 @@ namespace ClassAndClan.Game
                 TriggerEnding(state, "withdrawn", "game.hos.end.withdrawn.desc");
         }
 
-        static void ProcessNpcDepressionAndHateDecay(GameState state, int turn, Random rng)
+        static void ProcessNpcDepressionAndHateDecay(GameState state, int turn, List<Student> classmates)
         {
             if (state.relations != null)
             {
@@ -886,12 +903,7 @@ namespace ClassAndClan.Game
                     if (SocialSystem.IsGraduatedOrInactive(s)) continue;
 
                     // ซึมเศร้าของ NPC
-                    CheckNpcDepressionTrigger(state, s, rel, turn, -1);
-                    if (s.depressed && s.mood >= 42 && rel.npcHappiness >= 42 && turn - s.depressedSince >= 4)
-                    {
-                        s.depressed = false;
-                        if (s.problem == "depressed") { s.problem = ""; s.problemArg = -1; }
-                    }
+                    UpdateNpcRecovery(state, s, rel, turn);
 
                     // Hate ค่อย ๆ ลดช้ามากถ้าไม่ก่อเรื่องเพิ่ม (คนนิสัย grudge แทบไม่ลดเองเลย)
                     if (rel.hate > 0 && turn - rel.lastHurtTurn >= 5 && turn % 3 == 0)
@@ -907,43 +919,40 @@ namespace ClassAndClan.Game
                 }
             }
 
-            // ตรวจซึมเศร้าของ NPC ในห้องผู้เล่นที่อาจยังไม่รู้จักกัน (จาก NPC บูลลี่กันเอง)
-            var room = state.MyRoom;
-            if (room != null)
-            {
-                int end = Math.Min(state.world.students.Count, room.firstStudent + room.studentCount);
-                for (int i = room.firstStudent; i < end; i++)
-                {
-                    var s = state.world.students[i];
-                    if (s.id == state.player.studentId) continue;
-                    if (!s.depressed && (s.mood <= 14 || s.bulliedCount >= 3))
-                    {
-                        s.depressed = true;
-                        s.depressedSince = turn;
-                        s.problem = "depressed";
-                        s.problemSince = turn;
-                    }
-                    else if (s.depressed && s.mood >= 45 && turn - s.depressedSince >= 5)
-                    {
-                        s.depressed = false;
-                        if (s.problem == "depressed") s.problem = "";
-                    }
-                }
-            }
+            foreach (var s in classmates)
+                if (PeopleSystem.FindStudentRelation(state, s.id) == null)
+                    UpdateNpcRecovery(state, s, null, turn);
         }
 
-        static void SimulateToxicNpcActions(GameState state, int turn, Random rng)
+        static void UpdateNpcRecovery(GameState state, Student s, Relation rel, int turn)
         {
-            var room = state.MyRoom;
-            if (room == null || rng.Next(100) >= 38) return;
+            if (!s.depressed)
+            {
+                CheckNpcDepressionTrigger(state, s, rel, turn, -1);
+                return;
+            }
+            bool hasMind = rel?.mindInit == true;
+            if (s.mood >= (hasMind ? 42 : 45) && (!hasMind || rel.npcHappiness >= 42)
+                && turn - s.depressedSince >= (hasMind ? 4 : 5))
+                RecoverNpc(s, rel);
+        }
 
-            int end = Math.Min(state.world.students.Count, room.firstStudent + room.studentCount);
+        internal static void RecoverNpc(Student s, Relation rel)
+        {
+            s.depressed = false;
+            s.depressedSince = -1;
+            s.bulliedAtRecovery = s.bulliedCount;
+            s.severeHitsAtRecovery = rel?.severeBullyHits ?? 0;
+            if (s.problem == "depressed") NpcLifeSystem.ClearProblem(s);
+        }
+
+        static void SimulateToxicNpcActions(GameState state, int turn, Random rng, List<Student> classmates)
+        {
+            if (classmates.Count == 0 || rng.Next(100) >= 38) return;
             var bullies = new List<Student>();
             var targets = new List<Student>();
-            for (int i = room.firstStudent; i < end; i++)
+            foreach (var st in classmates)
             {
-                var st = state.world.students[i];
-                if (st.id == state.player.studentId || SocialSystem.IsGraduatedOrInactive(st)) continue;
                 if (st.bullyArchetype > 0 && !st.depressed) bullies.Add(st);
                 else if (IsVulnerableTarget(state, st) || st.bullyArchetype == 0) targets.Add(st);
             }
@@ -989,25 +998,22 @@ namespace ClassAndClan.Game
             }
         }
 
-        static void TryQueueHostilitySpecialEvent(GameState state, int turn, Random rng)
+        static void TryQueueHostilitySpecialEvent(GameState state, int turn, Random rng, List<Student> classmates)
         {
             var soc = state.social;
             if (soc == null || InvestigationSystem.HasPending(state) || SocialSystem.HasPendingEvent(state)) return;
             if (turn - soc.lastBullyEventTurn < 3) return;
             if (state.clock.week < 2 && turn < 3) return;
 
-            var room = state.MyRoom;
-            if (room == null) return;
-            int end = Math.Min(state.world.students.Count, room.firstStudent + room.studentCount);
-
             // 1. ครูแนะแนวหรือเพื่อนสนิทเข้ามาช่วยตอนผู้เล่นซึมเศร้า
             if (state.player.depressed && turn - soc.lastGuidanceHealTurn >= 4 && rng.Next(100) < 55)
             {
                 var helper = state.relations
                     .Where(r => r != null && r.known && r.student >= 0 && r.student < state.world.students.Count
+                        && r.student != state.player.studentId
                         && r.close >= 45 && r.hate < 15 && !SocialSystem.IsGraduatedOrInactive(state.world.students[r.student]))
                     .OrderByDescending(r => r.close).FirstOrDefault();
-                int sid = helper != null ? helper.student : state.player.studentId;
+                int sid = helper != null ? helper.student : -1;
                 if (QueueAdHocSocialEvent(state, "hos_depression_support", sid, -1, turn))
                 {
                     soc.lastBullyEventTurn = turn;
@@ -1048,12 +1054,23 @@ namespace ClassAndClan.Game
             if (rng.Next(100) < 28)
             {
                 Student bully = null, victim = null;
-                for (int i = room.firstStudent; i < end; i++)
+                foreach (var st in classmates)
                 {
-                    var st = state.world.students[i];
-                    if (st.id == state.player.studentId) continue;
-                    if (bully == null && st.bullyArchetype > 0) bully = st;
-                    else if (victim == null && (st.problem == "bullied" || IsVulnerableTarget(state, st))) victim = st;
+                    if (st.problem == "bullied")
+                    {
+                        // A recent incident must name the actual aggressor, never an arbitrary classmate.
+                        var actor = classmates.Find(x => x.id == st.lastBulliedBy);
+                        if (actor != null && actor != st && !actor.depressed
+                            && CliqueSystem.FindEdge(state, actor.id, st.id)?.bullyCount > 0)
+                        {
+                            bully = actor;
+                            victim = st;
+                            break;
+                        }
+                        continue;
+                    }
+                    if (bully == null && st.bullyArchetype > 0 && !st.depressed) bully = st;
+                    else if (victim == null && IsVulnerableTarget(state, st)) victim = st;
                 }
                 if (bully != null && victim != null && bully.id != victim.id
                     && QueueAdHocSocialEvent(state, "hos_witness_bully", victim.id, bully.id, turn))
@@ -1068,9 +1085,8 @@ namespace ClassAndClan.Game
             if (rng.Next(100) < targetChance)
             {
                 var bullies = new List<Student>();
-                for (int i = room.firstStudent; i < end; i++)
+                foreach (var st in classmates)
                 {
-                    var st = state.world.students[i];
                     if (st.id != state.player.studentId && st.bullyArchetype > 0 && !st.depressed)
                     {
                         var r = PeopleSystem.FindStudentRelation(state, st.id);
@@ -1097,11 +1113,17 @@ namespace ClassAndClan.Game
                     if (soc.eventCooldowns[i].eventId == eventId && turn < soc.eventCooldowns[i].untilTurn)
                         return false;
             }
+            if (s1 < 0 && eventId != "hos_depression_support") return false;
+            if (state.player != null && s1 == state.player.studentId)
+            {
+                if (eventId != "hos_depression_support") return false;
+                s1 = -1;
+            }
             soc.pendingEvent = new PendingSocialEvent
             {
                 active = true,
                 eventId = eventId,
-                primaryStudentId = s1 >= 0 ? s1 : state.player.studentId,
+                primaryStudentId = s1,
                 secondaryStudentId = s2,
                 turnKey = turn + 1,
                 arcStage = 0,
@@ -1124,7 +1146,7 @@ namespace ClassAndClan.Game
             if (ev == null) return false;
             int turn = state.clock.Turn;
             var p = state.player;
-            var myTraits = new HashSet<string>(state.character?.traits ?? new List<string>());
+            var myTraits = new HashSet<string>(PersonalityGrowth.PlayerTraits(state));
 
             switch (ev.eventId)
             {
@@ -1332,7 +1354,13 @@ namespace ClassAndClan.Game
                         p.lowHapStreak = 0;
                         p.critHapStreak = 0;
                         p.badMoodReason = "";
-                        if (r1 != null) { r1.close = Clamp(r1.close + 8, 0, 100); r1.trust = Clamp(r1.trust + 10, 0, 100); r1.protectedPlayer = true; RomanceSystem.OnProtectedByNpc(state, s1, r1); }
+                        if (r1 != null && s1 != null && s1.id != p.studentId)
+                        {
+                            r1.close = Clamp(r1.close + 8, 0, 100);
+                            r1.trust = Clamp(r1.trust + 10, 0, 100);
+                            r1.protectedPlayer = true;
+                            RomanceSystem.OnProtectedByNpc(state, s1, r1);
+                        }
                         tone = 1;
                     }
                     else if (choiceId == "visit_guidance")
@@ -1434,14 +1462,14 @@ namespace ClassAndClan.Game
             if (s == null || s.depressed) return false;
             bool trigger = s.mood <= 14
                 || (rel != null && rel.mindInit && rel.npcHappiness <= 14)
-                || (rel != null && rel.severeBullyHits >= 2 && rel.npcPain >= 65)
-                || s.bulliedCount >= 3;
+                || (rel != null && rel.severeBullyHits - s.severeHitsAtRecovery >= 2 && rel.npcPain >= 65)
+                || s.bulliedCount - s.bulliedAtRecovery >= 3;
             if (!trigger) return false;
 
             s.depressed = true;
             s.depressedSince = turn;
             s.problem = "depressed";
-            s.problemArg = byId;
+            s.problemArg = byId >= 0 ? byId : s.bulliedCount > s.bulliedAtRecovery ? s.lastBulliedBy : -1;
             s.problemSince = turn;
             if (rel != null) { rel.situationId = "feeling_lonely"; rel.situationUntilTurn = turn + 8; }
             NpcLifeSystem.AddGossip(state, "npc_depressed", s.id, -1, -1);
@@ -1509,7 +1537,11 @@ namespace ClassAndClan.Game
                 summaryArgs = args ?? Array.Empty<string>(),
             });
             if (rel.memories.Count > 28)
+            {
+                for (int i = 0; i < rel.memories.Count - 28; i++)
+                    YearbookSystem.Archive(state, rel, rel.memories[i]);
                 rel.memories.RemoveRange(0, rel.memories.Count - 28);
+            }
         }
 
         public static int SkillOf(GameState state, string id)

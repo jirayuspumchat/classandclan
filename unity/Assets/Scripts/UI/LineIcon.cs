@@ -104,6 +104,58 @@ namespace ClassAndClan.UI
         Seat,
         // ปุ่มการกระทำในการ์ดคน (R17): ทำกิจกรรม ให้ของ ซื้อของ
         Gamepad, Gift, Cart,
+        // แถบนำทางหลักด้านล่าง 5 แท็บ: หน้าแรก ชีวิต ความสัมพันธ์ การเรียน สถานที่
+        NavHome,
+        NavLife,
+        NavRelations,
+        NavPlace,
+        // ระบบสถานที่ โซน 1 (อาคารเรียน & วิชาการ) และ Section นอกโรงเรียน
+        PlaceClassroom,
+        PlaceLibrary,
+        PlaceLab,
+        PlaceTeachersRoom,
+        PlaceCity,
+        // ของในห้องเรียน 40 ชิ้น (RoomItemCatalog): ภาพประจำแต่ละชิ้นในกริดของในห้องและการ์ดของ
+        ItemBoard,
+        ItemChalk,
+        ItemBoardEraser,
+        ItemGeometrySet,
+        ItemTeacherDesk,
+        ItemTeacherChair,
+        ItemShrine,
+        ItemAvDisplay,
+        ItemAudioMic,
+        ItemStudentDesk,
+        ItemStudentChair,
+        ItemDeskDrawer,
+        ItemFloor,
+        ItemPowerOutlet,
+        ItemNoticeBoard,
+        ItemDutyChart,
+        ItemClassRoster,
+        ItemWallClock,
+        ItemBookshelf,
+        ItemHomeworkTray,
+        ItemAc,
+        ItemFan,
+        ItemCeilingLight,
+        ItemBreakerPanel,
+        ItemWindow,
+        ItemCurtain,
+        ItemDoor,
+        ItemShoeRack,
+        ItemPaSpeaker,
+        ItemDoormat,
+        ItemBroom,
+        ItemDustpan,
+        ItemMop,
+        ItemBucket,
+        ItemTrashBin,
+        ItemRecycleBin,
+        ItemHygieneKit,
+        ItemFirstAid,
+        ItemPlant,
+        ItemFundBox,
     }
 
     /// <summary>
@@ -437,6 +489,153 @@ namespace ClassAndClan.UI
                 case LineIconKind.Cart:
                     DrawDuoCart(p, P, k, duo);
                     break;
+                case LineIconKind.NavHome:
+                    DrawDuoNavHome(p, P, k, duo);
+                    break;
+                case LineIconKind.NavLife:
+                    DrawDuoNavLife(p, P, k, duo);
+                    break;
+                case LineIconKind.NavRelations:
+                    DrawDuoNavRelations(p, P, k, duo);
+                    break;
+                case LineIconKind.NavPlace:
+                    DrawDuoNavPlace(p, P, k, duo);
+                    break;
+                case LineIconKind.PlaceClassroom:
+                    DrawDuoPlaceClassroom(p, P, k, duo);
+                    break;
+                case LineIconKind.PlaceLibrary:
+                    DrawDuoPlaceLibrary(p, P, k, duo);
+                    break;
+                case LineIconKind.PlaceLab:
+                    DrawDuoPlaceLab(p, P, k, duo);
+                    break;
+                case LineIconKind.PlaceTeachersRoom:
+                    DrawDuoPlaceTeachersRoom(p, P, k, duo);
+                    break;
+                case LineIconKind.PlaceCity:
+                    DrawDuoPlaceCity(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemBoard:
+                    DrawDuoItemBoard(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemChalk:
+                    DrawDuoItemChalk(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemBoardEraser:
+                    DrawDuoItemBoardEraser(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemGeometrySet:
+                    DrawDuoItemGeometrySet(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemTeacherDesk:
+                    DrawDuoItemTeacherDesk(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemTeacherChair:
+                    DrawDuoItemTeacherChair(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemShrine:
+                    DrawDuoItemShrine(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemAvDisplay:
+                    DrawDuoItemAvDisplay(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemAudioMic:
+                    DrawDuoItemAudioMic(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemStudentDesk:
+                    DrawDuoItemStudentDesk(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemStudentChair:
+                    DrawDuoItemStudentChair(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemDeskDrawer:
+                    DrawDuoItemDeskDrawer(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemFloor:
+                    DrawDuoItemFloor(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemPowerOutlet:
+                    DrawDuoItemPowerOutlet(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemNoticeBoard:
+                    DrawDuoItemNoticeBoard(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemDutyChart:
+                    DrawDuoItemDutyChart(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemClassRoster:
+                    DrawDuoItemClassRoster(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemWallClock:
+                    DrawDuoItemWallClock(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemBookshelf:
+                    DrawDuoItemBookshelf(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemHomeworkTray:
+                    DrawDuoItemHomeworkTray(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemAc:
+                    DrawDuoItemAc(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemFan:
+                    DrawDuoItemFan(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemCeilingLight:
+                    DrawDuoItemCeilingLight(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemBreakerPanel:
+                    DrawDuoItemBreakerPanel(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemWindow:
+                    DrawDuoItemWindow(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemCurtain:
+                    DrawDuoItemCurtain(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemDoor:
+                    DrawDuoItemDoor(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemShoeRack:
+                    DrawDuoItemShoeRack(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemPaSpeaker:
+                    DrawDuoItemPaSpeaker(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemDoormat:
+                    DrawDuoItemDoormat(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemBroom:
+                    DrawDuoItemBroom(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemDustpan:
+                    DrawDuoItemDustpan(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemMop:
+                    DrawDuoItemMop(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemBucket:
+                    DrawDuoItemBucket(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemTrashBin:
+                    DrawDuoItemTrashBin(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemRecycleBin:
+                    DrawDuoItemRecycleBin(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemHygieneKit:
+                    DrawDuoItemHygieneKit(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemFirstAid:
+                    DrawDuoItemFirstAid(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemPlant:
+                    DrawDuoItemPlant(p, P, k, duo);
+                    break;
+                case LineIconKind.ItemFundBox:
+                    DrawDuoItemFundBox(p, P, k, duo);
+                    break;
             }
         }
 
@@ -616,6 +815,202 @@ namespace ClassAndClan.UI
             FillTorso(p, P, 2.0f, 16.0f, 13.0f, 21.2f, t.Main);
             FillCircle(p, P(9.0f, 7.6f), 4.0f * k, t.Main);
             FillEllipse(p, P(7.6f, 6.2f), 1.05f * k, 0.65f * k, t.Light);
+        }
+
+        static void DrawDuoNavHome(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ปล่องไฟอวบมนด้านขวาบน
+            FillRoundRect(p, P, 15.6f, 4.4f, 18.8f, 9.6f, 1.2f, t.Deep);
+            // ตัวบ้านโค้งมนสีหลัก
+            FillRoundRect(p, P, 4.4f, 10.2f, 19.6f, 21.4f, 3.0f, t.Main);
+            // หลังคาจั่วอวบยื่นชายคาโค้งมน
+            FillPlumpPoly(p, new[] { P(1.8f, 11.4f), P(12.0f, 2.6f), P(22.2f, 11.4f) }, 2.1f * k, t.Deep, 0.36f);
+            // แถบแสงทึบสั้นบนลาดหลังคาซ้าย
+            FillPill(p, P(6.6f, 8.6f), P(10.4f, 5.4f), 1.3f * k, t.Light);
+            // ประตูโค้งด้านล่างสีตัดชัด
+            p.fillColor = t.Soft;
+            p.BeginPath();
+            p.MoveTo(P(9.3f, 21.4f));
+            p.LineTo(P(9.3f, 16.4f));
+            p.BezierCurveTo(P(9.3f, 13.6f), P(14.7f, 13.6f), P(14.7f, 16.4f));
+            p.LineTo(P(14.7f, 21.4f));
+            p.ClosePath();
+            p.Fill();
+            // หน้าต่างกลมใต้หน้าจั่ว
+            FillCircle(p, P(12.0f, 9.2f), 1.3f * k, t.Soft);
+        }
+
+        static void DrawDuoNavLife(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // เนินดินโค้งมนรองรับต้นอ่อนด้านล่าง
+            FillEllipse(p, P(12.0f, 20.2f), 7.6f * k, 2.0f * k, t.Deep);
+            // ลำต้นอวบตั้งตรง
+            FillPill(p, P(12.0f, 19.6f), P(12.0f, 10.2f), 2.5f * k, t.Deep);
+            // ใบซ้ายอวบมนสีหลัก
+            p.fillColor = t.Main;
+            p.BeginPath();
+            p.MoveTo(P(12.0f, 13.8f));
+            p.BezierCurveTo(P(5.6f, 14.0f), P(2.8f, 9.8f), P(4.0f, 5.2f));
+            p.BezierCurveTo(P(8.8f, 4.2f), P(12.2f, 8.0f), P(12.0f, 13.8f));
+            p.ClosePath();
+            p.Fill();
+            // ใบขวาอวบมนโทนสว่างซ้อนมิติ
+            p.fillColor = t.Light;
+            p.BeginPath();
+            p.MoveTo(P(12.0f, 11.8f));
+            p.BezierCurveTo(P(11.8f, 6.2f), P(15.2f, 3.0f), P(20.0f, 3.8f));
+            p.BezierCurveTo(P(21.0f, 8.6f), P(17.8f, 12.0f), P(12.0f, 11.8f));
+            p.ClosePath();
+            p.Fill();
+            // แสงทึบด้านในใบซ้ายและขวา
+            FillPill(p, P(6.6f, 8.0f), P(9.4f, 10.6f), 1.35f * k, t.Soft);
+            FillCircle(p, P(16.6f, 7.2f), 1.0f * k, t.Soft);
+        }
+
+        static void DrawDuoNavRelations(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // คนด้านหลังฝั่งขวา (โทนอ่อนกว่า)
+            FillTorso(p, P, 11.8f, 22.0f, 14.0f, 21.0f, t.Light);
+            FillCircle(p, P(16.9f, 9.2f), 3.1f * k, t.Light);
+            // คนด้านหน้าฝั่งซ้าย (สีหลักอวบเด่น)
+            FillTorso(p, P, 2.0f, 15.2f, 13.4f, 21.6f, t.Main);
+            FillEllipse(p, P(6.4f, 16.0f), 1.8f * k, 0.85f * k, t.Light);
+            FillCircle(p, P(8.6f, 8.6f), 3.6f * k, t.Main);
+            FillEllipse(p, P(7.3f, 7.2f), 0.95f * k, 0.6f * k, t.Light);
+            // หัวใจอวบสีเข้มลอยเชื่อมระหว่างสองคนด้านบน
+            p.fillColor = t.Deep;
+            p.BeginPath();
+            p.MoveTo(P(13.6f, 7.8f));
+            p.BezierCurveTo(P(11.1f, 6.1f), P(10.0f, 4.3f), P(10.8f, 2.9f));
+            p.BezierCurveTo(P(11.6f, 1.9f), P(13.0f, 2.3f), P(13.6f, 3.4f));
+            p.BezierCurveTo(P(14.2f, 2.3f), P(15.6f, 1.9f), P(16.4f, 2.9f));
+            p.BezierCurveTo(P(17.2f, 4.3f), P(16.1f, 6.1f), P(13.6f, 7.8f));
+            p.ClosePath();
+            p.Fill();
+            FillCircle(p, P(12.2f, 3.8f), 0.65f * k, t.Soft);
+        }
+
+        static void DrawDuoNavPlace(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // วงรีฐานพื้นด้านล่างสีอ่อนทึบ
+            FillEllipse(p, P(12.0f, 20.4f), 6.2f * k, 1.8f * k, t.Light);
+            // หมุดแผนที่ทรงหยดน้ำอวบมน (ปลายมนไม่แหลมคม)
+            p.fillColor = t.Main;
+            p.BeginPath();
+            p.MoveTo(P(12.0f, 2.2f));
+            p.BezierCurveTo(P(16.4f, 2.2f), P(19.6f, 5.4f), P(19.6f, 9.6f));
+            p.BezierCurveTo(P(19.6f, 13.6f), P(15.6f, 17.4f), P(13.1f, 19.3f));
+            p.BezierCurveTo(P(12.4f, 19.8f), P(11.6f, 19.8f), P(10.9f, 19.3f));
+            p.BezierCurveTo(P(8.4f, 17.4f), P(4.4f, 13.6f), P(4.4f, 9.6f));
+            p.BezierCurveTo(P(4.4f, 5.4f), P(7.6f, 2.2f), P(12.0f, 2.2f));
+            p.ClosePath();
+            p.Fill();
+            // แสงทึบโค้งบนแก้มซ้ายของหมุด
+            FillEllipse(p, P(8.4f, 6.4f), 1.3f * k, 0.85f * k, t.Light);
+            // รูวงกลมกลางหมุดสีตัดชัด
+            FillCircle(p, P(12.0f, 9.4f), 3.0f * k, t.Soft);
+        }
+
+        static void DrawDuoPlaceClassroom(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ขาตั้ง/ฐานกระดานอวบมน
+            FillRoundRect(p, P, 4.6f, 17.6f, 19.4f, 20.6f, 1.5f, t.Deep);
+            // กรอบกระดานดำมุมมน
+            FillRoundRect(p, P, 2.4f, 3.6f, 21.6f, 18.2f, 2.8f, t.Deep);
+            // ผืนกระดานสีหลัก
+            FillRoundRect(p, P, 4.2f, 5.4f, 19.8f, 16.4f, 1.8f, t.Main);
+            // เส้นชอล์กบนกระดาน (สีตัดชัด)
+            FillPill(p, P(6.6f, 8.6f), P(13.8f, 8.6f), 1.55f * k, t.Soft);
+            FillPill(p, P(6.6f, 11.8f), P(11.6f, 11.8f), 1.45f * k, t.Light);
+            // แปรงลบกระดานมุมล่างขวา
+            FillRoundRect(p, P, 14.4f, 13.4f, 18.4f, 15.6f, 0.9f, t.Soft);
+        }
+
+        static void DrawDuoPlaceLibrary(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ชั้นวางด้านล่างอวบมน
+            FillRoundRect(p, P, 2.2f, 18.8f, 21.8f, 21.6f, 1.4f, t.Deep);
+            // หนังสือเล่มซ้ายตั้งตรง
+            FillRoundRect(p, P, 3.4f, 4.4f, 8.4f, 18.8f, 1.6f, t.Main);
+            FillPill(p, P(5.2f, 7.6f), P(6.6f, 7.6f), 1.3f * k, t.Soft);
+            FillPill(p, P(5.2f, 15.4f), P(6.6f, 15.4f), 1.3f * k, t.Light);
+            // หนังสือเล่มกลางสูงกว่า
+            FillRoundRect(p, P, 9.2f, 2.8f, 14.4f, 18.8f, 1.6f, t.Deep);
+            FillPill(p, P(11.0f, 6.2f), P(12.6f, 6.2f), 1.3f * k, t.Soft);
+            FillCircle(p, P(11.8f, 11.0f), 1.15f * k, t.Light);
+            // หนังสือเล่มขวาโทนสว่าง
+            FillRoundRect(p, P, 15.2f, 6.0f, 20.6f, 18.8f, 1.6f, t.Light);
+            FillPill(p, P(17.0f, 9.2f), P(18.8f, 9.2f), 1.3f * k, t.Soft);
+        }
+
+        static void DrawDuoPlaceLab(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ปากขวดทดลองทรงมน
+            FillRoundRect(p, P, 8.0f, 2.4f, 16.0f, 5.0f, 1.3f, t.Deep);
+            // คอขวด
+            FillRoundRect(p, P, 9.4f, 4.6f, 14.6f, 9.6f, 1.0f, t.Light);
+            // ตัวขวดทรงกรวยอวบมน (ไม่แหลม)
+            FillPlumpPoly(p, new[]
+            {
+                P(9.4f, 8.8f),
+                P(14.6f, 8.8f),
+                P(20.6f, 19.6f),
+                P(19.2f, 21.4f),
+                P(4.8f, 21.4f),
+                P(3.4f, 19.6f),
+            }, 2.0f * k, t.Light, 0.36f);
+            // น้ำยาทดลองสีหลักด้านล่าง
+            FillPlumpPoly(p, new[]
+            {
+                P(7.2f, 13.8f),
+                P(16.8f, 13.8f),
+                P(19.8f, 19.4f),
+                P(18.6f, 20.6f),
+                P(5.4f, 20.6f),
+                P(4.2f, 19.4f),
+            }, 1.6f * k, t.Main, 0.36f);
+            // ฟองอากาศกลมสีตัดชัด
+            FillCircle(p, P(10.0f, 16.8f), 1.45f * k, t.Soft);
+            FillCircle(p, P(14.2f, 18.0f), 1.05f * k, t.Soft);
+            FillCircle(p, P(12.6f, 11.2f), 1.0f * k, t.Main);
+        }
+
+        static void DrawDuoPlaceTeachersRoom(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ขาโต๊ะซ้าย-ขวา
+            FillRoundRect(p, P, 3.8f, 12.6f, 6.8f, 21.2f, 1.2f, t.Deep);
+            FillRoundRect(p, P, 17.2f, 12.6f, 20.2f, 21.2f, 1.2f, t.Deep);
+            // ลิ้นชักโต๊ะฝั่งขวา
+            FillRoundRect(p, P, 12.6f, 12.6f, 19.6f, 19.0f, 1.6f, t.Light);
+            FillPill(p, P(15.2f, 15.8f), P(17.2f, 15.8f), 1.3f * k, t.Soft);
+            // แผ่นหน้าโต๊ะโค้งมน
+            FillRoundRect(p, P, 2.2f, 10.6f, 21.8f, 13.8f, 1.6f, t.Main);
+            // แฟ้มเอกสารตั้งซ้อนฝั่งซ้ายบนโต๊ะ
+            FillRoundRect(p, P, 4.2f, 5.2f, 12.6f, 10.8f, 1.5f, t.Light);
+            FillPill(p, P(6.0f, 7.8f), P(10.8f, 7.8f), 1.3f * k, t.Soft);
+            // แก้วกาแฟครูฝั่งขวาบนโต๊ะ
+            FillRoundRect(p, P, 14.8f, 6.4f, 18.8f, 10.8f, 1.3f, t.Deep);
+            FillCircle(p, P(19.0f, 8.6f), 1.1f * k, t.Deep);
+            FillCircle(p, P(19.0f, 8.6f), 0.55f * k, t.Soft);
+        }
+
+        static void DrawDuoPlaceCity(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ตึกหลังด้านซ้าย (สีอ่อน)
+            FillRoundRect(p, P, 2.4f, 7.6f, 10.4f, 21.2f, 2.0f, t.Light);
+            // ตึกสูงกลาง (สีหลัก)
+            FillRoundRect(p, P, 8.2f, 3.2f, 16.4f, 21.2f, 2.2f, t.Main);
+            // ตึกด้านขวา (สีเข้ม)
+            FillRoundRect(p, P, 14.6f, 10.2f, 21.6f, 21.2f, 2.0f, t.Deep);
+            // หน้าต่างสีตัดชัด
+            FillRoundRect(p, P, 10.2f, 6.2f, 12.0f, 8.4f, 0.7f, t.Soft);
+            FillRoundRect(p, P, 13.0f, 6.2f, 14.8f, 8.4f, 0.7f, t.Soft);
+            FillRoundRect(p, P, 10.2f, 10.2f, 12.0f, 12.4f, 0.7f, t.Soft);
+            FillRoundRect(p, P, 13.0f, 10.2f, 14.8f, 12.4f, 0.7f, t.Soft);
+            FillRoundRect(p, P, 4.4f, 10.6f, 6.4f, 12.8f, 0.7f, t.Soft);
+            FillRoundRect(p, P, 17.2f, 13.4f, 19.2f, 15.6f, 0.7f, t.Soft);
+            // ประตูกลาง
+            FillRoundRect(p, P, 11.2f, 16.4f, 13.6f, 21.2f, 1.0f, t.Soft);
         }
 
         static void DrawDuoSchool(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
@@ -1998,6 +2393,898 @@ namespace ClassAndClan.UI
         }
 
         // =====================================================================
+        // ของในห้องเรียน 40 ชิ้น: ภาพวัตถุจริงของแต่ละชิ้น อ่านออกที่ขนาด 30px ในวงกลมสีขาว
+        // ทรงอวบมน สีทึบจาก DuoTone ล้วน ไม่มี Gradient ไม่มีเส้นกรอบบาง
+        // =====================================================================
+
+        // กระดานหน้าห้อง: กรอบหนา ผืนกระดาน เส้นชอล์ก และรางวางชอล์ก
+        static void DrawDuoItemBoard(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // กรอบกระดานมุมมน
+            FillRoundRect(p, P, 2.0f, 3.4f, 22.0f, 17.2f, 2.8f, t.Deep);
+            // ผืนกระดานสีหลัก
+            FillRoundRect(p, P, 3.8f, 5.2f, 20.2f, 15.4f, 1.6f, t.Main);
+            // ตัวหนังสือชอล์กสีตัดชัด
+            FillPill(p, P(6.4f, 8.2f), P(13.0f, 8.2f), 1.7f * k, t.Soft);
+            FillPill(p, P(6.4f, 11.6f), P(10.4f, 11.6f), 1.7f * k, t.Soft);
+            FillCircle(p, P(16.2f, 10.6f), 2.0f * k, t.Light);
+            // รางชอล์กใต้กระดานพร้อมชอล์กหนึ่งแท่ง
+            FillPill(p, P(4.2f, 19.4f), P(19.8f, 19.4f), 2.6f * k, t.Deep);
+            FillPill(p, P(13.4f, 19.4f), P(16.4f, 19.4f), 1.4f * k, t.Soft);
+        }
+
+        // ชอล์กและปากกา: ปากกาไวต์บอร์ดเฉียงกับชอล์กสองแท่ง
+        static void DrawDuoItemChalk(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ด้ามปากกาไวต์บอร์ด
+            FillPlumpPoly(p, new[] { P(11.94f, 5.44f), P(15.76f, 9.26f), P(7.84f, 17.18f), P(4.02f, 13.36f) }, 2.0f * k, t.Main, 0.5f);
+            // ปลอกปากกาสีเข้มฝั่งบน
+            FillPlumpPoly(p, new[] { P(15.13f, 1.83f), P(19.37f, 6.07f), P(15.69f, 9.75f), P(11.45f, 5.51f) }, 2.0f * k, t.Deep, 0.5f);
+            // ปลายหัวปากกามนด้านล่าง
+            FillPlumpPoly(p, new[] { P(4.94f, 13.71f), P(7.49f, 16.26f), P(5.08f, 17.81f), P(3.39f, 16.12f) }, 1.0f * k, t.Deep, 0.4f);
+            // แถบฉลากบนด้าม
+            FillPill(p, P(10.88f, 10.32f), P(7.91f, 13.29f), 1.6f * k, t.Soft);
+            // ชอล์กสองแท่งวางนอนมุมขวาล่าง
+            FillPill(p, P(14.6f, 16.2f), P(20.6f, 16.2f), 3.0f * k, t.Light);
+            FillPill(p, P(12.8f, 20.0f), P(20.0f, 20.0f), 3.0f * k, t.Main);
+            FillCircle(p, P(20.6f, 16.2f), 0.9f * k, t.Soft);
+            FillCircle(p, P(20.0f, 20.0f), 0.9f * k, t.Soft);
+        }
+
+        // แปรงลบกระดาน: แปรงเอียงกำลังลบ ด้ามไม้ แผ่นสักหลาดซ้อนชั้น และฝุ่นชอล์ก
+        static void DrawDuoItemBoardEraser(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ด้ามไม้โค้งมนด้านบน
+            FillPlumpPoly(p, new[] { P(3.34f, 6.4f), P(17.18f, 2.43f), P(18.83f, 8.2f), P(4.99f, 12.17f) }, 2.8f * k, t.Main, 0.5f);
+            FillPill(p, P(7.98f, 8.08f), P(14.13f, 6.32f), 1.8f * k, t.Soft);
+            // แผ่นสักหลาดซ้อนสองชั้น
+            FillPlumpPoly(p, new[] { P(3.15f, 12.28f), P(20.45f, 7.32f), P(21.39f, 10.58f), P(4.09f, 15.55f) }, 1.2f * k, t.Deep, 0.5f);
+            FillPlumpPoly(p, new[] { P(3.98f, 15.16f), P(21.28f, 10.2f), P(22.16f, 13.28f), P(4.86f, 18.24f) }, 1.2f * k, t.Light, 0.5f);
+            // ฝุ่นชอล์กฟุ้งตามรอยลบ
+            FillCircle(p, P(5.6f, 19.6f), 1.6f * k, t.Light);
+            FillCircle(p, P(9.6f, 20.4f), 1.1f * k, t.Light);
+            FillCircle(p, P(13.0f, 20.0f), 0.8f * k, t.Light);
+        }
+
+        // ชุดเรขาคณิต: ไม้ฉาก ครึ่งวงกลมวัดมุม และไม้บรรทัด
+        static void DrawDuoItemGeometrySet(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ไม้บรรทัดด้านล่างพร้อมขีดสเกล
+            FillRoundRect(p, P, 2.4f, 15.6f, 21.6f, 21.2f, 1.6f, t.Light);
+            FillPill(p, P(5.4f, 16.8f), P(5.4f, 18.6f), 1.4f * k, t.Main);
+            FillPill(p, P(8.4f, 16.8f), P(8.4f, 17.8f), 1.4f * k, t.Main);
+            FillPill(p, P(11.4f, 16.8f), P(11.4f, 18.6f), 1.4f * k, t.Main);
+            FillPill(p, P(14.4f, 16.8f), P(14.4f, 17.8f), 1.4f * k, t.Main);
+            FillPill(p, P(17.4f, 16.8f), P(17.4f, 18.6f), 1.4f * k, t.Main);
+            // ไม้ฉากสามเหลี่ยมมุมมนพร้อมช่องกลาง
+            FillPlumpPoly(p, new[] { P(3.2f, 2.6f), P(3.2f, 14.6f), P(15.0f, 14.6f) }, 1.6f * k, t.Main, 0.34f);
+            FillPlumpPoly(p, new[] { P(5.6f, 8.4f), P(5.6f, 12.2f), P(9.4f, 12.2f) }, 0.6f * k, t.Soft, 0.34f);
+            // ครึ่งวงกลมวัดมุม
+            p.fillColor = t.Deep;
+            p.BeginPath();
+            p.Arc(P(17.2f, 14.6f), 4.6f * k, 180.0f, 360.0f);
+            p.ClosePath();
+            p.Fill();
+            p.fillColor = t.Soft;
+            p.BeginPath();
+            p.Arc(P(17.2f, 14.6f), 1.6f * k, 180.0f, 360.0f);
+            p.ClosePath();
+            p.Fill();
+        }
+
+        // โต๊ะครู: ตู้ลิ้นชักด้านซ้าย ขาโต๊ะ หนังสือ และแอปเปิลบนโต๊ะ
+        static void DrawDuoItemTeacherDesk(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // หนังสือวางบนโต๊ะ
+            FillRoundRect(p, P, 4.6f, 6.8f, 11.4f, 9.8f, 1.0f, t.Light);
+            FillPill(p, P(6.2f, 8.3f), P(9.8f, 8.3f), 1.4f * k, t.Soft);
+            // แอปเปิลอวบพร้อมก้านและใบ
+            FillEllipse(p, P(16.4f, 6.6f), 3.4f * k, 3.0f * k, t.Main);
+            FillPill(p, P(16.4f, 3.8f), P(17.0f, 2.4f), 1.4f * k, t.Deep);
+            FillEllipse(p, P(18.6f, 2.8f), 1.4f * k, 0.8f * k, t.Light);
+            FillCircle(p, P(15.0f, 5.8f), 0.8f * k, t.Soft);
+            // แผ่นท็อปโต๊ะ
+            FillRoundRect(p, P, 2.0f, 9.6f, 22.0f, 12.8f, 1.4f, t.Deep);
+            // ตู้ลิ้นชักด้านซ้ายพร้อมมือจับ
+            FillRoundRect(p, P, 3.4f, 12.2f, 11.6f, 21.4f, 1.6f, t.Main);
+            FillPill(p, P(6.0f, 15.4f), P(9.0f, 15.4f), 1.6f * k, t.Soft);
+            FillPill(p, P(6.0f, 18.8f), P(9.0f, 18.8f), 1.6f * k, t.Soft);
+            // ขาโต๊ะด้านขวา
+            FillRoundRect(p, P, 17.4f, 12.2f, 20.6f, 21.4f, 1.2f, t.Main);
+        }
+
+        // เก้าอี้ครู: เก้าอี้สำนักงานพนักพิงสูง แกนกลาง และล้อ
+        static void DrawDuoItemTeacherChair(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // พนักพิงสูงทรงมน
+            FillRoundRect(p, P, 6.2f, 2.2f, 17.8f, 11.6f, 3.6f, t.Main);
+            FillEllipse(p, P(9.6f, 5.4f), 1.5f * k, 0.9f * k, t.Light);
+            // เบาะนั่ง
+            FillRoundRect(p, P, 4.2f, 10.8f, 19.8f, 14.6f, 1.9f, t.Deep);
+            // แกนกลางและขาแฉก
+            FillPill(p, P(12.0f, 14.4f), P(12.0f, 18.0f), 2.6f * k, t.Deep);
+            FillPill(p, P(5.4f, 18.4f), P(18.6f, 18.4f), 2.4f * k, t.Deep);
+            // ล้อสามล้อ
+            FillCircle(p, P(5.4f, 20.4f), 1.6f * k, t.Main);
+            FillCircle(p, P(12.0f, 20.6f), 1.6f * k, t.Main);
+            FillCircle(p, P(18.6f, 20.4f), 1.6f * k, t.Main);
+        }
+
+        // หิ้งหน้าห้อง: องค์พระบนหิ้ง แจกันดอกไม้สองข้าง และแขนรับหิ้ง
+        static void DrawDuoItemShrine(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // รัศมีด้านหลังองค์พระ
+            FillCircle(p, P(12.0f, 9.0f), 5.8f * k, t.Light);
+            // องค์พระนั่งทรงอวบ
+            p.fillColor = t.Main;
+            p.BeginPath();
+            p.MoveTo(P(6.6f, 16.4f));
+            p.BezierCurveTo(P(6.6f, 12.2f), P(9.0f, 9.6f), P(12.0f, 9.6f));
+            p.BezierCurveTo(P(15.0f, 9.6f), P(17.4f, 12.2f), P(17.4f, 16.4f));
+            p.ClosePath();
+            p.Fill();
+            FillCircle(p, P(12.0f, 6.6f), 2.3f * k, t.Main);
+            FillCircle(p, P(12.0f, 3.8f), 1.0f * k, t.Main);
+            // แจกันดอกไม้สองข้าง
+            FillRoundRect(p, P, 2.6f, 12.6f, 5.4f, 16.4f, 1.0f, t.Deep);
+            FillCircle(p, P(4.0f, 10.8f), 1.6f * k, t.Main);
+            FillRoundRect(p, P, 18.6f, 12.6f, 21.4f, 16.4f, 1.0f, t.Deep);
+            FillCircle(p, P(20.0f, 10.8f), 1.6f * k, t.Main);
+            // แผ่นหิ้งและแขนรับ
+            FillRoundRect(p, P, 2.0f, 16.2f, 22.0f, 18.6f, 1.2f, t.Deep);
+            FillPlumpPoly(p, new[] { P(7.0f, 18.2f), P(17.0f, 18.2f), P(12.0f, 21.8f) }, 1.2f * k, t.Deep, 0.34f);
+        }
+
+        // จอและโปรเจกเตอร์: จอม้วนแขวนด้านบน และเครื่องฉายด้านล่าง
+        static void DrawDuoItemAvDisplay(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ผืนจอรับภาพ
+            FillRoundRect(p, P, 4.4f, 3.4f, 19.6f, 13.6f, 1.4f, t.Light);
+            // กระบอกม้วนจอด้านบน
+            FillPill(p, P(3.0f, 3.2f), P(21.0f, 3.2f), 2.6f * k, t.Deep);
+            // สัญลักษณ์เล่นภาพบนจอ
+            FillPlumpPoly(p, new[] { P(10.4f, 5.8f), P(10.4f, 11.2f), P(14.8f, 8.5f) }, 1.0f * k, t.Main, 0.34f);
+            // ตัวเครื่องฉายพร้อมเลนส์กลมและช่องระบายอากาศ
+            FillRoundRect(p, P, 5.0f, 14.6f, 19.0f, 20.4f, 2.4f, t.Main);
+            FillCircle(p, P(9.4f, 17.5f), 2.6f * k, t.Deep);
+            FillCircle(p, P(9.4f, 17.5f), 1.2f * k, t.Soft);
+            FillPill(p, P(13.6f, 16.4f), P(16.6f, 16.4f), 1.4f * k, t.Soft);
+            FillPill(p, P(13.6f, 18.6f), P(16.6f, 18.6f), 1.4f * k, t.Soft);
+            // ขาเครื่องฉาย
+            FillPill(p, P(7.2f, 21.2f), P(8.6f, 21.2f), 1.6f * k, t.Deep);
+            FillPill(p, P(15.4f, 21.2f), P(16.8f, 21.2f), 1.6f * k, t.Deep);
+        }
+
+        // ไมค์และลำโพง: ตู้ลำโพงดอกกลม และไมค์มือถือด้านหน้า
+        static void DrawDuoItemAudioMic(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ตู้ลำโพง
+            FillRoundRect(p, P, 9.6f, 2.4f, 21.4f, 21.6f, 2.8f, t.Main);
+            FillCircle(p, P(15.5f, 6.6f), 1.7f * k, t.Soft);
+            FillCircle(p, P(15.5f, 14.8f), 3.9f * k, t.Soft);
+            FillCircle(p, P(15.5f, 14.8f), 1.8f * k, t.Deep);
+            // ไมค์มือถือเอียงด้านหน้า
+            FillPill(p, P(8.2f, 12.6f), P(4.6f, 20.6f), 3.2f * k, t.Deep);
+            FillCircle(p, P(8.8f, 10.2f), 3.3f * k, t.Light);
+            FillPill(p, P(7.0f, 12.2f), P(10.0f, 13.4f), 1.6f * k, t.Main);
+            FillCircle(p, P(7.8f, 9.0f), 0.8f * k, t.Soft);
+        }
+
+        // โต๊ะเรียน: หนังสือเปิดบนโต๊ะ ช่องเก็บของใต้โต๊ะ และขาโลหะ
+        static void DrawDuoItemStudentDesk(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // หนังสือเปิดสองหน้า
+            FillRoundRect(p, P, 5.2f, 4.8f, 11.8f, 9.0f, 1.4f, t.Light);
+            FillRoundRect(p, P, 12.2f, 4.8f, 18.8f, 9.0f, 1.4f, t.Light);
+            FillPill(p, P(7.0f, 6.9f), P(10.0f, 6.9f), 1.4f * k, t.Soft);
+            FillPill(p, P(14.0f, 6.9f), P(17.0f, 6.9f), 1.4f * k, t.Soft);
+            // ขาโต๊ะและคานล่าง
+            FillPill(p, P(5.2f, 11.6f), P(5.2f, 21.0f), 2.4f * k, t.Deep);
+            FillPill(p, P(18.8f, 11.6f), P(18.8f, 21.0f), 2.4f * k, t.Deep);
+            FillPill(p, P(5.2f, 18.4f), P(18.8f, 18.4f), 1.8f * k, t.Deep);
+            // ช่องเก็บของใต้โต๊ะ
+            FillRoundRect(p, P, 4.0f, 11.0f, 20.0f, 15.2f, 1.2f, t.Deep);
+            FillPill(p, P(7.0f, 13.2f), P(17.0f, 13.2f), 1.4f * k, t.Light);
+            // แผ่นท็อปโต๊ะ
+            FillRoundRect(p, P, 2.2f, 8.6f, 21.8f, 11.8f, 1.5f, t.Main);
+        }
+
+        // เก้าอี้นักเรียน: เก้าอี้ไม้มุมข้าง พนักพิง เบาะ และขาโลหะ
+        static void DrawDuoItemStudentChair(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ขาหน้าและขาหลัง
+            FillPill(p, P(7.2f, 13.0f), P(5.8f, 21.2f), 2.4f * k, t.Deep);
+            FillPill(p, P(16.0f, 13.0f), P(17.4f, 21.2f), 2.4f * k, t.Deep);
+            // เสาพนักพิง
+            FillPill(p, P(16.2f, 12.6f), P(16.8f, 4.6f), 2.4f * k, t.Deep);
+            // แผ่นพนักพิง
+            FillRoundRect(p, P, 13.6f, 2.4f, 20.2f, 8.8f, 2.4f, t.Main);
+            FillPill(p, P(15.4f, 5.6f), P(18.4f, 5.6f), 1.4f * k, t.Light);
+            // เบาะนั่ง
+            FillRoundRect(p, P, 3.8f, 10.8f, 18.6f, 14.2f, 1.6f, t.Main);
+        }
+
+        // ลิ้นชักใต้โต๊ะ: ตู้ลิ้นชัก ลิ้นชักล่างเปิดอยู่ และกระดาษโผล่
+        static void DrawDuoItemDeskDrawer(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ลิ้นชักบนที่ปิดอยู่
+            FillRoundRect(p, P, 3.6f, 2.6f, 20.4f, 11.4f, 2.2f, t.Deep);
+            FillPill(p, P(10.0f, 6.6f), P(14.0f, 6.6f), 1.8f * k, t.Soft);
+            // กระดาษและดินสอโผล่จากลิ้นชักล่าง
+            FillPlumpPoly(p, new[] { P(5.6f, 14.6f), P(6.2f, 8.8f), P(12.2f, 9.4f), P(11.8f, 14.6f) }, 0.9f * k, t.Light, 0.4f);
+            FillPill(p, P(13.6f, 13.6f), P(17.6f, 8.6f), 2.0f * k, t.Main);
+            // หน้าลิ้นชักล่างที่ดึงออกมา
+            FillRoundRect(p, P, 2.4f, 12.8f, 21.6f, 21.4f, 2.6f, t.Main);
+            FillPill(p, P(9.2f, 17.0f), P(14.8f, 17.0f), 2.0f * k, t.Soft);
+        }
+
+        // พื้นห้อง: กระเบื้องลายตารางมุมมองเฉียง และประกายความสะอาด
+        static void DrawDuoItemFloor(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // กระเบื้องลายหมากรุกเรียงเป็นแถว
+            FillPlumpPoly(p, new[] { P(6.24f, 8.35f), P(9.61f, 8.35f), P(9.3f, 11.45f), P(5.29f, 11.45f) }, 0.9f * k, t.Main, 0.4f);
+            FillPlumpPoly(p, new[] { P(10.31f, 8.35f), P(13.69f, 8.35f), P(14.0f, 11.45f), P(10.0f, 11.45f) }, 0.9f * k, t.Light, 0.4f);
+            FillPlumpPoly(p, new[] { P(14.39f, 8.35f), P(17.76f, 8.35f), P(18.71f, 11.45f), P(14.7f, 11.45f) }, 0.9f * k, t.Main, 0.4f);
+            FillPlumpPoly(p, new[] { P(5.07f, 12.15f), P(9.22f, 12.15f), P(8.87f, 15.65f), P(4.0f, 15.65f) }, 0.9f * k, t.Light, 0.4f);
+            FillPlumpPoly(p, new[] { P(9.92f, 12.15f), P(14.08f, 12.15f), P(14.43f, 15.65f), P(9.57f, 15.65f) }, 0.9f * k, t.Main, 0.4f);
+            FillPlumpPoly(p, new[] { P(14.78f, 12.15f), P(18.93f, 12.15f), P(20.0f, 15.65f), P(15.13f, 15.65f) }, 0.9f * k, t.Light, 0.4f);
+            FillPlumpPoly(p, new[] { P(3.78f, 16.35f), P(8.79f, 16.35f), P(8.35f, 20.65f), P(2.46f, 20.65f) }, 0.9f * k, t.Main, 0.4f);
+            FillPlumpPoly(p, new[] { P(9.49f, 16.35f), P(14.51f, 16.35f), P(14.95f, 20.65f), P(9.05f, 20.65f) }, 0.9f * k, t.Light, 0.4f);
+            FillPlumpPoly(p, new[] { P(15.21f, 16.35f), P(20.22f, 16.35f), P(21.54f, 20.65f), P(15.65f, 20.65f) }, 0.9f * k, t.Main, 0.4f);
+            // ประกายวิบวับบอกว่าพื้นสะอาด
+            FillPlumpPoly(p, new[] { P(18.6f, 1.2f), P(19.27f, 3.53f), P(21.6f, 4.2f), P(19.27f, 4.87f), P(18.6f, 7.2f), P(17.93f, 4.87f), P(15.6f, 4.2f), P(17.93f, 3.53f) }, 0.5f * k, t.Deep, 0.4f);
+            FillCircle(p, P(13.4f, 3.6f), 1.0f * k, t.Light);
+        }
+
+        // ปลั๊กและรางปลั๊ก: รางปลั๊กสองช่อง สวิตช์ สายไฟ และหัวปลั๊ก
+        static void DrawDuoItemPowerOutlet(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // สายไฟโค้งจากรางขึ้นไปหาหัวปลั๊ก
+            p.strokeColor = t.Deep;
+            p.lineWidth = 2.2f * k;
+            p.lineCap = LineCap.Round;
+            p.lineJoin = LineJoin.Round;
+            p.BeginPath();
+            p.MoveTo(P(19.0f, 14.6f));
+            p.BezierCurveTo(P(22.4f, 14.6f), P(22.6f, 5.6f), P(16.6f, 5.6f));
+            p.Stroke();
+            // หัวปลั๊กพร้อมขาเสียบ
+            FillPill(p, P(8.6f, 4.6f), P(11.0f, 4.6f), 1.5f * k, t.Deep);
+            FillPill(p, P(8.6f, 6.8f), P(11.0f, 6.8f), 1.5f * k, t.Deep);
+            FillRoundRect(p, P, 10.6f, 3.0f, 17.0f, 8.4f, 2.0f, t.Main);
+            // ตัวรางปลั๊ก
+            FillRoundRect(p, P, 2.2f, 11.2f, 19.6f, 18.4f, 3.2f, t.Main);
+            // เต้าเสียบกลมสองช่อง
+            FillCircle(p, P(6.4f, 14.8f), 2.4f * k, t.Soft);
+            FillCircle(p, P(5.5f, 14.8f), 0.6f * k, t.Deep);
+            FillCircle(p, P(7.3f, 14.8f), 0.6f * k, t.Deep);
+            FillCircle(p, P(11.6f, 14.8f), 2.4f * k, t.Soft);
+            FillCircle(p, P(10.7f, 14.8f), 0.6f * k, t.Deep);
+            FillCircle(p, P(12.5f, 14.8f), 0.6f * k, t.Deep);
+            // สวิตช์เปิดปิด
+            FillRoundRect(p, P, 15.0f, 13.0f, 17.8f, 16.6f, 1.0f, t.Light);
+        }
+
+        // บอร์ดนิทรรศการ: บอร์ดบนขาตั้ง กระดาษติดหมุดสองแผ่น
+        static void DrawDuoItemNoticeBoard(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ขาตั้งบอร์ด
+            FillPill(p, P(6.4f, 18.6f), P(5.2f, 21.8f), 2.2f * k, t.Deep);
+            FillPill(p, P(17.6f, 18.6f), P(18.8f, 21.8f), 2.2f * k, t.Deep);
+            // กรอบบอร์ดและผืนบอร์ด
+            FillRoundRect(p, P, 2.2f, 3.0f, 21.8f, 19.4f, 2.6f, t.Deep);
+            FillRoundRect(p, P, 3.8f, 4.6f, 20.2f, 17.8f, 1.6f, t.Main);
+            // กระดาษแผ่นซ้ายเอียงพร้อมบรรทัด
+            FillPlumpPoly(p, new[] { P(5.4f, 7.4f), P(11.0f, 6.6f), P(11.6f, 14.4f), P(6.0f, 15.2f) }, 0.8f * k, t.Light, 0.4f);
+            FillPill(p, P(7.2f, 10.4f), P(10.0f, 10.0f), 1.4f * k, t.Soft);
+            FillPill(p, P(7.4f, 12.6f), P(10.2f, 12.2f), 1.4f * k, t.Soft);
+            // กระดาษแผ่นขวาเอียงอีกทาง
+            FillPlumpPoly(p, new[] { P(12.6f, 7.6f), P(18.4f, 8.2f), P(17.8f, 15.8f), P(12.0f, 15.2f) }, 0.8f * k, t.Soft, 0.4f);
+            FillPill(p, P(13.6f, 11.2f), P(16.8f, 11.5f), 1.4f * k, t.Main);
+            FillPill(p, P(13.4f, 13.4f), P(15.6f, 13.6f), 1.4f * k, t.Light);
+            // หมุดปักกระดาษ
+            FillCircle(p, P(8.2f, 7.2f), 1.1f * k, t.Deep);
+            FillCircle(p, P(15.6f, 8.0f), 1.1f * k, t.Deep);
+        }
+
+        // ตารางเรียนและเวร: แผ่นตารางแขวนตะปู ช่องตาราง และช่องเวรของเรา
+        static void DrawDuoItemDutyChart(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // เชือกแขวนและตะปู
+            p.strokeColor = t.Deep;
+            p.lineWidth = 1.6f * k;
+            p.lineCap = LineCap.Round;
+            p.lineJoin = LineJoin.Round;
+            p.BeginPath();
+            p.MoveTo(P(7.4f, 7.0f));
+            p.LineTo(P(12.0f, 3.0f));
+            p.LineTo(P(16.6f, 7.0f));
+            p.Stroke();
+            FillCircle(p, P(12.0f, 2.8f), 1.3f * k, t.Deep);
+            // แผ่นตาราง
+            FillRoundRect(p, P, 3.2f, 6.0f, 20.8f, 21.4f, 2.6f, t.Main);
+            FillPill(p, P(6.4f, 8.8f), P(13.6f, 8.8f), 1.7f * k, t.Soft);
+            // ช่องตาราง 3 แถว 3 คอลัมน์
+            FillRoundRect(p, P, 5.2f, 11.0f, 9.2f, 13.6f, 0.8f, t.Soft);
+            FillRoundRect(p, P, 10.0f, 11.0f, 14.0f, 13.6f, 0.8f, t.Soft);
+            FillRoundRect(p, P, 14.8f, 11.0f, 18.8f, 13.6f, 0.8f, t.Soft);
+            FillRoundRect(p, P, 5.2f, 14.4f, 9.2f, 17.0f, 0.8f, t.Soft);
+            FillRoundRect(p, P, 10.0f, 14.4f, 14.0f, 17.0f, 0.8f, t.Light);
+            FillRoundRect(p, P, 14.8f, 14.4f, 18.8f, 17.0f, 0.8f, t.Soft);
+            FillRoundRect(p, P, 5.2f, 17.8f, 9.2f, 20.4f, 0.8f, t.Soft);
+            FillRoundRect(p, P, 10.0f, 17.8f, 14.0f, 20.4f, 0.8f, t.Soft);
+            FillRoundRect(p, P, 14.8f, 17.8f, 18.8f, 20.4f, 0.8f, t.Soft);
+        }
+
+        // ทำเนียบกรรมการห้อง: กรอบรูปผังกรรมการ หัวหน้าด้านบน และกรรมการสองคน
+        static void DrawDuoItemClassRoster(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // กรอบป้ายทำเนียบ
+            FillRoundRect(p, P, 2.6f, 2.4f, 21.4f, 21.6f, 3.0f, t.Main);
+            FillRoundRect(p, P, 4.4f, 4.2f, 19.6f, 19.8f, 1.8f, t.Soft);
+            // หัวหน้าห้องด้านบน
+            FillCircle(p, P(12.0f, 7.6f), 2.0f * k, t.Main);
+            FillTorso(p, P, 9.2f, 14.8f, 9.8f, 12.6f, t.Main);
+            // กรรมการสองคนแถวล่าง
+            FillCircle(p, P(8.0f, 13.8f), 1.8f * k, t.Deep);
+            FillTorso(p, P, 5.4f, 10.6f, 15.8f, 18.6f, t.Deep);
+            FillCircle(p, P(16.0f, 13.8f), 1.8f * k, t.Deep);
+            FillTorso(p, P, 13.4f, 18.6f, 15.8f, 18.6f, t.Deep);
+        }
+
+        // นาฬิกาติดผนัง: ขอบหนา ขีดบอกเวลา 4 ทิศ และเข็มสองเข็ม
+        static void DrawDuoItemWallClock(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ขอบนาฬิกาและหน้าปัด
+            FillCircle(p, P(12.0f, 12.0f), 9.6f * k, t.Deep);
+            FillCircle(p, P(12.0f, 12.0f), 7.2f * k, t.Soft);
+            // ขีดบอกเวลา 12 3 6 9
+            FillPill(p, P(12.0f, 6.0f), P(12.0f, 7.0f), 1.8f * k, t.Light);
+            FillPill(p, P(18.0f, 12.0f), P(17.0f, 12.0f), 1.8f * k, t.Light);
+            FillPill(p, P(12.0f, 18.0f), P(12.0f, 17.0f), 1.8f * k, t.Light);
+            FillPill(p, P(6.0f, 12.0f), P(7.0f, 12.0f), 1.8f * k, t.Light);
+            // เข็มยาวและเข็มสั้น
+            FillPill(p, P(12.0f, 12.0f), P(12.0f, 7.8f), 2.0f * k, t.Main);
+            FillPill(p, P(12.0f, 12.0f), P(15.0f, 14.2f), 2.0f * k, t.Deep);
+            FillCircle(p, P(12.0f, 12.0f), 1.4f * k, t.Main);
+        }
+
+        // ชั้นหนังสือ: ตู้สองชั้น หนังสือหลายสีสูงต่ำ และเล่มที่เอียงพิง
+        static void DrawDuoItemBookshelf(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // โครงตู้และช่องสองชั้น
+            FillRoundRect(p, P, 3.0f, 2.4f, 21.0f, 21.6f, 2.4f, t.Deep);
+            FillRoundRect(p, P, 4.8f, 4.2f, 19.2f, 11.4f, 1.0f, t.Soft);
+            FillRoundRect(p, P, 4.8f, 13.2f, 19.2f, 19.8f, 1.0f, t.Soft);
+            // หนังสือชั้นบน
+            FillRoundRect(p, P, 5.8f, 5.4f, 8.2f, 11.4f, 0.7f, t.Main);
+            FillRoundRect(p, P, 8.8f, 6.6f, 11.0f, 11.4f, 0.7f, t.Light);
+            FillRoundRect(p, P, 11.6f, 5.2f, 13.8f, 11.4f, 0.7f, t.Main);
+            FillPlumpPoly(p, new[] { P(14.4f, 11.4f), P(16.4f, 5.8f), P(18.4f, 6.5f), P(16.6f, 11.4f) }, 0.6f * k, t.Light, 0.4f);
+            // หนังสือชั้นล่าง
+            FillRoundRect(p, P, 5.8f, 14.4f, 8.2f, 19.8f, 0.7f, t.Light);
+            FillRoundRect(p, P, 8.8f, 15.4f, 11.0f, 19.8f, 0.7f, t.Main);
+            FillRoundRect(p, P, 11.6f, 14.6f, 13.8f, 19.8f, 0.7f, t.Light);
+            FillRoundRect(p, P, 14.4f, 15.8f, 16.6f, 19.8f, 0.7f, t.Main);
+        }
+
+        // ตะกร้าส่งการบ้าน: ตะกร้าสาน และสมุดงานสองเล่มเสียบอยู่
+        static void DrawDuoItemHomeworkTray(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // สมุดงานสองเล่มเอียงคนละทาง
+            FillPlumpPoly(p, new[] { P(4.8f, 12.4f), P(5.6f, 4.6f), P(12.6f, 5.4f), P(12.2f, 12.4f) }, 1.0f * k, t.Main, 0.4f);
+            FillPlumpPoly(p, new[] { P(10.6f, 12.4f), P(11.8f, 3.0f), P(19.0f, 4.0f), P(18.2f, 12.4f) }, 1.0f * k, t.Light, 0.4f);
+            FillPill(p, P(13.2f, 6.6f), P(16.8f, 7.0f), 1.4f * k, t.Soft);
+            FillPill(p, P(12.9f, 9.0f), P(15.6f, 9.3f), 1.4f * k, t.Soft);
+            // ตัวตะกร้าและขอบบน
+            FillPlumpPoly(p, new[] { P(2.8f, 11.0f), P(21.2f, 11.0f), P(19.6f, 21.4f), P(4.4f, 21.4f) }, 1.8f * k, t.Deep, 0.4f);
+            FillPill(p, P(3.0f, 11.4f), P(21.0f, 11.4f), 2.4f * k, t.Main);
+            // ช่องลายสานของตะกร้า
+            FillRoundRect(p, P, 6.4f, 13.8f, 9.2f, 15.8f, 0.8f, t.Soft);
+            FillRoundRect(p, P, 10.6f, 13.8f, 13.4f, 15.8f, 0.8f, t.Soft);
+            FillRoundRect(p, P, 14.8f, 13.8f, 17.6f, 15.8f, 0.8f, t.Soft);
+            FillRoundRect(p, P, 6.4f, 17.4f, 9.2f, 19.4f, 0.8f, t.Soft);
+            FillRoundRect(p, P, 10.6f, 17.4f, 13.4f, 19.4f, 0.8f, t.Soft);
+            FillRoundRect(p, P, 14.8f, 17.4f, 17.6f, 19.4f, 0.8f, t.Soft);
+        }
+
+        // แอร์และรีโมต: แอร์ติดผนัง ลมเย็นเป็นคลื่น และรีโมตมุมขวาล่าง
+        static void DrawDuoItemAc(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ตัวแอร์ติดผนัง
+            FillRoundRect(p, P, 2.0f, 2.8f, 22.0f, 12.6f, 3.2f, t.Main);
+            FillPill(p, P(5.0f, 5.8f), P(10.4f, 5.8f), 1.4f * k, t.Light);
+            FillCircle(p, P(18.6f, 5.8f), 0.9f * k, t.Soft);
+            // ช่องลมออก
+            FillRoundRect(p, P, 4.6f, 9.0f, 19.4f, 11.0f, 1.0f, t.Deep);
+            // ลมเย็นพัดลงเป็นคลื่น
+            p.strokeColor = t.Light;
+            p.lineWidth = 1.8f * k;
+            p.lineCap = LineCap.Round;
+            p.lineJoin = LineJoin.Round;
+            p.BeginPath();
+            p.MoveTo(P(5.8f, 14.2f));
+            p.BezierCurveTo(P(4.2f, 15.8f), P(7.4f, 17.0f), P(5.8f, 18.8f));
+            p.Stroke();
+            p.strokeColor = t.Light;
+            p.lineWidth = 1.8f * k;
+            p.lineCap = LineCap.Round;
+            p.lineJoin = LineJoin.Round;
+            p.BeginPath();
+            p.MoveTo(P(9.8f, 14.2f));
+            p.BezierCurveTo(P(8.2f, 15.8f), P(11.4f, 17.0f), P(9.8f, 18.8f));
+            p.Stroke();
+            p.strokeColor = t.Light;
+            p.lineWidth = 1.8f * k;
+            p.lineCap = LineCap.Round;
+            p.lineJoin = LineJoin.Round;
+            p.BeginPath();
+            p.MoveTo(P(13.8f, 14.2f));
+            p.BezierCurveTo(P(12.2f, 15.8f), P(15.4f, 17.0f), P(13.8f, 18.8f));
+            p.Stroke();
+            // รีโมตแอร์
+            FillRoundRect(p, P, 16.4f, 14.2f, 21.2f, 21.8f, 1.6f, t.Deep);
+            FillCircle(p, P(18.8f, 16.6f), 1.0f * k, t.Soft);
+            FillPill(p, P(17.9f, 19.2f), P(19.7f, 19.2f), 1.4f * k, t.Soft);
+        }
+
+        // พัดลมเพดาน: ก้านแขวนจากเพดาน ใบพัดสามใบ และดุมกลาง
+        static void DrawDuoItemFan(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ฐานยึดเพดานและก้านแขวน
+            FillRoundRect(p, P, 9.4f, 1.4f, 14.6f, 3.2f, 0.9f, t.Deep);
+            FillPill(p, P(12.0f, 2.4f), P(12.0f, 10.0f), 2.0f * k, t.Deep);
+            // ใบพัดสามใบรอบดุม
+            p.fillColor = t.Main;
+            p.BeginPath();
+            p.MoveTo(P(13.2f, 14.0f));
+            p.BezierCurveTo(P(14.2f, 16.2f), P(15.0f, 18.2f), P(15.0f, 20.0f));
+            p.BezierCurveTo(P(15.0f, 21.6f), P(13.6f, 22.4f), P(12.0f, 22.4f));
+            p.BezierCurveTo(P(10.4f, 22.4f), P(9.2f, 21.6f), P(9.2f, 20.0f));
+            p.BezierCurveTo(P(9.2f, 18.2f), P(10.0f, 16.2f), P(10.8f, 14.0f));
+            p.ClosePath();
+            p.Fill();
+            p.fillColor = t.Main;
+            p.BeginPath();
+            p.MoveTo(P(10.19f, 12.94f));
+            p.BezierCurveTo(P(7.78f, 12.71f), P(5.65f, 12.4f), P(4.09f, 11.5f));
+            p.BezierCurveTo(P(2.71f, 10.7f), P(2.71f, 9.09f), P(3.51f, 7.7f));
+            p.BezierCurveTo(P(4.31f, 6.31f), P(5.61f, 5.68f), P(6.99f, 6.48f));
+            p.BezierCurveTo(P(8.55f, 7.38f), P(9.88f, 9.07f), P(11.39f, 10.86f));
+            p.ClosePath();
+            p.Fill();
+            p.fillColor = t.Main;
+            p.BeginPath();
+            p.MoveTo(P(12.61f, 10.86f));
+            p.BezierCurveTo(P(14.02f, 8.89f), P(15.35f, 7.2f), P(16.91f, 6.3f));
+            p.BezierCurveTo(P(18.29f, 5.5f), P(19.69f, 6.31f), P(20.49f, 7.7f));
+            p.BezierCurveTo(P(21.29f, 9.09f), P(21.19f, 10.52f), P(19.81f, 11.32f));
+            p.BezierCurveTo(P(18.25f, 12.22f), P(16.12f, 12.53f), P(13.81f, 12.94f));
+            p.ClosePath();
+            p.Fill();
+            // ดุมกลางใบพัด
+            FillCircle(p, P(12.0f, 12.6f), 2.8f * k, t.Deep);
+            FillCircle(p, P(12.0f, 12.6f), 1.1f * k, t.Soft);
+        }
+
+        // หลอดไฟเพดาน: สายห้อย ขั้วหลอด หลอดไฟกลม และแสงรอบหลอด
+        static void DrawDuoItemCeilingLight(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // สายห้อยจากเพดานและขั้วหลอด
+            FillPill(p, P(12.0f, 2.2f), P(12.0f, 6.0f), 1.8f * k, t.Deep);
+            FillRoundRect(p, P, 9.6f, 5.4f, 14.4f, 9.4f, 1.2f, t.Deep);
+            // หลอดไฟกลมอวบ
+            FillRoundRect(p, P, 9.8f, 8.6f, 14.2f, 11.6f, 1.0f, t.Main);
+            FillCircle(p, P(12.0f, 13.6f), 5.2f * k, t.Main);
+            FillEllipse(p, P(10.0f, 12.4f), 1.1f * k, 1.7f * k, t.Soft);
+            // แสงไฟรอบหลอด
+            FillPill(p, P(3.4f, 13.6f), P(4.8f, 13.6f), 1.9f * k, t.Light);
+            FillPill(p, P(19.2f, 13.6f), P(20.6f, 13.6f), 1.9f * k, t.Light);
+            FillPill(p, P(5.6f, 19.6f), P(6.6f, 18.6f), 1.9f * k, t.Light);
+            FillPill(p, P(18.4f, 19.6f), P(17.4f, 18.6f), 1.9f * k, t.Light);
+            FillPill(p, P(12.0f, 20.4f), P(12.0f, 21.2f), 1.9f * k, t.Light);
+        }
+
+        // สวิตช์และเบรกเกอร์: ตู้ไฟ ป้ายสายฟ้า และคันโยกสามตัว
+        static void DrawDuoItemBreakerPanel(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ตัวตู้ไฟ
+            FillRoundRect(p, P, 3.2f, 2.4f, 20.8f, 21.6f, 2.8f, t.Main);
+            // ป้ายเตือนสายฟ้าด้านบน
+            FillRoundRect(p, P, 5.4f, 4.4f, 18.6f, 8.4f, 1.4f, t.Deep);
+            FillPlumpPoly(p, new[] { P(12.9f, 4.9f), P(10.3f, 6.8f), P(11.9f, 6.8f), P(11.1f, 8.0f), P(13.7f, 6.0f), P(12.1f, 6.0f) }, 0.3f * k, t.Soft, 0.3f);
+            // ช่องคันโยกเบรกเกอร์สามช่อง
+            FillRoundRect(p, P, 5.6f, 10.4f, 8.8f, 19.4f, 1.2f, t.Soft);
+            FillRoundRect(p, P, 10.4f, 10.4f, 13.6f, 19.4f, 1.2f, t.Soft);
+            FillRoundRect(p, P, 15.2f, 10.4f, 18.4f, 19.4f, 1.2f, t.Soft);
+            // คันโยกขึ้นลงคนละตำแหน่ง
+            FillRoundRect(p, P, 6.1f, 11.0f, 8.3f, 14.6f, 0.8f, t.Deep);
+            FillRoundRect(p, P, 10.9f, 15.2f, 13.1f, 18.8f, 0.8f, t.Deep);
+            FillRoundRect(p, P, 15.7f, 11.0f, 17.9f, 14.6f, 0.8f, t.Deep);
+        }
+
+        // หน้าต่างและกลอน: บานกระจกสองบาน กลอนกลาง และขอบหน้าต่าง
+        static void DrawDuoItemWindow(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // วงกบหน้าต่าง
+            FillRoundRect(p, P, 3.0f, 2.4f, 21.0f, 19.0f, 2.6f, t.Deep);
+            // บานกระจกสองบานพร้อมแสงสะท้อน
+            FillRoundRect(p, P, 5.0f, 4.4f, 11.2f, 17.0f, 1.2f, t.Light);
+            FillRoundRect(p, P, 12.8f, 4.4f, 19.0f, 17.0f, 1.2f, t.Light);
+            FillPill(p, P(6.8f, 9.4f), P(9.4f, 6.8f), 1.5f * k, t.Soft);
+            FillPill(p, P(14.6f, 9.4f), P(17.2f, 6.8f), 1.5f * k, t.Soft);
+            // กลอนกลางหน้าต่าง
+            FillPill(p, P(9.8f, 10.8f), P(14.2f, 10.8f), 1.8f * k, t.Main);
+            FillCircle(p, P(14.2f, 10.8f), 1.3f * k, t.Main);
+            // ขอบหน้าต่าง
+            FillRoundRect(p, P, 1.8f, 18.6f, 22.2f, 21.4f, 1.3f, t.Main);
+        }
+
+        // ผ้าม่าน: ราวม่าน และม่านสองผืนรวบไว้สองข้าง
+        static void DrawDuoItemCurtain(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ผ้าม่านผืนซ้ายรวบกลาง
+            p.fillColor = t.Main;
+            p.BeginPath();
+            p.MoveTo(P(4.6f, 4.0f));
+            p.LineTo(P(11.0f, 4.0f));
+            p.BezierCurveTo(P(10.8f, 8.0f), P(9.0f, 11.0f), P(7.6f, 12.6f));
+            p.BezierCurveTo(P(9.2f, 15.0f), P(10.6f, 18.0f), P(10.6f, 20.2f));
+            p.BezierCurveTo(P(10.6f, 21.0f), P(10.2f, 21.6f), P(9.4f, 21.6f));
+            p.LineTo(P(4.6f, 21.6f));
+            p.BezierCurveTo(P(3.9f, 21.6f), P(3.4f, 21.1f), P(3.4f, 20.4f));
+            p.LineTo(P(3.4f, 5.2f));
+            p.BezierCurveTo(P(3.4f, 4.5f), P(3.9f, 4.0f), P(4.6f, 4.0f));
+            p.ClosePath();
+            p.Fill();
+            FillPill(p, P(5.6f, 5.6f), P(5.6f, 10.2f), 1.4f * k, t.Light);
+            FillPill(p, P(5.6f, 15.0f), P(5.6f, 19.8f), 1.4f * k, t.Light);
+            FillPill(p, P(3.4f, 12.6f), P(7.8f, 12.6f), 2.0f * k, t.Deep);
+            // ผ้าม่านผืนขวา (สะท้อนจากผืนซ้าย)
+            p.fillColor = t.Main;
+            p.BeginPath();
+            p.MoveTo(P(19.4f, 4.0f));
+            p.LineTo(P(13.0f, 4.0f));
+            p.BezierCurveTo(P(13.2f, 8.0f), P(15.0f, 11.0f), P(16.4f, 12.6f));
+            p.BezierCurveTo(P(14.8f, 15.0f), P(13.4f, 18.0f), P(13.4f, 20.2f));
+            p.BezierCurveTo(P(13.4f, 21.0f), P(13.8f, 21.6f), P(14.6f, 21.6f));
+            p.LineTo(P(19.4f, 21.6f));
+            p.BezierCurveTo(P(20.1f, 21.6f), P(20.6f, 21.1f), P(20.6f, 20.4f));
+            p.LineTo(P(20.6f, 5.2f));
+            p.BezierCurveTo(P(20.6f, 4.5f), P(20.1f, 4.0f), P(19.4f, 4.0f));
+            p.ClosePath();
+            p.Fill();
+            FillPill(p, P(18.4f, 5.6f), P(18.4f, 10.2f), 1.4f * k, t.Light);
+            FillPill(p, P(18.4f, 15.0f), P(18.4f, 19.8f), 1.4f * k, t.Light);
+            FillPill(p, P(20.6f, 12.6f), P(16.2f, 12.6f), 2.0f * k, t.Deep);
+            // ราวม่านและหัวราวกลมสองข้าง
+            FillPill(p, P(3.0f, 3.4f), P(21.0f, 3.4f), 2.2f * k, t.Deep);
+            FillCircle(p, P(3.0f, 3.4f), 1.5f * k, t.Deep);
+            FillCircle(p, P(21.0f, 3.4f), 1.5f * k, t.Deep);
+        }
+
+        // ประตูและกลอน: บานประตูบนธรณี ช่องกระจก กลอนเลื่อน ลูกบิด และรูกุญแจ
+        static void DrawDuoItemDoor(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // วงกบประตูและธรณีประตู
+            FillRoundRect(p, P, 4.8f, 2.0f, 19.2f, 21.0f, 2.4f, t.Deep);
+            FillPill(p, P(2.6f, 21.0f), P(21.4f, 21.0f), 1.8f * k, t.Deep);
+            // บานประตู
+            FillRoundRect(p, P, 6.6f, 3.8f, 17.4f, 21.0f, 1.4f, t.Main);
+            // ช่องกระจกบนบาน
+            FillRoundRect(p, P, 8.6f, 5.8f, 15.4f, 10.2f, 1.3f, t.Light);
+            // กลอนประตูแบบเลื่อน
+            FillRoundRect(p, P, 8.4f, 12.4f, 12.0f, 14.4f, 0.8f, t.Soft);
+            FillPill(p, P(9.4f, 13.4f), P(13.4f, 13.4f), 1.4f * k, t.Deep);
+            // ลูกบิดและรูกุญแจ
+            FillCircle(p, P(15.0f, 14.0f), 1.5f * k, t.Soft);
+            FillCircle(p, P(15.0f, 17.0f), 0.9f * k, t.Soft);
+            FillPill(p, P(15.0f, 17.2f), P(15.0f, 18.6f), 1.4f * k, t.Soft);
+        }
+
+        // ชั้นรองเท้า: ชั้นสองชั้น และรองเท้าผ้าใบสองคู่
+        static void DrawDuoItemShoeRack(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // เสาชั้นสองข้าง
+            FillPill(p, P(3.0f, 3.2f), P(3.0f, 21.0f), 2.2f * k, t.Deep);
+            FillPill(p, P(21.0f, 3.2f), P(21.0f, 21.0f), 2.2f * k, t.Deep);
+            // รองเท้าผ้าใบคู่บน
+            FillPlumpPoly(p, new[] { P(4.6f, 5.0f), P(7.2f, 5.0f), P(8.0f, 6.6f), P(11.6f, 7.4f), P(12.4f, 9.6f), P(4.6f, 9.6f) }, 1.1f * k, t.Main, 0.4f);
+            FillPill(p, P(5.2f, 8.9f), P(11.8f, 8.9f), 1.4f * k, t.Soft);
+            FillPlumpPoly(p, new[] { P(11.8f, 5.0f), P(14.4f, 5.0f), P(15.2f, 6.6f), P(18.8f, 7.4f), P(19.6f, 9.6f), P(11.8f, 9.6f) }, 1.1f * k, t.Light, 0.4f);
+            FillPill(p, P(12.4f, 8.9f), P(19.0f, 8.9f), 1.4f * k, t.Soft);
+            // รองเท้าผ้าใบคู่ล่าง
+            FillPlumpPoly(p, new[] { P(4.6f, 14.2f), P(7.2f, 14.2f), P(8.0f, 15.8f), P(11.6f, 16.6f), P(12.4f, 18.8f), P(4.6f, 18.8f) }, 1.1f * k, t.Light, 0.4f);
+            FillPill(p, P(5.2f, 18.1f), P(11.8f, 18.1f), 1.4f * k, t.Soft);
+            FillPlumpPoly(p, new[] { P(11.8f, 14.2f), P(14.4f, 14.2f), P(15.2f, 15.8f), P(18.8f, 16.6f), P(19.6f, 18.8f), P(11.8f, 18.8f) }, 1.1f * k, t.Main, 0.4f);
+            FillPill(p, P(12.4f, 18.1f), P(19.0f, 18.1f), 1.4f * k, t.Soft);
+            // แผ่นชั้นวาง
+            FillPill(p, P(3.0f, 11.0f), P(21.0f, 11.0f), 2.2f * k, t.Deep);
+            FillPill(p, P(3.0f, 20.2f), P(21.0f, 20.2f), 2.2f * k, t.Deep);
+        }
+
+        // ป้ายห้องและลำโพงประกาศ: ลำโพงฮอร์นส่งเสียง และป้ายชื่อห้อง
+        static void DrawDuoItemPaSpeaker(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ตัวขับเสียงด้านหลังลำโพง
+            FillRoundRect(p, P, 2.4f, 4.4f, 6.8f, 9.6f, 1.6f, t.Deep);
+            // ปากแตรลำโพงบานออก
+            FillPlumpPoly(p, new[] { P(5.6f, 5.4f), P(14.4f, 2.4f), P(14.4f, 11.6f), P(5.6f, 8.6f) }, 1.2f * k, t.Main, 0.34f);
+            FillEllipse(p, P(14.4f, 7.0f), 1.8f * k, 4.6f * k, t.Main);
+            FillEllipse(p, P(14.6f, 7.0f), 0.9f * k, 3.0f * k, t.Soft);
+            // คลื่นเสียงประกาศ
+            p.strokeColor = t.Light;
+            p.lineWidth = 1.7f * k;
+            p.lineCap = LineCap.Round;
+            p.lineJoin = LineJoin.Round;
+            p.BeginPath();
+            p.MoveTo(P(18.0f, 4.6f));
+            p.BezierCurveTo(P(19.4f, 5.8f), P(19.4f, 8.2f), P(18.0f, 9.4f));
+            p.Stroke();
+            p.strokeColor = t.Light;
+            p.lineWidth = 1.7f * k;
+            p.lineCap = LineCap.Round;
+            p.lineJoin = LineJoin.Round;
+            p.BeginPath();
+            p.MoveTo(P(20.4f, 3.0f));
+            p.BezierCurveTo(P(22.4f, 4.8f), P(22.4f, 9.2f), P(20.4f, 11.0f));
+            p.Stroke();
+            // ป้ายชื่อห้องด้านล่าง
+            FillRoundRect(p, P, 3.4f, 13.8f, 20.6f, 21.4f, 2.2f, t.Deep);
+            FillPill(p, P(6.6f, 16.6f), P(13.8f, 16.6f), 1.7f * k, t.Soft);
+            FillPill(p, P(6.6f, 18.8f), P(10.8f, 18.8f), 1.7f * k, t.Light);
+        }
+
+        // พรมเช็ดเท้า: พรมหนานุ่มวางกับพื้นมุมเฉียง และรอยเท้าบนพรม
+        static void DrawDuoItemDoormat(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ความหนาของพรมด้านหน้า
+            FillRoundRect(p, P, 2.2f, 14.6f, 21.8f, 19.6f, 2.2f, t.Deep);
+            // ผิวพรมมุมมองเฉียงและขอบลายด้านใน
+            FillPlumpPoly(p, new[] { P(5.8f, 5.6f), P(18.2f, 5.6f), P(21.8f, 17.0f), P(2.2f, 17.0f) }, 2.2f * k, t.Main, 0.4f);
+            FillPlumpPoly(p, new[] { P(7.4f, 7.4f), P(16.6f, 7.4f), P(19.0f, 15.2f), P(5.0f, 15.2f) }, 1.4f * k, t.Light, 0.4f);
+            // รอยเท้าสองข้างบนพรม
+            FillEllipse(p, P(9.6f, 10.0f), 1.4f * k, 1.8f * k, t.Main);
+            FillCircle(p, P(9.4f, 13.2f), 1.1f * k, t.Main);
+            FillEllipse(p, P(14.4f, 9.2f), 1.4f * k, 1.8f * k, t.Main);
+            FillCircle(p, P(14.6f, 12.4f), 1.1f * k, t.Main);
+        }
+
+        // ไม้กวาด: ไม้กวาดดอกหญ้าเอียง ด้ามยาว ผ้ารัด และพู่หญ้าบานออก
+        static void DrawDuoItemBroom(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ด้ามไม้กวาด
+            FillPill(p, P(16.69f, 3.17f), P(12.47f, 11.12f), 2.4f * k, t.Deep);
+            // พู่ดอกหญ้าบานออกด้านล่าง
+            FillPlumpPoly(p, new[] { P(9.6f, 11.4f), P(13.84f, 13.66f), P(13.26f, 22.41f), P(2.66f, 16.78f) }, 1.8f * k, t.Main, 0.4f);
+            FillPill(p, P(9.17f, 14.34f), P(5.97f, 16.95f), 1.4f * k, t.Soft);
+            FillPill(p, P(10.4f, 15.0f), P(8.62f, 18.36f), 1.4f * k, t.Soft);
+            FillPill(p, P(11.64f, 15.66f), P(11.27f, 19.77f), 1.4f * k, t.Soft);
+            // ผ้ารัดพู่
+            FillPlumpPoly(p, new[] { P(10.36f, 9.54f), P(14.95f, 11.98f), P(13.54f, 14.63f), P(8.95f, 12.19f) }, 1.2f * k, t.Light, 0.5f);
+        }
+
+        // ที่ตักขยะ: ที่โกยมุมข้างปากลาดลงพื้น ด้ามจับเฉียง และกองฝุ่นหน้าปาก
+        static void DrawDuoItemDustpan(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ด้ามจับเฉียงขึ้นด้านขวา
+            FillPill(p, P(15.6f, 12.4f), P(20.6f, 4.2f), 2.8f * k, t.Deep);
+            FillCircle(p, P(19.6f, 5.8f), 0.7f * k, t.Soft);
+            // ตัวที่โกยมุมข้าง ผนังหลังสูง ปากลาดลงพื้น
+            FillPlumpPoly(p, new[] { P(5.6f, 20.4f), P(18.4f, 20.4f), P(18.4f, 10.4f), P(16.2f, 10.4f) }, 1.8f * k, t.Main, 0.4f);
+            FillPlumpPoly(p, new[] { P(9.8f, 18.8f), P(16.8f, 18.8f), P(16.8f, 13.2f) }, 1.2f * k, t.Light, 0.36f);
+            // ขอบปากที่โกยแนบพื้น
+            FillPill(p, P(5.4f, 20.6f), P(18.6f, 20.6f), 1.8f * k, t.Deep);
+            // กองฝุ่นหน้าปากที่โกย
+            FillEllipse(p, P(4.0f, 19.8f), 2.0f * k, 1.4f * k, t.Light);
+            FillCircle(p, P(6.4f, 16.8f), 0.9f * k, t.Light);
+            FillCircle(p, P(3.6f, 16.6f), 0.7f * k, t.Light);
+        }
+
+        // ไม้ถูพื้น: ด้ามตั้ง ตัวหนีบ และเส้นผ้าม็อบหลายเส้น
+        static void DrawDuoItemMop(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ด้ามไม้ถูพื้น
+            FillPill(p, P(12.0f, 2.4f), P(12.0f, 11.4f), 2.4f * k, t.Deep);
+            // เส้นผ้าม็อบบานออกสลับสี
+            FillPill(p, P(9.2f, 13.2f), P(5.0f, 20.2f), 2.4f * k, t.Main);
+            FillPill(p, P(10.6f, 13.2f), P(8.4f, 21.2f), 2.4f * k, t.Light);
+            FillPill(p, P(12.0f, 13.2f), P(12.0f, 20.6f), 2.4f * k, t.Main);
+            FillPill(p, P(13.4f, 13.2f), P(15.6f, 21.2f), 2.4f * k, t.Light);
+            FillPill(p, P(14.8f, 13.2f), P(19.0f, 20.2f), 2.4f * k, t.Main);
+            // ตัวหนีบผ้าม็อบ
+            FillRoundRect(p, P, 8.4f, 10.4f, 15.6f, 13.8f, 1.5f, t.Deep);
+            FillPill(p, P(9.8f, 12.1f), P(14.2f, 12.1f), 1.4f * k, t.Light);
+        }
+
+        // ถังน้ำและผ้าขี้ริ้ว: ถังมีหูหิ้ว และผ้าขี้ริ้วพาดขอบถัง
+        static void DrawDuoItemBucket(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // หูหิ้วถัง
+            p.strokeColor = t.Deep;
+            p.lineWidth = 1.9f * k;
+            p.lineCap = LineCap.Round;
+            p.lineJoin = LineJoin.Round;
+            p.BeginPath();
+            p.MoveTo(P(5.6f, 9.4f));
+            p.BezierCurveTo(P(5.6f, 2.8f), P(18.4f, 2.8f), P(18.4f, 9.4f));
+            p.Stroke();
+            // ตัวถังน้ำ
+            FillPlumpPoly(p, new[] { P(4.0f, 9.0f), P(20.0f, 9.0f), P(18.2f, 21.4f), P(5.8f, 21.4f) }, 2.0f * k, t.Main, 0.4f);
+            FillPill(p, P(5.4f, 14.4f), P(18.6f, 14.4f), 1.5f * k, t.Light);
+            // ขอบปากถัง
+            FillPill(p, P(3.4f, 9.4f), P(20.6f, 9.4f), 2.6f * k, t.Deep);
+            // ผ้าขี้ริ้วพาดขอบถังด้านขวา
+            FillPlumpPoly(p, new[] { P(11.8f, 8.2f), P(17.2f, 7.2f), P(20.8f, 9.6f), P(20.4f, 16.8f), P(17.8f, 17.0f), P(17.4f, 11.2f), P(12.4f, 10.4f) }, 1.0f * k, t.Light, 0.4f);
+            FillPill(p, P(18.6f, 11.4f), P(18.8f, 15.2f), 1.4f * k, t.Soft);
+        }
+
+        // ถังขยะและถุงดำ: ฝาถังมีที่จับ ถุงดำพับขอบ และร่องข้างถัง
+        static void DrawDuoItemTrashBin(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ที่จับฝาและฝาถัง
+            FillRoundRect(p, P, 9.6f, 2.2f, 14.4f, 5.4f, 1.2f, t.Light);
+            FillRoundRect(p, P, 2.8f, 4.4f, 21.2f, 7.4f, 1.4f, t.Light);
+            // ตัวถังขยะ
+            FillPlumpPoly(p, new[] { P(4.4f, 7.2f), P(19.6f, 7.2f), P(18.0f, 21.4f), P(6.0f, 21.4f) }, 1.8f * k, t.Main, 0.4f);
+            // ถุงดำพับคลุมขอบถัง
+            p.fillColor = t.Deep;
+            p.BeginPath();
+            p.MoveTo(P(4.4f, 7.2f));
+            p.LineTo(P(19.6f, 7.2f));
+            p.LineTo(P(19.3f, 9.6f));
+            p.BezierCurveTo(P(18.4f, 11.0f), P(16.6f, 11.0f), P(15.8f, 9.8f));
+            p.BezierCurveTo(P(15.0f, 11.0f), P(13.0f, 11.0f), P(12.0f, 9.8f));
+            p.BezierCurveTo(P(11.0f, 11.0f), P(9.0f, 11.0f), P(8.2f, 9.8f));
+            p.BezierCurveTo(P(7.4f, 11.0f), P(5.6f, 11.0f), P(4.7f, 9.6f));
+            p.ClosePath();
+            p.Fill();
+            // ร่องข้างถัง
+            FillPill(p, P(9.0f, 13.4f), P(9.4f, 18.6f), 1.8f * k, t.Light);
+            FillPill(p, P(12.0f, 13.4f), P(12.0f, 18.6f), 1.8f * k, t.Light);
+            FillPill(p, P(15.0f, 13.4f), P(14.6f, 18.6f), 1.8f * k, t.Light);
+        }
+
+        // ถังรีไซเคิล: ขวดพลาสติกโผล่จากถัง และลูกศรวนรีไซเคิล
+        static void DrawDuoItemRecycleBin(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // ขวดพลาสติกโผล่จากปากถัง
+            FillPlumpPoly(p, new[] { P(13.7f, 3.92f), P(18.16f, 5.03f), P(16.56f, 11.44f), P(12.1f, 10.32f) }, 1.6f * k, t.Light, 0.5f);
+            FillPlumpPoly(p, new[] { P(15.44f, 2.29f), P(17.38f, 2.78f), P(16.8f, 5.11f), P(14.86f, 4.62f) }, 0.6f * k, t.Light, 0.5f);
+            FillPlumpPoly(p, new[] { P(15.39f, 1.25f), P(17.92f, 1.88f), P(17.58f, 3.24f), P(15.05f, 2.61f) }, 0.6f * k, t.Deep, 0.5f);
+            // ตัวถังรีไซเคิล
+            FillRoundRect(p, P, 4.0f, 8.4f, 20.0f, 21.4f, 2.6f, t.Main);
+            FillPill(p, P(3.4f, 8.8f), P(20.6f, 8.8f), 2.6f * k, t.Deep);
+            // ลูกศรวนสองเส้นกลางถัง
+            p.strokeColor = t.Soft;
+            p.lineWidth = 1.7f * k;
+            p.lineCap = LineCap.Round;
+            p.lineJoin = LineJoin.Round;
+            p.BeginPath();
+            p.Arc(P(12.0f, 15.2f), 3.6f * k, 200.0f, 320.0f);
+            p.Stroke();
+            p.strokeColor = t.Soft;
+            p.lineWidth = 1.7f * k;
+            p.lineCap = LineCap.Round;
+            p.lineJoin = LineJoin.Round;
+            p.BeginPath();
+            p.Arc(P(12.0f, 15.2f), 3.6f * k, 20.0f, 140.0f);
+            p.Stroke();
+            FillPlumpPoly(p, new[] { P(15.79f, 14.11f), P(15.83f, 11.99f), P(13.69f, 13.79f) }, 0.4f * k, t.Soft, 0.3f);
+            FillPlumpPoly(p, new[] { P(8.21f, 16.29f), P(8.17f, 18.41f), P(10.31f, 16.61f) }, 0.4f * k, t.Soft, 0.3f);
+        }
+
+        // ทิชชูและเจลล้างมือ: กล่องทิชชูมีแผ่นโผล่ และขวดเจลหัวปั๊ม
+        static void DrawDuoItemHygieneKit(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // แผ่นทิชชูโผล่จากกล่อง
+            FillPlumpPoly(p, new[] { P(5.8f, 14.6f), P(5.4f, 9.6f), P(8.4f, 7.2f), P(10.6f, 9.8f), P(11.2f, 14.6f) }, 1.4f * k, t.Light, 0.4f);
+            // กล่องทิชชูพร้อมช่องดึง
+            FillRoundRect(p, P, 2.2f, 12.4f, 14.4f, 21.4f, 2.2f, t.Main);
+            FillPill(p, P(5.4f, 14.6f), P(11.2f, 14.6f), 1.8f * k, t.Soft);
+            FillPill(p, P(4.6f, 18.4f), P(8.4f, 18.4f), 1.4f * k, t.Light);
+            // หัวปั๊มขวดเจล
+            FillPill(p, P(14.6f, 5.6f), P(18.2f, 5.6f), 1.8f * k, t.Deep);
+            FillPill(p, P(18.2f, 5.6f), P(18.2f, 8.6f), 1.8f * k, t.Deep);
+            FillRoundRect(p, P, 16.6f, 7.8f, 19.8f, 11.0f, 0.8f, t.Deep);
+            // ตัวขวดเจลพร้อมฉลากหยดน้ำ
+            FillRoundRect(p, P, 15.0f, 10.4f, 21.6f, 21.4f, 2.4f, t.Deep);
+            FillRoundRect(p, P, 16.4f, 13.4f, 20.2f, 18.6f, 1.0f, t.Soft);
+            p.fillColor = t.Main;
+            p.BeginPath();
+            p.MoveTo(P(18.3f, 14.2f));
+            p.BezierCurveTo(P(19.4f, 15.4f), P(19.6f, 16.0f), P(19.6f, 16.6f));
+            p.BezierCurveTo(P(19.6f, 17.4f), P(19.0f, 17.9f), P(18.3f, 17.9f));
+            p.BezierCurveTo(P(17.6f, 17.9f), P(17.0f, 17.4f), P(17.0f, 16.6f));
+            p.BezierCurveTo(P(17.0f, 16.0f), P(17.2f, 15.4f), P(18.3f, 14.2f));
+            p.ClosePath();
+            p.Fill();
+        }
+
+        // กล่องปฐมพยาบาล: กล่องมีหูหิ้ว และกากบาทใหญ่ตรงกลาง
+        static void DrawDuoItemFirstAid(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // หูหิ้วด้านบน
+            FillRoundRect(p, P, 7.8f, 2.8f, 16.2f, 8.0f, 2.0f, t.Deep);
+            FillRoundRect(p, P, 10.0f, 4.6f, 14.0f, 8.0f, 0.9f, t.Soft);
+            // ตัวกล่อง
+            FillRoundRect(p, P, 2.4f, 6.6f, 21.6f, 20.8f, 3.0f, t.Main);
+            FillPill(p, P(4.2f, 9.6f), P(7.0f, 9.6f), 1.4f * k, t.Light);
+            // กากบาทกลางกล่อง
+            FillPill(p, P(12.0f, 10.8f), P(12.0f, 17.4f), 3.2f * k, t.Soft);
+            FillPill(p, P(8.7f, 14.1f), P(15.3f, 14.1f), 3.2f * k, t.Soft);
+        }
+
+        // ต้นไม้ริมหน้าต่าง: กระถางบนขอบหน้าต่าง และใบไม้สามใบ
+        static void DrawDuoItemPlant(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // บานหน้าต่างด้านหลัง
+            FillRoundRect(p, P, 3.0f, 2.4f, 21.0f, 16.0f, 2.2f, t.Light);
+            FillPill(p, P(12.0f, 3.6f), P(12.0f, 14.8f), 1.4f * k, t.Soft);
+            FillPill(p, P(4.4f, 9.2f), P(19.6f, 9.2f), 1.4f * k, t.Soft);
+            // ใบไม้สามใบ
+            p.fillColor = t.Main;
+            p.BeginPath();
+            p.MoveTo(P(12.0f, 13.4f));
+            p.BezierCurveTo(P(8.75f, 11.4f), P(8.25f, 6.9f), P(10.75f, 4.4f));
+            p.BezierCurveTo(P(11.62f, 3.53f), P(12.38f, 3.53f), P(13.25f, 4.4f));
+            p.BezierCurveTo(P(15.75f, 6.9f), P(15.25f, 11.4f), P(12.0f, 13.4f));
+            p.ClosePath();
+            p.Fill();
+            p.fillColor = t.Main;
+            p.BeginPath();
+            p.MoveTo(P(11.4f, 14.0f));
+            p.BezierCurveTo(P(8.58f, 15.52f), P(5.1f, 14.0f), P(4.33f, 11.13f));
+            p.BezierCurveTo(P(4.06f, 10.13f), P(4.37f, 9.58f), P(5.38f, 9.31f));
+            p.BezierCurveTo(P(8.25f, 8.54f), P(11.31f, 10.8f), P(11.4f, 14.0f));
+            p.ClosePath();
+            p.Fill();
+            p.fillColor = t.Main;
+            p.BeginPath();
+            p.MoveTo(P(12.6f, 14.0f));
+            p.BezierCurveTo(P(12.69f, 10.8f), P(15.75f, 8.54f), P(18.62f, 9.31f));
+            p.BezierCurveTo(P(19.63f, 9.58f), P(19.94f, 10.13f), P(19.67f, 11.13f));
+            p.BezierCurveTo(P(18.9f, 14.0f), P(15.42f, 15.52f), P(12.6f, 14.0f));
+            p.ClosePath();
+            p.Fill();
+            // กระถางต้นไม้
+            FillPlumpPoly(p, new[] { P(7.8f, 14.0f), P(16.2f, 14.0f), P(15.2f, 20.0f), P(8.8f, 20.0f) }, 1.4f * k, t.Deep, 0.4f);
+            FillRoundRect(p, P, 7.0f, 13.2f, 17.0f, 15.6f, 1.1f, t.Deep);
+            // ขอบหน้าต่าง
+            FillRoundRect(p, P, 2.0f, 19.6f, 22.0f, 21.8f, 1.1f, t.Main);
+        }
+
+        // กระปุกและบัญชีห้อง: กระปุกหมูออมสิน และเหรียญหย่อนลงช่อง
+        static void DrawDuoItemFundBox(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            // หางหมูขดด้านซ้าย
+            p.strokeColor = t.Deep;
+            p.lineWidth = 1.6f * k;
+            p.lineCap = LineCap.Round;
+            p.lineJoin = LineJoin.Round;
+            p.BeginPath();
+            p.MoveTo(P(4.0f, 13.2f));
+            p.BezierCurveTo(P(2.4f, 13.2f), P(2.2f, 11.0f), P(3.6f, 10.8f));
+            p.Stroke();
+            // ขาหมูสองข้าง
+            FillPill(p, P(7.6f, 17.6f), P(7.6f, 21.0f), 2.8f * k, t.Deep);
+            FillPill(p, P(15.4f, 17.6f), P(15.4f, 21.0f), 2.8f * k, t.Deep);
+            // หูหมู
+            FillPlumpPoly(p, new[] { P(14.0f, 9.0f), P(15.8f, 5.2f), P(18.0f, 9.4f) }, 0.9f * k, t.Deep, 0.34f);
+            // ตัวกระปุกหมูอวบ
+            FillEllipse(p, P(11.6f, 13.8f), 8.0f * k, 6.0f * k, t.Main);
+            // จมูกหมูและตา
+            FillEllipse(p, P(19.6f, 13.8f), 1.8f * k, 2.4f * k, t.Light);
+            FillCircle(p, P(19.4f, 13.0f), 0.5f * k, t.Deep);
+            FillCircle(p, P(19.4f, 14.6f), 0.5f * k, t.Deep);
+            FillCircle(p, P(16.4f, 11.6f), 0.9f * k, t.Deep);
+            // ช่องหยอดเหรียญและเหรียญ
+            FillPill(p, P(9.4f, 8.8f), P(13.4f, 8.8f), 1.5f * k, t.Deep);
+            FillCircle(p, P(11.4f, 4.2f), 2.4f * k, t.Light);
+            FillPill(p, P(11.4f, 3.2f), P(11.4f, 5.2f), 1.4f * k, t.Main);
+        }
+
+        // =====================================================================
         // DuoEmojiIcon: Replaces ALL OS Emoji Glyphs with Duolingo Cozy Flat Solid Vectors
         // 100% Solid Color (no gradients, no wireframes, no QuadraticCurveTo)
         // Auto-adapts to crisp White/Ink solid on saturated badges, Multi-color on light cards
@@ -2357,11 +3644,49 @@ namespace ClassAndClan.UI
 
         static void DrawEmojiEarth(Painter2D p, System.Func<float, float, Vector2> P, float k, bool badge, DuoTone bt)
         {
-            FillCircle(p, P(12f, 12f), 9.6f * k, badge ? bt.Main : Hex("#1CB0F6"));
-            Color land = badge ? bt.Soft : Hex("#58CC02");
-            FillEllipse(p, P(8.4f, 8.8f), 3.6f * k, 2.4f * k, land);
-            FillEllipse(p, P(15.4f, 13.8f), 3.4f * k, 2.8f * k, land);
-            FillEllipse(p, P(10.2f, 16.6f), 2.4f * k, 1.6f * k, land);
+            // ลูกโลกตั้งโต๊ะในห้องเรียน (ทรงโค้งมนสไตล์ Duolingo แยกจากจานสีศิลปะชัดเจนทุกขนาด)
+            var c = P(11.6f, 9.6f);
+            Color stand = badge ? bt.Light : Hex("#475569");
+            Color baseCol = badge ? bt.Main : Hex("#334155");
+
+            // ขาตั้งโค้งรูปตัว C และฐานรองลูกโลก
+            FillPill(p, P(11.6f, 17.6f), P(11.6f, 20.4f), 2.5f * k, stand);
+            FillRoundRect(p, P, 7.2f, 19.6f, 16.0f, 22.0f, 1.2f, baseCol);
+            p.strokeColor = stand;
+            p.lineWidth = 2.15f * k;
+            p.lineCap = LineCap.Round;
+            p.BeginPath();
+            p.Arc(c, 8.3f * k, -45f, 135f);
+            p.Stroke();
+
+            // ตัวลูกโลกกลมอวบ
+            FillCircle(p, c, 6.2f * k, badge ? bt.Main : Hex("#1CB0F6"));
+
+            if (badge)
+            {
+                // บนป้ายสีสด (เช่น ป้ายม่วงวิชาสังคมศึกษา): วาดเส้นแวง-เส้นศูนย์สูตรคมชัดอ่านออกทันที
+                p.strokeColor = bt.Soft;
+                p.lineWidth = 1.45f * k;
+                p.lineCap = LineCap.Round;
+                Line(p, P(6.0f, 9.6f), P(17.2f, 9.6f));
+                p.BeginPath();
+                p.MoveTo(P(11.6f, 3.8f));
+                p.BezierCurveTo(P(14.5f, 6.4f), P(14.5f, 12.8f), P(11.6f, 15.4f));
+                p.BezierCurveTo(P(8.7f, 12.8f), P(8.7f, 6.4f), P(11.6f, 3.8f));
+                p.Stroke();
+            }
+            else
+            {
+                // บนพื้นสว่าง: ทวีปสีเขียวสดพร้อมเส้นศูนย์สูตรสีฟ้าอ่อน
+                Color land = Hex("#58CC02");
+                FillEllipse(p, P(9.4f, 7.8f), 2.3f * k, 1.6f * k, land);
+                FillEllipse(p, P(13.8f, 11.2f), 2.2f * k, 1.8f * k, land);
+                FillEllipse(p, P(10.0f, 12.8f), 1.6f * k, 1.1f * k, land);
+                p.strokeColor = Hex("#BAE6FD");
+                p.lineWidth = 1.15f * k;
+                p.lineCap = LineCap.Round;
+                Line(p, P(6.2f, 9.6f), P(17.0f, 9.6f));
+            }
         }
 
         static void DrawEmojiAbc(Painter2D p, System.Func<float, float, Vector2> P, float k, bool badge, DuoTone bt)

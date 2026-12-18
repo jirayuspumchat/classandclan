@@ -14,6 +14,7 @@ namespace ClassAndClan.Game
     {
         public const int SilentTurnsMin = 1;      // ครูสืบเงียบอย่างน้อยกี่เทิร์นก่อนเรียกตัว
         public const int SilentTurnsMax = 2;      // ครูสืบเงียบมากสุดกี่เทิร์น
+        public const int CaseCooldownTurns = 3;   // หลังปิดคดีหนึ่ง เว้นอย่างน้อย 1 สัปดาห์ (3 เทิร์น) ก่อนเปิดคดีใหม่ ยกเว้นความผิดรุนแรงระดับ 3
         public const int HintCunning = 35;        // ไหวพริบเท่านี้ขึ้นไปมีโอกาสเห็นสัญญาณบาง ๆ ระหว่างสืบเงียบ
         public const int CaseSuspicion = 6;       // ระดับเป็นที่สงสัยที่เพิ่มเมื่อโดนเปิดคดี
 
@@ -44,6 +45,7 @@ namespace ClassAndClan.Game
             {
                 // ห้องสอบสวนเปิดไปแล้ว (หรือตัดสินแล้ว) ไม่รวมกลางทาง เรื่องนี้รอเหยื่อฟ้องใหม่รอบหน้า
                 if (!IsSilent(state) || inv.resolved) return false;
+                // ไม่รวมเหตุการณ์ซ้ำชนิดเดิมของเหยื่อคนเดิมในเทิร์นเดียวกันซ้ำซ้อนเกินจริง แต่ถ้าทำซ้ำจริงยังรวมคดี
                 inv.caseCount++;
                 inv.severity = Math.Max(inv.severity, severity);
                 if (inv.witnessIds == null) inv.witnessIds = new List<int>();
@@ -54,15 +56,22 @@ namespace ClassAndClan.Game
                 return true;
             }
 
+            // เว้นระยะไม่ให้เปิดคดีใหม่ทันทีหลังเพิ่งปิดห้องสอบสวน (ไม่เกิน 1 คดีต่อสัปดาห์สำหรับคดีเบา-กลาง · คดีรุนแรงระดับ 3 ยังเปิดได้แต่ครูสืบเต็มเวลา)
+            bool inCooldown = state.clock != null && state.social.lastInvestigationCloseTurn >= 0
+                && turn - state.social.lastInvestigationCloseTurn < CaseCooldownTurns;
+            if (inCooldown && severity < 3) return false;
+
             var teacher = PickInvestigatingTeacher(state, severity);
             int priorAgainstSame = state.social.recentIncidents != null
-                ? state.social.recentIncidents.Count(x => x.actorId == state.player.studentId && x.victimId == accuser.id)
+                ? state.social.recentIncidents.Count(x => x != null && x.actorId == state.player.studentId && x.victimId == accuser.id && !x.reported)
                 : 0;
             int witCount = witnesses != null ? witnesses.Count : 0;
             int evidence = Clamp(
                 18 + severity * 16 + witCount * 16 + Math.Min(24, priorAgainstSame * 8) + state.player.suspicion / 4,
                 15, 98);
-            int silent = SilentTurnsMin + (int)(Hash(state.seed ^ 0x51E7, turn, accuser.id) % (uint)(SilentTurnsMax - SilentTurnsMin + 1));
+            int silent = inCooldown
+                ? Math.Max(SilentTurnsMax, CaseCooldownTurns - (turn - state.social.lastInvestigationCloseTurn))
+                : SilentTurnsMin + (int)(Hash(state.seed ^ 0x51E7, turn, accuser.id) % (uint)(SilentTurnsMax - SilentTurnsMin + 1));
 
             state.social.investigation = new PendingInvestigation
             {
@@ -243,6 +252,8 @@ namespace ClassAndClan.Game
             }
 
             inv.escapedPunishment = escaped;
+            // คดีทำของในห้องเสีย: แพ้คดีต้องชดใช้ค่าซ่อม (docs/classroom-items-damage-plan.md ส่วนที่ 5)
+            RoomRiskSystem.OnVerdict(state, inv, escaped);
             if (escaped)
             {
                 inv.probationAdded = 0;
@@ -251,6 +262,27 @@ namespace ClassAndClan.Game
                 p.conduct = Clamp(p.conduct + inv.conductDelta, 0, 100);
                 if (tRel != null && defenseId != "confess") tRel.trust = Clamp(tRel.trust - 4, 0, 100);
                 TurnEngine.AddFeed(state, "Shield", "game.hos.feed.inv_escaped", accuser != null ? "s:" + accuser.id : "");
+            }
+            else if (inv.severity == 1 && inv.caseCount == 1 && p.probationPoints == 0 && !state.social.minorWarningUsed)
+            {
+                // ความผิดเบาเดี่ยวครั้งแรก: ตักเตือนอย่างเป็นทางการโดยยังไม่บันทึกแต้มทัณฑ์บน ให้ผู้เล่นมีจังหวะรู้ตัวและปรับปรุง
+                state.social.minorWarningUsed = true;
+                inv.probationAdded = 0;
+                inv.conductDelta = -4;
+                inv.detentionTurns = 1;
+                inv.outcomeKey = "game.hos.inv.out.first_warn";
+
+                p.conduct = Clamp(p.conduct + inv.conductDelta, 0, 100);
+                state.social.detentionUntilTurn = Math.Max(state.social.detentionUntilTurn, turn + inv.detentionTurns);
+                if (p.reputation != null && GameCatalog.TeacherGroup < p.reputation.Length)
+                    p.reputation[GameCatalog.TeacherGroup] = Clamp(p.reputation[GameCatalog.TeacherGroup] - 3, 0, 100);
+                if (tRel != null)
+                {
+                    tRel.trust = Clamp(tRel.trust - 6, 0, 100);
+                    tRel.respect = Clamp(tRel.respect - 4, 0, 100);
+                }
+                TurnEngine.AddHappiness(p, -4);
+                TurnEngine.AddFeed(state, "FaceWarn", "game.hos.feed.inv_warned");
             }
             else
             {
@@ -286,6 +318,8 @@ namespace ClassAndClan.Game
             var inv = state?.social?.investigation;
             if (inv == null || !inv.active) return false;
             inv.active = false;
+            if (state.clock != null)
+                state.social.lastInvestigationCloseTurn = state.clock.Turn;
             if (state.player.probationPoints >= HostilitySystem.MaxProbationPoints)
             {
                 HostilitySystem.TriggerEnding(state, "expelled", "game.hos.end.expelled.desc");

@@ -115,6 +115,7 @@ namespace ClassAndClan.Game
             BuildRooms();
             yield return new Step("students", GameCatalog.Grades * GameCatalog.RoomsPerGrade * GameCatalog.StudentsPerRoom);
             BuildStudents();
+            GrowthSystem.InitializeSchool(State);
             yield return new Step("friends");
             BuildFriends();
             yield return new Step("teachers", GameCatalog.Grades * (GameCatalog.Subjects.Length * GameCatalog.TeachersPerGradeOther + GameCatalog.CoreSubjects.Length) + GameCatalog.TeacherRoles.Length);
@@ -188,8 +189,9 @@ namespace ClassAndClan.Game
                 var gradeNicks = new HashSet<string>();
                 for (int k = 0; k < ReserveStudentsPerGrade; k++)
                 {
-                    string rKind = reserveKinds[(idx + k) % reserveKinds.Length];
-                    int pseudoRoom = rKind == "exchange" ? GameCatalog.EpRoom : 1 + (_rng.Next(GameCatalog.RoomsPerGrade));
+                    string rKind = reserveKinds[idx % reserveKinds.Length];
+                    int pseudoRoom = 1 + _rng.Next(GameCatalog.RoomsPerGrade);
+                    if (rKind == "exchange") pseudoRoom = GameCatalog.EpRoom;
                     string roomKind = GameCatalog.RoomKind(pseudoRoom);
                     var s = Npc(-1, grade, pseudoRoom, roomKind, wealth, groups, gradeNicks, -1 - idx, rKind);
                     gradeNicks.Add(s.nickTh);
@@ -757,7 +759,14 @@ namespace ClassAndClan.Game
             student.room = room.id;
             student.grade = room.grade;
             student.reserveKind = "";
+            student.trackId = room.trackId;
+            student.aptitudes = SubjectAptitude.EvaluateNpc(state.seed, student.id, student.group,
+                student.traits, student.mbti, student.club, student.wealth, room.kind);
+            student.subArchetype = CliqueSystem.InferSubArchetype(state, student);
             state.world.students.Add(student);
+            GrowthSystem.Initialize(state, student);
+            if (state.placed) NpcLifeSystem.EnsureStudentLives(state);
+            HostilitySystem.AssignToxicArchetypeForStudent(state, student);
             room.studentCount++;
 
             if (state.placed && PeopleSystem.FindStudentRelation(state, student.id) == null)
@@ -810,11 +819,14 @@ namespace ClassAndClan.Game
                     ns.club = "";
                     nicks.Add(ns.nickTh);
                     state.world.students.Add(ns);
+                    GrowthSystem.Initialize(state, ns);
+                    HostilitySystem.AssignToxicArchetypeForStudent(state, ns);
                     addedIds.Add(ns.id);
                 }
                 room.studentCount = addedIds.Count;
                 gen.PairFriends(addedIds);
             }
+            NpcLifeSystem.EnsureStudentLives(state);
         }
 
         // ================= พรรค =================
@@ -908,6 +920,7 @@ namespace ClassAndClan.Game
         {
             if (state.placed) return;
             new WorldGenerator(state, 0x5EA7).PlaceInto(RoomOf(state.world, 1, roomNumber));
+            NpcLifeSystem.EnsureStudentLives(state);
             HostilitySystem.EnsureToxicNpcs(state);
         }
 
@@ -919,6 +932,8 @@ namespace ClassAndClan.Game
             if (me.friend >= 0) W.students[me.friend].friend = -1;
             FillPlayer(me);
             W.playerRoom = room.id;
+            RoomItemSystem.Ensure(State);
+            SchoolRoomsSystem.EnsureAll(State);
             State.player.studentId = me.id;
             State.player.allowanceCut = GameCatalog.AllowanceCut(room.kind);
             State.player.money = TurnEngine.Allowance(State);
@@ -931,6 +946,9 @@ namespace ClassAndClan.Game
             room.homeroomTeacher = homeroom.id;
             LinkRoomTeachers(State, room);
             State.placed = true;
+            me.growth = null; // This seat no longer belongs to its generated NPC.
+            me.style = null;
+            GrowthSystem.Initialize(State, me);
             State.study.trackId = room.trackId;
             StudyPlan.Ensure(State);
             StudyPlan.ApplyPlacementAptitudeDoubt(State);

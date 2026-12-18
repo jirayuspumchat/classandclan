@@ -1,0 +1,509 @@
+/* ActivityMinigame.uss — มินิเกมกิจกรรมร่วมกับ NPC (จอแนวตั้ง)
+   ใช้สีจาก Tokens.uss ทั้งหมด: พื้นขาว การ์ดเทา --surface ตัวอักษร --ink / --ink-2 จุดเน้น --mint-deep
+   ปุ่มเป็นสี่เหลี่ยมมุมโค้ง 14px พื้นทึบเข้มตัวขาว (#250 · #286) ไม่มีพื้นสีอ่อน ไม่มีแคปซูลที่มีตัวอักษร
+   ตัวหนาใช้ GoogleSans-Bold SDF แบบเดียวกับคลาส .bold (ไม่ใช้ -unity-font-style: bold) */
+
+.mg-scrim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--scrim);
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+}
+
+.mg-card {
+    width: 100%;
+    max-width: 420px;
+    max-height: 94%;
+    background-color: var(--bg);
+    border-radius: 28px;
+    padding: 16px;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ===== หัว ===== */
+.mg-header {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.mg-title {
+    flex-shrink: 1;
+    font-size: 17px;
+    color: var(--ink);
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Bold SDF.asset");
+}
+
+.mg-skip-btn {
+    flex-shrink: 0;
+    height: 44px;
+    margin: 0 0 0 8px;
+    padding: 0 14px;
+    border-width: 0;
+    border-radius: 14px;
+    background-color: var(--surface);
+    color: var(--ink-2);
+    font-size: 13px;
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Medium SDF.asset");
+}
+
+/* ===== แถบ NPC ===== */
+.mg-npc-row {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    background-color: var(--surface);
+    border-radius: 20px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+}
+
+.mg-npc-av {
+    width: 44px;
+    height: 44px;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.mg-npc-av-clip {
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    background-color: var(--bg);
+    overflow: hidden;
+}
+
+.mg-mood-badge {
+    position: absolute;
+    right: -6px;
+    bottom: -4px;
+    font-size: 15px;
+}
+
+.mg-npc-info {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.mg-npc-name-row {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 2px;
+}
+
+/* ป้ายสถานะที่กดไม่ได้ (แคปซูลได้ตาม #250) พื้นน้ำเงินดำทึบ ตัวขาว */
+.mg-npc-badge {
+    font-size: 11px;
+    color: #FFFFFF;
+    background-color: var(--ink);
+    border-radius: 10px;
+    padding: 2px 8px;
+    margin-left: 6px;
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Bold SDF.asset");
+}
+
+.mg-npc-name {
+    font-size: 13px;
+    color: var(--ink-2);
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Medium SDF.asset");
+}
+
+.mg-speech {
+    font-size: 15px;
+    color: var(--ink);
+    white-space: normal;
+}
+
+/* ===== สกอร์ ===== */
+.mg-score-row {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 0 4px;
+}
+
+.mg-score-side {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.mg-score-side.right {
+    justify-content: flex-end;
+}
+
+.mg-score-name {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin: 0 8px;
+}
+
+.mg-score-num {
+    font-size: 24px;
+    color: var(--ink);
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Bold SDF.asset");
+}
+
+.mg-score-mid {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--ink-2);
+    -unity-text-align: middle-center;
+}
+
+/* ===== พื้นที่เกม ===== */
+/* ScrollView: เลื่อนได้เมื่อเนื้อหาสูงเกินการ์ด ส่วนหัว แถบ NPC และสกอร์ไม่หด */
+.mg-content {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+.mg-game-body {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.mg-canvas {
+    width: 100%;
+    flex-shrink: 0;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.mg-stage-rps { height: 170px; }
+.mg-stage-charades { height: 140px; }
+.mg-stage-action { height: 190px; }
+.mg-stage-checkers { height: 250px; }
+
+/* บรรทัดสถานะใต้เวที: บอกว่าเกิดอะไร หรือต้องทำอะไรต่อ */
+.mg-substatus {
+    font-size: 15px;
+    color: var(--ink);
+    margin-bottom: 12px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Medium SDF.asset");
+}
+
+/* คำใบ้ของ NPC ในเกมทายคำ = คำพูดของ NPC จึงใช้กล่องเทา */
+.mg-hint-box {
+    font-size: 15px;
+    color: var(--ink);
+    background-color: var(--surface);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    white-space: normal;
+}
+
+/* ===== ปุ่ม ===== */
+.mg-choice-row {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.mg-act-btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 52px;
+    margin: 0 4px;
+    border-width: 0;
+    border-radius: 14px;
+    background-color: var(--ink);
+    color: #FFFFFF;
+    font-size: 15px;
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Bold SDF.asset");
+}
+
+.mg-act-btn:active { scale: 0.97 0.97; }
+
+.mg-act-btn:disabled {
+    background-color: var(--track);
+    color: var(--ink-2);
+}
+
+.mg-act-btn.accent {
+    background-color: var(--mint-deep);
+}
+
+.mg-act-btn.accent:disabled {
+    background-color: var(--track);
+}
+
+.mg-primary-btn {
+    height: 52px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 14px;
+    background-color: var(--ink);
+    color: #FFFFFF;
+    font-size: 15px;
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Bold SDF.asset");
+}
+
+.mg-primary-btn:active { scale: 0.97 0.97; }
+
+.mg-primary-btn:disabled {
+    background-color: var(--track);
+    color: var(--ink-2);
+}
+
+/* ตัวเลือก 4 ข้อของเกมทายคำ */
+.mg-opt-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.mg-opt-btn {
+    width: 48.5%;
+    height: 52px;
+    margin: 0 0 8px 0;
+    border-width: 0;
+    border-radius: 14px;
+    background-color: var(--ink);
+    color: #FFFFFF;
+    font-size: 15px;
+    white-space: normal;
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Bold SDF.asset");
+}
+
+.mg-opt-btn:disabled {
+    background-color: var(--track);
+    color: var(--ink-2);
+}
+
+.mg-opt-btn.correct,
+.mg-opt-btn.correct:disabled {
+    background-color: var(--mint-deep);
+    color: #FFFFFF;
+}
+
+.mg-opt-btn.wrong,
+.mg-opt-btn.wrong:disabled {
+    background-color: var(--down);
+    color: #FFFFFF;
+}
+
+/* ===== อูโน่ ===== */
+.mg-uno-table {
+    background-color: var(--surface);
+    border-radius: 20px;
+    padding: 14px 12px;
+    margin-bottom: 12px;
+    align-items: center;
+}
+
+/* หลังไพ่ของ NPC เรียงซ้อนกัน */
+.mg-uno-npc-hand {
+    flex-direction: row;
+    justify-content: center;
+    height: 50px;
+    margin-bottom: 14px;
+}
+
+.mg-uno-back {
+    width: 36px;
+    height: 50px;
+    margin-left: -20px;
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: #FFFFFF;
+    background-color: var(--ink);
+    align-items: center;
+    justify-content: center;
+}
+
+.mg-uno-back.first { margin-left: 0; }
+
+.mg-uno-back-mark {
+    width: 14px;
+    height: 20px;
+    border-radius: 7px;
+    background-color: #334155;
+}
+
+.mg-uno-center {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.mg-uno-pile {
+    width: 64px;
+    height: 90px;
+    margin-right: 20px;
+}
+
+.mg-uno-pile .mg-uno-back {
+    position: absolute;
+    width: 64px;
+    height: 90px;
+    margin-left: 0;
+    border-radius: 12px;
+    border-width: 3px;
+}
+
+.mg-uno-pile .mg-uno-back-mark {
+    width: 24px;
+    height: 36px;
+    border-radius: 12px;
+}
+
+/* การ์ดหน้าไพ่ (กองทิ้งและบนมือ) */
+.mg-uno-card {
+    width: 56px;
+    height: 80px;
+    border-radius: 12px;
+    border-width: 3px;
+    border-color: #FFFFFF;
+    align-items: center;
+    justify-content: center;
+}
+
+.mg-uno-card.big {
+    width: 76px;
+    height: 106px;
+    border-radius: 14px;
+    /* ไพ่ที่ NPC เพิ่งลงเด้งขึ้นแล้วหดกลับ ให้เห็นว่ากองเปลี่ยน */
+    transition-property: scale;
+    transition-duration: 0.25s;
+}
+
+.mg-uno-face {
+    font-size: 26px;
+    color: #FFFFFF;
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Bold SDF.asset");
+}
+
+.mg-uno-card.big .mg-uno-face { font-size: 36px; }
+
+.mg-uno-corner {
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    font-size: 12px;
+    color: #FFFFFF;
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Bold SDF.asset");
+}
+
+.mg-uno-card.big .mg-uno-corner { font-size: 14px; left: 7px; top: 4px; }
+
+.mg-uno-glyph {
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    border-radius: 0;
+}
+
+.mg-uno-card.big .mg-uno-glyph {
+    width: 42px;
+    height: 42px;
+}
+
+/* ไพ่ที่ยังลงไม่ได้: ทับด้วยเงาน้ำเงินดำ (มืดลง ไม่ซีดจาง) */
+.mg-uno-shade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 9px;
+    background-color: rgba(15, 23, 42, 0.42);
+}
+
+/* มือไพ่ของผู้เล่น: วางตำแหน่งด้วยโค้ด เรียงพัดซ้อนกัน ไพ่ที่ลงได้ยกขึ้น */
+.mg-uno-hand {
+    height: 96px;
+    margin-bottom: 12px;
+}
+
+.mg-uno-hand .mg-uno-card {
+    position: absolute;
+    top: 12px;
+}
+
+.mg-uno-hand .mg-uno-card.playable {
+    top: 0;
+}
+
+.mg-wild-row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.mg-wild-btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 52px;
+    margin: 0 4px;
+    border-width: 0;
+    border-radius: 14px;
+    color: #FFFFFF;
+    font-size: 15px;
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Bold SDF.asset");
+}
+
+/* ===== ชั้นวัดใจกลางเกม และจบเกม ===== */
+.mg-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(15, 23, 42, 0.55);
+    justify-content: flex-end;
+    padding: 12px;
+}
+
+.mg-sheet {
+    background-color: var(--bg);
+    border-radius: 24px;
+    padding: 16px;
+}
+
+.mg-sheet-q {
+    font-size: 15px;
+    color: var(--ink);
+    white-space: normal;
+    background-color: var(--surface);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.mg-choice {
+    margin-bottom: 8px;
+}
+
+.mg-result-title {
+    font-size: 26px;
+    color: var(--ink);
+    -unity-text-align: middle-center;
+    margin: 6px 0 2px 0;
+    -unity-font-definition: url("/Assets/Fonts/GoogleSans/GoogleSans-Bold SDF.asset");
+}
+
+.mg-result-score {
+    font-size: 15px;
+    color: var(--ink-2);
+    -unity-text-align: middle-center;
+    margin-bottom: 14px;
+}

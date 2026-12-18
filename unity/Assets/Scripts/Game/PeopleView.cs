@@ -56,13 +56,15 @@ namespace ClassAndClan.Game
 
         readonly Action _showActivityFeed;
         readonly Action _showPeopleTab;
+        readonly Action _onStateChanged;
 
-        public PeopleView(GameState state, VisualElement modalHost, Action showActivityFeed, Action showPeopleTab = null)
+        public PeopleView(GameState state, VisualElement modalHost, Action showActivityFeed, Action showPeopleTab = null, Action onStateChanged = null)
         {
             _state = state;
             _modalHost = modalHost;
             _showActivityFeed = showActivityFeed;
             _showPeopleTab = showPeopleTab;
+            _onStateChanged = onStateChanged;
             _page = Box("gm-page", "gm-people-page");
             _page.name = "gm-page-people";
             InitDefaultRoom();
@@ -1223,7 +1225,7 @@ namespace ClassAndClan.Game
                 var av = Box("gm-modal-avatar");
                 var chibi = new ChibiView
                 {
-                    HeadOnly = true,
+                    ScenePortrait = true,
                     Animate = true,
                     Data = PeopleSystem.AppearanceOf(_state, s),
                 };
@@ -1251,6 +1253,7 @@ namespace ClassAndClan.Game
                         ? Loc.Format("game.people.modal.sub_party", nick, roomLabel, GameText.Party(s.party))
                         : Loc.Format("game.people.modal.sub_noparty", nick, roomLabel);
                 info.Add(Text(subLine, "gm-modal-sub"));
+                info.Add(Text(GameText.Measurements(chibi.Data), "gm-modal-sub"));
 
                 var meta = Box("gm-modal-meta");
                 var moodInline = Box("gm-modal-mood-inline");
@@ -1266,11 +1269,20 @@ namespace ClassAndClan.Game
                 info.Add(meta);
                 top.Add(info);
                 body.Add(top);
+                body.Add(YearbookView.Entry(_modalHost, _state, s));
 
                 // ===== กล่องเทาบอกชีวิตตอนนี้ของคนนี้ แบบคนเล่าบรรยาย (ผู้ออกแบบสั่ง 2026-12-02 แทนประโยคประจำวัน)
                 // เลือกเรื่องสำคัญที่สุด: ปัญหาพร้อมใบ้ว่าผู้เล่นช่วยอะไรได้ → ความรู้สึกพร้อมเหตุผล → กำลังทำอะไร → เป้าหมาย
                 var quote = Box("gm-modal-quote-box");
-                quote.Add(Text(NpcLifeSystem.NarrativeOf(_state, s), "gm-modal-quote"));
+                quote.Add(Text(NpcLifeSystem.NarrativeOf(_state, s, mood.Id), "gm-modal-quote"));
+                if (!isMe && s.style?.lastInfluenceWeek > 0 && !string.IsNullOrEmpty(s.style.lastInfluence))
+                {
+                    var p = s.style;
+                    quote.Add(Text(Loc.Format("game.fashion." + p.lastInfluence, p.lastInfluenceWeek,
+                        string.IsNullOrEmpty(p.lastFashionItem) ? "" : Loc.Get(p.lastFashionItem)), "gm-modal-quote"));
+                }
+                string goalText = isMe ? "" : NpcLifeSystem.GoalText(_state, s);
+                if (goalText.Length > 0) quote.Add(Text(goalText, "gm-modal-quote"));
                 // อ่านใจจากท่าทีเมื่อไม่มีตัวเลขบอก (ความรู้สึกพิเศษซ่อนเสมอ #277)
                 string heartSignal = isMe ? "" : RomanceSystem.CardSignal(_state, s);
                 if (heartSignal.Length > 0) quote.Add(Text(heartSignal, "gm-modal-quote", "rom"));
@@ -1312,6 +1324,9 @@ namespace ClassAndClan.Game
                     box.Add(RelBar(Loc.Get("game.stat.health"), p.health, StatColor(p.health, "--leaf")));
                     var stMe = StudyPlan.Ensure(_state);
                     box.Add(Text(Loc.Format("game.people.modal.study_energy_now", stMe.studyEnergy, stMe.studyEnergyMax), "gm-modal-sub", "medium"));
+                    if (_state.social != null && (_state.social.totalMemoriesCreated > 0 || _state.social.totalRepaidLoans > 0))
+                        box.Add(Text(Loc.Format("game.soc.mem.totals", _state.social.totalMemoriesCreated,
+                            _state.social.totalRepaidLoans), "gm-modal-sub"));
                     var meImpact = TurnEngine.EvaluateEffects(_state);
                     if (meImpact.HasAnyWarning)
                     {
@@ -1357,7 +1372,7 @@ namespace ClassAndClan.Game
                         if (acted)
                         {
                             Build();
-                            onChanged?.Invoke();
+                            (onChanged ?? _onStateChanged)?.Invoke();
                         }
                         RenderModal();
                         SocialModals.OpenMessageResultCard(_modalHost, _state, nick, s, msg);
@@ -1417,7 +1432,9 @@ namespace ClassAndClan.Game
                     // ปุ่ม "ความรัก" รวมสิ่งที่ทำได้ตอนนี้ (บอกความในใจ เปิดตัว ชวนคุยกันอีกครั้ง ขอเลิก) มาแทนช่องกลั่นแกล้ง
                     // ให้ผู้เล่นเห็นทันที ส่วนกลั่นแกล้งย้ายไปอยู่ใน "ทำอย่างอื่น" · มีอย่างเดียวกดแล้วเข้าเลย มีหลายอย่างเปิดเมนูลอย
                     var loveItems = new List<(LineIconKind, string, string, string, Action)>();
-                    if (RomanceSystem.CanConfess(_state, s))
+                    bool showConfess = RomanceSystem.CanShowConfess(_state, s);
+                    string confessBlock = showConfess ? RomanceSystem.ConfessBlockReason(_state, s) : null;
+                    if (showConfess && confessBlock == null)
                         loveItems.Add((LineIconKind.Heart, "confess", Loc.Get("game.rom.menu.confess"), Loc.Get("game.rom.menu.confess.desc"),
                             () => SocialModals.OpenRomanceCardScene(_modalHost, _state, s, "confess", OnSocialDone)));
                     if (RomanceSystem.CanGoPublic(_state, s))
@@ -1429,8 +1446,8 @@ namespace ClassAndClan.Game
                     if (RomanceSystem.CanBreakUp(_state, s))
                         loveItems.Add((LineIconKind.HeartWarn, "breakup", Loc.Get("game.rom.menu.breakup"), Loc.Get("game.rom.menu.breakup.desc"),
                             () => SocialModals.OpenRomanceCardScene(_modalHost, _state, s, "breakup", OnSocialDone)));
-                    bool hasLove = loveItems.Count > 0;
-                    if (hasLove)
+                    bool hasLove = loveItems.Count > 0 || showConfess;
+                    if (loveItems.Count > 0)
                     {
                         VisualElement loveTile = null;
                         loveTile = ActionTile(LineIconKind.Heart, "love", Loc.Get("game.rom.btn.love"), 0, true, () =>
@@ -1439,6 +1456,11 @@ namespace ClassAndClan.Game
                             else FloatMenu.OpenWithIcons(_modalHost, loveTile, loveItems);
                         });
                         grid.Add(loveTile);
+                    }
+                    else if (showConfess)
+                    {
+                        int confessCost = RomanceSystem.ConfessEnergyCost(_state, s);
+                        grid.Add(ActionTile(LineIconKind.Heart, "love", Loc.Get("game.rom.menu.confess"), confessCost, false, null));
                     }
                     else
                         grid.Add(ActionTile(LineIconKind.Bolt, "bully", Loc.Get("game.hos.btn.bully"), 1, energyNow >= 1,
@@ -1474,6 +1496,8 @@ namespace ClassAndClan.Game
                     });
                     grid.Add(moreTile);
                     body.Add(grid);
+                    if (showConfess && confessBlock != null)
+                        body.Add(Text(confessBlock, "soc-page-hint"));
                 }
 
                 // ===== แถวหุบ: แตะเพื่อเปิด เปิดได้ทีละแถว (#238) ไม่มีบรรทัดสรุปใต้หัวแถว =====
@@ -1530,6 +1554,9 @@ namespace ClassAndClan.Game
                 if (!isMe)
                     AddFold("activity", LineIconKind.Clock, Loc.Format("game.people.fold.today", nick),
                         host => BuildStudentActivity(host, s, rel, canActivity));
+                if (!isMe && rel?.known == true)
+                    AddFold("memories", LineIconKind.Book, Loc.Get("game.soc.mem.title"),
+                        host => host.Add(SocialModals.BuildMemoriesCard(_state, s, rel)));
 
                 if (room != null && (_mode != "classrooms" || _selectedRoomId != room.id))
                 {
@@ -1669,6 +1696,26 @@ namespace ClassAndClan.Game
                 traitSec.Add(LockedLine(Loc.Get("game.people.profile.traits_locked")));
             }
 
+            if (hasTraits && s.growth?.personality is PersonalityProfile personality)
+            {
+                var growth = Section(Loc.Get("game.personality.title"));
+                var values = Box("pf-kv", "pf-growth");
+                void AddAxis(string name, PersonalityAxis axis)
+                {
+                    var cell = SpecCell(Loc.Get("game.personality." + name), axis.change.ToString("+0;-0;0"));
+                    if (!string.IsNullOrEmpty(axis.habit))
+                        cell.Add(Text(Loc.Format("game.personality.learned", Loc.Get("cc.trait." + axis.habit)),
+                            "pf-habit", "medium"));
+                    values.Add(cell);
+                }
+                AddAxis("confidence", personality.confidence);
+                AddAxis("discipline", personality.discipline);
+                AddAxis("cooperation", personality.cooperation);
+                AddAxis("composure", personality.composure);
+                growth.Add(values);
+                growth.Add(Text(Loc.Get("game.personality.hint"), "pf-trait-desc"));
+            }
+
             // ===== คนสำคัญ =====
             body.Add(SocialModals.BuildRelationshipTreeCard(_modalHost, _state, s, rel, isMe, nextStudent =>
             {
@@ -1691,6 +1738,8 @@ namespace ClassAndClan.Game
                     if (!string.IsNullOrEmpty(motiveNames))
                         mind.Add(Text(Loc.Format("game.people.modal.motives", motiveNames), "pf-line"));
                 }
+                if (!isMe && s.brain != null && s.brain.aspiration != NpcGoalKind.None && !SocialSystem.IsGraduatedOrInactive(s))
+                    mind.Add(Text(Loc.Get("game.npc.aspiration." + s.brain.aspiration.ToString().ToLowerInvariant()), "pf-line"));
                 mind.Add(StanceRow(s.liberty, s.activity, s.equality));
             }
             else
@@ -1885,6 +1934,8 @@ namespace ClassAndClan.Game
             string[] shownStatus = null;
             string name = GameText.TeacherName(t);
 
+            InteractionDialog.Mount(body.parent, _state, null, teacher: t);
+            body.AddToClassList("vn-scroll");
             void RenderModal()
             {
                 body.Clear();
@@ -1894,21 +1945,7 @@ namespace ClassAndClan.Game
 
                 // ===== หัวการ์ด: รูปพร้อมขอบสี (ครูประจำชั้นเขียว หัวก้าวหน้าฟ้า หัวอนุรักษ์เทา) + ชื่อ + ประโยคแนะนำ + อารมณ์ นิสัย ความเข้ากันได้ =====
                 var top = Box("gm-modal-top");
-                var ring = Box("gm-modal-avatar-ring");
-                var col = ChibiView.Hex(isHomeroom ? "#00803C" : t.progressive == 1 ? "#0EA5E9" : "#64748B");
-                ring.style.borderTopColor = col;
-                ring.style.borderBottomColor = col;
-                ring.style.borderLeftColor = col;
-                ring.style.borderRightColor = col;
-                var av = Box("gm-modal-avatar");
-                var chibi = new ChibiView { HeadOnly = true, Animate = true, Data = PeopleSystem.AppearanceOf(_state, t) };
-                chibi.AddToClassList("gm-avatar-chibi");
-                av.Add(chibi);
-                ring.Add(av);
-                top.Add(ring);
-
                 var info = Box("gm-modal-info");
-                info.Add(Text(name, "gm-modal-name", "bold"));
                 string fullName = (Loc.Current == "th" ? t.firstTh + " " + t.lastTh : t.firstEn + " " + t.lastEn).Trim();
                 info.Add(Text(fullName + " " + PeopleSystem.TeacherRoleText(t), "gm-modal-sub"));
                 var meta = Box("gm-modal-meta");
@@ -1946,8 +1983,11 @@ namespace ClassAndClan.Game
                 int adviceCost = PeopleSystem.ActionCost(_state, rel, "ask_advice");
                 int observeCost = PeopleSystem.ActionCost(_state, rel, "observe_teacher");
 
+                bool committed = false;
                 void RunT(string id)
                 {
+                    if (committed) return;
+                    committed = true;
                     var r0 = PeopleSystem.FindTeacherRelation(_state, t.id);
                     int c0 = r0?.close ?? 0, tr0 = r0?.trust ?? 0, p0 = r0?.respect ?? 0, e0 = _state.player.energy;
                     var res = PeopleSystem.TryInteractTeacher(_state, t, id);
@@ -1959,10 +1999,10 @@ namespace ClassAndClan.Game
                         try { GameSave.Save(_state); } catch (Exception ex) { Debug.LogWarning(ex.Message); }
                         Build();
                     }
-                    RenderModal();
+                    if (res.Acted && onChanged == null) _onStateChanged?.Invoke();
                     var r1 = PeopleSystem.FindTeacherRelation(_state, t.id);
                     SocialModals.OpenTeacherResultCard(_modalHost, _state, t, msg,
-                        (r1?.close ?? 0) - c0, (r1?.trust ?? 0) - tr0, (r1?.respect ?? 0) - p0, e0 - _state.player.energy);
+                        (r1?.close ?? 0) - c0, (r1?.trust ?? 0) - tr0, (r1?.respect ?? 0) - p0, e0 - _state.player.energy, RenderModal, body);
                 }
 
                 var actHead = Box("gm-modal-actions-head");

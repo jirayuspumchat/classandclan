@@ -194,6 +194,12 @@ namespace ClassAndClan.Game
             new SceneDef("protector_bond", "🛡️", true, C("stay_close", "reassure_gentle", "keep_friendly")),
             new SceneDef("toxic_clash", "💔", true, C("heal_together", "embrace_chaos", "walk_away_toxic")),
             new SceneDef("tease_confess", "😏", true, C("flirt_back", "call_out_blush", "brush_off_tease")),
+
+            // ----- ค้นพบตัวเอง: เพศวิถีขยับได้ระหว่างเล่น (RomanceDiscovery.cs) -----
+            new SceneDef("self_wonder", "🌫️", true, C("lean_in", "ask_bestie", "push_away")),
+            new SceneDef("self_discover", "🌈", true, C("same", "bisexual", "unsure", "not_ready")),
+            new SceneDef("npc_discover", "🌱", true, C("support", "listen", "joke")),
+            new SceneDef("partner_closet", "🤫", true, C("wait", "encourage", "push")),
         };
 
         public static SceneDef FindScene(string id)

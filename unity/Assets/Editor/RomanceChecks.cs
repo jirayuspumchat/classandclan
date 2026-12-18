@@ -160,6 +160,22 @@ namespace ClassAndClan.EditorTools
 
             // ---------- วินาทีสารภาพ ----------
             lx.playerFeel = 60; lx.npcFeel = 90; relX.close = 75; relX.trust = 70;
+            int savedEnergy = state.player.energy;
+            int confessCost = RomanceSystem.ConfessEnergyCost(state, x);
+            if (confessCost >= 1)
+            {
+                state.player.energy = 0;
+                Check(RomanceSystem.CanShowConfess(state, x) && !RomanceSystem.CanConfess(state, x) && Rendered(RomanceSystem.ConfessBlockReason(state, x)),
+                    "P5: confess blocked with reason at 0 energy");
+                if (confessCost >= 2)
+                {
+                    state.player.energy = 1;
+                    Check(RomanceSystem.CanShowConfess(state, x) && !RomanceSystem.CanConfess(state, x) && Rendered(RomanceSystem.ConfessBlockReason(state, x)),
+                        "P5: confess blocked with reason at 1 energy when cost >= 2");
+                }
+            }
+            state.player.energy = Math.Max(savedEnergy, confessCost + 2);
+            int energyBeforeConfess = state.player.energy;
             Check(RomanceSystem.CanConfess(state, x), "confess option opens when feelings ripen");
             var conf = RomanceSystem.NewCardScene(state, "confess", x);
             var v0 = RomanceSystem.ViewOf(state, conf);
@@ -171,6 +187,7 @@ namespace ClassAndClan.EditorTools
             Check(Rendered(v2.Say) && v2.Choices.Select(ch => ch.Id).SequenceEqual(new[] { "secret", "open" }), "after yes choose secret or open");
             var outc = RomanceSystem.Choose(state, conf, "open");
             Check(outc != null && Rendered(outc.Headline) && RomanceSystem.IsDating(state, x.id) && x.partnerId == myId, "dating after confession");
+            Check(state.player.energy == energyBeforeConfess - confessCost, "P5: confess charges talk energy once");
             Check(relX.memories.Any(m => m.kind == "heart" && m.topicId == "confess"), "confession heart memory");
             Check(Rendered(GameText.Feed(state, new FeedEntry { key = relX.memories.Last(m => m.kind == "heart").summaryKey, args = relX.memories.Last(m => m.kind == "heart").summaryArgs })), "heart memory text");
             Check(!RomanceSystem.CanConfess(state, x) && RomanceSystem.CanBreakUp(state, x), "partner menu");
@@ -359,6 +376,7 @@ namespace ClassAndClan.EditorTools
                     if (o != null) { Check(Rendered(o.Headline), "outcome renders " + def.Id + " " + pick.Id + ": " + o.Headline); break; }
                 }
             }
+            ro.identity = new IdentityState();   // ตัวเลือกแรกของฉากค้นพบตัวเองเปลี่ยนเพศวิถีผู้เล่น ล้างก่อนตรวจส่วนถัดไป
 
             // ---------- จุดที่แก้รอบตรวจละเอียด ----------
             Check(new HashSet<string>(state.character.traits).SetEquals(state.Me.traits ?? new string[0]), "trait shift keeps player record and character in sync");
@@ -496,8 +514,174 @@ namespace ClassAndClan.EditorTools
             Check(RomanceSystem.Choose(state, gs, "write_note") != null, "graduation finale resolves");
             Check(!RomanceSystem.TryQueueGraduationFinale(state) || RomanceSystem.HasPendingScene(state), "graduation finale queues once");
 
+            DiscoveryChecks(Check);
+
             passed = count - failures.Count;
             return failures;
+        }
+
+        /// <summary>ค้นพบตัวเองระหว่างเล่น (RomanceDiscovery.cs): ผู้เล่นหญิงที่ไม่ได้เลือก LGBTQ+ · คนที่ยังไม่เปิดตัว · ใจลื่นไหล · คำใบ้</summary>
+        static void DiscoveryChecks(Action<bool, string> Check)
+        {
+            var cf = Sample();
+            cf.firstName = "ฝน"; cf.nickname = "ฝน"; cf.gender = "female";
+            var st = WorldGenerator.Generate(cf, 777);
+            WorldGenerator.Place(st, 1);
+            var ro = RomanceSystem.Ensure(st);
+            var idn = ro.identity;
+            var me = st.Me;
+            var girls = st.world.students.Where(s => s.id != me.id && s.gender == "female" && !SocialSystem.IsGraduatedOrInactive(s)
+                && Math.Abs(s.grade - me.grade) <= RomanceCatalog.MaxGradeGap).ToList();
+            double ratio = girls.Count(s => RomanceSystem.NpcAttractedToPlayer(st, s)) / (double)Math.Max(1, girls.Count);
+            Check(ratio > 0.15 && ratio < 0.40, "about a quarter of girls can like a girl: " + ratio.ToString("0.00"));
+            Check(RomanceSystem.ExcludedGender(st) == "female" && !RomanceSystem.OpenToGender(st, "female") && RomanceSystem.OpenToGender(st, "male"),
+                "a girl who picked no LGBTQ+ starts open to boys only");
+
+            Relation Ready(Student s, int close, int trust)
+            {
+                var r = PeopleSystem.FindOrCreateStudentRelation(st, s);
+                r.known = true; r.close = close; r.trust = trust; r.peakClose = Math.Max(r.peakClose, close); r.actsToday = 0;
+                return r;
+            }
+            SocialSystem.TalkOutcome Talk(Student s, string topic)
+            {
+                st.player.energy = 99;
+                var r = PeopleSystem.FindOrCreateStudentRelation(st, s); r.actsToday = 0;
+                return SocialSystem.ExecuteTalk(st, s, topic, "", 20, 20, -1, 50);
+            }
+
+            // ---- ใจผู้เล่นค่อย ๆ หวั่นไหวจากการคุยหยอด ----
+            var g = girls.First(s => !RomanceSystem.Closeted(st, s) && !RomanceSystem.Fluid(st, s));
+            Ready(g, 75, 70);
+            for (int i = 0; i < 12 && idn.pull < RomanceSystem.WonderPull; i++) Talk(g, i % 2 == 0 ? "hrt_compliment" : "hrt_dream");
+            Check(idn.pull >= RomanceSystem.WonderPull && idn.pullStudentId == g.id, "heart talks with a girl stir the player's heart (pull " + idn.pull + ")");
+
+            // ฉากเด้งเองตอนเดินเทิร์น
+            bool queued = false;
+            var rng = new System.Random(5);
+            for (int i = 0; i < 40 && !queued; i++)
+            {
+                ro.pending.Clear(); ro.lastEventTurn = -99; st.social.lastMajorEventTurn = -99;
+                RomanceSystem.OnTurnAdvance(st, rng);
+                queued = ro.pending.Any(p => p.sceneId == "self_wonder" && p.studentId == g.id);
+            }
+            Check(queued, "self-wonder scene queues on its own");
+            ro.pending.Clear();
+
+            var sw = new RomanceScene { sceneId = "self_wonder", studentId = g.id, arg = 0 };
+            var swv = RomanceSystem.ViewOf(st, sw);
+            Check(Rendered(swv.Title) && Rendered(swv.Say) && swv.Choices.Count == 3 && swv.Choices.All(c => Rendered(c.Label)), "self-wonder scene renders");
+            var swo = RomanceSystem.Choose(st, sw, "lean_in");
+            Check(swo != null && Rendered(swo.Headline) && idn.stage == "wondering" && idn.doubt > 0, "leaning in starts the questioning stage with some confusion");
+
+            // ความสับสนต้องคลายก่อน (คุยกับคนที่ใช่และระบายกับเพื่อนสนิท) ฉากยอมรับกับตัวเองถึงจะมา
+            idn.doubt = 80;
+            idn.nextSceneTurn = 0;
+            ro.pending.Clear(); ro.lastEventTurn = -99;
+            for (int i = 0; i < 20 && idn.pull < RomanceSystem.DiscoverPull; i++) Talk(g, i % 2 == 0 ? "hrt_worry" : "hrt_compliment");
+            Check(idn.pull >= RomanceSystem.DiscoverPull, "more heart talks deepen the pull (pull " + idn.pull + ")");
+            Check(idn.doubt < 80, "talking it through eases confusion (doubt " + idn.doubt + ")");
+            idn.doubt = RomanceSystem.DiscoverDoubtMax + 10;
+            bool early = false;
+            for (int i = 0; i < 20; i++)
+            {
+                ro.pending.Clear(); ro.lastEventTurn = -99; st.social.lastMajorEventTurn = -99;
+                RomanceSystem.OnTurnAdvance(st, rng);
+                if (ro.pending.Any(p => p.sceneId == "self_discover")) early = true;
+                idn.doubt = RomanceSystem.DiscoverDoubtMax + 10;
+            }
+            Check(!early, "too much confusion holds back the self-discovery scene");
+            ro.pending.Clear();
+
+            var sd = new RomanceScene { sceneId = "self_discover", studentId = g.id, arg = 0 };
+            var sdv = RomanceSystem.ViewOf(st, sd);
+            Check(Rendered(sdv.Say) && sdv.Choices.Count == 4 && sdv.Choices.All(c => Rendered(c.Label)) && sdv.Choices[0].Label.Contains(Loc.Get("cc.lgbtq.lesbian")),
+                "self-discovery offers lesbian, bisexual, no label yet, not ready: " + string.Join(" | ", sdv.Choices.Select(c => c.Label)));
+            var sdo = RomanceSystem.Choose(st, sd, "same");
+            Check(sdo != null && Rendered(sdo.Headline) && Rendered(sdo.Detail), "self-discovery resolves");
+            Check(RomanceSystem.PlayerOrientation(st) == "lesbian" && RomanceSystem.PlayerOpenTo(st, g) && st.character.lgbtq == "",
+                "player now identifies as lesbian without overwriting the creation record");
+            Check(RomanceSystem.ExcludedGender(st) == "male" && idn.stage == "" && idn.pull == 0, "the journey can continue later toward bisexual");
+            Check(st.feed.Where(f => f.key != null && f.key.StartsWith("game.rom.")).All(f => Rendered(GameText.Feed(st, f))), "discovery feed rendered");
+
+            // ---- คนที่ยังไม่เปิดตัว: ต้องไว้ใจกันก่อน คบกันเงียบ ๆ ไม่มีวันถูกแฉ ----
+            var cl = girls.FirstOrDefault(s => RomanceSystem.Closeted(st, s) && RomanceSystem.NpcAttractedToPlayer(st, s) && s.partnerId < 0);
+            Check(cl != null, "some girls who like girls have not come out yet");
+            if (cl != null)
+            {
+                var rc = Ready(cl, 90, 40);
+                var lc = ro.links.FirstOrDefault(l => l.studentId == cl.id);
+                if (lc == null) { lc = new RomanceLink { studentId = cl.id }; ro.links.Add(lc); }
+                lc.npcFeel = 95; lc.playerFeel = 80;
+                st.player.energy = 99;
+                var cs = RomanceSystem.NewCardScene(st, "confess", cl);
+                RomanceSystem.Choose(st, cs, "library");
+                RomanceSystem.Choose(st, cs, "sincere");
+                Check(cs.result == "no:closet" && Rendered(RomanceSystem.ViewOf(st, cs).Say), "low trust: they are not ready to say yes (" + cs.result + ")");
+
+                Talk(cl, "hrt_type");
+                rc.trust = 40; rc.actsToday = 0;
+                var hint = Talk(cl, "hrt_type");
+                Check(hint.Reply.Contains(Loc.Format("game.rom.hint.closet", GameText.Nick(cl))), "asking their type hints they are holding something back: " + hint.Reply);
+
+                rc.trust = 75; rc.close = 95; lc.npcFeel = 100; lc.rejectedTurn = -99;
+                st.player.energy = 99;
+                var cs2 = RomanceSystem.NewCardScene(st, "confess", cl);
+                RomanceSystem.Choose(st, cs2, "library");
+                RomanceSystem.Choose(st, cs2, "sincere");
+                Check(cs2.result == "yes", "with enough trust they say yes (" + cs2.result + ")");
+                if (cs2.result == "yes")
+                {
+                    var openChoice = RomanceSystem.ViewOf(st, cs2).Choices.FirstOrDefault(c => c.Id == "open");
+                    Check(openChoice != null && openChoice.Block != null && Rendered(openChoice.Block), "going public is blocked while they are not out");
+                    RomanceSystem.Choose(st, cs2, "secret");
+                    Check(RomanceSystem.IsDating(st, cl.id) && lc.secret && !RomanceSystem.CanGoPublic(st, cl), "dating quietly, cannot go public yet");
+                    lc.leakPoints = 200;
+                    for (int i = 0; i < 30; i++) { ro.pending.Clear(); RomanceSystem.OnTurnAdvance(st, rng); }
+                    Check(lc.stage != "dating" || lc.secret || !RomanceSystem.Closeted(st, cl) && st.feed.All(f => f.key != "game.rom.feed.secret_leaked"),
+                        "a partner who is not out is never leaked");
+                    if (lc.stage == "dating" && RomanceSystem.Closeted(st, cl))
+                    {
+                        rc.trust = 30;
+                        var pc = new RomanceScene { sceneId = "partner_closet", studentId = cl.id };
+                        Check(Rendered(RomanceSystem.ViewOf(st, pc).Say), "partner-not-ready scene renders");
+                        var early2 = RomanceSystem.Choose(st, pc, "encourage");
+                        Check(early2 != null && Rendered(early2.Headline) && RomanceSystem.Closeted(st, cl), "encouraging too early does not out them");
+                        rc.trust = 80;
+                        var pc2 = new RomanceScene { sceneId = "partner_closet", studentId = cl.id };
+                        var ok2 = RomanceSystem.Choose(st, pc2, "encourage");
+                        Check(ok2 != null && !RomanceSystem.Closeted(st, cl) && RomanceSystem.CanGoPublic(st, cl), "with trust they come out and the couple can go public");
+                    }
+                }
+            }
+
+            // ---- ใจลื่นไหล: เพื่อนสนิทมาปรึกษาเรื่องใจตัวเอง ----
+            var fl = girls.FirstOrDefault(s => RomanceSystem.Fluid(st, s) && s.partnerId < 0 && !RomanceSystem.NpcAttractedToPlayer(st, s));
+            Check(fl != null, "some straight girls can be fluid");
+            if (fl != null)
+            {
+                Ready(fl, 80, 70);
+                var fh = Talk(fl, "hrt_type");
+                Check(fh.Reply.Contains(Loc.Format("game.rom.hint.fluid", GameText.Nick(fl))), "fluid hint when asking their type: " + fh.Reply);
+                bool fq = false;
+                for (int i = 0; i < 40 && !fq; i++)
+                {
+                    ro.pending.Clear(); ro.lastEventTurn = -99; st.social.lastMajorEventTurn = -99;
+                    RomanceSystem.OnTurnAdvance(st, rng);
+                    fq = ro.pending.Any(p => p.sceneId == "npc_discover");
+                }
+                Check(fq, "a close fluid friend comes to talk about their heart");
+                ro.pending.Clear();
+                var nd = new RomanceScene { sceneId = "npc_discover", studentId = fl.id };
+                Check(Rendered(RomanceSystem.ViewOf(st, nd).Say), "npc self-discovery scene renders");
+                var ndo = RomanceSystem.Choose(st, nd, "support");
+                Check(ndo != null && Rendered(ndo.Headline) && RomanceSystem.NpcAttractedToPlayer(st, fl), "supporting them lets their feelings for you bloom");
+            }
+
+            // ---- เคารพตัวเลือกไม่รู้สึกเชิงคนรัก ----
+            var ca = Sample(); ca.gender = "female"; ca.lgbtq = "asexual";
+            var sa = WorldGenerator.Generate(ca, 778);
+            Check(RomanceSystem.ExcludedGender(sa) == "", "asexual players are never pushed into a discovery arc");
         }
     }
 }

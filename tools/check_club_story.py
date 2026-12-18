@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-ตรวจไฟล์เหตุการณ์ชุมนุมปีแรก (ClubStories/th/{club}.txt) ก่อนเอาเข้าเกม
+ตรวจไฟล์เหตุการณ์ชุมนุมปี 1–6 (ClubStories/th/{club}[_yN].txt) ก่อนเอาเข้าเกม
 ใช้กับไฟล์ที่เขียนจาก docs/club-stories-writer-prompt.txt
 
 วิธีใช้ (จากโฟลเดอร์โปรเจกต์):
@@ -69,6 +69,7 @@ def _cross_index():
         per_club, df = {}, {}
         for f in glob.glob(os.path.join(STORY_DIR, '*.txt')):
             club = os.path.splitext(os.path.basename(f))[0]
+            if re.search(r'_y\d+$', club): continue
             gs = set()
             for _, s in _text_lines(io.open(f, encoding='utf-8-sig').read()):
                 gs |= _grams(s)
@@ -123,9 +124,148 @@ def load_route_skills():
     return res
 
 
+# Continuations use one shared standing section per club/year, plus the three routes.
+STANDINGS = {'captain': 'leadership', 'core': 'main', 'regular': 'speech', 'drifting': 'cunning'}
+LEVELS = [(32, 40), (46, 54), (60, 66), (70, 76), (80, 86)]
+
+
+def club_limits():
+    with io.open(CLUBS_TXT, encoding='utf-8-sig') as catalog:
+        return {row[0].strip(): 6 if row[2].strip() == 'all' else 3
+                for line in catalog if '|' in line and not line.lstrip().startswith('//')
+                for row in [line.split('|')]}
+
+
+def check_year(path, club, year):
+    errors = []
+    limit = club_limits().get(club, 0)
+    if not 2 <= year <= limit:
+        return ['Invalid club/year'], []
+    work = {3, 7, 11} if year == 2 else {3, 6, 11, 15}
+    people = {5, 13, 15} if year == 2 else {5, 7, 13}
+    expected = set()
+    for route in 'ABC':
+        expected.update((route, i, '') for i in range(1, 16) if i not in work)
+        expected.add((route, 16, 'farewell'))
+        if year < limit: expected.add((route, 16, 'close'))
+        if year == 2: expected.add((route, 1, 'return'))
+    expected.update(('*', i, s) for i in work for s in STANDINGS)
+    flags = {r: {'returned', 'junior_left'} for r in 'ABC*'}
+    skills = {}
+    for y in range(1, year + 1):
+        source = path if y == year else os.path.join(os.path.dirname(path), club + ('' if y == 1 else '_y%d' % y) + '.txt')
+        if not os.path.isfile(source):
+            errors.append('Missing ' + source)
+            continue
+        raw = io.open(source, encoding='utf-8-sig').read()
+        for r, body in re.findall(r'^ROUTE\|([ABC*])(.*?)(?=^ROUTE\||\Z)', raw, re.M | re.S):
+            flags[r].update(re.findall(r'\|flag=([^\s|]+)', body))
+            if y == 1: skills[r] = body.splitlines()[0].split('skill=')[-1]
+    if '·' in raw: errors.append('Forbidden dot')
+    def kv(line):
+        return dict(part.split('=', 1) for part in line.split('|') if '=' in part)
+    def require(ok, msg):
+        if not ok: errors.append(f'{where}: {msg}')
+    def number(s):
+        return int(s) if s.isdecimal() else -1
+    sections = re.split(r'^ROUTE\|', raw, flags=re.M)[1:]
+    if sorted(s.splitlines()[0].split('|')[0] for s in sections) != list('*ABC'):
+        return errors + ['Expected routes A/B/C/*'], []
+    for section in sections:
+        head, *events = re.split(r'^EVENT\|', section, flags=re.M)
+        r = head.split('|')[0].strip()
+        where = r
+        main = skills.get(r, 'main')
+        if r != '*':
+            require(kv(head.splitlines()[0]).get('skill') == main, 'Year-one skill mismatch')
+            require(sorted(re.findall(r'^SUMMARY\|(\d)\|(\w+)\|.+', head, re.M)) ==
+                    [(t, tier) for t in '12' for tier in ['high', 'low', 'mid']], 'Summaries')
+        for flag in re.findall(r'^(?:SPEECH_IF(?:_FALLBACK)?|FLAG_SUMMARY)\|([^|]+)\|', section, re.M):
+            require(flag in flags[r] or flag in {'standing:' + s for s in STANDINGS}, 'Unknown flag ' + flag)
+        checks = other = 0
+        for block in events:
+            info, *choices = re.split(r'^(?:CHOICE|RESERVE)\|', block, flags=re.M)
+            first = info.splitlines()[0]
+            i = number(first.split('|')[0])
+            opts = kv(first)
+            fields = dict(l.split('|', 1) for l in info.splitlines()[1:] if '|' in l)
+            stand = fields.get('STANDING', '')
+            variant = fields.get('VARIANT', '')
+            where = str((r, i, stand or variant))
+            key = (r, i, stand or variant)
+            require(key in expected and not (stand and variant), 'Unexpected or duplicate event')
+            expected.discard(key)
+            slot = 'standing' if i in work else 'people' if i in people else 'anchor' if i in (1, 8, 9, 16) else 'legacy'
+            require(fields.get('SLOT') == slot and bool(stand) == (slot == 'standing'), 'Slot')
+            require(opts.get('skippable', '0') == str(int(i in SKIPPABLE)), 'Skippable')
+            require(all(fields.get(k) for k in ['TITLE', 'SCENE', 'SPEECH', 'ABSENT']), 'Missing narration')
+            speaker = opts.get('speaker')
+            require(speaker in ROLES | {'junior'} | ({'alumni','hallway'} if slot == 'people' else set()), 'Speaker')
+            require(speaker == 'advisor' or fields.get('SPEECH_FALLBACK'), 'Fallback')
+            if stand == 'captain': require('{captain}' not in block and speaker != 'captain', 'Self reference')
+            if variant == 'close':
+                require(all('|flag=' + f in block for f in ('offer_captain', 'decline_captain')), 'Election')
+            if variant == 'farewell':
+                require(set(re.findall(r'\|successor=(\w+)', block)) == {'junior','buddy'}, 'Successors')
+            require(3 <= block.count('\nCHOICE|') <= 4, 'Choice count')
+            require(block.count('\nRESERVE|') <= 1, 'Reserve choice count')
+            if slot == 'anchor':
+                require(all(f'SPEECH_IF|standing:{s}|' in block for s in STANDINGS), 'Standing dialogue')
+            special = 0
+            has_work_check = False
+            for choice in choices:
+                line, *results = choice.strip().splitlines()
+                c = kv(line)
+                skill, req = c.get('skill',''), c.get('req','0')
+                extra = c.get('extra','0')
+                require(extra in ('0','1') and c.get('label'), 'Choice')
+                if skill:
+                    checks += 1
+                    other += skill != main
+                    lo = LEVELS[year-2][int(i > 8)]
+                    require(skill in SKILLS | {main} and lo <= number(req) <= lo + (10 if year <= 3 else 8), 'Skill threshold')
+                    if stand:
+                        has_work_check = True
+                        require(skill == STANDINGS.get(stand), 'Standing skill')
+                elif req != '0':
+                    special += 1
+                    parts = req.split(':')
+                    val = number(parts[-1])
+                    require((len(parts)==2 and parts[0]=='bond' and 40<=val<=80) or
+                            (len(parts)==3 and parts[0]=='rel' and parts[1] in ROLES | {'junior'} and 20<=val<=60), 'Requirement')
+                require([l.split('|')[0] for l in results] == (['PASS','FAIL'] if req != '0' else ['PASS']), 'Outcomes')
+                for result in results:
+                    outcome = kv(result)
+                    require(outcome.get('npc'), 'Reaction')
+                    gains = {}
+                    for fx in outcome.get('fx','').split(','):
+                        m = re.fullmatch(r'(\w+)(?::(\w+))?([+-]\d+)', fx)
+                        if not m:
+                            require(False, 'Malformed effect ' + fx)
+                            continue
+                        kind, target, delta = m.groups()
+                        delta = int(delta)
+                        lo, hi = {'skill':(1,4),'hap':(-4,4)}.get(kind, FX_LIMIT.get(kind,(0,0)))
+                        require(lo <= delta <= hi and delta != 0, 'Range ' + fx)
+                        if kind == 'rel': require(target in ROLES | {'junior'} and abs(delta)>=2, 'Relation')
+                        if kind == 'skill':
+                            require(target in SKILLS | {main}, 'Skill')
+                            gains[target] = gains.get(target, 0) + delta
+                    require(gains and max(gains.values()) <= 4, 'Skill gain')
+                    cap = 1 if result.startswith('FAIL') else 3 if extra=='1' else 2 if req!='0' else 1
+                    require(gains.get(main, 0) <= cap, 'Main skill cap')
+            if stand: require(has_work_check, 'Missing standing check')
+            require(special <= 1, 'Too many bond/relationship checks')
+        if year >= 3 and r != '*': require(checks > 0 and other * 2 >= checks, 'Secondary skill ratio')
+    if expected: errors.append('Missing events ' + str(sorted(expected)))
+    return errors, []
+
+
 def check_file(path, route_skills):
     errs, warns = [], []
     club = os.path.splitext(os.path.basename(path))[0]
+    sequel = re.fullmatch(r'(.+)_y(\d+)', club)
+    if sequel: return check_year(path, sequel[1], int(sequel[2]))
     E = lambda msg: errs.append(msg)
     W = lambda msg: warns.append(msg)
     raw = io.open(path, encoding='utf-8-sig').read()
@@ -290,12 +430,11 @@ def main(argv):
     if not argv:
         print(__doc__); return 2
     files = sorted(glob.glob(os.path.join(STORY_DIR, '*.txt'))) if argv == ['--all'] else argv
-    route_skills = load_route_skills()
+    route_skills = load_route_skills() if any(not re.search(r'_y\d+\.txt$', f) for f in files) else {}
     missing = extra = set()
     if argv == ['--all']:
-        with io.open(CLUBS_TXT, encoding='utf-8-sig') as catalog:
-            expected = {line.split('|', 1)[0].strip() for line in catalog
-                        if '|' in line and not line.lstrip().startswith('//')}
+        limits = club_limits()
+        expected = set(limits) | {f'{club}_y{year}' for club, limit in limits.items() for year in range(2, limit+1)}
         actual = {os.path.splitext(os.path.basename(f))[0] for f in files}
         missing = expected - actual
         extra = actual - expected

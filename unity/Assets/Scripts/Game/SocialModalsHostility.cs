@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using ClassAndClan.Localization;
 using ClassAndClan.UI;
@@ -25,6 +26,7 @@ namespace ClassAndClan.Game
             string nick = GameText.Nick(s);
             var (scrim, _, body) = OpenCenterDialog(host,
                 Loc.Format("game.hos.bully.modal_title", nick), "", "⚡");
+            InteractionDialog.Mount(body.parent, state, s, SceneTone.Conflict);
 
             bool acted = false;
             bool reported = false;
@@ -35,6 +37,12 @@ namespace ClassAndClan.Game
                 onDone?.Invoke(true, "", false); // ผลขึ้นในการ์ดผลลัพธ์แล้ว
             });
 
+            // แสดงแต้มทัณฑ์บนสะสมหรือประวัติถูกตักเตือนก่อนตัดสินใจทำผิดซ้ำ
+            if (state.player != null && state.player.probationPoints > 0)
+                body.Add(Text(Loc.Format("game.hos.status_line.probation", state.player.probationPoints, HostilitySystem.MaxProbationPoints), "st-proj-app-desc", "warn"));
+            else if (state.social != null && state.social.minorWarningUsed)
+                body.Add(Text(Loc.Format("game.hos.status_line.warned", 0, HostilitySystem.MaxProbationPoints), "st-proj-app-desc", "warn"));
+
             // ไม่แบ่งหมวดและไม่บอกโอกาสใด ๆ (ผู้ออกแบบสั่ง 2026-12-09) ผู้เล่นต้องรับผลเอง
             // เบา กลาง รุนแรงคละกัน เรียงสุ่มคงที่ต่อคนต่อเทิร์น (เปิดซ้ำในเทิร์นเดียวกันไม่สลับไปมา)
             var rng = new System.Random(state.seed ^ (state.clock.Turn * 7919) ^ (s.id * 104729));
@@ -43,6 +51,7 @@ namespace ClassAndClan.Game
                 foreach (var act in order)
                 {
                     var captured = act;
+                    // แถวแบบเดิม (ผู้ออกแบบขอกลับมาใช้ 2026-12-11): ชื่อชิดซ้าย พลังงานเป็นชิปชิดขวา แล้วคำอธิบายใต้ชื่อ
                     var row = Box("st-proj-approach");
                     var top = Box("soc-choice-top");
                     top.Add(Text(captured.Title, "st-proj-app-title", "bold"));
@@ -88,6 +97,7 @@ namespace ClassAndClan.Game
             var (scrim, _, body) = OpenCenterDialog(host,
                 Loc.Format("game.hos.apol.modal_title", nick),
                 "", "🙏");
+            InteractionDialog.Mount(body.parent, state, s, SceneTone.Sad);
 
             bool acted = false;
             bool reported = false;
@@ -101,8 +111,8 @@ namespace ClassAndClan.Game
             foreach (var apol in HostilityCatalog.ApologyKinds)
             {
                 var captured = apol;
+                // แถวแบบเดิม (ผู้ออกแบบขอกลับมาใช้ 2026-12-11): ชื่อชิดซ้าย ค่าใช้จ่ายเป็นชิปชิดขวา แล้วคำอธิบายใต้ชื่อ
                 var row = Box("st-proj-approach");
-                // หน้าตาเดียวกับหน้ากลั่นแกล้ง: ค่าใช้จ่ายเป็นชิปชิดขวาของชื่อ (ผู้ออกแบบสั่ง 2026-12-09)
                 var top = Box("soc-choice-top");
                 top.Add(Text(captured.Title, "st-proj-app-title", "bold"));
                 var chips = Box("soc-cost-chips");
@@ -143,10 +153,7 @@ namespace ClassAndClan.Game
         static void ShowHostilityOutcome(VisualElement host, VisualElement scrim, GameState state, Student s,
             HostilitySystem.ActionOutcome res, Action onFinish)
         {
-            // ปิดหน้าเลือกการกระทำก่อน แล้วขึ้นผลเป็นการ์ดผลลัพธ์ (ผู้ออกแบบสั่ง 2026-12-06)
-            scrim.RemoveFromHierarchy();
-            // อารมณ์อยู่บนหัวการ์ด · ค่าที่เปลี่ยนเป็นแถวชื่อค่าซ้าย ลูกศรขวา แบบเดียวกับผลอื่น (ผู้ออกแบบสั่ง 2026-12-09)
-            OpenResultCard(host, state, GameText.Nick(s), null, s, body =>
+            Respond(scrim, 0, body =>
             {
                 body.Add(Text(res.Headline, "soc-fx-headline", "bold"));
                 if (!string.IsNullOrEmpty(res.Detail)) body.Add(Text(res.Detail, "soc-page-hint"));
@@ -161,7 +168,7 @@ namespace ClassAndClan.Game
                         items.Add((who, EffectLabelKey(dim), EffectWord(dim, delta), delta > 0, dim == "hate" ? delta < 0 : delta > 0));
                 }
                 if (items.Count > 0) body.Add(EffectBox(state, items));
-            }, onFinish);
+            }, onFinish, res.Effects);
         }
 
         // ================= 4. ห้องสอบสวน 3 จังหวะ (เปิดจากคิวต้นเทิร์นเท่านั้น ปิดหนีไม่ได้) =================
@@ -185,6 +192,8 @@ namespace ClassAndClan.Game
             var (scrim, _, body) = OpenCenterDialog(host, Loc.Get("game.hos.inv.title"), "", "⚖️",
                 allowScrimClose: false, forceStandalone: true);
 
+            var scene = InteractionDialog.Mount(body.parent, state, accuser, SceneTone.Conflict, teacher: teacher, teacherFirst: true);
+            scene?.Begin(ClassAndClan.Creation.ChibiEmotion.Thinking);
             void RenderStage0()
             {
                 body.Clear();
@@ -194,15 +203,18 @@ namespace ClassAndClan.Game
                 var charge = Box("st-quiz-box");
                 charge.Add(Text(Loc.Format(inv.caseCount > 1 ? "game.hos.inv.charge_many" : "game.hos.inv.charge", tName, aName, incLabel, inv.caseCount), "st-quiz-q", "medium"));
                 body.Add(charge);
+                if (state.player != null && state.player.probationPoints > 0)
+                    body.Add(Text(Loc.Format("game.hos.status_line.probation", state.player.probationPoints, HostilitySystem.MaxProbationPoints), "soc-page-hint"));
+                else if (state.social != null && state.social.minorWarningUsed)
+                    body.Add(Text(Loc.Format("game.hos.status_line.warned", 0, HostilitySystem.MaxProbationPoints), "soc-page-hint"));
                 // ไม่บอกความรุนแรง จำนวนพยาน หรือน้ำหนักหลักฐาน ผู้เล่นต้องเดาเองจากเรื่องที่ทำไว้ (ผู้ออกแบบสั่ง 2026-12-11)
 
                 body.Add(Text(Loc.Get("game.hos.inv.pick_defense"), "soc-sec-title", "bold"));
                 foreach (string id in HostilityCatalog.DefenseIds)
                 {
                     string captured = id;
-                    var row = Box("st-proj-approach");
-                    row.Add(ChoiceTitleRow(Loc.Get("game.hos.inv.def." + id), ChoiceSkills("inv." + id)));
-                    // ไม่มีคำอธิบายผลหรือโอกาสรอดใต้ตัวเลือก เหลือแค่ชื่อแนวทางกับป้ายทักษะ (ผู้ออกแบบสั่ง 2026-12-11)
+                    // ปุ่มทึบสีน้ำเงินดำ ชื่อใหญ่กึ่งกลาง ทักษะที่ใช้เป็นไอคอนใต้ชื่อ ไม่มีคำอธิบายผล (ผู้ออกแบบสั่ง 2026-12-11)
+                    var row = ChoiceButton(Loc.Get("game.hos.inv.def." + id), "ink", null, ChoiceSkills("inv." + id));
                     Tap(row, () =>
                     {
                         if (inv.resolved) return;
@@ -216,6 +228,7 @@ namespace ClassAndClan.Game
 
             void RenderStage1()
             {
+                scene?.React(-1, speaker: accuser);
                 body.Clear();
                 body.scrollOffset = Vector2.zero;
 
@@ -226,7 +239,7 @@ namespace ClassAndClan.Game
 
                 // จังหวะที่ 3: ครูตัดสิน
                 body.Add(Text(Loc.Format(inv.outcomeKey, tName, aName), "soc-fx-headline", "bold"));
-                if (!inv.escapedPunishment)
+                if (!inv.escapedPunishment && inv.probationAdded > 0)
                 {
                     // บอกผลแบบภาพกว้าง ไม่ไล่ตัวเลข (ผู้ออกแบบสั่ง 2026-12-11): ใกล้ถูกไล่ออกแค่ไหน ความประพฤติตกมากน้อย กักตัวนานไหม
                     int left = HostilitySystem.MaxProbationPoints - state.player.probationPoints;
@@ -237,6 +250,11 @@ namespace ClassAndClan.Game
                         Loc.Get("game.hos.inv.v.prob." + prob),
                         Loc.Get("game.hos.inv.v.conduct." + conduct),
                         Loc.Get("game.hos.inv.v.det." + det)), "soc-page-hint"));
+                    body.Add(Text(Loc.Format("game.hos.status_line.probation", state.player.probationPoints, HostilitySystem.MaxProbationPoints), "soc-page-hint"));
+                }
+                else if (!inv.escapedPunishment)
+                {
+                    body.Add(Text(Loc.Format("game.hos.status_line.warned", state.player.probationPoints, HostilitySystem.MaxProbationPoints), "soc-page-hint"));
                 }
 
                 var cont = Box("st-modal-cta", "soc-out-cta");

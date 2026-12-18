@@ -22,7 +22,7 @@ namespace ClassAndClan.Creation
         public const double RandomBase = 4.0;
 
         /// <summary>ช่องการแต่งกายที่ใส่ได้ชิ้นเดียว (รวมทรงผม) · คิดคะแนนของช่องไหน ไม่นับของที่ใส่อยู่ในช่องนั้น</summary>
-        public static readonly string[] OutfitSlots = { "hair", "head", "glasses", "neck", "ears", "shirt", "sweater" };
+        public static readonly string[] OutfitSlots = { "hair", "head", "glasses", "neck", "ears", "shirt" };
 
         /// <summary>ศาสนาล้อเลียน (ใช้แยกกลุ่มในกฎสร้อยคอ)</summary>
         public static readonly HashSet<string> ParodyReligions = new HashSet<string> { "bacon", "pastafarian", "jediism", "dudeism", "kopimism" };
@@ -224,25 +224,9 @@ namespace ClassAndClan.Creation
             return list;
         }
 
-        // ---------- เปลี่ยนเพศ ----------
-
-        /// <summary>
-        /// เปลี่ยนเพศแล้ว เสื้อนักเรียนที่เคยเข้ากันกลายเป็นชุดของอีกเพศ: เปลี่ยนเป็นแบบของเพศใหม่ ความยาวแขนเท่าเดิม
-        /// (แบบเดียวกับสรรพนามที่ตั้งตามเพศให้) · เสื้อที่ขัดอยู่ก่อนแล้ว (ผู้เล่นตั้งใจเลือก) ไม่เปลี่ยนให้
-        /// ของอื่นไม่เปลี่ยนให้ เช่น ฮิญาบยังใส่อยู่ แค่มีคำเตือนเบา
-        /// </summary>
+        // Retain the entry point used by existing creation flows.
         public static void UniformFollowsGender(CharacterData c, string oldGender, string oldLgbtq)
-        {
-            string gender = c.gender, lgbtq = c.lgbtq;
-            c.gender = oldGender;
-            c.lgbtq = oldLgbtq;
-            bool before = For(c, "shirt").WarnKey(c.shirt) != null;
-            c.gender = gender;
-            c.lgbtq = lgbtq;
-            if (before || For(c, "shirt").WarnKey(c.shirt) == null) return;
-            string sleeve = c.shirt.EndsWith("_long") ? "_long" : "_short";
-            c.shirt = (c.shirt.StartsWith("sailor") ? "shirt" : "sailor") + sleeve;
-        }
+            => c.ApplySchoolUniform();
 
         // ---------- ปุ่มสุ่ม ----------
 
@@ -376,18 +360,16 @@ namespace ClassAndClan.Creation
                 Add(-1, "neck.cross", "religion." + r);
             }
 
-            // 5.3 ศาสนาและเพศ → เสื้อนักเรียน
-            foreach (var s in new[] { "sailor_short", "sailor_long" }) Add(1, "shirt." + s, "look.fem");
-            foreach (var s in new[] { "shirt_short", "shirt_long" }) Add(1, "shirt." + s, "look.masc");
-            // แขนสั้นเป็นแบบปกติในโรงเรียนไทย แขนยาวขึ้นก่อนสำหรับอิสลามและซิกข์
-            foreach (var s in new[] { "shirt_short", "sailor_short" }) Add(3, "shirt." + s, "!religion.islam", "!religion.sikhism");
-            Add(2, "shirt.sailor_long", "religion.islam", "look.fem");
-            Add(1, "shirt.shirt_long", "religion.islam", "look.masc");
-            Add(1, "shirt.shirt_long", "religion.sikhism");
-            Add(1, "shirt.sailor_long", "religion.sikhism");
-            // เสื้อนักเรียนข้ามเพศ: เตือนเฉพาะเพศชายและหญิง (#259 ข้อ ⑤)
-            foreach (var s in new[] { "sailor_short", "sailor_long" }) Warn(-2, "shirt." + s, "match.why.sailor", "gender.male");
-            foreach (var s in new[] { "shirt_short", "shirt_long" }) Warn(-2, "shirt." + s, "match.why.shirt", "gender.female");
+            // 5.3 Only sleeve length is optional. The collar follows the grade.
+            foreach (string id in C.Shirts)
+            {
+                if (id.EndsWith("_long"))
+                {
+                    Add(2, "shirt." + id, "religion.islam");
+                    Add(1, "shirt." + id, "religion.sikhism");
+                }
+                else Add(3, "shirt." + id, "!religion.islam", "!religion.sikhism");
+            }
 
             // 5.4 ศาสนา → อาหารและกิจกรรม (ฝั่งชอบ · ฝั่งไม่ชอบไม่ดันเมนูต้องห้ามขึ้น)
             foreach (var p in C.PorkFoods) Warn(-2, "like.food." + p, "match.why.pork", "religion.islam");

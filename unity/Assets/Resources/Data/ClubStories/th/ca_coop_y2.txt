@@ -1,0 +1,1021 @@
+ROUTE|A|skill=cunning
+SUMMARY|1|low|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “บัญชีตรงแล้วแต่สต็อกค้างเยอะ” ได้ดี คุณได้ฟังเรื่องนี้จากคนอื่นบ่อยกว่าที่ได้ลงมือเอง
+SUMMARY|1|mid|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “บัญชีตรงแล้วแต่สต็อกค้างเยอะ” ได้ดี คุณมีส่วนช่วยจนเริ่มมีคนมาถามความเห็น
+SUMMARY|1|high|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “บัญชีตรงแล้วแต่สต็อกค้างเยอะ” ได้ดี ทุกครั้งที่เปิดสมุดถึงหน้านี้ เพื่อน ๆ ยังพูดถึงสิ่งที่คุณทำให้ชุมนุม
+SUMMARY|2|low|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “วิเคราะห์ว่าอะไรขายไม่ได้” ได้ดี คุณได้ฟังเรื่องนี้จากคนอื่นบ่อยกว่าที่ได้ลงมือเอง
+SUMMARY|2|mid|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “วิเคราะห์ว่าอะไรขายไม่ได้” ได้ดี คุณมีส่วนช่วยจนเริ่มมีคนมาถามความเห็น
+SUMMARY|2|high|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “วิเคราะห์ว่าอะไรขายไม่ได้” ได้ดี ทุกครั้งที่เปิดสมุดถึงหน้านี้ เพื่อน ๆ ยังพูดถึงสิ่งที่คุณทำให้ชุมนุม
+FLAG_SUMMARY|a_plain_words|เรื่อง “โต๊ะคณะครู” ตั้งแต่ปีแรกยังมีคนเล่าถึงมาจนวันนี้
+FLAG_SUMMARY|y2_voice|เพื่อนยังจำตอนที่คุณลุกขึ้นพูดก่อนปิดเทอมเรื่อง “บัญชีตรงแล้วแต่สต็อกค้างเยอะ” ได้
+EVENT|1|skippable=0|speaker=advisor
+SLOT|anchor
+TITLE|บัญชีตรงแล้วแต่สต็อกค้างเยอะ
+SCENE|ในสมุดของ{club} หน้าก่อนยังเขียนไว้ว่า “โต๊ะคณะครู” วันนี้มีเรื่องใหม่ให้คิด คราวนี้คุณเป็นคนสอน
+SPEECH|ปีนี้อยากให้คนที่เพิ่งมาได้ลองอะไรเป็นอย่างแรก
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร ปีนี้อยากให้คนที่เพิ่งมาได้ลองอะไรเป็นอย่างแรก
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ ปีนี้อยากให้คนที่เพิ่งมาได้ลองอะไรเป็นอย่างแรก
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ ปีนี้อยากให้คนที่เพิ่งมาได้ลองอะไรเป็นอย่างแรก
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย ปีนี้อยากให้คนที่เพิ่งมาได้ลองอะไรเป็นอย่างแรก
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “บัญชีตรงแล้วแต่สต็อกค้างเยอะ” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=32|extra=0|label=รับน้องมาลองด้วยกัน
+PASS|npc=เดี๋ยวครูจะแนะนำให้คนที่เพิ่งมารู้จักเธอก่อนเลย|fx=skill:cunning+2,skill:leadership+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ฟังความเห็นน้องก่อน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:cunning+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+EVENT|2|skippable=0|speaker=junior
+SLOT|legacy
+TITLE|คำถามข้างป้ายราคา
+SCENE|{junior}ชี้ไปที่ป้ายราคา แล้วถามถึงเรื่องที่เพิ่งเกิด ในสมุดชุมนุมมีข้อความว่า “บัญชีตรงแล้วแต่สต็อกค้างเยอะ”
+SPEECH|ถ้าเป็นพี่ตอนเพิ่งมา พี่อยากให้ใครช่วยยังไง
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “คำถามข้างป้ายราคา” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=33|extra=0|label=ลองสลับที่กับน้องแล้วทำให้ดู
+PASS|npc=ถ้าตอนนั้นมีคนคอยบอกแบบนี้ คงกล้าลองตั้งนานแล้ว|fx=skill:cunning+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=เล่าเรื่องที่เคยทำพลาด
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=rel:junior:20|extra=0|label=ให้ {junior} ลองตัดสินใจแทน
+PASS|npc=ขอบคุณที่ไว้ใจให้ลองเอง|fx=skill:cunning+2,rel:junior+6,bond+4
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+RESERVE|5|skill=|req=0|extra=0|label=ลองจากบันทึกของรุ่นก่อน
+PASS|npc=ดีที่ยังมีคนเก็บวิธีเดิมเอาไว้|fx=skill:leadership+1,hap+1
+EVENT|4|skippable=0|speaker=captain
+SLOT|legacy
+TITLE|เมื่อเหลือแค่ครึ่งคาบ
+SCENE|คาบนี้สั้นกว่าปกติ ทุกคนมัวแต่ตามหาสมุดบัญชีจนเลยเวลานัด ในสมุดชุมนุมมีข้อความว่า “บัญชีตรงแล้วแต่สต็อกค้างเยอะ”
+SPEECH|ถ้าตัดออกได้อย่างเดียว จะตัดอะไร
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “เมื่อเหลือแค่ครึ่งคาบ” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=35|extra=0|label=วางลำดับให้เสร็จก่อนออด
+PASS|npc=เหลือเวลาอีกตั้งห้านาที เก็บสมุดบัญชีเข้าที่ได้ทันพอดี|fx=skill:cunning+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ขอเลื่อนส่วนที่เหลือ
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอถอยมาดูอยู่ข้างหลัง
+PASS|npc=คราวหน้าค่อยลองอีกที|fx=skill:leadership+1,bond-2
+CHOICE|4|skill=|req=0|extra=1|label=อยู่ต่อหลังเลิกคาบเพื่อวางลำดับให้เสร็จก่อนออด
+PASS|npc=เวลาที่เพิ่มมาช่วยให้เราแก้จุดที่ติดอยู่ได้พอดี|fx=skill:cunning+3,bond+7,health-1
+EVENT|5|skippable=1|speaker=hallway
+SLOT|people
+TITLE|พักเที่ยงกับเรื่องเก่า
+SCENE|ระหว่างพักเที่ยงตรงทางเดิน คุณเห็นรูปป้ายราคาในสมุดเก่า นึกถึงวันนั้น “โต๊ะคณะครู” ในสมุดชุมนุมมีข้อความว่า “บัญชีตรงแล้วแต่สต็อกค้างเยอะ”
+SPEECH|ยังจำที่เราเคยตกลงกันได้ไหม
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+SPEECH_IF|a_plain_words|ตอน “โต๊ะคณะครู” เราได้เห็นฝีมือพี่แล้ว ยังจำที่เราเคยตกลงกันได้ไหม
+SPEECH_IF|returned|ตั้งแต่กลับมา ดูอะไรเปลี่ยนไปบ้าง
+SPEECH_IF|junior_left|น้องคนก่อนฝากให้ช่วยดูแลคนที่มาทีหลังด้วยนะ
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “พักเที่ยงกับเรื่องเก่า” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=36|extra=0|label=เล่าว่าอะไรเปลี่ยนไปแล้วบ้าง
+PASS|npc=เรื่องที่เล่าตอนพักเที่ยงวันนี้ ขอเอาไปบอกคนอื่นด้วยนะ|fx=skill:cunning+2,skill:leadership+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=นั่งเปิดสมุดด้วยกัน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:cunning+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+EVENT|6|skippable=0|speaker=junior
+SLOT|legacy
+TITLE|ลองอีกสักครั้ง
+SCENE|น้องวางชั้นสินค้าลงหลังพลาดซ้ำตรงจุดเดิม คนอื่นเริ่มหันมามอง ในสมุดชุมนุมมีข้อความว่า “บัญชีตรงแล้วแต่สต็อกค้างเยอะ”
+SPEECH|ขอลองแบบที่พี่เคยทำได้ไหม
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “ลองอีกสักครั้ง” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=37|extra=0|label=จับจุดที่พลาดแล้วลองคู่กัน
+PASS|npc=อ๋อ ที่ติดอยู่ตั้งนานก็เพราะข้ามขั้นนี้ไปนี่เอง|fx=skill:cunning+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=พักสักครู่แล้วค่อยเริ่มใหม่
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=rel:junior:20|extra=0|label=ให้ {junior} ลองตัดสินใจแทน
+PASS|npc=ขอบคุณที่ไว้ใจให้ลองเอง|fx=skill:cunning+2,rel:junior+6,bond+4
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+RESERVE|5|skill=|req=0|extra=0|label=ลองจากบันทึกของรุ่นก่อน
+PASS|npc=ดีที่ยังมีคนเก็บวิธีเดิมเอาไว้|fx=skill:speech+1,hap+1
+EVENT|8|skippable=0|speaker=advisor
+SLOT|anchor
+TITLE|คาบตัดสินก่อนปิดเทอม
+SCENE|ครูวางป้ายราคาไว้กลางวง ทุกคนต้องเลือกทางเดินของเทอมหน้าให้ได้วันนี้ ในสมุดชุมนุมมีข้อความว่า “บัญชีตรงแล้วแต่สต็อกค้างเยอะ”
+SPEECH|จะบอกคนที่ยังลังเลว่ายังไง
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร จะบอกคนที่ยังลังเลว่ายังไง
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ จะบอกคนที่ยังลังเลว่ายังไง
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ จะบอกคนที่ยังลังเลว่ายังไง
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย จะบอกคนที่ยังลังเลว่ายังไง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “คาบตัดสินก่อนปิดเทอม” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=39|extra=0|label=ขอให้ทั้งวงลองตามแผน
+PASS|npc=คนที่ยังไม่ยกมือเมื่อกี้ขอลองด้วยอีกสองคนแล้ว|fx=skill:cunning+2,bond+5,pop+1|flag=y2_voice
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=เก็บข้อทักท้วงไปคิดต่อ
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอถอยมาดูอยู่ข้างหลัง
+PASS|npc=คราวหน้าค่อยลองอีกที|fx=skill:leadership+1,bond-2
+CHOICE|4|skill=|req=0|extra=1|label=อยู่ต่อหลังเลิกคาบเพื่อขอให้ทั้งวงลองตามแผน
+PASS|npc=เวลาที่เพิ่มมาช่วยให้เราแก้จุดที่ติดอยู่ได้พอดี|fx=skill:cunning+3,bond+7,health-1
+EVENT|9|skippable=0|speaker=advisor
+SLOT|anchor
+TITLE|หน้าแรกของเทอมสอง
+SCENE|ข้างชั้นสินค้ามีข้อความจากเทอมก่อน “บัญชีตรงแล้วแต่สต็อกค้างเยอะ” ใต้ข้อความนั้นมีคนเขียนเป้าหมายใหม่ ในสมุดชุมนุมมีข้อความว่า “วิเคราะห์ว่าอะไรขายไม่ได้”
+SPEECH|ถ้าเราเริ่มใหม่วันนี้ จะยังทำเหมือนเดิมไหม
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร ถ้าเราเริ่มใหม่วันนี้ จะยังทำเหมือนเดิมไหม
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ ถ้าเราเริ่มใหม่วันนี้ จะยังทำเหมือนเดิมไหม
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ ถ้าเราเริ่มใหม่วันนี้ จะยังทำเหมือนเดิมไหม
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย ถ้าเราเริ่มใหม่วันนี้ จะยังทำเหมือนเดิมไหม
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “หน้าแรกของเทอมสอง” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=speech|req=40|extra=0|label=ชวนคนที่เคยคัดค้านมานำ
+PASS|npc=คนที่เคยค้านกลับเห็นจุดที่เรามองข้ามไปจริง ๆ|fx=skill:cunning+2,skill:speech+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ทวนข้อตกลงเทอมก่อน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:cunning+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+EVENT|10|skippable=0|speaker=captain
+SLOT|legacy
+TITLE|แผนที่ถูกขีดฆ่า
+SCENE|มีคนย้ายสมุดบัญชีมาไว้หน้าโต๊ะครูพร้อมแผนอีกฉบับที่ไม่มีชื่อคนเขียน ในสมุดชุมนุมมีข้อความว่า “วิเคราะห์ว่าอะไรขายไม่ได้”
+SPEECH|แผนนี้แก้จุดที่เราติดอยู่ได้จริงหรือเปล่า
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “แผนที่ถูกขีดฆ่า” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=41|extra=0|label=ทดลองสองแผนแล้วเทียบกัน
+PASS|npc=พอลองเทียบกันแล้วก็เห็นเลยว่าวิธีไหนเหมาะกว่า|fx=skill:cunning+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ขอเจ้าของแผนมาอธิบาย
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอถอยมาดูอยู่ข้างหลัง
+PASS|npc=คราวหน้าค่อยลองอีกที|fx=skill:leadership+1,bond-2
+EVENT|12|skippable=0|speaker=junior
+SLOT|legacy
+TITLE|วันที่คุณต้องปล่อยมือ
+SCENE|ครูขอให้คุณนั่งดูจากข้างห้อง น้องจึงต้องจัดการเรื่องชั้นสินค้าเองเป็นครั้งแรก ในสมุดชุมนุมมีข้อความว่า “วิเคราะห์ว่าอะไรขายไม่ได้”
+SPEECH|ถ้าติดขัด ขอสัญญาณสักอย่างได้ไหม
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “วันที่คุณต้องปล่อยมือ” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=43|extra=0|label=ตกลงสัญญาณกับน้องโดยไม่บอกคำตอบ
+PASS|npc=แค่พี่พยักหน้าให้ เราก็รู้แล้วว่ามาถูกทาง|fx=skill:cunning+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=รอให้น้องเรียกก่อน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=rel:junior:20|extra=0|label=ให้ {junior} ลองตัดสินใจแทน
+PASS|npc=ขอบคุณที่ไว้ใจให้ลองเอง|fx=skill:cunning+2,rel:junior+6,bond+4
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+RESERVE|5|skill=|req=0|extra=0|label=ลองจากบันทึกของรุ่นก่อน
+PASS|npc=ดีที่ยังมีคนเก็บวิธีเดิมเอาไว้|fx=skill:speech+1,hap+1
+CHOICE|4|skill=|req=0|extra=1|label=อยู่ต่อหลังเลิกคาบเพื่อตกลงสัญญาณกับน้องโดยไม่บอกคำตอบ
+PASS|npc=เวลาที่เพิ่มมาช่วยให้เราแก้จุดที่ติดอยู่ได้พอดี|fx=skill:cunning+3,bond+7,health-1
+EVENT|13|skippable=1|speaker=alumni
+SLOT|people
+TITLE|คนคุ้นหน้าที่ประตู
+SCENE|รุ่นพี่แวะมาดูสมุดบัญชีหลังเลิกเรียน บนโต๊ะยังมีบันทึก “โต๊ะคณะครู” ในสมุดชุมนุมมีข้อความว่า “วิเคราะห์ว่าอะไรขายไม่ได้”
+SPEECH|ถ้าคนรุ่นพี่กลับมาช่วยได้หนึ่งเรื่อง จะให้ช่วยอะไร
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+SPEECH_IF|a_plain_words|ตอน “โต๊ะคณะครู” เราได้เห็นฝีมือพี่แล้ว ถ้าคนรุ่นพี่กลับมาช่วยได้หนึ่งเรื่อง จะให้ช่วยอะไร
+SPEECH_IF|returned|ตั้งแต่กลับมา ดูอะไรเปลี่ยนไปบ้าง
+SPEECH_IF|junior_left|น้องคนก่อนฝากให้ช่วยดูแลคนที่มาทีหลังด้วยนะ
+SPEECH_IF|y2_voice|คาบสุดท้ายก่อนปิดเทอมที่พี่ออกหน้าพูด เรายังจำได้เลย
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “คนคุ้นหน้าที่ประตู” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=44|extra=0|label=ชวนพี่กับน้องแลกวิธีทำ
+PASS|npc=คราวนี้ขอเก็บรูปสมุดบัญชีไว้ข้างบันทึกนี้ด้วยนะ|fx=skill:cunning+2,skill:leadership+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ขอฟังเรื่องสมัยก่อน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:cunning+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+EVENT|14|skippable=0|speaker=advisor
+SLOT|legacy
+TITLE|ก่อนเก็บป้ายราคา
+SCENE|คนที่อยู่จนเลิกคาบพบโน้ตทักท้วงแผ่นสุดท้ายใต้ป้ายราคา ในสมุดชุมนุมมีข้อความว่า “วิเคราะห์ว่าอะไรขายไม่ได้”
+SPEECH|ยังพอมีเวลาแก้อยู่ เราจะฟังเขาไหม
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “ก่อนเก็บป้ายราคา” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=45|extra=0|label=เปิดวงทบทวนอีกครั้ง
+PASS|npc=ดีที่ยังไม่ได้กลับกัน เจ้าของโน้ตเดินมาขอบคุณแล้ว|fx=skill:cunning+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=เขียนตอบทีละข้อ
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอถอยมาดูอยู่ข้างหลัง
+PASS|npc=คราวหน้าค่อยลองอีกที|fx=skill:leadership+1,bond-2
+CHOICE|4|skill=|req=0|extra=1|label=อยู่ต่อหลังเลิกคาบเพื่อเปิดวงทบทวนอีกครั้ง
+PASS|npc=เวลาที่เพิ่มมาช่วยให้เราแก้จุดที่ติดอยู่ได้พอดี|fx=skill:cunning+3,bond+7,health-1
+EVENT|15|skippable=0|speaker=junior
+SLOT|people
+TITLE|ลายมือข้างชั้นสินค้า
+SCENE|น้องเจอชื่อคุณในหน้าที่บันทึกเรื่อง “โต๊ะคณะครู” แล้วเว้นบรรทัดข้างล่างไว้ ในสมุดชุมนุมมีข้อความว่า “วิเคราะห์ว่าอะไรขายไม่ได้”
+SPEECH|ปีนี้ขอเขียนชื่อเราไว้บ้างได้ไหม
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+SPEECH_IF|a_plain_words|ตอน “โต๊ะคณะครู” เราได้เห็นฝีมือพี่แล้ว ปีนี้ขอเขียนชื่อเราไว้บ้างได้ไหม
+SPEECH_IF|returned|ตั้งแต่กลับมา ดูอะไรเปลี่ยนไปบ้าง
+SPEECH_IF|junior_left|น้องคนก่อนฝากให้ช่วยดูแลคนที่มาทีหลังด้วยนะ
+SPEECH_IF|y2_voice|คาบสุดท้ายก่อนปิดเทอมที่พี่ออกหน้าพูด เรายังจำได้เลย
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “ลายมือข้างชั้นสินค้า” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=speech|req=46|extra=0|label=ให้น้องเล่าเรื่องจากมุมตัวเอง
+PASS|npc=จะเขียนชื่อพี่ไว้ข้างกันด้วยนะ|fx=skill:cunning+2,skill:speech+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=แบ่งหน้ากระดาษให้คนละครึ่ง
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:cunning+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+EVENT|16|skippable=0|speaker=advisor
+SLOT|anchor
+VARIANT|close
+TITLE|วิเคราะห์ว่าอะไรขายไม่ได้
+SCENE|เมื่อถึงคาบสุดท้าย ทุกคนย้อนอ่านเรื่องต้นปี “บัญชีตรงแล้วแต่สต็อกค้างเยอะ”
+SPEECH|ใครจะรับช่วงในปีหน้า
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร ใครจะรับช่วงในปีหน้า
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ ใครจะรับช่วงในปีหน้า
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ ใครจะรับช่วงในปีหน้า
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย ใครจะรับช่วงในปีหน้า
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “วิเคราะห์ว่าอะไรขายไม่ได้” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=|req=0|extra=0|label=ฝากวิธีทำไว้ในสมุด
+PASS|npc=เปิดเทอมมาใครก็อ่านตามได้|fx=skill:cunning+1,bond+2
+CHOICE|2|skill=|req=0|extra=0|label=เสนอตัวเป็นประธานปีหน้า
+PASS|npc=ครูจะจดชื่อเธอไว้ให้ที่ประชุมพิจารณา|fx=skill:cunning+1,bond+3|flag=offer_captain
+CHOICE|3|skill=|req=0|extra=0|label=ขอเว้นตำแหน่งประธานปีหน้า
+PASS|npc=ครูจะเว้นชื่อเธอตามที่ขอ|fx=skill:leadership+1,hap+2|flag=decline_captain
+CHOICE|4|skill=|req=0|extra=1|label=อยู่ต่อเพื่อเล่าเรื่อง “วิเคราะห์ว่าอะไรขายไม่ได้” ให้น้องฟัง
+PASS|npc=ตอนนี้น้องรู้แล้วว่าปีหน้าต้องเริ่มตรงไหน|fx=skill:cunning+3,bond+6
+EVENT|16|skippable=0|speaker=advisor
+SLOT|anchor
+VARIANT|farewell
+TITLE|อำลา วิเคราะห์ว่าอะไรขายไม่ได้
+SCENE|เมื่อถึงคาบสุดท้าย ทุกคนย้อนอ่านเรื่องต้นปี “บัญชีตรงแล้วแต่สต็อกค้างเยอะ”
+SPEECH|ก่อนออกจากห้องนี้ อยากฝากเรื่องของเธอไว้กับใคร
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร ก่อนออกจากห้องนี้ อยากฝากเรื่องของเธอไว้กับใคร
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ ก่อนออกจากห้องนี้ อยากฝากเรื่องของเธอไว้กับใคร
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ ก่อนออกจากห้องนี้ อยากฝากเรื่องของเธอไว้กับใคร
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย ก่อนออกจากห้องนี้ อยากฝากเรื่องของเธอไว้กับใคร
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “อำลา วิเคราะห์ว่าอะไรขายไม่ได้” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=|req=0|extra=0|label=ให้ชุมนุมเลือกกันเอง
+PASS|npc=ให้ทุกคนได้ตัดสินใจด้วยกันก็ดีเหมือนกัน|fx=skill:cunning+1,bond+2
+CHOICE|2|skill=|req=0|extra=0|label=ฝากงานไว้กับ {junior}|successor=junior
+PASS|npc=ครูจะช่วยดูตอนน้องเริ่มรับช่วงให้นะ|fx=skill:cunning+1,rel:junior+6,bond+4
+CHOICE|3|skill=|req=0|extra=0|label=ขอให้ {buddy} รับช่วง|successor=buddy
+PASS|npc=เราจะเก็บชื่อของทั้งคู่ไว้ด้วยกัน|fx=skill:cunning+1,rel:buddy+6,bond+4
+CHOICE|4|skill=|req=0|extra=1|label=เปิดวงเล่าเรื่อง “วิเคราะห์ว่าอะไรขายไม่ได้” แล้วให้ทุกคนเลือก
+PASS|npc=ได้ยินเรื่องนี้จากปากเธอ ใคร ๆ ก็อยากมาช่วยกัน|fx=skill:cunning+3,bond+6
+RESERVE|5|skill=|req=0|extra=0|label=ฝากจดหมายให้คนที่ชุมนุมเลือก
+PASS|npc=ครูจะเก็บจดหมายนี้ไว้ให้คนที่รับช่วงต่อ|fx=skill:leadership+1,hap+2
+EVENT|1|skippable=0|speaker=advisor
+SLOT|anchor
+VARIANT|return
+TITLE|กลับมาที่สมุดบัญชี
+SCENE|หลังจากห่างไป คุณกลับมาเปิดสมุดหน้า “โต๊ะคณะครู” ที่นั่งเดิมมีคนอื่นนั่งอยู่แล้ว
+SPEECH|จำกันได้ไหม วันนี้อยากกลับมาเริ่มตรงไหน
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร จำกันได้ไหม วันนี้อยากกลับมาเริ่มตรงไหน
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ จำกันได้ไหม วันนี้อยากกลับมาเริ่มตรงไหน
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ จำกันได้ไหม วันนี้อยากกลับมาเริ่มตรงไหน
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย จำกันได้ไหม วันนี้อยากกลับมาเริ่มตรงไหน
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “กลับมาที่สมุดบัญชี” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=32|extra=0|label=ขอเข้ากลุ่มกับคนที่เพิ่งมา
+PASS|npc=เดี๋ยวครูจะแนะนำให้คนที่เพิ่งมารู้จักเธอก่อนเลย|fx=skill:cunning+2,skill:leadership+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ช่วยจัดสมุดบัญชี
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:cunning+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+ROUTE|B|skill=leadership
+SUMMARY|1|low|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “ระบบที่ทุกคนไว้ใจถูกน้องใหม่บอกว่ายุ่งยาก” ได้ดี คุณได้ฟังเรื่องนี้จากคนอื่นบ่อยกว่าที่ได้ลงมือเอง
+SUMMARY|1|mid|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “ระบบที่ทุกคนไว้ใจถูกน้องใหม่บอกว่ายุ่งยาก” ได้ดี คุณมีส่วนช่วยจนเริ่มมีคนมาถามความเห็น
+SUMMARY|1|high|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “ระบบที่ทุกคนไว้ใจถูกน้องใหม่บอกว่ายุ่งยาก” ได้ดี ทุกครั้งที่เปิดสมุดถึงหน้านี้ เพื่อน ๆ ยังพูดถึงสิ่งที่คุณทำให้ชุมนุม
+SUMMARY|2|low|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “ทำระบบให้ง่ายโดยยังตรวจได้” ได้ดี คุณได้ฟังเรื่องนี้จากคนอื่นบ่อยกว่าที่ได้ลงมือเอง
+SUMMARY|2|mid|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “ทำระบบให้ง่ายโดยยังตรวจได้” ได้ดี คุณมีส่วนช่วยจนเริ่มมีคนมาถามความเห็น
+SUMMARY|2|high|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “ทำระบบให้ง่ายโดยยังตรวจได้” ได้ดี ทุกครั้งที่เปิดสมุดถึงหน้านี้ เพื่อน ๆ ยังพูดถึงสิ่งที่คุณทำให้ชุมนุม
+FLAG_SUMMARY|b_open_tab|เรื่อง “นับรอบสุดท้ายของปี” ตั้งแต่ปีแรกยังมีคนเล่าถึงมาจนวันนี้
+FLAG_SUMMARY|y2_voice|เพื่อนยังจำตอนที่คุณลุกขึ้นพูดก่อนปิดเทอมเรื่อง “ระบบที่ทุกคนไว้ใจถูกน้องใหม่บอกว่ายุ่งยาก” ได้
+EVENT|1|skippable=0|speaker=advisor
+SLOT|anchor
+TITLE|ระบบที่ทุกคนไว้ใจถูกน้องใหม่บอกว่ายุ่งยาก
+SCENE|ในสมุดของ{club} หน้าก่อนยังเขียนไว้ว่า “นับรอบสุดท้ายของปี” วันนี้มีเรื่องใหม่ให้คิด คราวนี้คุณเป็นคนสอน
+SPEECH|ปีนี้อยากให้คนที่เพิ่งมาได้ลองอะไรเป็นอย่างแรก
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร ปีนี้อยากให้คนที่เพิ่งมาได้ลองอะไรเป็นอย่างแรก
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ ปีนี้อยากให้คนที่เพิ่งมาได้ลองอะไรเป็นอย่างแรก
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ ปีนี้อยากให้คนที่เพิ่งมาได้ลองอะไรเป็นอย่างแรก
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย ปีนี้อยากให้คนที่เพิ่งมาได้ลองอะไรเป็นอย่างแรก
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “ระบบที่ทุกคนไว้ใจถูกน้องใหม่บอกว่ายุ่งยาก” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=32|extra=0|label=รับน้องมาลองด้วยกัน
+PASS|npc=เดี๋ยวครูจะแนะนำให้คนที่เพิ่งมารู้จักเธอก่อนเลย|fx=skill:leadership+2,skill:cunning+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ฟังความเห็นน้องก่อน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:leadership+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:leadership+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+EVENT|2|skippable=0|speaker=junior
+SLOT|legacy
+TITLE|คำถามข้างชั้นสินค้า
+SCENE|{junior}ชี้ไปที่ชั้นสินค้า แล้วถามถึงเรื่องที่เพิ่งเกิด ในสมุดชุมนุมมีข้อความว่า “ระบบที่ทุกคนไว้ใจถูกน้องใหม่บอกว่ายุ่งยาก”
+SPEECH|ถ้าเป็นพี่ตอนเพิ่งมา พี่อยากให้ใครช่วยยังไง
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “คำถามข้างชั้นสินค้า” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=33|extra=0|label=ลองสลับที่กับน้องแล้วทำให้ดู
+PASS|npc=ถ้าตอนนั้นมีคนคอยบอกแบบนี้ คงกล้าลองตั้งนานแล้ว|fx=skill:leadership+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=เล่าเรื่องที่เคยทำพลาด
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:leadership+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=rel:junior:20|extra=0|label=ให้ {junior} ลองตัดสินใจแทน
+PASS|npc=ขอบคุณที่ไว้ใจให้ลองเอง|fx=skill:leadership+2,rel:junior+6,bond+4
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+RESERVE|5|skill=|req=0|extra=0|label=ลองจากบันทึกของรุ่นก่อน
+PASS|npc=ดีที่ยังมีคนเก็บวิธีเดิมเอาไว้|fx=skill:speech+1,hap+1
+EVENT|4|skippable=0|speaker=captain
+SLOT|legacy
+TITLE|เมื่อเหลือแค่ครึ่งคาบ
+SCENE|คาบนี้สั้นกว่าปกติ ทุกคนมัวแต่ตามหาป้ายราคาจนเลยเวลานัด ในสมุดชุมนุมมีข้อความว่า “ระบบที่ทุกคนไว้ใจถูกน้องใหม่บอกว่ายุ่งยาก”
+SPEECH|ถ้าตัดออกได้อย่างเดียว จะตัดอะไร
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “เมื่อเหลือแค่ครึ่งคาบ” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=35|extra=0|label=วางลำดับให้เสร็จก่อนออด
+PASS|npc=เหลือเวลาอีกตั้งห้านาที เก็บป้ายราคาเข้าที่ได้ทันพอดี|fx=skill:leadership+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ขอเลื่อนส่วนที่เหลือ
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:leadership+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอถอยมาดูอยู่ข้างหลัง
+PASS|npc=คราวหน้าค่อยลองอีกที|fx=skill:cunning+1,bond-2
+CHOICE|4|skill=|req=0|extra=1|label=อยู่ต่อหลังเลิกคาบเพื่อวางลำดับให้เสร็จก่อนออด
+PASS|npc=เวลาที่เพิ่มมาช่วยให้เราแก้จุดที่ติดอยู่ได้พอดี|fx=skill:leadership+3,bond+7,health-1
+EVENT|5|skippable=1|speaker=hallway
+SLOT|people
+TITLE|พักเที่ยงกับเรื่องเก่า
+SCENE|ระหว่างพักเที่ยงตรงทางเดิน คุณเห็นรูปชั้นสินค้าในสมุดเก่า นึกถึงวันนั้น “นับรอบสุดท้ายของปี” ในสมุดชุมนุมมีข้อความว่า “ระบบที่ทุกคนไว้ใจถูกน้องใหม่บอกว่ายุ่งยาก”
+SPEECH|ยังจำที่เราเคยตกลงกันได้ไหม
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+SPEECH_IF|b_open_tab|ตอน “นับรอบสุดท้ายของปี” เราได้เห็นฝีมือพี่แล้ว ยังจำที่เราเคยตกลงกันได้ไหม
+SPEECH_IF|returned|ตั้งแต่กลับมา ดูอะไรเปลี่ยนไปบ้าง
+SPEECH_IF|junior_left|น้องคนก่อนฝากให้ช่วยดูแลคนที่มาทีหลังด้วยนะ
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “พักเที่ยงกับเรื่องเก่า” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=speech|req=36|extra=0|label=เล่าว่าอะไรเปลี่ยนไปแล้วบ้าง
+PASS|npc=เรื่องที่เล่าตอนพักเที่ยงวันนี้ ขอเอาไปบอกคนอื่นด้วยนะ|fx=skill:leadership+2,skill:speech+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=นั่งเปิดสมุดด้วยกัน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:leadership+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:leadership+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+EVENT|6|skippable=0|speaker=junior
+SLOT|legacy
+TITLE|ลองอีกสักครั้ง
+SCENE|น้องวางสมุดบัญชีลงหลังพลาดซ้ำตรงจุดเดิม คนอื่นเริ่มหันมามอง ในสมุดชุมนุมมีข้อความว่า “ระบบที่ทุกคนไว้ใจถูกน้องใหม่บอกว่ายุ่งยาก”
+SPEECH|ขอลองแบบที่พี่เคยทำได้ไหม
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “ลองอีกสักครั้ง” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=37|extra=0|label=จับจุดที่พลาดแล้วลองคู่กัน
+PASS|npc=อ๋อ ที่ติดอยู่ตั้งนานก็เพราะข้ามขั้นนี้ไปนี่เอง|fx=skill:leadership+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=พักสักครู่แล้วค่อยเริ่มใหม่
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:leadership+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=rel:junior:20|extra=0|label=ให้ {junior} ลองตัดสินใจแทน
+PASS|npc=ขอบคุณที่ไว้ใจให้ลองเอง|fx=skill:leadership+2,rel:junior+6,bond+4
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+RESERVE|5|skill=|req=0|extra=0|label=ลองจากบันทึกของรุ่นก่อน
+PASS|npc=ดีที่ยังมีคนเก็บวิธีเดิมเอาไว้|fx=skill:speech+1,hap+1
+EVENT|8|skippable=0|speaker=advisor
+SLOT|anchor
+TITLE|คาบตัดสินก่อนปิดเทอม
+SCENE|ครูวางชั้นสินค้าไว้กลางวง ทุกคนต้องเลือกทางเดินของเทอมหน้าให้ได้วันนี้ ในสมุดชุมนุมมีข้อความว่า “ระบบที่ทุกคนไว้ใจถูกน้องใหม่บอกว่ายุ่งยาก”
+SPEECH|จะบอกคนที่ยังลังเลว่ายังไง
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร จะบอกคนที่ยังลังเลว่ายังไง
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ จะบอกคนที่ยังลังเลว่ายังไง
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ จะบอกคนที่ยังลังเลว่ายังไง
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย จะบอกคนที่ยังลังเลว่ายังไง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “คาบตัดสินก่อนปิดเทอม” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=39|extra=0|label=ขอให้ทั้งวงลองตามแผน
+PASS|npc=คนที่ยังไม่ยกมือเมื่อกี้ขอลองด้วยอีกสองคนแล้ว|fx=skill:leadership+2,bond+5,pop+1|flag=y2_voice
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=เก็บข้อทักท้วงไปคิดต่อ
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:leadership+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอถอยมาดูอยู่ข้างหลัง
+PASS|npc=คราวหน้าค่อยลองอีกที|fx=skill:speech+1,bond-2
+CHOICE|4|skill=|req=0|extra=1|label=อยู่ต่อหลังเลิกคาบเพื่อขอให้ทั้งวงลองตามแผน
+PASS|npc=เวลาที่เพิ่มมาช่วยให้เราแก้จุดที่ติดอยู่ได้พอดี|fx=skill:leadership+3,bond+7,health-1
+EVENT|9|skippable=0|speaker=advisor
+SLOT|anchor
+TITLE|หน้าแรกของเทอมสอง
+SCENE|ข้างสมุดบัญชีมีข้อความจากเทอมก่อน “ระบบที่ทุกคนไว้ใจถูกน้องใหม่บอกว่ายุ่งยาก” ใต้ข้อความนั้นมีคนเขียนเป้าหมายใหม่ ในสมุดชุมนุมมีข้อความว่า “ทำระบบให้ง่ายโดยยังตรวจได้”
+SPEECH|ถ้าเราเริ่มใหม่วันนี้ จะยังทำเหมือนเดิมไหม
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร ถ้าเราเริ่มใหม่วันนี้ จะยังทำเหมือนเดิมไหม
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ ถ้าเราเริ่มใหม่วันนี้ จะยังทำเหมือนเดิมไหม
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ ถ้าเราเริ่มใหม่วันนี้ จะยังทำเหมือนเดิมไหม
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย ถ้าเราเริ่มใหม่วันนี้ จะยังทำเหมือนเดิมไหม
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “หน้าแรกของเทอมสอง” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=speech|req=40|extra=0|label=ชวนคนที่เคยคัดค้านมานำ
+PASS|npc=คนที่เคยค้านกลับเห็นจุดที่เรามองข้ามไปจริง ๆ|fx=skill:leadership+2,skill:speech+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ทวนข้อตกลงเทอมก่อน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:leadership+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:leadership+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+EVENT|10|skippable=0|speaker=captain
+SLOT|legacy
+TITLE|แผนที่ถูกขีดฆ่า
+SCENE|มีคนย้ายป้ายราคามาไว้หน้าโต๊ะครูพร้อมแผนอีกฉบับที่ไม่มีชื่อคนเขียน ในสมุดชุมนุมมีข้อความว่า “ทำระบบให้ง่ายโดยยังตรวจได้”
+SPEECH|แผนนี้แก้จุดที่เราติดอยู่ได้จริงหรือเปล่า
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “แผนที่ถูกขีดฆ่า” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=41|extra=0|label=ทดลองสองแผนแล้วเทียบกัน
+PASS|npc=พอลองเทียบกันแล้วก็เห็นเลยว่าวิธีไหนเหมาะกว่า|fx=skill:leadership+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ขอเจ้าของแผนมาอธิบาย
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:leadership+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอถอยมาดูอยู่ข้างหลัง
+PASS|npc=คราวหน้าค่อยลองอีกที|fx=skill:cunning+1,bond-2
+EVENT|12|skippable=0|speaker=junior
+SLOT|legacy
+TITLE|วันที่คุณต้องปล่อยมือ
+SCENE|ครูขอให้คุณนั่งดูจากข้างห้อง น้องจึงต้องจัดการเรื่องสมุดบัญชีเองเป็นครั้งแรก ในสมุดชุมนุมมีข้อความว่า “ทำระบบให้ง่ายโดยยังตรวจได้”
+SPEECH|ถ้าติดขัด ขอสัญญาณสักอย่างได้ไหม
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “วันที่คุณต้องปล่อยมือ” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=43|extra=0|label=ตกลงสัญญาณกับน้องโดยไม่บอกคำตอบ
+PASS|npc=แค่พี่พยักหน้าให้ เราก็รู้แล้วว่ามาถูกทาง|fx=skill:leadership+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=รอให้น้องเรียกก่อน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:leadership+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=rel:junior:20|extra=0|label=ให้ {junior} ลองตัดสินใจแทน
+PASS|npc=ขอบคุณที่ไว้ใจให้ลองเอง|fx=skill:leadership+2,rel:junior+6,bond+4
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+RESERVE|5|skill=|req=0|extra=0|label=ลองจากบันทึกของรุ่นก่อน
+PASS|npc=ดีที่ยังมีคนเก็บวิธีเดิมเอาไว้|fx=skill:speech+1,hap+1
+CHOICE|4|skill=|req=0|extra=1|label=อยู่ต่อหลังเลิกคาบเพื่อตกลงสัญญาณกับน้องโดยไม่บอกคำตอบ
+PASS|npc=เวลาที่เพิ่มมาช่วยให้เราแก้จุดที่ติดอยู่ได้พอดี|fx=skill:leadership+3,bond+7,health-1
+EVENT|13|skippable=1|speaker=alumni
+SLOT|people
+TITLE|คนคุ้นหน้าที่ประตู
+SCENE|รุ่นพี่แวะมาดูป้ายราคาหลังเลิกเรียน บนโต๊ะยังมีบันทึก “นับรอบสุดท้ายของปี” ในสมุดชุมนุมมีข้อความว่า “ทำระบบให้ง่ายโดยยังตรวจได้”
+SPEECH|ถ้าคนรุ่นพี่กลับมาช่วยได้หนึ่งเรื่อง จะให้ช่วยอะไร
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+SPEECH_IF|b_open_tab|ตอน “นับรอบสุดท้ายของปี” เราได้เห็นฝีมือพี่แล้ว ถ้าคนรุ่นพี่กลับมาช่วยได้หนึ่งเรื่อง จะให้ช่วยอะไร
+SPEECH_IF|returned|ตั้งแต่กลับมา ดูอะไรเปลี่ยนไปบ้าง
+SPEECH_IF|junior_left|น้องคนก่อนฝากให้ช่วยดูแลคนที่มาทีหลังด้วยนะ
+SPEECH_IF|y2_voice|คาบสุดท้ายก่อนปิดเทอมที่พี่ออกหน้าพูด เรายังจำได้เลย
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “คนคุ้นหน้าที่ประตู” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=44|extra=0|label=ชวนพี่กับน้องแลกวิธีทำ
+PASS|npc=คราวนี้ขอเก็บรูปป้ายราคาไว้ข้างบันทึกนี้ด้วยนะ|fx=skill:leadership+2,skill:cunning+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ขอฟังเรื่องสมัยก่อน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:leadership+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:leadership+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+EVENT|14|skippable=0|speaker=advisor
+SLOT|legacy
+TITLE|ก่อนเก็บชั้นสินค้า
+SCENE|คนที่อยู่จนเลิกคาบพบโน้ตทักท้วงแผ่นสุดท้ายใต้ชั้นสินค้า ในสมุดชุมนุมมีข้อความว่า “ทำระบบให้ง่ายโดยยังตรวจได้”
+SPEECH|ยังพอมีเวลาแก้อยู่ เราจะฟังเขาไหม
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “ก่อนเก็บชั้นสินค้า” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=45|extra=0|label=เปิดวงทบทวนอีกครั้ง
+PASS|npc=ดีที่ยังไม่ได้กลับกัน เจ้าของโน้ตเดินมาขอบคุณแล้ว|fx=skill:leadership+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=เขียนตอบทีละข้อ
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:leadership+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอถอยมาดูอยู่ข้างหลัง
+PASS|npc=คราวหน้าค่อยลองอีกที|fx=skill:speech+1,bond-2
+CHOICE|4|skill=|req=0|extra=1|label=อยู่ต่อหลังเลิกคาบเพื่อเปิดวงทบทวนอีกครั้ง
+PASS|npc=เวลาที่เพิ่มมาช่วยให้เราแก้จุดที่ติดอยู่ได้พอดี|fx=skill:leadership+3,bond+7,health-1
+EVENT|15|skippable=0|speaker=junior
+SLOT|people
+TITLE|ลายมือข้างสมุดบัญชี
+SCENE|น้องเจอชื่อคุณในหน้าที่บันทึกเรื่อง “นับรอบสุดท้ายของปี” แล้วเว้นบรรทัดข้างล่างไว้ ในสมุดชุมนุมมีข้อความว่า “ทำระบบให้ง่ายโดยยังตรวจได้”
+SPEECH|ปีนี้ขอเขียนชื่อเราไว้บ้างได้ไหม
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+SPEECH_IF|b_open_tab|ตอน “นับรอบสุดท้ายของปี” เราได้เห็นฝีมือพี่แล้ว ปีนี้ขอเขียนชื่อเราไว้บ้างได้ไหม
+SPEECH_IF|returned|ตั้งแต่กลับมา ดูอะไรเปลี่ยนไปบ้าง
+SPEECH_IF|junior_left|น้องคนก่อนฝากให้ช่วยดูแลคนที่มาทีหลังด้วยนะ
+SPEECH_IF|y2_voice|คาบสุดท้ายก่อนปิดเทอมที่พี่ออกหน้าพูด เรายังจำได้เลย
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “ลายมือข้างสมุดบัญชี” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=speech|req=46|extra=0|label=ให้น้องเล่าเรื่องจากมุมตัวเอง
+PASS|npc=จะเขียนชื่อพี่ไว้ข้างกันด้วยนะ|fx=skill:leadership+2,skill:speech+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=แบ่งหน้ากระดาษให้คนละครึ่ง
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:leadership+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:leadership+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+EVENT|16|skippable=0|speaker=advisor
+SLOT|anchor
+VARIANT|close
+TITLE|ทำระบบให้ง่ายโดยยังตรวจได้
+SCENE|เมื่อถึงคาบสุดท้าย ทุกคนย้อนอ่านเรื่องต้นปี “ระบบที่ทุกคนไว้ใจถูกน้องใหม่บอกว่ายุ่งยาก”
+SPEECH|ใครจะรับช่วงในปีหน้า
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร ใครจะรับช่วงในปีหน้า
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ ใครจะรับช่วงในปีหน้า
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ ใครจะรับช่วงในปีหน้า
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย ใครจะรับช่วงในปีหน้า
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “ทำระบบให้ง่ายโดยยังตรวจได้” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=|req=0|extra=0|label=ฝากวิธีทำไว้ในสมุด
+PASS|npc=เปิดเทอมมาใครก็อ่านตามได้|fx=skill:leadership+1,bond+2
+CHOICE|2|skill=|req=0|extra=0|label=เสนอตัวเป็นประธานปีหน้า
+PASS|npc=ครูจะจดชื่อเธอไว้ให้ที่ประชุมพิจารณา|fx=skill:leadership+1,bond+3|flag=offer_captain
+CHOICE|3|skill=|req=0|extra=0|label=ขอเว้นตำแหน่งประธานปีหน้า
+PASS|npc=ครูจะเว้นชื่อเธอตามที่ขอ|fx=skill:cunning+1,hap+2|flag=decline_captain
+CHOICE|4|skill=|req=0|extra=1|label=อยู่ต่อเพื่อเล่าเรื่อง “ทำระบบให้ง่ายโดยยังตรวจได้” ให้น้องฟัง
+PASS|npc=ตอนนี้น้องรู้แล้วว่าปีหน้าต้องเริ่มตรงไหน|fx=skill:leadership+3,bond+6
+EVENT|16|skippable=0|speaker=advisor
+SLOT|anchor
+VARIANT|farewell
+TITLE|อำลา ทำระบบให้ง่ายโดยยังตรวจได้
+SCENE|เมื่อถึงคาบสุดท้าย ทุกคนย้อนอ่านเรื่องต้นปี “ระบบที่ทุกคนไว้ใจถูกน้องใหม่บอกว่ายุ่งยาก”
+SPEECH|ก่อนออกจากห้องนี้ อยากฝากเรื่องของเธอไว้กับใคร
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร ก่อนออกจากห้องนี้ อยากฝากเรื่องของเธอไว้กับใคร
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ ก่อนออกจากห้องนี้ อยากฝากเรื่องของเธอไว้กับใคร
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ ก่อนออกจากห้องนี้ อยากฝากเรื่องของเธอไว้กับใคร
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย ก่อนออกจากห้องนี้ อยากฝากเรื่องของเธอไว้กับใคร
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “อำลา ทำระบบให้ง่ายโดยยังตรวจได้” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=|req=0|extra=0|label=ให้ชุมนุมเลือกกันเอง
+PASS|npc=ให้ทุกคนได้ตัดสินใจด้วยกันก็ดีเหมือนกัน|fx=skill:leadership+1,bond+2
+CHOICE|2|skill=|req=0|extra=0|label=ฝากงานไว้กับ {junior}|successor=junior
+PASS|npc=ครูจะช่วยดูตอนน้องเริ่มรับช่วงให้นะ|fx=skill:leadership+1,rel:junior+6,bond+4
+CHOICE|3|skill=|req=0|extra=0|label=ขอให้ {buddy} รับช่วง|successor=buddy
+PASS|npc=เราจะเก็บชื่อของทั้งคู่ไว้ด้วยกัน|fx=skill:leadership+1,rel:buddy+6,bond+4
+CHOICE|4|skill=|req=0|extra=1|label=เปิดวงเล่าเรื่อง “ทำระบบให้ง่ายโดยยังตรวจได้” แล้วให้ทุกคนเลือก
+PASS|npc=ได้ยินเรื่องนี้จากปากเธอ ใคร ๆ ก็อยากมาช่วยกัน|fx=skill:leadership+3,bond+6
+RESERVE|5|skill=|req=0|extra=0|label=ฝากจดหมายให้คนที่ชุมนุมเลือก
+PASS|npc=ครูจะเก็บจดหมายนี้ไว้ให้คนที่รับช่วงต่อ|fx=skill:cunning+1,hap+2
+EVENT|1|skippable=0|speaker=advisor
+SLOT|anchor
+VARIANT|return
+TITLE|กลับมาที่สมุดบัญชี
+SCENE|หลังจากห่างไป คุณกลับมาเปิดสมุดหน้า “นับรอบสุดท้ายของปี” ที่นั่งเดิมมีคนอื่นนั่งอยู่แล้ว
+SPEECH|จำกันได้ไหม วันนี้อยากกลับมาเริ่มตรงไหน
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร จำกันได้ไหม วันนี้อยากกลับมาเริ่มตรงไหน
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ จำกันได้ไหม วันนี้อยากกลับมาเริ่มตรงไหน
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ จำกันได้ไหม วันนี้อยากกลับมาเริ่มตรงไหน
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย จำกันได้ไหม วันนี้อยากกลับมาเริ่มตรงไหน
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “กลับมาที่สมุดบัญชี” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=32|extra=0|label=ขอเข้ากลุ่มกับคนที่เพิ่งมา
+PASS|npc=เดี๋ยวครูจะแนะนำให้คนที่เพิ่งมารู้จักเธอก่อนเลย|fx=skill:leadership+2,skill:cunning+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ช่วยจัดสมุดบัญชี
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:leadership+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:leadership+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:leadership+1,hap-1,bond-2
+ROUTE|C|skill=cunning
+SUMMARY|1|low|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “ร้านออนไลน์มีลูกค้าร้องเรียนของไม่ตรงปก” ได้ดี คุณได้ฟังเรื่องนี้จากคนอื่นบ่อยกว่าที่ได้ลงมือเอง
+SUMMARY|1|mid|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “ร้านออนไลน์มีลูกค้าร้องเรียนของไม่ตรงปก” ได้ดี คุณมีส่วนช่วยจนเริ่มมีคนมาถามความเห็น
+SUMMARY|1|high|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “ร้านออนไลน์มีลูกค้าร้องเรียนของไม่ตรงปก” ได้ดี ทุกครั้งที่เปิดสมุดถึงหน้านี้ เพื่อน ๆ ยังพูดถึงสิ่งที่คุณทำให้ชุมนุม
+SUMMARY|2|low|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “แก้รูปและขอโทษลูกค้า” ได้ดี คุณได้ฟังเรื่องนี้จากคนอื่นบ่อยกว่าที่ได้ลงมือเอง
+SUMMARY|2|mid|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “แก้รูปและขอโทษลูกค้า” ได้ดี คุณมีส่วนช่วยจนเริ่มมีคนมาถามความเห็น
+SUMMARY|2|high|ในปีที่ 2 ของคุณที่{club} ทุกคนจำเรื่อง “แก้รูปและขอโทษลูกค้า” ได้ดี ทุกครั้งที่เปิดสมุดถึงหน้านี้ เพื่อน ๆ ยังพูดถึงสิ่งที่คุณทำให้ชุมนุม
+FLAG_SUMMARY|c_maker_story|เรื่อง “ส่งร้านต่อให้รุ่นน้อง” ตั้งแต่ปีแรกยังมีคนเล่าถึงมาจนวันนี้
+FLAG_SUMMARY|y2_voice|เพื่อนยังจำตอนที่คุณลุกขึ้นพูดก่อนปิดเทอมเรื่อง “ร้านออนไลน์มีลูกค้าร้องเรียนของไม่ตรงปก” ได้
+EVENT|1|skippable=0|speaker=advisor
+SLOT|anchor
+TITLE|ร้านออนไลน์มีลูกค้าร้องเรียนของไม่ตรงปก
+SCENE|ในสมุดของ{club} หน้าก่อนยังเขียนไว้ว่า “ส่งร้านต่อให้รุ่นน้อง” วันนี้มีเรื่องใหม่ให้คิด คราวนี้คุณเป็นคนสอน
+SPEECH|ปีนี้อยากให้คนที่เพิ่งมาได้ลองอะไรเป็นอย่างแรก
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร ปีนี้อยากให้คนที่เพิ่งมาได้ลองอะไรเป็นอย่างแรก
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ ปีนี้อยากให้คนที่เพิ่งมาได้ลองอะไรเป็นอย่างแรก
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ ปีนี้อยากให้คนที่เพิ่งมาได้ลองอะไรเป็นอย่างแรก
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย ปีนี้อยากให้คนที่เพิ่งมาได้ลองอะไรเป็นอย่างแรก
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “ร้านออนไลน์มีลูกค้าร้องเรียนของไม่ตรงปก” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=32|extra=0|label=รับน้องมาลองด้วยกัน
+PASS|npc=เดี๋ยวครูจะแนะนำให้คนที่เพิ่งมารู้จักเธอก่อนเลย|fx=skill:cunning+2,skill:leadership+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ฟังความเห็นน้องก่อน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:cunning+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+EVENT|2|skippable=0|speaker=junior
+SLOT|legacy
+TITLE|คำถามข้างสมุดบัญชี
+SCENE|{junior}ชี้ไปที่สมุดบัญชี แล้วถามถึงเรื่องที่เพิ่งเกิด ในสมุดชุมนุมมีข้อความว่า “ร้านออนไลน์มีลูกค้าร้องเรียนของไม่ตรงปก”
+SPEECH|ถ้าเป็นพี่ตอนเพิ่งมา พี่อยากให้ใครช่วยยังไง
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “คำถามข้างสมุดบัญชี” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=33|extra=0|label=ลองสลับที่กับน้องแล้วทำให้ดู
+PASS|npc=ถ้าตอนนั้นมีคนคอยบอกแบบนี้ คงกล้าลองตั้งนานแล้ว|fx=skill:cunning+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=เล่าเรื่องที่เคยทำพลาด
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=rel:junior:20|extra=0|label=ให้ {junior} ลองตัดสินใจแทน
+PASS|npc=ขอบคุณที่ไว้ใจให้ลองเอง|fx=skill:cunning+2,rel:junior+6,bond+4
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+RESERVE|5|skill=|req=0|extra=0|label=ลองจากบันทึกของรุ่นก่อน
+PASS|npc=ดีที่ยังมีคนเก็บวิธีเดิมเอาไว้|fx=skill:leadership+1,hap+1
+EVENT|4|skippable=0|speaker=captain
+SLOT|legacy
+TITLE|เมื่อเหลือแค่ครึ่งคาบ
+SCENE|คาบนี้สั้นกว่าปกติ ทุกคนมัวแต่ตามหาชั้นสินค้าจนเลยเวลานัด ในสมุดชุมนุมมีข้อความว่า “ร้านออนไลน์มีลูกค้าร้องเรียนของไม่ตรงปก”
+SPEECH|ถ้าตัดออกได้อย่างเดียว จะตัดอะไร
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “เมื่อเหลือแค่ครึ่งคาบ” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=35|extra=0|label=วางลำดับให้เสร็จก่อนออด
+PASS|npc=เหลือเวลาอีกตั้งห้านาที เก็บชั้นสินค้าเข้าที่ได้ทันพอดี|fx=skill:cunning+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ขอเลื่อนส่วนที่เหลือ
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอถอยมาดูอยู่ข้างหลัง
+PASS|npc=คราวหน้าค่อยลองอีกที|fx=skill:leadership+1,bond-2
+CHOICE|4|skill=|req=0|extra=1|label=อยู่ต่อหลังเลิกคาบเพื่อวางลำดับให้เสร็จก่อนออด
+PASS|npc=เวลาที่เพิ่มมาช่วยให้เราแก้จุดที่ติดอยู่ได้พอดี|fx=skill:cunning+3,bond+7,health-1
+EVENT|5|skippable=1|speaker=hallway
+SLOT|people
+TITLE|พักเที่ยงกับเรื่องเก่า
+SCENE|ระหว่างพักเที่ยงตรงทางเดิน คุณเห็นรูปสมุดบัญชีในสมุดเก่า นึกถึงวันนั้น “ส่งร้านต่อให้รุ่นน้อง” ในสมุดชุมนุมมีข้อความว่า “ร้านออนไลน์มีลูกค้าร้องเรียนของไม่ตรงปก”
+SPEECH|ยังจำที่เราเคยตกลงกันได้ไหม
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+SPEECH_IF|c_maker_story|ตอน “ส่งร้านต่อให้รุ่นน้อง” เราได้เห็นฝีมือพี่แล้ว ยังจำที่เราเคยตกลงกันได้ไหม
+SPEECH_IF|returned|ตั้งแต่กลับมา ดูอะไรเปลี่ยนไปบ้าง
+SPEECH_IF|junior_left|น้องคนก่อนฝากให้ช่วยดูแลคนที่มาทีหลังด้วยนะ
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “พักเที่ยงกับเรื่องเก่า” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=36|extra=0|label=เล่าว่าอะไรเปลี่ยนไปแล้วบ้าง
+PASS|npc=เรื่องที่เล่าตอนพักเที่ยงวันนี้ ขอเอาไปบอกคนอื่นด้วยนะ|fx=skill:cunning+2,skill:leadership+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=นั่งเปิดสมุดด้วยกัน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:cunning+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+EVENT|6|skippable=0|speaker=junior
+SLOT|legacy
+TITLE|ลองอีกสักครั้ง
+SCENE|น้องวางป้ายราคาลงหลังพลาดซ้ำตรงจุดเดิม คนอื่นเริ่มหันมามอง ในสมุดชุมนุมมีข้อความว่า “ร้านออนไลน์มีลูกค้าร้องเรียนของไม่ตรงปก”
+SPEECH|ขอลองแบบที่พี่เคยทำได้ไหม
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “ลองอีกสักครั้ง” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=37|extra=0|label=จับจุดที่พลาดแล้วลองคู่กัน
+PASS|npc=อ๋อ ที่ติดอยู่ตั้งนานก็เพราะข้ามขั้นนี้ไปนี่เอง|fx=skill:cunning+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=พักสักครู่แล้วค่อยเริ่มใหม่
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=rel:junior:20|extra=0|label=ให้ {junior} ลองตัดสินใจแทน
+PASS|npc=ขอบคุณที่ไว้ใจให้ลองเอง|fx=skill:cunning+2,rel:junior+6,bond+4
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+RESERVE|5|skill=|req=0|extra=0|label=ลองจากบันทึกของรุ่นก่อน
+PASS|npc=ดีที่ยังมีคนเก็บวิธีเดิมเอาไว้|fx=skill:speech+1,hap+1
+EVENT|8|skippable=0|speaker=advisor
+SLOT|anchor
+TITLE|คาบตัดสินก่อนปิดเทอม
+SCENE|ครูวางสมุดบัญชีไว้กลางวง ทุกคนต้องเลือกทางเดินของเทอมหน้าให้ได้วันนี้ ในสมุดชุมนุมมีข้อความว่า “ร้านออนไลน์มีลูกค้าร้องเรียนของไม่ตรงปก”
+SPEECH|จะบอกคนที่ยังลังเลว่ายังไง
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร จะบอกคนที่ยังลังเลว่ายังไง
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ จะบอกคนที่ยังลังเลว่ายังไง
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ จะบอกคนที่ยังลังเลว่ายังไง
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย จะบอกคนที่ยังลังเลว่ายังไง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “คาบตัดสินก่อนปิดเทอม” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=39|extra=0|label=ขอให้ทั้งวงลองตามแผน
+PASS|npc=คนที่ยังไม่ยกมือเมื่อกี้ขอลองด้วยอีกสองคนแล้ว|fx=skill:cunning+2,bond+5,pop+1|flag=y2_voice
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=เก็บข้อทักท้วงไปคิดต่อ
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอถอยมาดูอยู่ข้างหลัง
+PASS|npc=คราวหน้าค่อยลองอีกที|fx=skill:leadership+1,bond-2
+CHOICE|4|skill=|req=0|extra=1|label=อยู่ต่อหลังเลิกคาบเพื่อขอให้ทั้งวงลองตามแผน
+PASS|npc=เวลาที่เพิ่มมาช่วยให้เราแก้จุดที่ติดอยู่ได้พอดี|fx=skill:cunning+3,bond+7,health-1
+EVENT|9|skippable=0|speaker=advisor
+SLOT|anchor
+TITLE|หน้าแรกของเทอมสอง
+SCENE|ข้างป้ายราคามีข้อความจากเทอมก่อน “ร้านออนไลน์มีลูกค้าร้องเรียนของไม่ตรงปก” ใต้ข้อความนั้นมีคนเขียนเป้าหมายใหม่ ในสมุดชุมนุมมีข้อความว่า “แก้รูปและขอโทษลูกค้า”
+SPEECH|ถ้าเราเริ่มใหม่วันนี้ จะยังทำเหมือนเดิมไหม
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร ถ้าเราเริ่มใหม่วันนี้ จะยังทำเหมือนเดิมไหม
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ ถ้าเราเริ่มใหม่วันนี้ จะยังทำเหมือนเดิมไหม
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ ถ้าเราเริ่มใหม่วันนี้ จะยังทำเหมือนเดิมไหม
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย ถ้าเราเริ่มใหม่วันนี้ จะยังทำเหมือนเดิมไหม
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “หน้าแรกของเทอมสอง” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=speech|req=40|extra=0|label=ชวนคนที่เคยคัดค้านมานำ
+PASS|npc=คนที่เคยค้านกลับเห็นจุดที่เรามองข้ามไปจริง ๆ|fx=skill:cunning+2,skill:speech+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ทวนข้อตกลงเทอมก่อน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:cunning+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+EVENT|10|skippable=0|speaker=captain
+SLOT|legacy
+TITLE|แผนที่ถูกขีดฆ่า
+SCENE|มีคนย้ายชั้นสินค้ามาไว้หน้าโต๊ะครูพร้อมแผนอีกฉบับที่ไม่มีชื่อคนเขียน ในสมุดชุมนุมมีข้อความว่า “แก้รูปและขอโทษลูกค้า”
+SPEECH|แผนนี้แก้จุดที่เราติดอยู่ได้จริงหรือเปล่า
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “แผนที่ถูกขีดฆ่า” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=41|extra=0|label=ทดลองสองแผนแล้วเทียบกัน
+PASS|npc=พอลองเทียบกันแล้วก็เห็นเลยว่าวิธีไหนเหมาะกว่า|fx=skill:cunning+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ขอเจ้าของแผนมาอธิบาย
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอถอยมาดูอยู่ข้างหลัง
+PASS|npc=คราวหน้าค่อยลองอีกที|fx=skill:leadership+1,bond-2
+EVENT|12|skippable=0|speaker=junior
+SLOT|legacy
+TITLE|วันที่คุณต้องปล่อยมือ
+SCENE|ครูขอให้คุณนั่งดูจากข้างห้อง น้องจึงต้องจัดการเรื่องป้ายราคาเองเป็นครั้งแรก ในสมุดชุมนุมมีข้อความว่า “แก้รูปและขอโทษลูกค้า”
+SPEECH|ถ้าติดขัด ขอสัญญาณสักอย่างได้ไหม
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “วันที่คุณต้องปล่อยมือ” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=43|extra=0|label=ตกลงสัญญาณกับน้องโดยไม่บอกคำตอบ
+PASS|npc=แค่พี่พยักหน้าให้ เราก็รู้แล้วว่ามาถูกทาง|fx=skill:cunning+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=รอให้น้องเรียกก่อน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=rel:junior:20|extra=0|label=ให้ {junior} ลองตัดสินใจแทน
+PASS|npc=ขอบคุณที่ไว้ใจให้ลองเอง|fx=skill:cunning+2,rel:junior+6,bond+4
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+RESERVE|5|skill=|req=0|extra=0|label=ลองจากบันทึกของรุ่นก่อน
+PASS|npc=ดีที่ยังมีคนเก็บวิธีเดิมเอาไว้|fx=skill:speech+1,hap+1
+CHOICE|4|skill=|req=0|extra=1|label=อยู่ต่อหลังเลิกคาบเพื่อตกลงสัญญาณกับน้องโดยไม่บอกคำตอบ
+PASS|npc=เวลาที่เพิ่มมาช่วยให้เราแก้จุดที่ติดอยู่ได้พอดี|fx=skill:cunning+3,bond+7,health-1
+EVENT|13|skippable=1|speaker=alumni
+SLOT|people
+TITLE|คนคุ้นหน้าที่ประตู
+SCENE|รุ่นพี่แวะมาดูชั้นสินค้าหลังเลิกเรียน บนโต๊ะยังมีบันทึก “ส่งร้านต่อให้รุ่นน้อง” ในสมุดชุมนุมมีข้อความว่า “แก้รูปและขอโทษลูกค้า”
+SPEECH|ถ้าคนรุ่นพี่กลับมาช่วยได้หนึ่งเรื่อง จะให้ช่วยอะไร
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+SPEECH_IF|c_maker_story|ตอน “ส่งร้านต่อให้รุ่นน้อง” เราได้เห็นฝีมือพี่แล้ว ถ้าคนรุ่นพี่กลับมาช่วยได้หนึ่งเรื่อง จะให้ช่วยอะไร
+SPEECH_IF|returned|ตั้งแต่กลับมา ดูอะไรเปลี่ยนไปบ้าง
+SPEECH_IF|junior_left|น้องคนก่อนฝากให้ช่วยดูแลคนที่มาทีหลังด้วยนะ
+SPEECH_IF|y2_voice|คาบสุดท้ายก่อนปิดเทอมที่พี่ออกหน้าพูด เรายังจำได้เลย
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “คนคุ้นหน้าที่ประตู” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=44|extra=0|label=ชวนพี่กับน้องแลกวิธีทำ
+PASS|npc=คราวนี้ขอเก็บรูปชั้นสินค้าไว้ข้างบันทึกนี้ด้วยนะ|fx=skill:cunning+2,skill:leadership+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ขอฟังเรื่องสมัยก่อน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:cunning+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+EVENT|14|skippable=0|speaker=advisor
+SLOT|legacy
+TITLE|ก่อนเก็บสมุดบัญชี
+SCENE|คนที่อยู่จนเลิกคาบพบโน้ตทักท้วงแผ่นสุดท้ายใต้สมุดบัญชี ในสมุดชุมนุมมีข้อความว่า “แก้รูปและขอโทษลูกค้า”
+SPEECH|ยังพอมีเวลาแก้อยู่ เราจะฟังเขาไหม
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “ก่อนเก็บสมุดบัญชี” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=45|extra=0|label=เปิดวงทบทวนอีกครั้ง
+PASS|npc=ดีที่ยังไม่ได้กลับกัน เจ้าของโน้ตเดินมาขอบคุณแล้ว|fx=skill:cunning+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=เขียนตอบทีละข้อ
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=0|extra=0|label=ขอถอยมาดูอยู่ข้างหลัง
+PASS|npc=คราวหน้าค่อยลองอีกที|fx=skill:leadership+1,bond-2
+CHOICE|4|skill=|req=0|extra=1|label=อยู่ต่อหลังเลิกคาบเพื่อเปิดวงทบทวนอีกครั้ง
+PASS|npc=เวลาที่เพิ่มมาช่วยให้เราแก้จุดที่ติดอยู่ได้พอดี|fx=skill:cunning+3,bond+7,health-1
+EVENT|15|skippable=0|speaker=junior
+SLOT|people
+TITLE|ลายมือข้างป้ายราคา
+SCENE|น้องเจอชื่อคุณในหน้าที่บันทึกเรื่อง “ส่งร้านต่อให้รุ่นน้อง” แล้วเว้นบรรทัดข้างล่างไว้ ในสมุดชุมนุมมีข้อความว่า “แก้รูปและขอโทษลูกค้า”
+SPEECH|ปีนี้ขอเขียนชื่อเราไว้บ้างได้ไหม
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+SPEECH_IF|c_maker_story|ตอน “ส่งร้านต่อให้รุ่นน้อง” เราได้เห็นฝีมือพี่แล้ว ปีนี้ขอเขียนชื่อเราไว้บ้างได้ไหม
+SPEECH_IF|returned|ตั้งแต่กลับมา ดูอะไรเปลี่ยนไปบ้าง
+SPEECH_IF|junior_left|น้องคนก่อนฝากให้ช่วยดูแลคนที่มาทีหลังด้วยนะ
+SPEECH_IF|y2_voice|คาบสุดท้ายก่อนปิดเทอมที่พี่ออกหน้าพูด เรายังจำได้เลย
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “ลายมือข้างป้ายราคา” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=speech|req=46|extra=0|label=ให้น้องเล่าเรื่องจากมุมตัวเอง
+PASS|npc=จะเขียนชื่อพี่ไว้ข้างกันด้วยนะ|fx=skill:cunning+2,skill:speech+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=แบ่งหน้ากระดาษให้คนละครึ่ง
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:cunning+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+EVENT|16|skippable=0|speaker=advisor
+SLOT|anchor
+VARIANT|close
+TITLE|แก้รูปและขอโทษลูกค้า
+SCENE|เมื่อถึงคาบสุดท้าย ทุกคนย้อนอ่านเรื่องต้นปี “ร้านออนไลน์มีลูกค้าร้องเรียนของไม่ตรงปก”
+SPEECH|ใครจะรับช่วงในปีหน้า
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร ใครจะรับช่วงในปีหน้า
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ ใครจะรับช่วงในปีหน้า
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ ใครจะรับช่วงในปีหน้า
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย ใครจะรับช่วงในปีหน้า
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “แก้รูปและขอโทษลูกค้า” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=|req=0|extra=0|label=ฝากวิธีทำไว้ในสมุด
+PASS|npc=เปิดเทอมมาใครก็อ่านตามได้|fx=skill:cunning+1,bond+2
+CHOICE|2|skill=|req=0|extra=0|label=เสนอตัวเป็นประธานปีหน้า
+PASS|npc=ครูจะจดชื่อเธอไว้ให้ที่ประชุมพิจารณา|fx=skill:cunning+1,bond+3|flag=offer_captain
+CHOICE|3|skill=|req=0|extra=0|label=ขอเว้นตำแหน่งประธานปีหน้า
+PASS|npc=ครูจะเว้นชื่อเธอตามที่ขอ|fx=skill:leadership+1,hap+2|flag=decline_captain
+CHOICE|4|skill=|req=0|extra=1|label=อยู่ต่อเพื่อเล่าเรื่อง “แก้รูปและขอโทษลูกค้า” ให้น้องฟัง
+PASS|npc=ตอนนี้น้องรู้แล้วว่าปีหน้าต้องเริ่มตรงไหน|fx=skill:cunning+3,bond+6
+EVENT|16|skippable=0|speaker=advisor
+SLOT|anchor
+VARIANT|farewell
+TITLE|อำลา แก้รูปและขอโทษลูกค้า
+SCENE|เมื่อถึงคาบสุดท้าย ทุกคนย้อนอ่านเรื่องต้นปี “ร้านออนไลน์มีลูกค้าร้องเรียนของไม่ตรงปก”
+SPEECH|ก่อนออกจากห้องนี้ อยากฝากเรื่องของเธอไว้กับใคร
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร ก่อนออกจากห้องนี้ อยากฝากเรื่องของเธอไว้กับใคร
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ ก่อนออกจากห้องนี้ อยากฝากเรื่องของเธอไว้กับใคร
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ ก่อนออกจากห้องนี้ อยากฝากเรื่องของเธอไว้กับใคร
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย ก่อนออกจากห้องนี้ อยากฝากเรื่องของเธอไว้กับใคร
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “อำลา แก้รูปและขอโทษลูกค้า” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=|req=0|extra=0|label=ให้ชุมนุมเลือกกันเอง
+PASS|npc=ให้ทุกคนได้ตัดสินใจด้วยกันก็ดีเหมือนกัน|fx=skill:cunning+1,bond+2
+CHOICE|2|skill=|req=0|extra=0|label=ฝากงานไว้กับ {junior}|successor=junior
+PASS|npc=ครูจะช่วยดูตอนน้องเริ่มรับช่วงให้นะ|fx=skill:cunning+1,rel:junior+6,bond+4
+CHOICE|3|skill=|req=0|extra=0|label=ขอให้ {buddy} รับช่วง|successor=buddy
+PASS|npc=เราจะเก็บชื่อของทั้งคู่ไว้ด้วยกัน|fx=skill:cunning+1,rel:buddy+6,bond+4
+CHOICE|4|skill=|req=0|extra=1|label=เปิดวงเล่าเรื่อง “แก้รูปและขอโทษลูกค้า” แล้วให้ทุกคนเลือก
+PASS|npc=ได้ยินเรื่องนี้จากปากเธอ ใคร ๆ ก็อยากมาช่วยกัน|fx=skill:cunning+3,bond+6
+RESERVE|5|skill=|req=0|extra=0|label=ฝากจดหมายให้คนที่ชุมนุมเลือก
+PASS|npc=ครูจะเก็บจดหมายนี้ไว้ให้คนที่รับช่วงต่อ|fx=skill:leadership+1,hap+2
+EVENT|1|skippable=0|speaker=advisor
+SLOT|anchor
+VARIANT|return
+TITLE|กลับมาที่สมุดบัญชี
+SCENE|หลังจากห่างไป คุณกลับมาเปิดสมุดหน้า “ส่งร้านต่อให้รุ่นน้อง” ที่นั่งเดิมมีคนอื่นนั่งอยู่แล้ว
+SPEECH|จำกันได้ไหม วันนี้อยากกลับมาเริ่มตรงไหน
+SPEECH_IF|standing:captain|ในฐานะประธาน เธอคิดว่าอย่างไร จำกันได้ไหม วันนี้อยากกลับมาเริ่มตรงไหน
+SPEECH_IF|standing:core|ทุกคนรอฟังตัวหลักอย่างเธออยู่ จำกันได้ไหม วันนี้อยากกลับมาเริ่มตรงไหน
+SPEECH_IF|standing:regular|เธออยู่ช่วยมาตลอด ลองบอกครูสิ จำกันได้ไหม วันนี้อยากกลับมาเริ่มตรงไหน
+SPEECH_IF|standing:drifting|พักนี้ไม่ค่อยได้คุยกันเลย จำกันได้ไหม วันนี้อยากกลับมาเริ่มตรงไหน
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “กลับมาที่สมุดบัญชี” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=32|extra=0|label=ขอเข้ากลุ่มกับคนที่เพิ่งมา
+PASS|npc=เดี๋ยวครูจะแนะนำให้คนที่เพิ่งมารู้จักเธอก่อนเลย|fx=skill:cunning+2,skill:leadership+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ช่วยจัดสมุดบัญชี
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:cunning+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:cunning+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:cunning+1,hap-1,bond-2
+ROUTE|*
+EVENT|3|skippable=1|speaker=advisor
+SLOT|standing
+STANDING|captain
+TITLE|โต๊ะประธานกับชั้นสินค้า
+SCENE|คนลงชื่อดูแลชั้นสินค้าขอถอนตัวพร้อมกันสองคน
+SPEECH|ถ้าเธอต้องขาดบ้าง ใครจะรับช่วงได้ทัน
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “โต๊ะประธานกับชั้นสินค้า” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=34|extra=0|label=จัดคู่เวรแล้วสลับคนคุม
+PASS|npc=รายชื่อคู่เวรของชั้นสินค้าครบแล้ว เธอพักได้บ้างแล้วนะ|fx=skill:main+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=รับเวรว่างไว้ก่อน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:main+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:main+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+EVENT|3|skippable=1|speaker=junior
+SLOT|standing
+STANDING|regular
+TITLE|มือที่ว่างกับชั้นสินค้า
+SCENE|คนรับผิดชอบชั้นสินค้าหายไปตั้งแต่พักเที่ยง
+SPEECH|ใครพอจะช่วยออกหน้าให้กลุ่มเราบ้าง
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “มือที่ว่างกับชั้นสินค้า” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=speech|req=34|extra=0|label=อาสาคุยกับทั้งสองกลุ่ม
+PASS|npc=ทีนี้ก็มีคนรับฟังเรื่องชั้นสินค้าเสียที|fx=skill:main+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ช่วยจดสิ่งที่ตกลงกัน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:main+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:main+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+EVENT|3|skippable=1|speaker=junior
+SLOT|standing
+STANDING|core
+TITLE|ที่ของตัวหลักกับชั้นสินค้า
+SCENE|ทุกคนรอให้คุณเริ่มก่อน ทั้งที่ชั้นสินค้าอยู่ตรงหน้าน้อง
+SPEECH|ถ้าต้องสอนให้จบในคาบเดียว จะเริ่มจากตรงไหน
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “ที่ของตัวหลักกับชั้นสินค้า” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=main|req=34|extra=0|label=สาธิตแล้วให้น้องสอนกลับ
+PASS|npc=น้องคนแรกสอนคนถัดไปได้เองแล้ว|fx=skill:main+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=แบ่งให้ลองทีละคน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:main+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:main+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+EVENT|3|skippable=1|speaker=junior
+SLOT|standing
+STANDING|drifting
+TITLE|เก้าอี้ริมประตูกับชั้นสินค้า
+SCENE|ไม่มีชื่อคุณในตารางดูแลชั้นสินค้า
+SPEECH|ยังอยากกลับมาทำด้วยกันไหม
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “เก้าอี้ริมประตูกับชั้นสินค้า” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=34|extra=0|label=หางานตกหล่นแล้วขอรับผิดชอบ
+PASS|npc=งั้นเวรดูแลชั้นสินค้าครั้งหน้าขอใส่ชื่อเธอด้วยนะ|fx=skill:main+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ขอช่วยเก็บของหลังเลิกคาบ
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:main+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:main+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+EVENT|7|skippable=0|speaker=advisor
+SLOT|standing
+STANDING|captain
+TITLE|โต๊ะประธานกับสมุดบัญชี
+SCENE|ครูอยากให้ตั้งคนช่วยดูแลสมุดบัญชีอีกหนึ่งคน
+SPEECH|ถ้าเธอต้องขาดบ้าง ใครจะรับช่วงได้ทัน
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “โต๊ะประธานกับสมุดบัญชี” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=38|extra=0|label=จัดคู่เวรแล้วสลับคนคุม
+PASS|npc=รายชื่อคู่เวรของสมุดบัญชีครบแล้ว เธอพักได้บ้างแล้วนะ|fx=skill:main+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=รับเวรว่างไว้ก่อน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:main+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:main+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+EVENT|7|skippable=0|speaker=junior
+SLOT|standing
+STANDING|regular
+TITLE|มือที่ว่างกับสมุดบัญชี
+SCENE|สองกลุ่มถกกันเรื่องสมุดบัญชีจนไม่มีใครฟังใคร
+SPEECH|ใครพอจะช่วยออกหน้าให้กลุ่มเราบ้าง
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “มือที่ว่างกับสมุดบัญชี” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=speech|req=38|extra=0|label=อาสาคุยกับทั้งสองกลุ่ม
+PASS|npc=ทีนี้ก็มีคนรับฟังเรื่องสมุดบัญชีเสียที|fx=skill:main+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ช่วยจดสิ่งที่ตกลงกัน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:main+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:main+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+EVENT|7|skippable=0|speaker=junior
+SLOT|standing
+STANDING|core
+TITLE|ที่ของตัวหลักกับสมุดบัญชี
+SCENE|มีคนอยากลองทำแทนคุณ เขาเตรียมสมุดบัญชีมาพร้อมแล้ว
+SPEECH|ถ้าต้องสอนให้จบในคาบเดียว จะเริ่มจากตรงไหน
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “ที่ของตัวหลักกับสมุดบัญชี” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=main|req=38|extra=0|label=สาธิตแล้วให้น้องสอนกลับ
+PASS|npc=น้องคนแรกสอนคนถัดไปได้เองแล้ว|fx=skill:main+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=แบ่งให้ลองทีละคน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:main+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:main+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+EVENT|7|skippable=0|speaker=junior
+SLOT|standing
+STANDING|drifting
+TITLE|เก้าอี้ริมประตูกับสมุดบัญชี
+SCENE|คุณจำที่เก็บสมุดบัญชีได้ แต่ทุกคนย้ายของกันแล้ว
+SPEECH|ยังอยากกลับมาทำด้วยกันไหม
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “เก้าอี้ริมประตูกับสมุดบัญชี” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=38|extra=0|label=หางานตกหล่นแล้วขอรับผิดชอบ
+PASS|npc=งั้นเวรดูแลสมุดบัญชีครั้งหน้าขอใส่ชื่อเธอด้วยนะ|fx=skill:main+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ขอช่วยเก็บของหลังเลิกคาบ
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:main+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:main+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+EVENT|11|skippable=1|speaker=advisor
+SLOT|standing
+STANDING|captain
+TITLE|โต๊ะประธานกับป้ายราคา
+SCENE|สองฝ่ายขอใช้ป้ายราคาในเวลาเดียวกัน
+SPEECH|ถ้าเธอต้องขาดบ้าง ใครจะรับช่วงได้ทัน
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “โต๊ะประธานกับป้ายราคา” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=leadership|req=42|extra=0|label=จัดคู่เวรแล้วสลับคนคุม
+PASS|npc=รายชื่อคู่เวรของป้ายราคาครบแล้ว เธอพักได้บ้างแล้วนะ|fx=skill:main+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=รับเวรว่างไว้ก่อน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:main+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:main+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+EVENT|11|skippable=1|speaker=junior
+SLOT|standing
+STANDING|regular
+TITLE|มือที่ว่างกับป้ายราคา
+SCENE|มีที่ว่างหนึ่งที่ในทีมดูแลป้ายราคา
+SPEECH|ใครพอจะช่วยออกหน้าให้กลุ่มเราบ้าง
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “มือที่ว่างกับป้ายราคา” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=speech|req=42|extra=0|label=อาสาคุยกับทั้งสองกลุ่ม
+PASS|npc=ทีนี้ก็มีคนรับฟังเรื่องป้ายราคาเสียที|fx=skill:main+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ช่วยจดสิ่งที่ตกลงกัน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:main+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:main+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+EVENT|11|skippable=1|speaker=junior
+SLOT|standing
+STANDING|core
+TITLE|ที่ของตัวหลักกับป้ายราคา
+SCENE|ครูฝากให้คุณสอนกลุ่มที่ยังไม่เคยจับป้ายราคา
+SPEECH|ถ้าต้องสอนให้จบในคาบเดียว จะเริ่มจากตรงไหน
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “ที่ของตัวหลักกับป้ายราคา” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=main|req=42|extra=0|label=สาธิตแล้วให้น้องสอนกลับ
+PASS|npc=น้องคนแรกสอนคนถัดไปได้เองแล้ว|fx=skill:main+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=แบ่งให้ลองทีละคน
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:main+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:main+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+EVENT|11|skippable=1|speaker=junior
+SLOT|standing
+STANDING|drifting
+TITLE|เก้าอี้ริมประตูกับป้ายราคา
+SCENE|เพื่อนส่งป้ายราคาข้ามคุณไปให้คนถัดไป
+SPEECH|ยังอยากกลับมาทำด้วยกันไหม
+SPEECH_FALLBACK|ครูอยากฟังความเห็นของเธอเรื่องนี้บ้าง
+ABSENT|ระหว่างที่คุณไม่อยู่ สมาชิกจดเรื่อง “เก้าอี้ริมประตูกับป้ายราคา” ลงในสมุดของ{club} แล้วแบ่งหน้าที่กันเอง
+CHOICE|1|skill=cunning|req=42|extra=0|label=หางานตกหล่นแล้วขอรับผิดชอบ
+PASS|npc=งั้นเวรดูแลป้ายราคาครั้งหน้าขอใส่ชื่อเธอด้วยนะ|fx=skill:main+2,bond+5,pop+1
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2
+CHOICE|2|skill=|req=0|extra=0|label=ขอช่วยเก็บของหลังเลิกคาบ
+PASS|npc=ค่อย ๆ ทำตามนี้ก็ทัน|fx=skill:main+1,bond+2,rel:junior+3
+CHOICE|3|skill=|req=bond:40|extra=0|label=ขอแรงคนที่เคยทำด้วยกัน
+PASS|npc=เรียกครั้งเดียวก็มากันครบเลย|fx=skill:main+2,bond+4,hap+2
+FAIL|npc=ยังมีคนตามไม่ทัน เราเก็บเรื่องนี้ไว้คุยกันอีกทีนะ|fx=skill:main+1,hap-1,bond-2

@@ -50,6 +50,8 @@ namespace ClassAndClan.Game
                     return !dating;
                 case "heartbreak": case "memory_choice": case "grad_ex":
                     return l != null && l.stage == "ex";
+                case "self_wonder": case "self_discover": case "npc_discover": case "partner_closet":
+                    return DiscoveryStillValid(state, sc, l);
                 default:
                     return true;
             }
@@ -72,23 +74,50 @@ namespace ClassAndClan.Game
 
         // ================= ฉากที่ผู้เล่นเริ่มเองจากการ์ดคน =================
 
-        /// <summary>ตัวเลือก "หาจังหวะบอกความในใจ" เปิดเมื่อหัวใจฝั่งผู้เล่นสุกงอมแล้ว (ไม่การันตีว่าอีกฝ่ายจะตอบตกลง)</summary>
-        public static bool CanConfess(GameState state, Student s)
+        /// <summary>หัวใจและความสัมพันธ์ถึงเกณฑ์บอกความในใจ และมีช่องทางสารภาพที่ใช้ได้อย่างน้อย 1 ทาง (ยังไม่คิดพลังงานวันนี้)</summary>
+        public static bool CanShowConfess(GameState state, Student s)
         {
             if (!Enabled(state) || s == null || s.id == MeId(state)) return false;
             var l = Link(state, s.id);
             var rel = PeopleSystem.FindStudentRelation(state, s.id);
             if (l == null || rel == null || !rel.known || l.stage == "dating" || l.stage == "ex") return false;
             if (l.playerFeel < RomanceCatalog.ConfessFeel || rel.close < RomanceCatalog.ConfessClose) return false;
-            return state.clock.Turn - l.rejectedTurn >= RomanceCatalog.ConfessCooldownTurns;
+            int turn = state.clock.Turn;
+            if (turn - l.rejectedTurn < RomanceCatalog.ConfessCooldownTurns) return false;
+            foreach (var cid in RomanceCatalog.ConfessPlaces)
+                if (ConfessPlaceBlock(state, s, rel, turn, cid) == null)
+                    return true;
+            return false;
         }
+
+        /// <summary>ต้นทุนพลังงานของการบอกความในใจกับนักเรียนคนนี้</summary>
+        public static int ConfessEnergyCost(GameState state, Student s)
+        {
+            if (state == null || s == null) return 0;
+            var rel = PeopleSystem.FindStudentRelation(state, s.id);
+            return SocialSystem.EvaluateTalkEnergy(state, s, rel).TalkEnergy;
+        }
+
+        /// <summary>เหตุผลที่ยังกดบอกความในใจไม่ได้ตอนนี้ (null = เปิดฉากและเลือกได้อย่างน้อย 1 ทาง)</summary>
+        public static string ConfessBlockReason(GameState state, Student s)
+        {
+            if (!CanShowConfess(state, s)) return Loc.Get("game.hos.err.unavailable");
+            int cost = ConfessEnergyCost(state, s);
+            if (state.player.energy < cost) return Loc.Format("game.people.act.no_energy", cost);
+            return null;
+        }
+
+        /// <summary>ตัวเลือก "หาจังหวะบอกความในใจ" เปิดเมื่อหัวใจสุกงอม มีช่องทางที่ใช้ได้ และพลังงานวันนี้พอ</summary>
+        public static bool CanConfess(GameState state, Student s) =>
+            CanShowConfess(state, s) && ConfessBlockReason(state, s) == null;
 
         public static bool CanBreakUp(GameState state, Student s) => Enabled(state) && s != null && IsDating(state, s.id);
 
         public static bool CanGoPublic(GameState state, Student s)
         {
             var l = s != null ? Link(state, s.id) : null;
-            return Enabled(state) && l != null && l.stage == "dating" && l.secret;
+            // แฟนที่ยังไม่เปิดตัวเรื่องเพศวิถีขอคบกันเงียบ ๆ ไปก่อน (ฉาก partner_closet)
+            return Enabled(state) && l != null && l.stage == "dating" && l.secret && !PartnerInCloset(state, s);
         }
 
         /// <summary>เปิดตัวให้เพื่อนรู้ (คืนข้อความแจ้งบนการ์ด)</summary>
@@ -166,13 +195,28 @@ namespace ClassAndClan.Game
             if (sc.sceneId == "confess" && sc.beat == 2)
             {
                 if (sc.result == "yes") return new[] { "secret", "open" };
-                return sc.result == "no:not_ready" ? new[] { "graceful", "wait", "insist" } : new[] { "graceful", "still_friends" };
+                return sc.result == "no:not_ready" || sc.result == "no:closet" ? new[] { "graceful", "wait", "insist" } : new[] { "graceful", "still_friends" };
             }
+            if (sc.sceneId == "self_discover")
+                return sc.arg == 0 ? new[] { "same", "bisexual", "unsure", "not_ready" } : new[] { "bisexual", "unsure", "not_ready" };
             if (sc.sceneId == "heartbreak")
                 return new[] { IsSeatmate(state, S(state, sc.studentId)) ? "move_seat" : "focus", "vent_bestie", "keep_in" };
             if (sc.sceneId == "couple_goal" && (state.Me?.grade ?? 1) >= GameCatalog.Grades)
                 return new[] { "clean_term", "no_goal" };
             return def.Beats[Math.Min(sc.beat, def.Beats.Length - 1)];
+        }
+
+        static string ConfessPlaceBlock(GameState state, Student s, Relation rel, int turn, string cid)
+        {
+            switch (cid)
+            {
+                case "classroom": return SameRoom(state, s) ? null : Loc.Format("game.rom.block.not_classmate", GameText.Nick(s));
+                case "library": return SocialSystem.IsGraduatedOrInactive(s) ? Loc.Format("game.rom.block.graduated", GameText.Nick(s)) : null;
+                case "club": return SameClub(state, s) ? null : Loc.Format("game.rom.block.not_clubmate", GameText.Nick(s));
+                case "date": return rel != null && turn - rel.lastHangoutTurn <= 9 ? null : Loc.Format("game.rom.block.no_recent_date", GameText.Nick(s));
+                case "friend": return MutualFriend(state, s) != null ? null : Loc.Format("game.rom.block.no_mutual", GameText.Nick(s));
+                default: return null;
+            }
         }
 
         static string ChoiceBlock(GameState state, RomanceScene sc, string cid, Student s)
@@ -186,17 +230,17 @@ namespace ClassAndClan.Game
             }
             if (sc.sceneId == "confess" && sc.beat == 0)
             {
-                switch (cid)
-                {
-                    case "classroom": return SameRoom(state, s) ? null : Loc.Format("game.rom.block.not_classmate", GameText.Nick(s));
-                    case "library": return SocialSystem.IsGraduatedOrInactive(s) ? Loc.Format("game.rom.block.graduated", GameText.Nick(s)) : null;
-                    case "club": return SameClub(state, s) ? null : Loc.Format("game.rom.block.not_clubmate", GameText.Nick(s));
-                    case "date": return rel != null && turn - rel.lastHangoutTurn <= 9 ? null : Loc.Format("game.rom.block.no_recent_date", GameText.Nick(s));
-                    case "friend": return MutualFriend(state, s) != null ? null : Loc.Format("game.rom.block.no_mutual", GameText.Nick(s));
-                }
+                string placeBlock = ConfessPlaceBlock(state, s, rel, turn, cid);
+                if (placeBlock != null) return placeBlock;
             }
             if (sc.sceneId == "heartbreak" && cid == "vent_bestie" && BestieOfPlayer(state, sc.studentId) == null)
                 return Loc.Get("game.rom.block.no_bestie");
+            if (sc.sceneId == "self_wonder" && cid == "ask_bestie" && BestieOfPlayer(state, sc.studentId) == null)
+                return Loc.Get("game.rom.block.no_bestie");
+            // แฟนที่ยังไม่เปิดตัวขอคบกันเงียบ ๆ ก่อน
+            if (((sc.sceneId == "confess" && sc.beat == 2 && sc.result == "yes" && cid == "open") || (sc.sceneId == "npc_confess" && cid == "accept_open"))
+                && PartnerInCloset(state, s))
+                return Loc.Format("game.rom.block.closet", GameText.Nick(s));
             return null;
         }
 
@@ -216,6 +260,7 @@ namespace ClassAndClan.Game
                 n1 = Loc.Get("cc.trait." + TraitShifts[sc.arg].src);
                 n2 = Loc.Get("cc.trait." + TraitShifts[sc.arg].dst);
             }
+            if (id == "self_discover") n2 = SameLabel(state);
             v.StudentId = sc.studentId;
             v.Emoji = def.Emoji;
             v.Title = Loc.Format("game.rom.sc." + id + ".title", n0, n1, n2);
@@ -226,6 +271,7 @@ namespace ClassAndClan.Game
             else if (id == "crisis" && sc.beat == 0 && sc.arg == 1) sayKey = "game.rom.sc.crisis.say_me";
             else if (id == "grad_secret" && sc.arg == 1) sayKey = "game.rom.sc.grad_secret.say_npc";
             else if (id == "protector_bond" && sc.arg == 0) sayKey = "game.rom.sc.protector_bond.say_me";
+            else if ((id == "self_wonder" || id == "self_discover") && sc.arg == 1) sayKey = "game.rom.sc." + id + ".say_other";
             else if (id == "trait_shift" && sc.arg >= 0 && sc.arg < TraitShifts.Length && !TraitShifts[sc.arg].positive) sayKey = "game.rom.sc.trait_shift.say_neg";
             v.Say = Loc.Format(sayKey, n0, n1, n2);
 
@@ -261,6 +307,8 @@ namespace ClassAndClan.Game
                 case "crisis": o = ResolveCrisis(state, sc, s, choiceId); break;
                 case "breakup": o = ResolveBreakup(state, sc, s, choiceId); break;
                 case "ex_reunion": o = ResolveReunion(state, sc, s, choiceId); break;
+                case "self_wonder": case "self_discover": case "npc_discover": case "partner_closet":
+                    o = ResolveDiscovery(state, sc, s, choiceId); break;
                 default: o = ResolveSingle(state, sc, s, choiceId); break;
             }
             }
@@ -314,14 +362,19 @@ namespace ClassAndClan.Game
             return best;
         }
 
-        static void ChargeTalk(GameState state, Student s)
+        static bool TryChargeTalk(GameState state, Student s)
         {
             var rel = PeopleSystem.FindOrCreateStudentRelation(state, s);
+            if (rel == null) return false;
             int cost = SocialSystem.EvaluateTalkEnergy(state, s, rel).TalkEnergy;
+            if (state.player.energy < cost) return false;
             state.player.energy = Math.Max(0, state.player.energy - cost);
             rel.known = true;
             rel.lastTalkTurn = state.clock.Turn;
+            return true;
         }
+
+        static void ChargeTalk(GameState state, Student s) => TryChargeTalk(state, s);
 
         // ================= 1. วินาทีสารภาพ =================
 
@@ -360,6 +413,7 @@ namespace ClassAndClan.Game
                 string reason = null;
                 if (!NpcAttractedToPlayer(state, s)) reason = "not_attracted";
                 else if (s.partnerId >= 0 && s.partnerId != MeId(state)) reason = "taken";
+                else if (ClosetBlocks(state, s, rel, ClosetTrust)) reason = "closet";   // ยังไม่กล้ายอมรับ ต้องไว้ใจกันมากกว่านี้
                 else
                 {
                     string origin = OriginOf(state, s, rel);
@@ -379,7 +433,7 @@ namespace ClassAndClan.Game
 
             var friend = S(state, sc.otherId);
             var snap = Snap.Take(state, s, friend);
-            ChargeTalk(state, s);
+            if (!TryChargeTalk(state, s)) return null;
             l.confessTurn = turn;
             l.lastContactTurn = turn;
             string place = sc.arg >= 0 && sc.arg < RomanceCatalog.ConfessPlaces.Length ? RomanceCatalog.ConfessPlaces[sc.arg] : "classroom";
@@ -904,6 +958,7 @@ namespace ClassAndClan.Game
                             var meStu = state.Me;
                             if (meStu?.traits != null)
                                 meStu.traits = meStu.traits.Select(t => t == src ? dst : t).Distinct().ToArray();
+                            if (meStu?.growth != null) PersonalityGrowth.Initialize(state, meStu);
                         }
                     }
                     var (f0, t0, _) = TraitShifts[Clamp(sc.arg, 0, TraitShifts.Length - 1)];
@@ -1280,6 +1335,8 @@ namespace ClassAndClan.Game
                 bool promiseOpen = pl.familyPromise != null && pl.familyPromise.kind == "partner_family" && !pl.familyPromise.resolved;
                 if (dated >= 9 && !pl.familyApproved && !promiseOpen && (atm == "strict_academic" || atm == "high_expectation") && (p.study < 50 || s.study < 50))
                     Cand("partner_family", 40, false, s.id, -1, 0, "fam@" + s.id + "@" + pl.datingSince);
+                if (dated >= 6 && pl.secret && PartnerInCloset(state, s))
+                    Cand("partner_closet", 46, false, s.id, -1, 0, "pcl@" + s.id + "@" + pl.datingSince);
                 if (dated >= 12 && pl.goal == "")
                     Cand("couple_goal", 35, false, s.id, -1, 0, "goal@" + s.id + "@" + StudyPlan.CurrentTermNumber(state));
                 if (pl.rebound && dated >= 4 && dated <= 15 && rng.Next(100) < 15)
@@ -1318,6 +1375,23 @@ namespace ClassAndClan.Game
                 }
             }
 
+            // ---- ค้นพบตัวเอง: ใจผู้เล่นเริ่มหวั่นไหว · NPC ใจลื่นไหลมาปรึกษา ----
+            {
+                var idn = ro.identity;
+                string ex = ExcludedGender(state);
+                var ps = S(state, idn.pullStudentId);
+                if (ex != "" && ps != null && ps.gender == ex && ps.id != myId && !SocialSystem.IsGraduatedOrInactive(ps) && turn >= idn.nextSceneTurn)
+                {
+                    int dArg = ex == PlayerGender(state) ? 0 : 1;   // 0 ใจเอนมาทางเพศเดียวกัน · 1 ใจเอนไปทางต่างเพศ
+                    if (idn.stage == "wondering" && idn.pull >= DiscoverPull && idn.doubt < DiscoverDoubtMax)
+                        Cand("self_discover", 62, false, ps.id, -1, dArg, null);
+                    else if (idn.stage == "" && idn.pull >= WonderPull)
+                        Cand("self_wonder", 56, false, ps.id, -1, dArg, null);
+                }
+                var fluid = FluidCandidate(state);
+                if (fluid != null) Cand("npc_discover", 57, false, fluid.id, -1, 0, "ndisc@" + fluid.id);
+            }
+
             // ---- NPC รุกก่อน และคนรอบตัว ----
             foreach (var l in ro.links)
             {
@@ -1326,7 +1400,8 @@ namespace ClassAndClan.Game
                 if (s == null || SocialSystem.IsGraduatedOrInactive(s)) continue;
                 var rel = PeopleSystem.FindStudentRelation(state, s.id);
                 if (rel == null) continue;
-                bool attracted = NpcAttractedToPlayer(state, s) && PlayerOpenTo(state, s) && NpcMayInitiate(state, s);
+                bool attracted = NpcAttractedToPlayer(state, s) && PlayerOpenTo(state, s) && NpcMayInitiate(state, s)
+                    && !ClosetBlocks(state, s, rel, ClosetInitiateTrust);   // คนที่ยังไม่เปิดตัวไม่กล้ารุกก่อนจนกว่าจะไว้ใจกันมาก
 
                 int confessAt = RomanceCatalog.NpcConfessFeel + (LoveStyleOf(state, s) == "shy" ? 10 : 0);
                 if (attracted && l.npcFeel >= confessAt && rel.close >= 50 && s.partnerId < 0

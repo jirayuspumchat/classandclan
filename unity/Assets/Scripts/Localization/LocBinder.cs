@@ -31,7 +31,7 @@ namespace ClassAndClan.Localization
 
             void Apply()
             {
-                foreach (var t in bound) t.text = Loc.Get(((Binding)t.userData).key);
+                foreach (var t in bound) t.text = ThaiWordWrap.Wrap(Loc.Get(((Binding)t.userData).key));
             }
 
             Apply();

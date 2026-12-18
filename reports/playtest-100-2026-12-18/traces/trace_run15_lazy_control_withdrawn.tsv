@@ -1,0 +1,13 @@
+turn	day	happiness	health	fatigue	study	energyMax	depressed	critHapStreak	cleaningZone	utilitiesZone	isolationStreak	burnout	tasks	new_feed_keys
+1	w1d1	58	70	0	45	45	False	0	60	58	1	False	3	feed.placed_random,feed.term_open,feed.homeroom,feed.deskmate,feed.lunch,feed.allowance,soc.goal.friendship.started,feed.npc_serendipity
+2	w1d2	53	70	0	45	70	False	0	60	58	2	False	4	feed.cev.good,feed.task.missed_hw,soc.goal.study.started,feed.npc_serendipity,feed.npc_serendipity
+3	w2d0	51	70	0	46	45	False	0	90	90	0	False	4	soc.invite.feed.tutor,feed.met_student,club.feed.enrolled,club.feed.timeout_central,club.feed.adddrop_open_central,feed.allowance,feed.cal.recruiting,soc.goal.friendship.started,feed.npc_serendipity
+4	w2d1	38	71	0	46	45	False	0	90	90	1	False	4	soc.feed.ev.hos_toxic_provoke,club.feed.absent_warn,feed.task.missed_hw,soc.goal.friendship.completed,feed.npc_serendipity
+5	w2d2	34	72	0	47	70	False	0	90	90	0	False	4	soc.invite.feed.tutor,feed.met_student,soc.feed.ev.react_teacher_warning,feed.cev.good,feed.task.missed_hw,feed.task.missed_redo,feed.low_happiness,soc.goal.study.completed,feed.npc_serendipity,room.feed.inspect_good
+6	w3d0	33	73	0	35	45	False	0	90	90	0	False	4	soc.invite.feed.tutor,feed.met_student,feed.task.missed_hw,feed.low_happiness,feed.class.brain_tired,feed.allowance,feed.cal.candidacy,soc.goal.study.completed,feed.npc_serendipity
+7	w3d1	28	74	0	37	45	False	0	90	90	1	False	4	soc.feed.ev.clique_war_flashpoint,feed.cev.bad,club.feed.absent_warn,feed.task.missed_redo,feed.class.brain_tired,feed.npc_serendipity
+8	w3d2	23	75	0	37	75	False	0	90	90	2	False	4	soc.feed.ev.hos_witness_bully,feed.task.missed_redo,feed.task.missed_hw,soc.goal.study.completed,feed.npc_serendipity,room.feed.inspect_good
+9	w4d0	18	76	0	37	52	False	0	90	90	3	False	5	soc.feed.ev.react_burnout_checkin,feed.task.missed_redo,soc.feed.lonely_warn,feed.class.brain_tired,feed.allowance,soc.goal.study.completed,soc.goal.friendship.completed
+10	w4d1	7	77	0	35	58	False	1	90	90	4	True	5	club.feed.absent_warn,feed.task.missed_hw,soc.feed.burnout_start,feed.class.brain_tired,feed.setback_happiness,soc.goal.friendship.expired,soc.feed.promise_teacher_fail
+11	w4d2	2	78	0	33	73	False	2	90	90	5	True	4	soc.feed.ev.react_parent_pressure,feed.task.missed_redo,feed.task.missed_hw,feed.low_study,hos.feed.withdrawn_warn_1,room.feed.inspect_good
+12	w5d0	2	79	0	32	52	True	3	90	90	0	True	4	soc.invite.feed.tutor,feed.met_student,soc.feed.ev.hos_toxic_provoke,feed.cev.mixed,feed.allowance,soc.goal.study.started,hos.feed.player_depressed,hos.feed.withdrawn_warn_2

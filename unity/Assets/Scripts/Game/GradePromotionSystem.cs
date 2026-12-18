@@ -482,7 +482,12 @@ namespace ClassAndClan.Game
             me.grade = toGrade;
             me.trackId = targetTrack;
             w.playerRoom = targetRoom.id;
-            if (state.character != null) state.character.grade = toGrade;
+            RoomItemSystem.Ensure(state);
+            if (state.character != null)
+            {
+                state.character.grade = toGrade;
+                state.character.ApplySchoolUniform();
+            }
 
             targetRoom.trackId = targetTrack;
             // ครูอยู่ประจำชั้น: ขึ้นชั้นใหม่เจอครูประจำวิชาและครูประจำชั้นชุดใหม่ของห้องนั้น ครูชั้นก่อนยังรู้จักกันเหมือนเดิม
@@ -500,7 +505,7 @@ namespace ClassAndClan.Game
 
             // 5. เชื่อมเพื่อนร่วมห้องใหม่เข้า relations (คนเก่าที่แยกห้องยังอยู่ใน relations เป็นเพื่อนต่างห้องในชั้นเดียวกัน!)
             var newClassmates = w.students.Where(s => s != null && s.room == targetRoom.id && s.id != me.id).ToList();
-            int deepAdded = 0;
+            int deepAdded = 0, introductions = 0;
             foreach (var mate in newClassmates)
             {
                 if (deepAdded < GameCatalog.DeepClassmates && mate.tier < 2)
@@ -508,18 +513,23 @@ namespace ClassAndClan.Game
                     mate.tier = 2;
                     deepAdded++;
                 }
-                if (PeopleSystem.FindStudentRelation(state, mate.id) == null)
+                var relation = PeopleSystem.FindStudentRelation(state, mate.id);
+                if (relation == null)
                 {
-                    bool introKnown = deepAdded <= GameCatalog.KnownAtStart;
-                    state.relations.Add(new Relation
+                    relation = new Relation
                     {
                         student = mate.id,
                         close = GameCatalog.RelationStart + (mate.group == me.group ? GameCatalog.RelationSameGroup : 0),
                         trust = GameCatalog.RelationStart,
                         respect = GameCatalog.RelationStart,
-                        known = introKnown,
-                        unlockedMask = introKnown ? 11 : 0,
-                    });
+                    };
+                    state.relations.Add(relation);
+                }
+                if (!relation.known && introductions < GameCatalog.KnownAtStart)
+                {
+                    relation.known = true;
+                    relation.unlockedMask |= 11;
+                    introductions++;
                 }
             }
 
@@ -529,6 +539,7 @@ namespace ClassAndClan.Game
             // ความรักข้ามห้อง/ข้ามสาย เป้าหมายคู่ "อยู่ห้องเดียวกันอีกปี" และรุ่นพี่แฟนที่เรียนจบไปก่อน
             RomanceSystem.OnNewAcademicYear(state, fromGrade, toGrade);
             HostilitySystem.OnNewSchoolYear(state);
+            GrowthSystem.InitializeSchool(state);
         }
 
         /// <summary>จัดลำดับห้องเรียนใหม่จริงให้นักเรียนทั้ง 600 คนในชั้นปี g เมื่อเลื่อนขึ้นชั้น g+1</summary>

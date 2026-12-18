@@ -1,0 +1,187 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ClassAndClan.UI;
+
+namespace ClassAndClan.Game
+{
+    /// <summary>
+    /// ระบบ 7 เสาหลักประจำโซนห้องเรียน (v2.0 Living Classroom)
+    /// จัดมาตรฐานสิ่งของทั้ง 40 ชิ้นเข้ากับ 7 เสาหลักที่ส่งผลจริงต่อเกมหลัก:
+    /// - Front (คุณภาพการสอน) → ความเข้าใจในคาบ (Mastery)
+    /// - Seating (สมาธิและพื้นที่ส่วนตัว) → แรงสมองสูงสุด (studyEnergyMax) และคะแนนในคาบ (classScore)
+    /// - Wall (ข้อมูลและระเบียบ) → คุณภาพงาน / ข่าวลือ / ความเป็นระเบียบ
+    /// - Utilities (บรรยากาศ) → ความสุข ความเหนื่อยล้า และอารมณ์/ความเครียดของ NPC ทั้งห้อง
+    /// - Entrance (ความปลอดภัย) → โอกาสเกิดเหตุการณ์บูลลี่/ทำของพังจาก NPC
+    /// - Cleaning (สุขอนามัย) → สุขภาพ (health) และการตรวจห้องวันศุกร์
+    /// - Shared (สวัสดิการและกองกลาง) → การฟื้นตัวจากความเหนื่อยล้า/หมดไฟ
+    /// </summary>
+    public static class RoomPillarSystem
+    {
+        public const int BuffAt = 75, WarnBelow = 40, CritBelow = 20;
+
+        static int Clamp(int n, int lo = 0, int hi = 100) => Math.Max(lo, Math.Min(hi, n));
+
+        public static LineIconKind ZoneIcon(RoomSubZone zone)
+        {
+            switch (zone)
+            {
+                case RoomSubZone.Front: return LineIconKind.ItemBoard;
+                case RoomSubZone.Seating: return LineIconKind.ItemStudentDesk;
+                case RoomSubZone.Wall: return LineIconKind.ItemNoticeBoard;
+                case RoomSubZone.Utilities: return LineIconKind.ItemAc;
+                case RoomSubZone.Entrance: return LineIconKind.ItemDoor;
+                case RoomSubZone.Cleaning: return LineIconKind.ItemBroom;
+                default: return LineIconKind.ItemFirstAid;
+            }
+        }
+
+        /// <summary>คะแนนเฉลี่ยถ่วงน้ำหนักของโซนหนึ่ง (0–100) · โซน Seating ให้น้ำหนักโต๊ะและเก้าอี้ของผู้เล่นจริง</summary>
+        public static int ZoneScore(GameState s, RoomSubZone zone)
+        {
+            var inv = RoomItemSystem.Ensure(s);
+            if (inv == null) return 60;
+            int total = 0, weights = 0;
+            foreach (var x in inv.items)
+            {
+                var d = RoomItemSystem.DefOf(x);
+                if (d.SubZone != zone) continue;
+                int c = x.condition;
+                if (RoomItemSystem.HasUnits(x))
+                {
+                    int mine = RoomItemEffects.MyUnit(s, x);
+                    if (mine >= 0) c = x.units[mine].condition;
+                }
+                total += d.Weight * Clamp(c);
+                weights += d.Weight;
+            }
+            return weights == 0 ? 60 : Clamp((int)Math.Round((double)total / weights));
+        }
+
+        /// <summary>ระดับของโซน: +1 = ดีเยี่ยม (ได้บัฟ) · 0 = ปกติ · -1 = โทรม · -2 = วิกฤต</summary>
+        public static int ZoneTier(int score)
+            => score >= BuffAt ? 1 : score < CritBelow ? -2 : score < WarnBelow ? -1 : 0;
+
+        public static int ZoneTier(GameState s, RoomSubZone zone) => ZoneTier(ZoneScore(s, zone));
+
+        public static string ZoneEffectKey(RoomSubZone zone, int tier)
+            => "game.room.pillar." + zone + "." + (tier > 0 ? "good" : tier < 0 ? "bad" : "ok");
+
+        // ---------- ผลเชิงกลไกต่อระบบหลัก (StudyPlan / TurnEngine) ----------
+
+        /// <summary>โซนหน้าห้อง (Front): ดีเยี่ยมได้ความเข้าใจ +1 · โทรม/วิกฤตเสียความเข้าใจเพิ่มเติม</summary>
+        public static int MasteryDelta(GameState s)
+        {
+            if (s?.world == null) return 0;
+            int t = ZoneTier(s, RoomSubZone.Front);
+            return t > 0 ? 1 : t < 0 ? t : 0;
+        }
+
+        /// <summary>โซนที่นั่ง (Seating): ดีเยี่ยมได้คะแนนเข้าเรียน +0.1 · โทรม/วิกฤตลดลง</summary>
+        public static int ClassScoreDeltaX10(GameState s)
+        {
+            if (s?.world == null) return 0;
+            int t = ZoneTier(s, RoomSubZone.Seating);
+            return t > 0 ? 1 : t < 0 ? t : 0;
+        }
+
+        /// <summary>โซนที่นั่ง (Seating): โต๊ะ/เก้าอี้และโซนที่นั่งดีเยี่ยมเพิ่มแรงสมองสูงสุด +1 · วิกฤตลดลง -1</summary>
+        public static int StudyEnergyBonus(GameState s)
+        {
+            if (s?.world == null) return 0;
+            int score = ZoneScore(s, RoomSubZone.Seating);
+            if (score >= BuffAt) return 1;
+            if (score < 25) return -1;
+            return 0;
+        }
+
+        /// <summary>โซน Utilities และ Shared กระทบความเหนื่อยล้ารายเทิร์น (ค่าบวก = เหนื่อยเพิ่ม · ค่าลบ = ฟื้นตัวดี)</summary>
+        public static int FatigueDelta(GameState s)
+        {
+            if (s?.world == null) return 0;
+            int delta = 0;
+            int util = ZoneTier(s, RoomSubZone.Utilities);
+            if (util == -2) delta += 5;
+            else if (util == -1) delta += 2;
+            if (ZoneTier(s, RoomSubZone.Shared) > 0) delta -= 2;
+            return delta;
+        }
+
+        /// <summary>โซน Utilities และ Shared กระทบแรงกดดันความสุขรายเทิร์น (ค่าบวก = ความสุขลดเพิ่ม · ค่าลบ = ลดแรงกดดัน)</summary>
+        public static int HappinessDrainDelta(GameState s)
+        {
+            if (s?.world == null) return 0;
+            int delta = 0;
+            int util = ZoneTier(s, RoomSubZone.Utilities);
+            if (util == -2) delta += 2;
+            else if (util == -1) delta += 1;
+            else if (util > 0) delta -= 1;
+            if (ZoneTier(s, RoomSubZone.Shared) > 0) delta -= 1;
+            return delta;
+        }
+
+        /// <summary>โซน Cleaning กระทบสุขภาพรายเทิร์น (ห้องสกปรกเสี่ยงป่วย · ห้องสะอาดมากช่วยรักษาสุขภาพ)</summary>
+        public static int HealthDelta(GameState s)
+        {
+            if (s?.world == null) return 0;
+            int score = ZoneScore(s, RoomSubZone.Cleaning);
+            if (score < CritBelow) return -2;
+            if (score < WarnBelow) return -1;
+            if (score >= 80) return 1;
+            return 0;
+        }
+
+        /// <summary>
+        /// เรียกต้นทุกเทิร์น: ให้สภาพ 7 โซนส่งผลต่อชีวิต NPC ทั้งห้องและการตรวจห้องวันศุกร์
+        /// </summary>
+        internal static void OnTurnTick(GameState s)
+        {
+            if (s?.world == null || s.player == null) return;
+            var inv = RoomItemSystem.Ensure(s);
+            if (inv == null) return;
+
+            // 1. บรรยากาศห้อง (Utilities) ส่งผลต่ออารมณ์และความเครียดของเพื่อนในห้องจริง
+            int utilTier = ZoneTier(s, RoomSubZone.Utilities);
+            if (utilTier != 0)
+            {
+                var peers = SocialSystem.ActiveClassmates(s);
+                int count = Math.Min(6, peers.Count);
+                for (int i = 0; i < count; i++)
+                {
+                    int idx = (s.clock.Turn * 7 + i * 5) % peers.Count;
+                    var mate = peers[idx];
+                    if (utilTier > 0) NpcLifeSystem.ApplyInteraction(s, mate, 2, -2);
+                    else NpcLifeSystem.ApplyInteraction(s, mate, -2, utilTier == -2 ? 4 : 2);
+                }
+            }
+
+            // 2. วันศุกร์: ครูประจำชั้นตรวจความสะอาดห้องเรียน (Cleaning)
+            if (s.clock.day == 2)
+            {
+                int clean = ZoneScore(s, RoomSubZone.Cleaning);
+                var p = s.player;
+                if (clean >= 80)
+                {
+                    p.conduct = Clamp(p.conduct + 1);
+                    if (p.reputation != null && p.reputation.Length > GameCatalog.TeacherGroup)
+                        p.reputation[GameCatalog.TeacherGroup] = Clamp(p.reputation[GameCatalog.TeacherGroup] + 1);
+                    TurnEngine.AddFeed(s, "Shield", "game.room.feed.inspect_good");
+                }
+                else if (clean < 35)
+                {
+                    p.conduct = Clamp(p.conduct - 1);
+                    if (p.reputation != null && p.reputation.Length > GameCatalog.TeacherGroup)
+                        p.reputation[GameCatalog.TeacherGroup] = Clamp(p.reputation[GameCatalog.TeacherGroup] - 1);
+                    TurnEngine.AddFeed(s, "BookWarn", "game.room.feed.inspect_bad");
+                }
+            }
+
+            // 3. โซนผนัง/ระเบียบ (Wall) ดีเยี่ยม: ช่วยเสริมคุณภาพโครงงานที่กำลังทำอยู่เล็กน้อย
+            if (s.clock.day == 0 && ZoneTier(s, RoomSubZone.Wall) > 0 && s.study?.tasks != null)
+            {
+                var proj = s.study.tasks.FirstOrDefault(t => t != null && t.kind == "project" && !t.waitingGrade);
+                if (proj != null) proj.quality = Math.Min(100, proj.quality + 2);
+            }
+        }
+    }
+}

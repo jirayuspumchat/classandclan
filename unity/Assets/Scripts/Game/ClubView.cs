@@ -419,10 +419,34 @@ namespace ClassAndClan.Game
                 card.Add(head);
             }
 
+            BuildHeader();
+            var bodyScroll = VerticalScroll("cl-story-scroll");
+            card.AddToClassList("vn-required");
+            bool decided = false;
+            ClubStorySystem.ResolveSpeaker(_state, prog, ev.SpeakerRole,
+                out string spName, out Student spStudent, out Teacher spTeacher, out bool roleExists);
+            if (!roleExists && prog.clubYear > 1)
+                ClubStorySystem.ResolveSpeaker(_state, prog, "advisor", out spName, out spStudent, out spTeacher, out _);
+            string speechText = ClubStorySystem.ResolveNpcSpeech(_state, prog, ev, roleExists);
+
+            var guests = new List<Student>();
+            var sceneTeacher = spTeacher;
+            string castText = ev.Scene + " " + ev.Title + " " + ev.Speech;
+            if (roleExists)
+                foreach (string role in new[] { "advisor", "captain", "buddy", "senior", "junior" })
+                {
+                    if (role == ev.SpeakerRole || !castText.Contains("{" + role + "}")) continue;
+                    ClubStorySystem.ResolveSpeaker(_state, prog, role, out _, out var guest, out var adult, out _);
+                    if (guest != null) guests.Add(guest);
+                    if (adult != null) sceneTeacher = adult;
+                }
+            var scene = InteractionDialog.Mount(card, _state, spStudent, SceneTone.Friend, teacher: sceneTeacher,
+                teacherFirst: ev.SpeakerRole == "advisor", additional: guests);
+
             void ShowResolution(ClubStorySystem.EventResolution res)
             {
-                card.Clear();
-                BuildHeader();
+                bodyScroll.RemoveFromHierarchy();
+                scene?.React(res.WasSkillCheck ? (res.Passed ? 1 : -1) : 0);
 
                 var scroll = VerticalScroll("cl-story-scroll");
 
@@ -471,7 +495,7 @@ namespace ClassAndClan.Game
 
                 var ok = Box("st-modal-cta");
                 ok.Add(Text(Loc.Get("game.cev.continue"), "st-modal-cta-label", "bold"));
-                Tap(ok, () =>
+                InteractionDialog.BindContinue(card, ok, () =>
                 {
                     SaveQuiet();
                     CloseOverlay();
@@ -480,9 +504,7 @@ namespace ClassAndClan.Game
                 card.Add(ok);
             }
 
-            BuildHeader();
 
-            var bodyScroll = VerticalScroll("cl-story-scroll");
 
             // หากขาดสัปดาห์เหตุการณ์ครั้งก่อน แสดงบรรทัด "ระหว่างที่คุณไม่อยู่" ด้านบนก่อนเข้าฉาก
             if (absentNotes != null && absentNotes.Count > 0)
@@ -500,10 +522,6 @@ namespace ClassAndClan.Game
             bodyScroll.Add(sceneBox);
 
             // คำพูด NPC ประจำฉาก (ใช้คนจริงในเซฟหรือคำสำรองถ้าบทบาทนั้นไม่มีคน)
-            ClubStorySystem.ResolveSpeaker(_state, prog, ev.SpeakerRole,
-                out string spName, out Student spStudent, out Teacher spTeacher, out bool roleExists);
-            string speechText = ClubStorySystem.ResolveNpcSpeech(_state, prog, ev, roleExists);
-
             var speechBox = Box("cl-speech-box");
             var spRow = Box("cl-speech-head");
             if (spStudent != null)
@@ -535,38 +553,41 @@ namespace ClassAndClan.Game
             {
                 int idx = i;
                 var ch = ev.Choices[i];
+                if (!ClubStorySystem.Available(_state, prog, ev, ch)) continue;
                 bool canAfford = ClubStorySystem.CanAffordChoice(_state, ch);
 
-                var opt = Box("st-proj-approach", "cl-choice-btn");
-                if (!canAfford) opt.AddToClassList("cl-disabled");
+                // ปุ่มทึบสีประจำชุมนุม ชื่อใหญ่กึ่งกลาง แต้มเรียนกับทักษะที่ใช้เป็นไอคอนใต้ชื่อ ไม่มีคำอธิบายย่อย (ผู้ออกแบบสั่ง 2026-12-11)
+                var costs = new List<(LineIconKind, string)>();
+                if (ch.ExtraEnergy > 0) costs.Add((LineIconKind.Book, ch.ExtraEnergy.ToString()));
+                if (ch.Requirement == "bond") costs.Add((LineIconKind.Users, Loc.Get("game.club.bond.label")));
+                var opt = SocialModals.ChoiceButton(ClubStorySystem.FormatStoryText(_state, prog, ch.Label), "sea", costs,
+                    string.IsNullOrEmpty(ch.Skill) ? null : new[] { ClubStorySystem.SkillFor(prog, ch.Skill) },
+                    canAfford ? null : Loc.Format("game.club.story.need_extra_energy", ch.ExtraEnergy));
 
-                var topLine = Box("cl-choice-top");
-                topLine.Add(Text(ClubStorySystem.FormatStoryText(_state, prog, ch.Label), "st-proj-app-title", "bold"));
-                if (ch.ExtraEnergy > 0)
-                    topLine.Add(Text("-" + ch.ExtraEnergy + " 📘", "cl-cost-pill", "bold"));
-                opt.Add(topLine);
-
-                if (!string.IsNullOrEmpty(ch.Skill))
+                if (ch.Requirement == "rel")
                 {
-                    var skRow = Box("cl-choice-skill");
-                    skRow.Add(Icon(ClubStorySystem.SkillIcon(ch.Skill), "cl-choice-skill-icon"));
-                    skRow.Add(Text(Loc.Get("game.cev.skill." + ch.Skill), "cl-choice-skill-txt", "medium"));
-                    opt.Add(skRow);
+                    ClubStorySystem.ResolveSpeaker(_state, prog, ch.Role, out string name, out var person, out _, out bool exists);
+                    var tag = Box("soc-choice-need");
+                    if (person != null)
+                    {
+                        var avatar = new ChibiView { HeadOnly = true, Data = PeopleSystem.AppearanceOf(_state, person) };
+                        avatar.AddToClassList("soc-choice-need-icon");
+                        tag.Add(avatar);
+                    }
+                    else tag.Add(Icon(LineIconKind.User, "soc-choice-need-icon"));
+                    tag.Add(Text(exists ? name : Loc.Get("game.club.story.role." + ch.Role), "soc-choice-need-txt", "bold"));
+                    opt.Add(tag);
                 }
-
-                if (!string.IsNullOrEmpty(ch.Desc))
-                    opt.Add(Text(ClubStorySystem.FormatStoryText(_state, prog, ch.Desc), "st-proj-app-desc"));
-
-                if (!canAfford)
-                    opt.Add(Text(Loc.Format("game.club.story.need_extra_energy", ch.ExtraEnergy), "cl-choice-lock-reason"));
-
                 if (canAfford)
                 {
                     Tap(opt, () =>
                     {
+                        if (decided) return;
+                        decided = true;
                         var res = ClubStorySystem.ResolveChoice(_state, ev, idx);
                         if (!res.Success)
                         {
+                            decided = false;
                             _toast?.Invoke(Loc.Format("game.club.toast.no_energy", ch.ExtraEnergy));
                             return;
                         }
@@ -794,7 +815,7 @@ namespace ClassAndClan.Game
 
             // แถบความผูกพันกับชุมนุม (0–100)
             var storyProg = ClubStorySystem.FindProgress(_state, def.Id);
-            if (storyProg == null && ClubStorySystem.IsEligibleForYear1Story(_state))
+            if (storyProg == null && ClubStorySystem.IsEligibleForStory(_state))
                 storyProg = ClubStorySystem.EnsureProgress(_state, def.Id);
             int bondVal = storyProg != null ? storyProg.bond : GameCatalog.ClubStartBond;
             var bondBox = Box("cl-bond-box");
@@ -807,6 +828,9 @@ namespace ClassAndClan.Game
             bFill.style.width = Length.Percent(Mathf.Clamp(bondVal, 0, 100));
             bTrack.Add(bFill);
             bondBox.Add(bTrack);
+            if (storyProg != null && storyProg.clubYear > 1 && !string.IsNullOrEmpty(storyProg.standing))
+                bondBox.Add(Text(Loc.Format("game.club.story.year", storyProg.clubYear,
+                    Loc.Get("game.club.story.role." + storyProg.standing)), "cl-bond-label"));
             scroll.Add(bondBox);
 
             // ปุ่มเช็กชื่อวันจันทร์ (1📘 ทั้งสัปดาห์ปกติและสัปดาห์มีเหตุการณ์)
@@ -832,8 +856,8 @@ namespace ClassAndClan.Game
                 scroll.Add(swapBtn);
             }
 
-            // แสดงสัปดาห์ที่มีเหตุการณ์เฉพาะคนที่เล่นเส้นเรื่องปีแรก
-            if (ClubStorySystem.IsEligibleForYear1Story(_state) && cs.activityWeeks.Count > 0)
+            // แสดงสัปดาห์ที่มีเหตุการณ์สำหรับปีปัจจุบัน
+            if (ClubStorySystem.IsEligibleForStory(_state) && cs.activityWeeks.Count > 0)
             {
                 string weeksStr = string.Join(", ", cs.activityWeeks.Select(w => "W" + w));
                 scroll.Add(Text(Loc.Format("game.club.event_schedule", weeksStr), "cl-schedule-hint"));
@@ -886,6 +910,16 @@ namespace ClassAndClan.Game
                 bRow.Add(Icon(LineIconKind.ChevronRight, "st-mate-chev"));
                 Tap(bRow, () => { CloseOverlay(); _inspectStudent?.Invoke(buddy); });
                 scroll.Add(bRow);
+            }
+
+            var junior = storyProg?.clubYear > 1 ? ClubStorySystem.JuniorOf(_state, storyProg) : null;
+            if (junior != null)
+            {
+                var row = Box("cl-member-row");
+                row.Add(Text(Loc.Get("game.club.story.role.junior") + "  " + GameText.Nick(junior), "cl-member-name", "medium"));
+                row.Add(Text(RoomLabel(junior), "cl-member-room"));
+                Tap(row, () => { CloseOverlay(); _inspectStudent?.Invoke(junior); });
+                scroll.Add(row);
             }
 
             var senior = ClubStorySystem.SeniorOf(_state, storyProg);

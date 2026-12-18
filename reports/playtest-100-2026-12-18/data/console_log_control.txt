@@ -1,0 +1,24 @@
+run   0 studious     th    turns  720 grade 6 end 'graduated(study)' study 52 hap 78 hp 100 $ 125690 gpa 3.98 club ma_boardgame 347.7s
+issues: 1
+run   1 social       th    turns  720 grade 6 end 'graduated(study)' study 52 hap 87 hp 100 $ 116690 gpa 3.82 club hs_film 352.6s
+issues: 2
+run   2 balanced     th    turns  720 grade 6 end 'graduated(study)' study 52 hap 79 hp 100 $ 115605 gpa 3.96 club ar_thaimusic 352.4s
+issues: 2
+run   3 lazy         th    turns  277 grade 3 end 'withdrawn' study 5 hap 7 hp 100 $ 50790 gpa 0.00 club so_volunteer 49.2s
+issues: 1
+run   6 studious     en    turns  720 grade 6 end 'graduated(study)' study 52 hap 67 hp 100 $ 125470 gpa 4.00 club hs_fr 354.4s
+issues: 1
+run   7 social       en    turns 1000 grade 3 end 'unfinished' study 19 hap 71 hp 100 $ 172495 gpa 0.82 club en_scrabble 423.6s
+issues: 3
+run   8 balanced     en    turns  720 grade 6 end 'graduated(study)' study 52 hap 80 hp 100 $ 110990 gpa 4.00 club so_geopol 358.0s
+issues: 2
+run   9 lazy         en    turns  630 grade 3 end 'withdrawn' study 4 hap 6 hp 100 $ 113915 gpa 0.00 club so_volunteer 266.2s
+issues: 2
+run  12 studious     id    turns  720 grade 6 end 'graduated(study)' study 52 hap 77 hp 100 $ 126645 gpa 3.78 club ar_thaimusic 346.3s
+issues: 2
+run  13 social       id    turns  720 grade 6 end 'graduated(study)' study 51 hap 86 hp 100 $ 104000 gpa 3.61 club hs_bio 352.1s
+issues: 2
+run  14 balanced     id    turns  720 grade 6 end 'graduated(study)' study 51 hap 84 hp 100 $ 104810 gpa 3.39 club so_geopol 351.8s
+issues: 2
+run  15 lazy         id    turns   13 grade 1 end 'withdrawn' study 30 hap 4 hp 80 $ 2805 gpa -1.00 club so_volunteer 10.2s
+issues: 0

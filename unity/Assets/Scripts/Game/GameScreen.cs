@@ -18,11 +18,11 @@ namespace ClassAndClan.Game
     {
         static readonly (string id, LineIconKind icon)[] Tabs =
         {
-            ("phone", LineIconKind.Phone),
-            ("me", LineIconKind.User),
-            ("people", LineIconKind.Users),
+            ("me", LineIconKind.NavHome),
+            ("life", LineIconKind.NavLife),
+            ("people", LineIconKind.NavRelations),
             ("study", LineIconKind.Book),
-            ("school", LineIconKind.School),
+            ("places", LineIconKind.NavPlace),
         };
 
         readonly GameState _state;
@@ -34,11 +34,17 @@ namespace ClassAndClan.Game
         VisualElement _gear;
         PeopleView _peopleView;
         StudyView _studyView;
+        PlaceView _placeView;
         VisualElement _statPopup;
         bool _busy, _animateToday, _closed;
-        bool _meMounted, _peopleMounted, _studyMounted;
-        bool _meDirty, _studyDirty;
+        const int InitialFeedDays = 12;
+        const int FeedDaysStep = 12;
+
+        bool _meMounted, _peopleMounted, _studyMounted, _placesMounted;
+        bool _meDirty, _studyDirty, _placesDirty;
         int _clearanceShownTurn = -1;
+        int _visibleFeedDays = InitialFeedDays;
+        bool _loadingOlderFeed;
 
         public VisualElement Root { get; }
         public GameState State => _state;
@@ -49,6 +55,8 @@ namespace ClassAndClan.Game
             _onExit = onExit;
             StudyPlan.Ensure(_state);
             SocialSystem.Ensure(_state);
+            PlaceSystem.Ensure(_state);
+            TurnEngine.TrimFeed(_state);
             Root = Box("gm-screen");
             Root.name = "game-screen";
             Root.styleSheets.Add(Resources.Load<StyleSheet>("UI/CharacterCreation"));
@@ -65,20 +73,30 @@ namespace ClassAndClan.Game
             });
         }
 
-        PeopleView EnsurePeopleView() => _peopleView ?? (_peopleView = new PeopleView(_state, Root, ShowActivityFeed, ShowPeopleTab));
+        PeopleView EnsurePeopleView() => _peopleView ?? (_peopleView = new PeopleView(_state, Root, ShowActivityFeed, ShowPeopleTab, SyncViews));
 
         // ปุ่ม "ไปดูห้อง" ในการ์ดคนที่เปิดจากแท็บอื่น ต้องสลับมาแท็บผู้คนด้วย
         void ShowPeopleTab()
         {
             _studyView?.CloseOverlay();
+            _placeView?.CloseOverlay();
             SelectTab("people");
         }
 
         void ShowActivityFeed()
         {
             _studyView?.CloseOverlay();
+            _placeView?.CloseOverlay();
             SelectTab("me");
         }
+
+        PlaceView EnsurePlaceView() => _placeView ?? (_placeView = new PlaceView(
+            _state,
+            Root,
+            t => EnsurePeopleView().OpenTeacherProfile(t, SyncViews),
+            s => EnsurePeopleView().OpenStudentProfile(s, SyncViews),
+            Toast,
+            () => SyncOtherViews("places")));
 
         StudyView EnsureStudyView() => _studyView ?? (_studyView = new StudyView(
             _state,
@@ -86,21 +104,39 @@ namespace ClassAndClan.Game
             t => EnsurePeopleView().OpenTeacherProfile(t, SyncViews),
             s => EnsurePeopleView().OpenStudentProfile(s, SyncViews),
             Toast,
-            SyncMeIfNeeded));
+            () => SyncOtherViews("study")));
 
-        void SyncViews()
+        void SyncViews() => SyncOtherViews(null);
+
+        void SyncOtherViews(string exceptTab)
         {
-            if (_studyMounted && _tab == "study")
+            if (exceptTab != "study")
             {
-                _studyView?.Refresh();
-                _studyDirty = false;
+                if (_studyMounted && _tab == "study")
+                {
+                    _studyView?.Refresh();
+                    _studyDirty = false;
+                }
+                else _studyDirty = true;
             }
-            else _studyDirty = true;
 
-            if (_meMounted && _tab == "me")
-                SyncMeIfNeeded();
-            else
-                _meDirty = true;
+            if (exceptTab != "places")
+            {
+                if (_placesMounted && _tab == "places")
+                {
+                    _placeView?.Refresh();
+                    _placesDirty = false;
+                }
+                else _placesDirty = true;
+            }
+
+            if (exceptTab != "me")
+            {
+                if (_meMounted && _tab == "me")
+                    SyncMeIfNeeded();
+                else
+                    _meDirty = true;
+            }
         }
 
         void SyncMeIfNeeded()
@@ -128,14 +164,17 @@ namespace ClassAndClan.Game
         {
             _statPopup = null;
             _studyView?.CloseOverlay();
+            _placeView?.CloseOverlay();
             Root.Clear();
             _pageList.Clear();
             _tabList.Clear();
             _meMounted = false;
             _peopleMounted = false;
             _studyMounted = false;
+            _placesMounted = false;
             _meDirty = false;
             _studyDirty = false;
+            _placesDirty = false;
             var pages = Box("gm-pages");
             foreach (var (id, _) in Tabs)
             {
@@ -155,7 +194,12 @@ namespace ClassAndClan.Game
                     page = EnsureStudyView().Build();
                     _studyMounted = true;
                 }
-                else if (id == "me" || id == "people" || id == "study")
+                else if (id == "places" && _tab == "places")
+                {
+                    page = EnsurePlaceView().Build();
+                    _placesMounted = true;
+                }
+                else if (id == "me" || id == "people" || id == "study" || id == "places")
                 {
                     // สร้างเฉพาะแท็บที่เปิดอยู่ ลดการวาดตัวละครและจัดเลย์เอาต์ของแท็บที่ซ่อนไว้ทุกเทิร์น
                     page = Box("gm-page");
@@ -252,15 +296,21 @@ namespace ClassAndClan.Game
             var resultCard = Root.Query(className: "soc-result-scrim").ToList().LastOrDefault();
             var notice = Root.Q("gm-notice");
             if (notice != null) notice.RemoveFromHierarchy();
+            // มินิเกมกิจกรรมอยู่บนสุด: ย้อนกลับ = กดข้าม (รู้ผลทันที) กิจกรรมยังสรุปผลและขึ้นการ์ดผลลัพธ์ตามปกติ
+            else if (Minigames.MinigameModal.TrySkipOpen(Root)) return;
             else if (_statPopup != null) CloseStatPopup();
             else if (floatMenu != null) floatMenu.RemoveFromHierarchy();
             else if (pickSheet != null) pickSheet.RemoveFromHierarchy();
+            else if (Root.Q("game-wardrobe") is VisualElement wardrobe) wardrobe.RemoveFromHierarchy();
             else if (Root.Q("gm-ending-modal") != null) return;
             // การ์ดผลลัพธ์: ย้อนกลับ = กดไปต่อ ขั้นถัดไปของคิว (เหตุการณ์ คำชวน) จึงไม่หลุด
             else if (resultCard != null) { if (resultCard.userData is Action go) go(); else resultCard.RemoveFromHierarchy(); }
+            else if (Root.Q(className: "vn-required") != null) return;
             else if (socialPage != null) socialPage.RemoveFromHierarchy();
             else if (Root.Q("gm-social-modal") != null && !SocialSystem.HasPendingEvent(_state) && !NpcInviteSystem.HasPending(_state) && !RomanceSystem.HasPendingScene(_state) && !InvestigationSystem.HasPending(_state)) Root.Q("gm-social-modal").RemoveFromHierarchy();
             else if (Root.Q("gm-people-modal") != null) Root.Q("gm-people-modal").RemoveFromHierarchy();
+            else if (_placeView != null && _placeView.CloseRoomItems()) return;
+            else if (_placeView != null && _placeView.BackOverlay()) return;
             else if (_studyView != null && _studyView.CloseOverlay()) return;
             else Exit();
         }
@@ -304,14 +354,18 @@ namespace ClassAndClan.Game
             var chibi = new ChibiView { HeadOnly = true };
             chibi.AddToClassList("gm-avatar-chibi");
             chibi.Data = c;
+            chibi.SetEmotion(PeopleSystem.EmotionOf(_state, _state.Me), instant: true);
             avatar.Add(chibi);
             ring.Add(avatar);
+            ring.tooltip = Loc.Get("game.menu.wardrobe");
+            Tap(ring, OpenWardrobe);
             top.Add(ring);
 
             var who = Box("gm-who");
             string name = c.FullName.Length > 0 ? c.FullName : GameText.Nick(_state.Me);
             who.Add(Text(name, "gm-name", "bold"));
             who.Add(Text(Loc.Format("game.status.student", GameText.RoomLabel(_state.MyRoom)), "gm-status"));
+            who.Add(Text(GameText.Measurements(c), "gm-status"));
             top.Add(who);
 
             _gear = Box("gm-round-button");
@@ -567,11 +621,20 @@ namespace ClassAndClan.Game
 
         static string Signed(int v) => v > 0 ? "+" + v : v.ToString();
 
-        void FillFeed()
+        void FillFeed(bool scrollToBottom = true, float preserveDistFromBottom = -1f)
         {
+            if (_feed == null) return;
             _feed.Clear();
             int lastTurn = -1, today = _state.clock.Turn;
-            foreach (var entry in OrderedFeed())
+            var entries = OrderedFeedWindow(out int hiddenDays);
+
+            if (hiddenDays > 0)
+            {
+                var loadOlder = DividerButton(Loc.Format("game.feed.load_older", GameText.Number(hiddenDays)), LoadOlderFeed);
+                _feed.Add(loadOlder);
+            }
+
+            foreach (var entry in entries)
             {
                 int turn = (entry.week - 1) * 3 + entry.day;
                 if (turn != lastTurn)
@@ -599,39 +662,127 @@ namespace ClassAndClan.Game
             }
             if (lastTurn != today) _feed.Add(Divider(_state.clock.week, _state.clock.day, true));
             _feed.Add(Box("gm-feed-end"));
-            _feed.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => ScrollToEnd());
+
+            if (scrollToBottom)
+            {
+                EventCallback<GeometryChangedEvent> onGeo = null;
+                onGeo = _ =>
+                {
+                    _feed.contentContainer.UnregisterCallback(onGeo);
+                    ScrollToEnd();
+                };
+                _feed.contentContainer.RegisterCallback(onGeo);
+            }
+            else if (preserveDistFromBottom >= 0f)
+            {
+                EventCallback<GeometryChangedEvent> onGeo = null;
+                onGeo = _ =>
+                {
+                    _feed.contentContainer.UnregisterCallback(onGeo);
+                    float max = Mathf.Max(0f, _feed.contentContainer.layout.height - _feed.contentViewport.layout.height);
+                    float targetY = Mathf.Clamp(_feed.contentContainer.layout.height - preserveDistFromBottom, 0f, max);
+                    _feed.scrollOffset = new Vector2(0, targetY);
+                    _loadingOlderFeed = false;
+                };
+                _feed.contentContainer.RegisterCallback(onGeo);
+            }
+
+            // เลื่อนขึ้นชิดขอบบนแล้วโหลดวันก่อนหน้าเพิ่มอัตโนมัติ
+            _feed.verticalScroller.valueChanged -= OnFeedScrollChanged;
+            if (hiddenDays > 0)
+                _feed.verticalScroller.valueChanged += OnFeedScrollChanged;
+        }
+
+        void OnFeedScrollChanged(float val)
+        {
+            if (_loadingOlderFeed || _busy || _feed == null) return;
+            if (val <= 8f && _feed.contentContainer.layout.height > _feed.contentViewport.layout.height + 16f)
+                LoadOlderFeed();
+        }
+
+        void LoadOlderFeed()
+        {
+            if (_loadingOlderFeed || _feed == null) return;
+            _loadingOlderFeed = true;
+            float distFromBottom = Mathf.Max(0f, _feed.contentContainer.layout.height - _feed.scrollOffset.y);
+            _visibleFeedDays += FeedDaysStep;
+            FillFeed(scrollToBottom: false, preserveDistFromBottom: distFromBottom);
+        }
+
+        static VisualElement DividerButton(string label, Action onTap)
+        {
+            var row = Box("gm-divider");
+            row.Add(Box("gm-divider-line"));
+            var btn = Text(label, "gm-divider-label", "bold");
+            row.Add(btn);
+            row.Add(Box("gm-divider-line"));
+            Tap(row, onTap);
+            return row;
         }
 
         /// <summary>
         /// ฟีดเรียงตามความสำคัญในแต่ละวัน (ผู้ออกแบบเลือก 2026-12-02): เรื่องของเพื่อนสนิทขึ้นก่อน → เรื่องของผู้เล่นเอง
-        /// → เพื่อนร่วมห้องหรือคนรู้จักไม่เกินวันละ 3 เรื่อง · ลำดับเดิมภายในระดับเดียวกันคงไว้
+        /// → เพื่อนร่วมห้องหรือคนรู้จักไม่เกินวันละ 3 เรื่อง · เรียงเฉพาะช่วงวันล่าสุดที่แสดงบนหน้าจอ ไม่เรียงประวัติเก่าทั้งหมดทุกเทิร์น
         /// </summary>
-        IEnumerable<FeedEntry> OrderedFeed()
+        List<FeedEntry> OrderedFeedWindow(out int hiddenDays)
         {
+            hiddenDays = 0;
+            var result = new List<FeedEntry>();
+            var feed = _state?.feed;
+            if (feed == null || feed.Count == 0) return result;
+
+            int visibleDays = Math.Max(1, _visibleFeedDays);
+            int startIdx = feed.Count;
+            int seenTurns = 0;
+            int prevTurn = int.MinValue;
+            for (int i = feed.Count - 1; i >= 0; i--)
+            {
+                int turn = (feed[i].week - 1) * 3 + feed[i].day;
+                if (turn != prevTurn)
+                {
+                    if (seenTurns >= visibleDays)
+                    {
+                        // นับจำนวนวันที่ถูกซ่อนอยู่ด้านบนเพื่อแจ้งผู้เล่น
+                        int olderPrev = int.MinValue;
+                        for (int j = i; j >= 0; j--)
+                        {
+                            int ot = (feed[j].week - 1) * 3 + feed[j].day;
+                            if (ot != olderPrev) { hiddenDays++; olderPrev = ot; }
+                        }
+                        break;
+                    }
+                    seenTurns++;
+                    prevTurn = turn;
+                }
+                startIdx = i;
+            }
+
             int Rank(FeedEntry e) => e.prio == TurnEngine.FeedTierCloseFriend ? 0 : e.prio == TurnEngine.FeedTierPlayer ? 1 : 2;
             var day = new List<FeedEntry>();
             int curTurn = int.MinValue;
-            IEnumerable<FeedEntry> Flush()
+            void Flush()
             {
                 int known = 0;
-                foreach (var e in day.Select((e, i) => (e, i)).OrderBy(x => Rank(x.e)).ThenBy(x => x.i).Select(x => x.e))
+                foreach (var e in day.Select((e, idx) => (e, idx)).OrderBy(x => Rank(x.e)).ThenBy(x => x.idx).Select(x => x.e))
                 {
                     if (Rank(e) == 2 && ++known > TurnEngine.FeedKnownPerDay) continue;
-                    yield return e;
+                    result.Add(e);
                 }
             }
-            foreach (var entry in _state.feed)
+            for (int i = startIdx; i < feed.Count; i++)
             {
+                var entry = feed[i];
                 int turn = (entry.week - 1) * 3 + entry.day;
                 if (turn != curTurn && day.Count > 0)
                 {
-                    foreach (var e in Flush()) yield return e;
-                    day = new List<FeedEntry>();
+                    Flush();
+                    day.Clear();
                 }
                 curTurn = turn;
                 day.Add(entry);
             }
-            foreach (var e in Flush()) yield return e;
+            if (day.Count > 0) Flush();
+            return result;
         }
 
         VisualElement BuildPlainFeedEntry(FeedEntry entry)
@@ -709,6 +860,8 @@ namespace ClassAndClan.Game
             TurnEngine.Advance(_state);
             try { GameSave.Save(_state); }
             catch (Exception e) { Debug.LogException(e); }
+            _visibleFeedDays = InitialFeedDays;
+            _loadingOlderFeed = false;
             _animateToday = true;
             Build();
             _animateToday = false;
@@ -717,10 +870,34 @@ namespace ClassAndClan.Game
 
         // ================= ตั้งค่าและออก =================
 
+        void OpenWardrobe()
+        {
+            if (_closed || _busy || Root.Q("game-wardrobe") != null) return;
+            var wardrobe = new CharacterCreationScreen(Root, null, draft =>
+            {
+                _state.character.CopyOutfitFrom(draft);
+                Build();
+                try { GameSave.Save(_state); }
+                catch (Exception e) { Debug.LogException(e); Toast(Loc.Get("game.save_failed")); }
+            }, _state.character);
+            wardrobe.Root.style.paddingTop = Root.style.paddingTop;
+            wardrobe.Root.style.paddingBottom = Root.style.paddingBottom;
+        }
+
         void OpenMenu()
         {
             FloatMenu.Open(Root, _gear, new List<(string, string, bool, Action)>
             {
+                (Loc.Get("game.menu.wardrobe"), Loc.Get("game.menu.wardrobe_sub"), false, OpenWardrobe),
+                (Loc.Get("game.fashion.title"), Loc.Get("game.fashion.sub"), false, () =>
+                    FashionView.Open(Root, _state, code =>
+                    {
+                        FashionSystem.SetPolicy(_state, code);
+                        Build();
+                        try { GameSave.Save(_state); }
+                        catch (Exception e) { Debug.LogException(e); Toast(Loc.Get("game.save_failed")); }
+                    })),
+                (Loc.Get("game.yearbook.title"), Loc.Get("game.yearbook.sub"), false, () => YearbookView.Open(Root, _state, _state.Me)),
                 (Loc.Get("game.menu.save"), Loc.Get("game.menu.save_sub"), false, SaveCopy),
                 (Loc.Get("game.menu.exit"), Loc.Get("game.menu.exit_sub"), false, Exit),
             });
@@ -860,6 +1037,24 @@ namespace ClassAndClan.Game
                 else
                 {
                     _peopleView?.RefreshIfStale();
+                }
+            }
+            else if (id == "places")
+            {
+                if (!_placesMounted)
+                {
+                    MountPage("places", EnsurePlaceView().Build());
+                    _placesMounted = true;
+                    _placesDirty = false;
+                }
+                else if (_placesDirty)
+                {
+                    _placeView?.Refresh();
+                    _placesDirty = false;
+                }
+                else
+                {
+                    _placeView?.Refresh();
                 }
             }
 

@@ -26,6 +26,26 @@ namespace ClassAndClan.Game
         public int heartbreakNextTurn;           // เทิร์นที่จะขยับเข้าช่วงถัดไป
 
         public List<string> firedOnce = new List<string>(); // เหตุการณ์ที่เกิดได้ครั้งเดียวต่อช่วง เช่น exam_storm@3.1
+
+        public IdentityState identity = new IdentityState(); // ค้นพบตัวเองระหว่างเล่น (RomanceDiscovery.cs)
+    }
+
+    /// <summary>
+    /// ค้นพบตัวเองระหว่างเล่น: เพศวิถีของผู้เล่นขยับได้จากพฤติกรรมและบทสนทนา และ NPC บางคนยังไม่เปิดตัวหรือใจลื่นไหลได้
+    /// ค่าทั้งหมดซ่อน ผู้เล่นรู้ได้จากฉากและคำใบ้ในบทสนทนาเท่านั้น
+    /// </summary>
+    [Serializable]
+    public class IdentityState
+    {
+        public int pull;                         // 0..100 ใจที่เริ่มหวั่นไหวกับเพศที่ผู้เล่นยังไม่เคยคิดว่าจะชอบ (ซ่อน)
+        public int doubt;                        // 0..100 ความสับสนในใจช่วงกำลังค้นหาตัวเอง ยิ่งสูงยิ่งยังตอบตัวเองไม่ได้
+        public string stage = "";                // "" ยังไม่สงสัย · wondering กำลังค้นหาตัวเอง
+        public string orientation = "";          // เพศวิถีที่ผู้เล่นยอมรับระหว่างเล่น: lesbian · gay · bisexual · questioning ("" = ใช้ค่าตอนสร้างตัวละคร)
+        public int pullStudentId = -1;           // คนที่ทำให้ใจเริ่มหวั่นไหว
+        public int nextSceneTurn;                // เทิร์นที่ฉากค้นพบตัวเองเด้งได้อีก
+        public List<int> npcOut = new List<int>();          // NPC ที่เคยยังไม่เปิดตัว แล้วเปิดตัวแล้ว
+        public List<int> npcAwakened = new List<int>();     // NPC ใจลื่นไหลที่ค้นพบว่ารู้สึกพิเศษกับผู้เล่น
+        public List<int> npcSettled = new List<int>();      // NPC ใจลื่นไหลที่สรุปกับตัวเองว่าเป็นแค่เพื่อน
     }
 
     /// <summary>เส้นหัวใจระหว่างผู้เล่นกับ NPC 1 คน (สร้างเมื่อเริ่มมีความรู้สึกฝั่งใดฝั่งหนึ่ง)</summary>

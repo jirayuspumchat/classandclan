@@ -74,7 +74,7 @@
 .cc-chibi {
     width: 236px;
     height: 236px;
-    margin-bottom: -6px;
+    margin-bottom: 0;
 }
 
 .cc-preview.compact .cc-chibi { width: 128px; height: 128px; }

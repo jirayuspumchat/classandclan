@@ -25,6 +25,12 @@ namespace ClassAndClan.Game
             if (ro.links == null) ro.links = new List<RomanceLink>();
             if (ro.pending == null) ro.pending = new List<RomanceScene>();
             if (ro.firedOnce == null) ro.firedOnce = new List<string>();
+            if (ro.identity == null) ro.identity = new IdentityState();
+            if (ro.identity.npcOut == null) ro.identity.npcOut = new List<int>();
+            if (ro.identity.npcAwakened == null) ro.identity.npcAwakened = new List<int>();
+            if (ro.identity.npcSettled == null) ro.identity.npcSettled = new List<int>();
+            if (ro.identity.stage == null) ro.identity.stage = "";
+            if (ro.identity.orientation == null) ro.identity.orientation = "";
             foreach (var l in ro.links)
             {
                 if (l.dateLog == null) l.dateLog = new List<string>();
@@ -76,11 +82,14 @@ namespace ClassAndClan.Game
             return c?.gender == "female" ? "female" : "male";
         }
 
-        /// <summary>เพศวิถีของ NPC แบบกำหนดตายตัวจากเมล็ดโลก: 0 ชอบต่างเพศ · 1 ชอบเพศเดียวกัน · 2 ชอบได้ทุกเพศ · 3 ไม่รู้สึกเชิงคนรัก</summary>
+        /// <summary>
+        /// เพศวิถีตั้งต้นของ NPC จากเมล็ดโลก: 0 ชอบต่างเพศ 72% · 1 ชอบเพศเดียวกัน 12% · 2 ชอบได้ทุกเพศ 13% · 3 ไม่รู้สึกเชิงคนรัก 3%
+        /// (ใจลื่นไหลที่ค้นพบตัวเองแล้วอยู่ใน IdentityState.npcAwakened ดู RomanceDiscovery.cs)
+        /// </summary>
         static int Orientation(GameState state, Student s)
         {
             uint h = Hash(state.seed ^ 0x10FE, s.id, 7) % 100u;
-            return h < 84u ? 0 : h < 91u ? 1 : h < 98u ? 2 : 3;
+            return h < 72u ? 0 : h < 84u ? 1 : h < 97u ? 2 : 3;
         }
 
         static bool AttractedToGender(int orientation, string selfGender, string otherGender)
@@ -93,8 +102,15 @@ namespace ClassAndClan.Game
         }
 
         /// <summary>NPC คนนี้มีโอกาสรู้สึกเชิงคนรักกับผู้เล่นไหม (ไม่ตรงก็ยังเป็นเพื่อนตายได้เต็มร้อย)</summary>
-        public static bool NpcAttractedToPlayer(GameState state, Student s) =>
-            s != null && AttractedToGender(Orientation(state, s), s.gender, PlayerGender(state));
+        public static bool NpcAttractedToPlayer(GameState state, Student s)
+        {
+            if (s == null) return false;
+            if (AttractedToGender(Orientation(state, s), s.gender, PlayerGender(state))) return true;
+            // ใจลื่นไหลที่ค้นพบว่ารู้สึกกับผู้เล่น · คู่ที่คบกันอยู่แล้วนับว่ามีใจเสมอ (กันเซฟเก่าที่สัดส่วนเพศวิถีเปลี่ยน)
+            var idn = state.romance?.identity;
+            if (idn?.npcAwakened != null && idn.npcAwakened.Contains(s.id)) return true;
+            return Link(state, s.id)?.stage == "dating";
+        }
 
         static bool NpcAttractedTo(GameState state, Student a, Student b) =>
             a != null && b != null && AttractedToGender(Orientation(state, a), a.gender, b.gender);
@@ -103,14 +119,24 @@ namespace ClassAndClan.Game
         /// ผู้เล่นเปิดรับให้ NPC คนนี้เป็นฝ่ายรุกจีบก่อนไหม (เคารพเพศวิถีที่ผู้เล่นเลือก ไม่ระบุถือว่าชอบต่างเพศ)
         /// ฝั่งผู้เล่นเริ่มเองได้กับทุกคนเสมอ
         /// </summary>
-        public static bool PlayerOpenTo(GameState state, Student s)
+        public static bool PlayerOpenTo(GameState state, Student s) => s != null && OpenToGender(state, s.gender);
+
+        /// <summary>ผู้เล่นเปิดรับคนเพศนี้เชิงคนรักไหม (ตามเพศวิถีปัจจุบัน รวมที่ค้นพบระหว่างเล่น)</summary>
+        public static bool OpenToGender(GameState state, string gender)
         {
-            string l = state?.character?.lgbtq ?? "";
+            string l = PlayerOrientation(state);
             if (l == "asexual") return false;
             string pg = PlayerGender(state);
-            if (l == "gay" || l == "lesbian") return s.gender == pg || pg == "nb";
+            if (l == "gay" || l == "lesbian") return gender == pg || pg == "nb";
             if (l == "bisexual" || l == "pansexual" || l == "queer" || l == "questioning" || pg == "nb") return true;
-            return s.gender != pg;
+            return gender != pg;
+        }
+
+        /// <summary>เพศวิถีปัจจุบันของผู้เล่น: ที่ยอมรับกับตัวเองระหว่างเล่นก่อน ไม่มีก็ใช้ค่าตอนสร้างตัวละคร</summary>
+        public static string PlayerOrientation(GameState state)
+        {
+            string d = state?.romance?.identity?.orientation ?? "";
+            return d != "" ? d : state?.character?.lgbtq ?? "";
         }
 
         public static string NpcZodiac(GameState state, Student s) =>
@@ -149,7 +175,7 @@ namespace ClassAndClan.Game
         public static bool NpcMayInitiate(GameState state, Student s) =>
             s != null && !(GradeDiff(state, s) > RomanceCatalog.MaxGradeGap);
 
-        static bool PT(GameState state, string trait) => state?.character?.traits != null && state.character.traits.Contains(trait);
+        static bool PT(GameState state, string trait) => PersonalityGrowth.PlayerTraits(state).Contains(trait);
 
         static HashSet<string> NT(GameState state, Student s) => new HashSet<string>(PeopleSystem.EffectiveTraitsOf(state, s));
 
@@ -423,6 +449,7 @@ namespace ClassAndClan.Game
                     var lk = l ?? GetOrCreate(state, s.id);
                     AddNpcFeel(state, s, lk, Gain(state, s, reaction >= 22 ? 2 : 1));
                 }
+                DiscoveryOnTalk(state, s, rel, false, false, reaction >= 22 ? "great" : reaction >= 6 ? "good" : "awkward");
                 return new TalkHook(null, append);
             }
 
@@ -494,7 +521,7 @@ namespace ClassAndClan.Game
             {
                 rel.npcPain = Math.Max(0, rel.npcPain - 14);
                 rel.npcHappiness = Clamp(rel.npcHappiness + 10, 0, 100);
-                if (s.depressed) { s.depressed = false; if (s.problem == "depressed") s.problem = ""; }
+                if (s.depressed) HostilitySystem.RecoverNpc(s, rel);
                 fit += 7;
             }
             if (topic.Id == "hrt_toxic_test")
@@ -523,6 +550,7 @@ namespace ClassAndClan.Game
                 AddNpcFeel(state, s, link, tier == "great" ? Gain(state, s, 8) : tier == "good" ? Gain(state, s, 4) : -3);
             if (tier == "awkward" && link.stage == "dating") AddAffection(link, -2);
             if (tier == "great" && link.stage == "dating") AddAffection(link, 2);
+            if (topic.Id != "hrt_toxic_test") DiscoveryOnTalk(state, s, rel, true, topic.IsDeep, tier);
 
             // หยอดคนอื่นต่อหน้าต่อตาตอนมีแฟนแล้ว แฟนระแวง
             foreach (var pl in Partners(state))
@@ -556,6 +584,8 @@ namespace ClassAndClan.Game
             else if (!attracted && tier != "awkward") reply = Loc.Format("game.rom.talk.friend_vibe", nick);
             else if (FarGrade(state, s) && (l?.npcFeel ?? 0) < RomanceCatalog.TalkingFeel && tier != "awkward") reply = Loc.Format("game.rom.talk.far_grade", nick);
             else reply = Loc.Format("game.rom.talk." + tier + "." + styleId, nick);
+            // ถามสเปก: ได้คำใบ้เรื่องเพศวิถีของอีกฝ่าย (ไม่บอกตรง ๆ)
+            if (topic.Id == "hrt_type") reply += " " + OrientationHint(state, s, rel);
 
             return new TalkHook(reply, append);
         }
@@ -1074,7 +1104,7 @@ namespace ClassAndClan.Game
             if (ro.heartbreakExId == s.id) { ro.heartbreakStage = 0; ro.heartbreakExId = -1; }
             l.origin = OriginOf(state, s, rel);
             l.stage = "dating";
-            l.secret = secret;
+            l.secret = secret || PartnerInCloset(state, s);   // แฟนที่ยังไม่เปิดตัวขอคบกันเงียบ ๆ ก่อนเสมอ
             l.datingSince = turn;
             l.lastContactTurn = turn;
             int originBonus = l.origin == "sworn" ? 15 : l.origin == "seatmate" ? 5 : 0;
@@ -1287,6 +1317,7 @@ namespace ClassAndClan.Game
             SeatSplitCheck(state, rng, turn);
             ResolveGoalsAndPromises(state, turn);
             NpcLoveLife(state, rng);
+            DiscoveryTick(state, rng, turn);
             RollEvent(state, rng, turn);
             if (ro.firedOnce.Count > 200) ro.firedOnce.RemoveRange(0, ro.firedOnce.Count - 200);
         }
@@ -1367,7 +1398,8 @@ namespace ClassAndClan.Game
             GapResistance(state, s, l, turn, rng);
 
             // แฟนลับ: ยิ่งอยู่ห้องเดียวกันและปากไว ยิ่งเสี่ยงหลุด
-            if (l.secret)
+            // แฟนที่ยังไม่เปิดตัวเรื่องเพศวิถีไม่มีวันถูกแฉ (เส้นแดง Romances.md ข้อ 4) เขาเปิดตัวเองเมื่อพร้อมเท่านั้น
+            if (l.secret && !PartnerInCloset(state, s))
             {
                 if (FarGrade(state, s)) l.leakPoints += 1;   // คู่ห่างหลายชั้นเดินด้วยกันทีไรคนก็หันมามอง
                 l.leakPoints += 1 + (SameRoom(state, s) ? 1 : 0) + (PT(state, "gossip") || PT(state, "talkative") || PT(state, "impulsive") ? 1 : 0)
@@ -1771,6 +1803,7 @@ namespace ClassAndClan.Game
                 icon = "Heart", key = key, args = args ?? new string[0],
                 prio = TurnEngine.FeedTierPlayer,
             });
+            TurnEngine.TrimFeed(state);
         }
 
         /// <summary>เก็บค่าก่อนเปลี่ยน แล้วสรุปเป็นรายการผลแยกตามคน (ใช้กับกล่องผลแบบเดียวกับคำชวน)</summary>

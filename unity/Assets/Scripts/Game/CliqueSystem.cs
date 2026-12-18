@@ -573,11 +573,18 @@ namespace ClassAndClan.Game
 
         public static CliqueRecord FindClique(GameState state, int cliqueId)
         {
-            var list = state?.social?.cliques;
+            var soc = state?.social;
+            var list = soc?.cliques;
             if (list == null || cliqueId <= 0) return null;
-            for (int i = 0; i < list.Count; i++)
-                if (list[i] != null && list[i].id == cliqueId) return list[i];
-            return null;
+            if (soc.cliqueIndex == null || soc.cliqueIndexCount != list.Count)
+            {
+                if (soc.cliqueIndex == null) soc.cliqueIndex = new Dictionary<int, CliqueRecord>();
+                soc.cliqueIndex.Clear();
+                foreach (var c in list)
+                    if (c != null) soc.cliqueIndex[c.id] = c;
+                soc.cliqueIndexCount = list.Count;
+            }
+            return soc.cliqueIndex.TryGetValue(cliqueId, out var found) ? found : null;
         }
 
         public static CliqueRecord CliqueOfStudent(GameState state, Student s) =>
@@ -699,7 +706,7 @@ namespace ClassAndClan.Game
             if (s == null) return 0;
             var tr = new HashSet<string>(PeopleSystem.EffectiveTraitsOf(state, s));
             var sub = FindSubProfile(EffectiveSubArchetype(state, s));
-            int sc = s.study / 3 + s.wealth * 4 + sub.CoupAmbition;
+            int sc = s.study / 3 + s.wealth * 4 + sub.CoupAmbition + (s.brain?.initiative ?? 0);
             if (tr.Contains("leader")) sc += 26;
             if (tr.Contains("confident")) sc += 14;
             if (tr.Contains("sociable")) sc += 14;
@@ -783,19 +790,17 @@ namespace ClassAndClan.Game
         public static void OnTurnAdvance(GameState state, Random rng)
         {
             if (state?.world?.students == null || state.clock == null) return;
+            OnTurnAdvance(state, rng, SocialSystem.ActiveNpcRooms(state));
+        }
+
+        internal static void OnTurnAdvance(GameState state, Random rng, Dictionary<int, List<Student>> byRoom)
+        {
             Ensure(state);
             int turn = state.clock.Turn;
             int myRoom = state.world.playerRoom;
             int myId = state.player.studentId;
 
             // ทุกห้องในโรงเรียนเดินชีวิตละเอียดเท่ากัน (ผู้ออกแบบสั่ง 2026-12-02) จัดรายชื่อต่อห้องครั้งเดียวต่อเทิร์น
-            var byRoom = new Dictionary<int, List<Student>>();
-            foreach (var s in state.world.students)
-            {
-                if (s == null || s.id == myId || s.room < 0 || SocialSystem.IsGraduatedOrInactive(s)) continue;
-                if (!byRoom.TryGetValue(s.room, out var list)) byRoom[s.room] = list = new List<Student>();
-                list.Add(s);
-            }
             foreach (int roomId in byRoom.Keys) EnsureRoomCliques(state, roomId);
 
             var cliquesByRoom = new Dictionary<int, List<CliqueRecord>>();
@@ -1891,8 +1896,9 @@ namespace ClassAndClan.Game
 
                 if (c.memberIds.Count < 2)
                 {
-                    foreach (int rem in c.memberIds)
+                    if (c.memberIds.Count == 1)
                     {
+                        int rem = c.memberIds[0];
                         if (rem == myId) LeaveClique(state, c.id, silent: true);
                         else { state.world.students[rem].cliqueId = -1; state.world.students[rem].cliqueRole = "floater"; }
                     }
@@ -1924,6 +1930,7 @@ namespace ClassAndClan.Game
                 surviving.Add(c);
             }
             soc.cliques = surviving;
+            soc.cliqueIndexCount = -1;
 
             // 2. ล้าง cache ห้องที่เคย initialize เพื่อให้ห้องใหม่ของผู้เล่นสร้างแก๊งเพิ่มเติมให้เพื่อนใหม่ที่ยังไม่มีแก๊ง
             // ทุกห้องจัดใหม่หลังเลื่อนชั้น จึงล้างทั้งหมดให้สร้างแก๊งของคนที่ยังไม่มีแก๊งใหม่ (ชีวิต NPC ทั้งโรงเรียน 2026-12-02)

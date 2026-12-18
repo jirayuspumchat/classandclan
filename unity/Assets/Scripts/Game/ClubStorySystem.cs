@@ -7,7 +7,7 @@ using ClassAndClan.UI;
 namespace ClassAndClan.Game
 {
     /// <summary>
-    /// ระบบเส้นเรื่องกิจกรรมชุมนุมปีแรก (A/B/C · 16 เหตุการณ์/ปี · 8 ครั้ง/เทอม):
+    /// ระบบเส้นเรื่องกิจกรรมชุมนุมปีที่ 1–6 (A/B/C · 16 เหตุการณ์/ปี · 8 ครั้ง/เทอม):
     /// - สุ่มเส้น A/B/C และจับคู่ "คู่หู" + "รุ่นพี่" ตอนเข้าชุมนุมครั้งแรก (เก็บแยกต่อชุมนุม รองรับย้ายกลางปี)
     /// - ตัดสินผลตามระดับทักษะแบบแน่นอน (ถึงระดับ = สำเร็จ ไม่ถึง = พลาด ไม่มีสุ่ม)
     /// - รองรับตัวเลือกทุ่มเต็มที่ (ใช้ 📘 เพิ่มอีก 1)
@@ -80,14 +80,71 @@ namespace ClassAndClan.Game
             if (prog.flags == null) prog.flags = new List<string>();
             if (prog.pendingAbsentNotes == null) prog.pendingAbsentNotes = new List<string>();
 
+            if (clubId == cs.playerClubId && IsEligibleForStory(state))
+            {
+                if (prog.storyYear == 0)
+                {
+                    // Pre-sequel saves only recorded the first year and the current streak.
+                    prog.storyYear = prog.academicYearStarted;
+                    prog.yearsInClub = Math.Max(prog.yearsInClub, Math.Max(cs.playerClubYears - 1,
+                        prog.nextEventIndex > 16 && prog.storyYear < cs.academicYear ? 1 : 0));
+                }
+                if (prog.storyYear != cs.academicYear)
+                {
+                    bool back = cs.prevYearClubId != clubId;
+                    prog.storyYear = cs.academicYear;
+                    prog.standingTerm = 0;
+                    if (prog.yearsInClub > 0) prog.nextEventIndex = 1;
+                    if (back)
+                    {
+                        prog.returnYear = cs.academicYear;
+                        prog.bond = Math.Min(39, prog.bond);
+                        if (!prog.flags.Contains("returned")) prog.flags.Add("returned");
+                    }
+                }
+                int activeYear = prog.yearsInClub + (prog.completedYear == cs.academicYear ? 0 : 1);
+                prog.clubYear = Math.Min(activeYear, ClubCatalog.Find(clubId)?.GradeBand == "all" ? 6 : 3);
+                if (cs.waveFinalized || cs.attendanceTerm % 2 == 0) BeginTerm(state, prog);
+            }
             EnsureCastAssigned(state, prog);
             return prog;
+        }
+
+        static bool FinalYear(GameState state, ClubStoryProgress p) =>
+            ClubSystem.PlayerGrade(state) == (ClubCatalog.Find(p.clubId)?.GradeBand == ClubCatalog.BandLower ? 3 : GameCatalog.Grades);
+
+        static Student StudentAt(GameState state, int id) =>
+            id >= 0 && id < (state.world?.students?.Count ?? 0) ? state.world.students[id] : null;
+
+        public static Student JuniorOf(GameState state, ClubStoryProgress p)
+        {
+            if (p == null || p.clubYear < 2) return null;
+            var s = StudentAt(state, p.juniorId);
+            return s != null && s.club == p.clubId && s.room >= 0 && s.grade > 0 &&
+                s.grade < ClubSystem.PlayerGrade(state) ? s : null;
+        }
+
+        static void BeginTerm(GameState state, ClubStoryProgress p)
+        {
+            int term = state.clubs.attendanceTerm;
+            if (p.clubYear < 2 || p.standingTerm == term || p.completedYear == p.storyYear) return;
+            p.standingTerm = term;
+            bool captain = ClubSystem.RuntimeOf(state, p.clubId)?.captainId == state.player.studentId;
+            p.standing = p.returnYear == p.storyYear && term % 2 == 1 ? "drifting" :
+                captain ? "captain" : p.bond >= 70 ? "core" : p.bond >= 40 ? "regular" : "drifting";
+            if (JuniorOf(state, p) != null) return;
+            if (p.juniorId >= 0 && !p.flags.Contains("junior_left")) p.flags.Add("junior_left");
+            var pool = state.world.students.FindAll(s => s != null && s.club == p.clubId && s.room >= 0 &&
+                s.grade > 0 && s.grade < ClubSystem.PlayerGrade(state));
+            var rng = new Random(unchecked(state.seed + StableHash(p.clubId) * 37 + term));
+            p.juniorId = pool.Count == 0 ? -1 : pool[rng.Next(pool.Count)].id;
         }
 
         /// <summary>ผูกคู่หู (ชั้นเดียวกัน) และรุ่นพี่ (ชั้นสูงกว่า) จากสมาชิกจริงในชุมนุม</summary>
         public static void EnsureCastAssigned(GameState state, ClubStoryProgress prog)
         {
             if (state?.world?.students == null || prog == null || string.IsNullOrEmpty(prog.clubId)) return;
+            if (prog.clubYear > 1 || prog.yearsInClub > 0) return;
             var students = state.world.students;
             int myId = state.player?.studentId ?? -1;
             int myGrade = ClubSystem.PlayerGrade(state);
@@ -140,7 +197,7 @@ namespace ClassAndClan.Game
             if (prog == null || prog.buddyId < 0 || state?.world?.students == null) return null;
             if (prog.buddyId >= state.world.students.Count) return null;
             var s = state.world.students[prog.buddyId];
-            return s != null && s.club == prog.clubId ? s : null;
+            return s != null && s.room >= 0 && s.club == prog.clubId ? s : null;
         }
 
         public static Student SeniorOf(GameState state, ClubStoryProgress prog)
@@ -148,21 +205,24 @@ namespace ClassAndClan.Game
             if (prog == null || prog.seniorId < 0 || state?.world?.students == null) return null;
             if (prog.seniorId >= state.world.students.Count) return null;
             var s = state.world.students[prog.seniorId];
-            return s != null && s.club == prog.clubId ? s : null;
+            return s != null && s.room >= 0 && s.club == prog.clubId ? s : null;
         }
 
-        /// <summary>ผู้เล่นอยู่ในโหมดเส้นเรื่องปีแรกของชุมนุมปัจจุบันหรือไม่ (ชุมนุมกลางชั่วคราวจากการหมดเวลาไม่นับเป็นปีแรก)</summary>
-        public static bool IsEligibleForYear1Story(GameState state)
+        /// <summary>ผู้เล่นมีสิทธิ์เล่นเรื่องของชุมนุมปัจจุบันหรือไม่ (ชุมนุมกลางชั่วคราวจากการหมดเวลาไม่นับเป็นปีแรก)</summary>
+        public static bool IsEligibleForStory(GameState state)
         {
             var cs = state?.clubs;
             if (cs == null || string.IsNullOrEmpty(cs.playerClubId)) return false;
             if (cs.timedOutToCentral && cs.playerClubId == ClubCatalog.CentralClubId) return false;
-            return cs.playerClubYears == 1;
+            return cs.playerClubYears > 0 && cs.registeredYear == cs.academicYear;
         }
+
+        public static bool IsEligibleForYear1Story(GameState state) =>
+            IsEligibleForStory(state) && (FindProgress(state, state.clubs.playerClubId)?.clubYear ?? 1) <= 1;
 
         public static bool HasStoryEventToday(GameState state)
         {
-            if (!IsEligibleForYear1Story(state)) return false;
+            if (!IsEligibleForStory(state)) return false;
             if (!ClubSystem.IsSpecialActivityToday(state)) return false;
             // ตอบเหตุการณ์ของสัปดาห์นี้ไปแล้ว ไม่นับว่ามีเหตุการณ์อีก (เดิมยังเป็นจริงเพราะเหตุการณ์ถัดไปถูกดึงขึ้นมาแทน)
             if (state.clubs.lastActivityDoneWeek == state.clock.week) return false;
@@ -191,7 +251,7 @@ namespace ClassAndClan.Game
         {
             var ev = UnansweredEvent(state);
             if (ev == null || ev.Choices.Count == 0) return;
-            int pick = ev.Choices.FindIndex(c => string.IsNullOrEmpty(c.Skill) && c.ExtraEnergy <= 0);
+            int pick = ev.Choices.FindIndex(c => c.Threshold == 0 && c.ExtraEnergy <= 0 && string.IsNullOrEmpty(c.Successor) && c.Pass?.FlagSet != "offer_captain" && c.Pass?.FlagSet != "decline_captain");
             if (pick < 0) pick = ev.Choices.FindIndex(c => c.ExtraEnergy <= 0);
             if (pick < 0) pick = 0;
             var res = ResolveChoice(state, ev, pick);
@@ -200,12 +260,12 @@ namespace ClassAndClan.Game
         }
 
         /// <summary>
-        /// ทักษะที่เช็กชื่อธรรมดาให้: ปีแรกใช้ทักษะหลักของเส้นเรื่องที่ผู้เล่นได้ (เส้น B, C อาจไม่ใช่ทักษะหลักของชุมนุม)
+        /// ทักษะที่เช็กชื่อธรรมดาให้: ใช้ทักษะหลักของเส้นเรื่องที่ผู้เล่นได้ (เส้น B, C อาจไม่ใช่ทักษะหลักของชุมนุม)
         /// ไม่อย่างนั้นผู้เล่นเส้นที่ใช้ทักษะอื่นจะตัดสินผลพลาดเกือบทั้งปี
         /// </summary>
         public static string CheckInSkillFor(GameState state, string clubSkillHook)
         {
-            if (IsEligibleForYear1Story(state))
+            if (IsEligibleForStory(state))
             {
                 var prog = FindProgress(state, state.clubs.playerClubId);
                 var route = prog != null ? ClubStoryCatalog.LoadRoute(prog.clubId, prog.route) : null;
@@ -261,8 +321,7 @@ namespace ClassAndClan.Game
         public static ClubStoryCatalog.EventDef PeekCurrentEvent(GameState state, ClubStoryProgress prog)
         {
             if (state == null || prog == null || prog.nextEventIndex > 16) return null;
-            var route = ClubStoryCatalog.LoadRoute(prog.clubId, prog.route);
-            if (route == null || route.Events.Count == 0) return null;
+            bool farewell = FinalYear(state, prog);
 
             int termInYear = ClubSystem.CurrentTermInYear(state);
             int targetEnd = termInYear == 1 ? 8 : 16;
@@ -275,13 +334,13 @@ namespace ClassAndClan.Game
             int needed = targetEnd - idx + 1;
             while (needed > remWeeks && idx < targetEnd)
             {
-                var cur = route.GetEvent(idx);
+                var cur = ClubStoryCatalog.EventFor(prog, idx, farewell);
                 if (cur == null || !cur.Skippable) break;
                 idx++;
                 needed--;
             }
 
-            return route.GetEvent(idx);
+            return ClubStoryCatalog.EventFor(prog, idx, farewell);
         }
 
         // ================= การแทนค่าชื่อและข้อความในฉาก =================
@@ -325,8 +384,13 @@ namespace ClassAndClan.Game
                         student = null;
                     }
                     break;
+                case "junior":
+                case "hallway":
+                case "alumni":
                 case "buddy":
-                    student = BuddyOf(state, prog);
+                    student = speakerRole == "junior" ? JuniorOf(state, prog) :
+                        speakerRole == "hallway" ? StudentAt(state, prog.buddyId) :
+                        speakerRole == "alumni" ? StudentAt(state, prog.seniorId) : BuddyOf(state, prog);
                     if (student != null)
                     {
                         roleExists = true;
@@ -354,6 +418,7 @@ namespace ClassAndClan.Game
             if (captain != null && captain.id == (state.player?.studentId ?? -1)) captain = null;
             var buddy = BuddyOf(state, prog);
             var senior = SeniorOf(state, prog);
+            var junior = JuniorOf(state, prog);
 
             string advName = advisor != null ? GameText.TeacherName(advisor) : Loc.Get("game.club.story.role.advisor");
             string capName = captain != null ? GameText.Nick(captain) : Loc.Get("game.club.story.role.captain");
@@ -362,6 +427,7 @@ namespace ClassAndClan.Game
             string clubName = ClubCatalog.DisplayName(prog.clubId);
 
             return raw
+                .Replace("{junior}", junior != null ? GameText.Nick(junior) : Loc.Get("game.club.story.role.junior"))
                 .Replace("{advisor}", advName)
                 .Replace("{captain}", capName)
                 .Replace("{buddy}", budName)
@@ -372,12 +438,14 @@ namespace ClassAndClan.Game
         public static string ResolveNpcSpeech(GameState state, ClubStoryProgress prog, ClubStoryCatalog.EventDef ev, bool roleExists)
         {
             if (ev == null) return "";
+            if (!roleExists && prog?.clubYear > 1 && !string.IsNullOrEmpty(ev.SpeechFallback))
+                return FormatStoryText(state, prog, ev.SpeechFallback);
             if (prog?.flags != null && ev.SpeechOverrides.Count > 0)
             {
                 for (int i = ev.SpeechOverrides.Count - 1; i >= 0; i--)
                 {
                     var ov = ev.SpeechOverrides[i];
-                    if (prog.flags.Contains(ov.Flag))
+                    if (prog.flags.Contains(ov.Flag) || ov.Flag == "standing:" + prog.standing)
                     {
                         string chosen = roleExists || string.IsNullOrEmpty(ov.Fallback) ? ov.Speech : ov.Fallback;
                         if (!string.IsNullOrEmpty(chosen))
@@ -407,6 +475,46 @@ namespace ClassAndClan.Game
             return state.player.skills[idx];
         }
 
+        public static string SkillFor(ClubStoryProgress p, string skill) =>
+            skill == "main" ? ClubStoryCatalog.LoadRoute(p.clubId, p.route)?.MainSkill : skill;
+
+        public static Student Successor(GameState state, ClubStoryProgress p, string role)
+        {
+            var s = role == "junior" ? JuniorOf(state, p) : role == "buddy" ? BuddyOf(state, p) : null;
+            return s != null && s.grade < GameCatalog.Grades ? s : null;
+        }
+
+        public static bool Available(GameState state, ClubStoryProgress p, ClubStoryCatalog.EventDef ev,
+            ClubStoryCatalog.ChoiceDef choice)
+        {
+            if (choice.Reserve)
+            {
+                int visible = ev.Choices.Count(c => !c.Reserve && Available(state, p, ev, c));
+                return visible < 3 || (ev.Variant != "farewell" && visible < ev.Choices.Count - 1);
+            }
+            if (choice.Requirement == "rel")
+            {
+                ResolveSpeaker(state, p, choice.Role, out _, out _, out _, out bool present);
+                if (!present) return false;
+            }
+            return string.IsNullOrEmpty(choice.Successor) || Successor(state, p, choice.Successor) != null;
+        }
+
+        static bool MeetsRequirement(GameState state, ClubStoryProgress p, ClubStoryCatalog.ChoiceDef c)
+        {
+            if (c.Threshold <= 0) return true;
+            if (c.Requirement == "bond") return p.bond >= c.Threshold;
+            if (c.Requirement == "rel")
+            {
+                ResolveSpeaker(state, p, c.Role, out _, out var student, out var teacher, out bool exists);
+                if (!exists) return false;
+                int value = teacher != null ? PeopleSystem.FindOrCreateTeacherRelation(state, teacher).trust :
+                    PeopleSystem.FindOrCreateStudentRelation(state, student).close;
+                return value >= c.Threshold;
+            }
+            return PlayerSkillValue(state, SkillFor(p, c.Skill)) >= c.Threshold;
+        }
+
         public static EventResolution ResolveChoice(GameState state, ClubStoryCatalog.EventDef ev, int choiceIndex)
         {
             var res = new EventResolution();
@@ -428,6 +536,12 @@ namespace ClassAndClan.Game
             }
 
             var choice = ev.Choices[choiceIndex];
+            var prog = EnsureProgress(state, cs.playerClubId);
+            if (!Available(state, prog, ev, choice))
+            {
+                res.FailReason = "invalid_choice";
+                return res;
+            }
             var st = StudyPlan.Ensure(state);
             StudyPlan.RefreshStudyEnergy(state);
             if (choice.ExtraEnergy > 0)
@@ -442,12 +556,13 @@ namespace ClassAndClan.Game
                 res.ExtraEnergySpent = choice.ExtraEnergy;
             }
 
-            var prog = EnsureProgress(state, cs.playerClubId);
-            ResolveSpeaker(state, prog, ev.SpeakerRole, out res.SpeakerName, out res.SpeakerStudent, out res.SpeakerTeacher, out _);
+            ResolveSpeaker(state, prog, ev.SpeakerRole, out res.SpeakerName, out res.SpeakerStudent, out res.SpeakerTeacher, out bool speakerPresent);
+            if (!speakerPresent && prog.clubYear > 1)
+                ResolveSpeaker(state, prog, "advisor", out res.SpeakerName, out res.SpeakerStudent, out res.SpeakerTeacher, out _);
 
-            bool hasSkillCheck = !string.IsNullOrEmpty(choice.Skill) && choice.Threshold > 0;
+            bool hasSkillCheck = choice.Threshold > 0;
             res.WasSkillCheck = hasSkillCheck;
-            bool passed = !hasSkillCheck || PlayerSkillValue(state, choice.Skill) >= choice.Threshold;
+            bool passed = MeetsRequirement(state, prog, choice);
             res.Passed = passed;
 
             var outcome = passed ? choice.Pass : (choice.Fail ?? choice.Pass);
@@ -457,6 +572,12 @@ namespace ClassAndClan.Game
                 if (!string.IsNullOrEmpty(outcome.FlagSet) && !prog.flags.Contains(outcome.FlagSet))
                     prog.flags.Add(outcome.FlagSet);
 
+                if (ev.Variant == "close" || ev.Variant == "farewell")
+                {
+                    prog.electionYear = cs.academicYear + 1;
+                    prog.candidacy = ev.Variant == "close" ? outcome.FlagSet : "";
+                    prog.successorId = Successor(state, prog, choice.Successor)?.id ?? -1;
+                }
                 ApplyEffects(state, prog, outcome.Effects, res.Deltas);
             }
 
@@ -484,6 +605,7 @@ namespace ClassAndClan.Game
                 {
                     case "skill":
                     {
+                        ef.Target = SkillFor(prog, ef.Target);
                         int idx = Array.IndexOf(GameCatalog.Skills, ef.Target);
                         if (idx >= 0 && p.skills != null && idx < p.skills.Length)
                         {
@@ -573,6 +695,7 @@ namespace ClassAndClan.Game
                 st = ClubSystem.CaptainOf(state, prog.clubId);
                 if (st != null && st.id == (state.player?.studentId ?? -1)) st = null;
             }
+            else if (role == "junior") st = JuniorOf(state, prog);
             else if (role == "buddy") st = BuddyOf(state, prog);
             else if (role == "senior") st = SeniorOf(state, prog);
 
@@ -592,7 +715,7 @@ namespace ClassAndClan.Game
         /// <summary>เรียกเมื่อจบวันจันทร์ที่มีเหตุการณ์ชุมนุมและผู้เล่นไม่ได้เช็กชื่อ: เรื่องเดินต่อโดยไม่มีผู้เล่น</summary>
         public static void HandleMissedEventWeek(GameState state)
         {
-            if (!IsEligibleForYear1Story(state)) return;
+            if (!IsEligibleForStory(state)) return;
             var cs = state.clubs;
             var prog = EnsureProgress(state, cs.playerClubId);
             if (prog == null || prog.nextEventIndex > 16) return;
@@ -626,11 +749,11 @@ namespace ClassAndClan.Game
             if (cs == null || string.IsNullOrEmpty(cs.playerClubId)) return;
             int termInYear = ((Math.Max(1, finishedTerm) - 1) % 2) + 1;
 
-            var prog = IsEligibleForYear1Story(state) ? EnsureProgress(state, cs.playerClubId) : null;
+            var prog = IsEligibleForStory(state) ? EnsureProgress(state, cs.playerClubId) : null;
             string topFlag = "";
             if (prog?.flags != null && prog.flags.Count > 0)
             {
-                var route = ClubStoryCatalog.LoadRoute(prog.clubId, prog.route);
+                var route = ClubStoryCatalog.YearRoute(prog.clubId, prog.route, prog.clubYear);
                 for (int i = prog.flags.Count - 1; i >= 0; i--)
                 {
                     string f = prog.flags[i];
@@ -642,8 +765,23 @@ namespace ClassAndClan.Game
                 }
             }
 
+            bool farewell = prog != null && prog.clubYear > 1 && termInYear == 2 && FinalYear(state, prog);
+            if (termInYear == 2 && prog != null && prog.completedYear != cs.academicYear)
+            {
+                prog.completedYear = cs.academicYear;
+                prog.yearsInClub++;
+                if (farewell)
+                {
+                    var heir = prog.electionYear == cs.academicYear + 1 ? StudentAt(state, prog.successorId) : null;
+                    string club = ClubCatalog.DisplayName(prog.clubId);
+                    prog.yearbookLine = heir == null ? Loc.Format("game.club.story.goodbye", club) :
+                        Loc.Format("game.club.story.heir", club, GameText.Nick(heir));
+                }
+            }
             cs.pendingTermSummary = new PendingClubSummary
             {
+                clubYear = prog?.clubYear ?? 1,
+                farewell = farewell,
                 active = true,
                 clubId = cs.playerClubId,
                 route = prog?.route ?? "",
@@ -672,7 +810,7 @@ namespace ClassAndClan.Game
 
             string tier = summary.bond < 40 ? "low" : summary.bond < 70 ? "mid" : "high";
             var prog = FindProgress(state, summary.clubId);
-            var route = ClubStoryCatalog.LoadRoute(summary.clubId, summary.route);
+            var route = ClubStoryCatalog.YearRoute(summary.clubId, summary.route, summary.clubYear);
             string key = summary.termInYear + "_" + tier;
 
             string mainText = "";
@@ -687,6 +825,8 @@ namespace ClassAndClan.Game
                 flagAddOn = FormatStoryText(state, prog, flagRaw);
             }
 
+            if (summary.farewell && !string.IsNullOrEmpty(prog?.yearbookLine))
+                mainText += "\n" + prog.yearbookLine;
             return mainText;
         }
 

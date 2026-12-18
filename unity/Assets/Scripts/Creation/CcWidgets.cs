@@ -44,8 +44,9 @@ namespace ClassAndClan.Creation
 
         public static Label Text(string text, params string[] classes)
         {
-            var l = new Label(text);
+            var l = new Label(ThaiWordWrap.Wrap(text));
             foreach (var c in classes) l.AddToClassList(c);
+            ThaiWordWrap.Attach(l);
             return l;
         }
 

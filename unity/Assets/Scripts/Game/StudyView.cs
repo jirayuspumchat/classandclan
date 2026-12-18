@@ -785,7 +785,7 @@ namespace ClassAndClan.Game
 
         // ================= รอบซ่อมฉุกเฉินก่อนอนุมัติจบ ม.3 / ม.6 =================
 
-        /// <summary>จบ ม.6 แล้ว: จบเกม ปิดไม่ได้ มีปุ่มเดียวกลับหน้าเปิดเกม</summary>
+        /// <summary>จบ ม.6 แล้ว เปิดสมุดภาพได้ก่อนกลับหน้าเปิดเกม</summary>
         public void OpenGraduationModal(Action onExit)
         {
             if (_state?.study == null || !_state.study.graduated) return;
@@ -803,6 +803,7 @@ namespace ClassAndClan.Game
             titles.Add(Text(Loc.Format("game.feed.graduated", StudyPlan.FormatGpa(last?.gpaxX100 ?? 0)), "st-sheet-title", "bold"));
             head.Add(titles);
             card.Add(head);
+            card.Add(YearbookView.Entry(_overlayHost, _state, _state.Me));
 
             var go = Box("st-modal-cta");
             go.Add(Text(Loc.Get("game.menu.exit"), "st-modal-cta-label", "bold"));
@@ -933,25 +934,45 @@ namespace ClassAndClan.Game
                 card.Add(head);
             }
 
+            Head();
+            bool hasTeacher = ev.eventId == ClassroomEventSystem.ColdCall || ev.eventId == ClassroomEventSystem.PopQuiz
+                || ev.eventId == ClassroomEventSystem.Debate;
+            var instructor = hasTeacher ? StudyPlan.TeacherOf(_state, GameCatalog.Subjects[Mathf.Clamp(ev.subject, 0, GameCatalog.Subjects.Length - 1)]) : null;
+            var scene = InteractionDialog.Mount(card, _state, InteractionDialog.StudentAt(_state, ev.mateId),
+                SceneTone.Talk, teacher: instructor, teacherFirst: hasTeacher);
+            card.AddToClassList("vn-required");
+            var scroll = scene == null ? null : VerticalScroll("vn-scroll");
+            if (scroll != null) card.Add(scroll);
+            VisualElement content = scroll != null ? scroll : card;
+            bool decided = false;
+            void Decide(Func<ClassroomEventSystem.Outcome> resolve)
+            {
+                if (decided) return;
+                decided = true;
+                ShowOutcome(resolve());
+            }
+
             void ShowOutcome(ClassroomEventSystem.Outcome o)
             {
-                card.Clear();
-                Head();
+                content.Clear();
+                if (scroll != null) scroll.scrollOffset = Vector2.zero;
+                if (scene == null) Head();
+                scene?.React(o?.Tone ?? 0);
                 if (o == null) { CloseOverlay(); onDone?.Invoke(); return; }
                 // ข้อความสรุปผลไม่มีพื้นหลัง ตัวอักษรสีดำ (ผู้ออกแบบขอ 2026-11-30)
                 var headline = Text(Loc.Format(o.Headline, subj, teacher, mate), "st-cev-headline", "bold");
                 SocialModals.BalanceLines(headline); // เคาะบรรทัดให้สมดุล ข้อความจัดกึ่งกลาง (ผู้ออกแบบสั่ง 2026-12-11)
-                card.Add(headline);
+                content.Add(headline);
                 if (o.Highlights.Count > 0)
                 {
                     // ช่องผล: ไอคอนใหญ่ซ้าย ชื่อค่ากับคำบอกผลขวา (ผู้ออกแบบสั่ง 2026-12-09 แทนแบบซ้อนแนวตั้งของ 2026-11-30)
-                    card.Add(SocialModals.StatGrid(o.Highlights
+                    content.Add(SocialModals.StatGrid(o.Highlights
                         .Select(h => SocialModals.StatTile(h.Icon, h.Label, SocialModals.QualitativeClassEffect(h.Value, h.Positive), h.Positive))
                         .ToList()));
                 }
                 var ok = Box("st-modal-cta");
                 ok.Add(Text(Loc.Get("game.cev.continue"), "st-modal-cta-label", "bold"));
-                Tap(ok, () =>
+                InteractionDialog.BindContinue(card, ok, () =>
                 {
                     SaveQuiet();
                     CloseOverlay();
@@ -960,10 +981,9 @@ namespace ClassAndClan.Game
                 card.Add(ok);
             }
 
-            Head();
             var descBox = Box("st-quiz-box");
             descBox.Add(Text(Loc.Format(def.LocBase + ".desc", subj, teacher, mate), "st-quiz-q", "medium"));
-            card.Add(descBox);
+            content.Add(descBox);
 
             if (!def.IsSlider)
             {
@@ -971,12 +991,12 @@ namespace ClassAndClan.Game
                 {
                     string o = opt;
                     bool enabled = ClassroomEventSystem.OptionEnabled(_state, ev, o);
-                    var row = Box("st-proj-approach");
+                    // ปุ่มทึบสีเดียวกับป้ายวิชาบนหัวการ์ด ชื่อใหญ่กึ่งกลาง ไม่มีคำอธิบายย่อย (ผู้ออกแบบสั่ง 2026-12-11)
+                    var row = SocialModals.ChoiceButton(Loc.Format(def.LocBase + ".opt." + o, subj, teacher, mate),
+                        "subj-" + GameCatalog.Subjects[Mathf.Clamp(ev.subject, 0, GameCatalog.Subjects.Length - 1)]);
                     if (!enabled) row.AddToClassList("disabled");
-                    row.Add(Text(Loc.Format(def.LocBase + ".opt." + o, subj, teacher, mate), "st-proj-app-title", "bold"));
-                    row.Add(Text(Loc.Format(def.LocBase + ".opt." + o + ".desc", subj, teacher, mate), "st-proj-app-desc"));
-                    if (enabled) Tap(row, () => ShowOutcome(ClassroomEventSystem.ResolveChoice(_state, o)));
-                    card.Add(row);
+                    if (enabled) Tap(row, () => Decide(() => ClassroomEventSystem.ResolveChoice(_state, o)));
+                    content.Add(row);
                 }
                 return;
             }
@@ -985,7 +1005,7 @@ namespace ClassAndClan.Game
             var sliders = new List<CcSlider>();
             var valueLabels = new List<Label>();
             if (def.SumTo100)
-                card.Add(Text(Loc.Get("game.cev.sum_hint"), "st-sheet-sub", "st-cev-hint"));
+                content.Add(Text(Loc.Get("game.cev.sum_hint"), "st-sheet-sub", "st-cev-hint"));
 
             void Sync(int changed)
             {
@@ -1028,13 +1048,13 @@ namespace ClassAndClan.Game
                 };
                 sliders.Add(slider);
                 block.Add(slider);
-                card.Add(block);
+                content.Add(block);
             }
 
             var decide = Box("st-modal-cta");
             decide.Add(Text(Loc.Get("game.cev.decide"), "st-modal-cta-label", "bold"));
-            Tap(decide, () => ShowOutcome(ClassroomEventSystem.ResolveSliders(_state, values)));
-            card.Add(decide);
+            Tap(decide, () => Decide(() => ClassroomEventSystem.ResolveSliders(_state, values)));
+            content.Add(decide);
         }
 
         // ================= 3. รายการวิชา (R17 แบบ B: แถวเดียวในกล่องเทา สีวิชาที่ไอคอนกับแถบเท่านั้น) =================
@@ -1392,24 +1412,13 @@ namespace ClassAndClan.Game
             bool build = info.Stage == StudyPlan.StageBuild;
             int mastery = st.understanding[info.SubjectIndex];
 
-            AddApproachOption(card, task.id, StudyPlan.ApproachThorough,
-                frame ? "🔍" : build ? "🛠️" : "🎤",
-                Loc.Get(optBase + ".thorough"),
-                Loc.Format(optBase + ".thorough.desc", mastery),
+            // ปุ่มทึบสีประจำวิชา ชื่อใหญ่กึ่งกลาง ค่าใช้จ่ายเป็นไอคอนใต้ชื่อ ไม่มีคำอธิบายย่อย (ผู้ออกแบบสั่ง 2026-12-11)
+            string tone = "subj-" + info.SubjectId;
+            AddApproachOption(card, task.id, StudyPlan.ApproachThorough, Loc.Get(optBase + ".thorough"), tone,
                 info.ThoroughStudyCost, info.ThoroughMainCost, 0, st, p, info.ThoroughMainOnly);
-
-            AddApproachOption(card, task.id, StudyPlan.ApproachResource,
-                frame ? "💡" : build ? "🛒" : "✨",
-                Loc.Get(optBase + ".resource"),
-                Loc.Format(optBase + ".resource.desc", mastery),
+            AddApproachOption(card, task.id, StudyPlan.ApproachResource, Loc.Get(optBase + ".resource"), tone,
                 info.ResourceStudyCost, info.ResourceMainCost, info.ResourceMoneyCost, st, p, info.ResourceMainOnly);
-
-            string rushDesc = Loc.Format(optBase + ".rush.desc", mastery);
-            if (!frame && task.rushCount >= 1) rushDesc += "\n" + Loc.Get("game.study.proj.rush_warn");
-            AddApproachOption(card, task.id, StudyPlan.ApproachRush,
-                frame ? "📄" : build ? "♻️" : "📦",
-                Loc.Get(optBase + ".rush"),
-                rushDesc,
+            AddApproachOption(card, task.id, StudyPlan.ApproachRush, Loc.Get(optBase + ".rush"), tone,
                 info.RushStudyCost, info.RushMainCost, 0, st, p);
         }
 
@@ -1503,7 +1512,7 @@ namespace ClassAndClan.Game
         }
 
         void AddApproachOption(
-            VisualElement host, int taskId, string approachId, string emoji, string title, string desc,
+            VisualElement host, int taskId, string approachId, string title, string tone,
             int studyCost, int mainCost, int moneyCost, StudyState st, PlayerState p, bool mainOnly = false)
         {
             bool useMain = mainOnly || st.studyEnergy < studyCost;
@@ -1511,23 +1520,13 @@ namespace ClassAndClan.Game
             bool enoughMoney = p.money >= moneyCost;
             bool canDo = enoughEnergy && enoughMoney;
 
-            var opt = Box("st-proj-approach");
+            var costs = new List<(LineIconKind, string)>
+            {
+                useMain ? (LineIconKind.Bolt, mainCost.ToString()) : (LineIconKind.Book, studyCost.ToString()),
+            };
+            if (moneyCost > 0) costs.Add((LineIconKind.Coin, GameText.Number(moneyCost)));
+            var opt = SocialModals.ChoiceButton(title, tone, costs);
             if (!canDo) opt.AddToClassList("disabled");
-
-            var top = Box("st-proj-app-top");
-            var titleRow = Box("st-friend-costs");
-            titleRow.Add(EmojiLabel(emoji, "st-proj-app-icon"));
-            titleRow.Add(Text(title, "st-proj-app-title", "bold"));
-            top.Add(titleRow);
-
-            var costRow = Box("st-friend-costs");
-            costRow.Add(Icon(useMain ? LineIconKind.Bolt : LineIconKind.Book, "st-friend-cost-icon"));
-            string costTxt = (useMain ? mainCost : studyCost).ToString();
-            if (moneyCost > 0) costTxt += " + " + moneyCost + Loc.Get("game.baht");
-            costRow.Add(Text(costTxt, "st-proj-app-cost", "bold"));
-            top.Add(costRow);
-            opt.Add(top);
-            opt.Add(Text(desc, "st-proj-app-desc"));
 
             Tap(opt, () =>
             {
@@ -2148,7 +2147,9 @@ namespace ClassAndClan.Game
                             var chibi = new ChibiView
                             {
                                 HeadOnly = true,
-                                Data = entry.isPlayer ? _state.character : PeopleSystem.AppearanceOf(_state, stObj),
+                                Data = entry.isPlayer
+                                    ? _state.character.WithEmotion(PeopleSystem.EmotionOf(_state, _state.Me))
+                                    : PeopleSystem.AppearanceOf(_state, stObj),
                             };
                             chibi.AddToClassList("gm-avatar-chibi");
                             av.Add(chibi);

@@ -56,6 +56,8 @@ namespace ClassAndClan.School
             new Point("extra", "appearance", "", true),
             new Point("difficulty", "rules", "medium", false,
                 new Option("easy"), new Option("medium"), new Option("hard")),
+            new Point("dress", "rules", "standard", false,
+                new Option("strict"), new Option("standard"), new Option("relaxed")),
             // ความรักในวัยเรียน (docs/Romances.md #272): ปิดแล้วไม่มีหัวข้อสายหัวใจหรือการรุกจีบเชิงคนรักตลอดการเล่นรอบนั้น
             new Point("romance", "rules", "on", false, new Option("on"), new Option("off")),
         };

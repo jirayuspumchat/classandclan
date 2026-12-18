@@ -26,6 +26,7 @@ namespace ClassAndClan.Creation
         readonly Action _onCancel;
         readonly Action<CharacterData> _onDone;
         readonly CharacterData _c;
+        readonly bool _wardrobe;
         readonly System.Random _rng = new System.Random();
 
         VisualElement _editor;
@@ -67,14 +68,18 @@ namespace ClassAndClan.Creation
         int[] _pqAnswers = PersonalityQuiz.NewAnswers();
         int _pqPage;
 
-        public CharacterCreationScreen(VisualElement host, Action onCancel, Action<CharacterData> onDone)
+        public CharacterCreationScreen(VisualElement host, Action onCancel, Action<CharacterData> onDone,
+            CharacterData wardrobeFor = null)
         {
             _host = host;
             _onCancel = onCancel;
             _onDone = onDone;
-            _c = CharacterData.CreateDefault();
+            _wardrobe = wardrobeFor != null;
+            _c = wardrobeFor?.OutfitDraft() ?? CharacterData.CreateDefault();
+            if (_wardrobe) _tab = Array.IndexOf(Tabs, "outfit");
 
             _root = Box("cc-screen");
+            if (_wardrobe) _root.name = "game-wardrobe";
             var sheet = Resources.Load<StyleSheet>("UI/CharacterCreation");
             if (sheet != null) _root.styleSheets.Add(sheet);
             host.Add(_root);
@@ -123,16 +128,17 @@ namespace ClassAndClan.Creation
             _backBtn = Box("cc-icon-btn");
             _backBtn.Add(Icon(LineIconKind.ChevronLeft, "cc-icon"));
             Tap(_backBtn, Back);
-            _title = Text(T("cc.title"), "cc-title", "bold");
+            _title = Text(T(_wardrobe ? "game.menu.wardrobe" : "cc.title"), "cc-title", "bold");
             var dice = Box("cc-icon-btn");
             dice.Add(Icon(LineIconKind.Dice, "cc-icon"));
             Tap(dice, () => OpenDiceMenu(dice));
             var next = Box("cc-icon-btn", "cc-next");
-            next.Add(Icon(LineIconKind.ArrowRight, "cc-icon-next"));
+            next.Add(Icon(_wardrobe ? LineIconKind.Check : LineIconKind.ArrowRight, "cc-icon-next"));
+            if (_wardrobe) next.tooltip = T("cc.tune.done");
             Tap(next, Next);
             header.Add(_backBtn);
             header.Add(_title);
-            header.Add(dice);
+            if (!_wardrobe) header.Add(dice);
             header.Add(next);
             _root.Add(header);
 
@@ -141,7 +147,7 @@ namespace ClassAndClan.Creation
 
             // กรอบ 1: ภาพตัวละคร
             _preview = Box("cc-preview");
-            _chibi = new ChibiView { Data = _c };
+            _chibi = new ChibiView { ScenePortrait = true, Data = _c };
             _chibi.AddToClassList("cc-chibi");
             _preview.Add(_chibi);
             _bodyStats = Box("cc-body-stats");
@@ -174,7 +180,7 @@ namespace ClassAndClan.Creation
                 _tabBar.Add(b);
             }
             barScroll.Add(_tabBar);
-            _editor.Add(barScroll);
+            if (!_wardrobe) _editor.Add(barScroll);
 
             // กรอบ 3: เนื้อหา
             _content = new ScrollView(ScrollViewMode.Vertical);
@@ -294,10 +300,11 @@ namespace ClassAndClan.Creation
 
         void UpdatePreview()
         {
-            _chibi.Redraw();
             foreach (var (view, part, index) in _presetViews) view.Data = _c.WithPreset(part, index);
             foreach (var view in _liveViews) view.Redraw();
             bool showHeight = Tabs[_tab] == "looks" && _part == "body";
+            _chibi.ScenePortrait = !showHeight;
+            _chibi.Redraw();
             _heightValue.text = F("cc.height.cm", _c.HeightCm);
             _weightValue.text = F("cc.weight.kg", _c.WeightKg);
             _bodyStats.style.display = showHeight ? DisplayStyle.Flex : DisplayStyle.None;
@@ -307,6 +314,12 @@ namespace ClassAndClan.Creation
 
         void Back()
         {
+            if (_wardrobe)
+            {
+                _root.RemoveFromHierarchy();
+                _onCancel?.Invoke();
+                return;
+            }
             if (_summary)
             {
                 BuildEditor();
@@ -343,6 +356,12 @@ namespace ClassAndClan.Creation
 
         void Next()
         {
+            if (_wardrobe)
+            {
+                _root.RemoveFromHierarchy();
+                _onDone(_c);
+                return;
+            }
             if (_summary)
             {
                 Finish();
@@ -913,8 +932,6 @@ namespace ClassAndClan.Creation
         // พื้นที่ซูมของภาพตัวอย่างแต่ละส่วน (ตาราง 200 x 200 ของ ChibiView) · ไม่มีในนี้ = เห็นทั้งตัว (หุ่น ส่วนสูง)
         static readonly Dictionary<string, Rect> PartCrops = new Dictionary<string, Rect>
         {
-            ["skin"] = new Rect(26, 10, 148, 148),
-            ["face"] = new Rect(22, 0, 156, 156),
             ["eyes"] = new Rect(62, 64, 76, 76),
             ["brows"] = new Rect(62, 52, 76, 76),
             ["nose"] = new Rect(70, 80, 60, 60),
@@ -973,6 +990,8 @@ namespace ClassAndClan.Creation
                 tile.EnableInClassList("selected", selected);
                 var view = new ChibiView { Data = _c.WithPreset(part, i), Animate = false };
                 if (PartCrops.TryGetValue(part.id, out var crop)) view.Crop = crop;
+                else if (part.id == "build") view.ScenePortrait = true;
+                else if (part.id != "height") view.HeadOnly = true;
                 view.AddToClassList("cc-hair-view");
                 _presetViews.Add((view, part, i));
                 tile.Add(view);
@@ -1072,28 +1091,38 @@ namespace ClassAndClan.Creation
             if (R.BreaksRules(_c)) _content.Add(Text(T("cc.breaks.note"), "cc-warn-note", "cc-outfit-warning"));
             _content.Add(BuildHairGroup());
 
-            // เครื่องประดับทีละช่อง แล้วเสื้อนักเรียน เสื้อกันหนาว · ของที่เข้ากันขึ้นก่อน ของที่ขัดกับศาสนาหรือเพศอยู่ท้าย (#259)
+            _c.ApplySchoolUniform();
+            var uniform = Box("cc-group", "cc-outfit-group");
+            uniform.name = "outfit.shirt";
+            uniform.Add(Text(T("cc.sec.shirt"), "cc-group-title", "bold"));
+            uniform.Add(Segmented(_c.UniformOptions.Select(id => (id, T("cc.shirt." + id))).ToList(),
+                _c.shirt, id =>
+                {
+                    _c.SetItem("shirt", id);
+                    RefreshContent(anchorName: uniform.name);
+                }));
+            _content.Add(uniform);
+
+            if (_wardrobe)
+                _content.Add(BuildItemGroup("sweater", T("cc.sec.sweater"),
+                    Ordered("sweater", "sweater", C.Sweaters.Select(w => w.id)),
+                    id => T("cc.sweater." + id), id => R.DressViolation(_c.school?.DressCode, "sweater", id)));
+
             foreach (var (slot, items) in C.AccessorySlots)
             {
-                var its = items;
                 _content.Add(BuildItemGroup(slot, T("cc.slot." + slot), Ordered(slot, slot, items.Select(i => i.id)),
-                    id => T($"cc.acc.{slot}.{id}"), id => its.Any(i => i.id == id && i.breaksRule)));
+                    id => T($"cc.acc.{slot}.{id}"), id => R.DressViolation(_c.school?.DressCode, slot, id)));
             }
-            _content.Add(BuildItemGroup("shirt", T("cc.sec.shirt"), Ordered("shirt", "shirt", C.Shirts),
-                id => T("cc.shirt." + id), _ => false));
-            _content.Add(BuildItemGroup("sweater", T("cc.sec.sweater"), Ordered("sweater", "sweater", C.Sweaters.Select(w => w.id)),
-                id => T("cc.sweater." + id), id => C.Sweaters.Any(w => w.id == id && w.breaksRule)));
         }
 
         // พื้นที่ซูมของภาพตัวอย่างเครื่องแต่งกาย (ตาราง 200 x 200 ของ ChibiView)
         static readonly Dictionary<string, Rect> ItemCrops = new Dictionary<string, Rect>
         {
-            ["head"] = new Rect(22, 0, 156, 156),
-            ["glasses"] = new Rect(58, 62, 84, 84),
+            ["head"] = new Rect(18, -8, 164, 164),
+            ["glasses"] = new Rect(57, 51, 86, 86),
             ["neck"] = new Rect(55, 122, 90, 90),
             ["ears"] = new Rect(30, 48, 140, 140),
-            ["shirt"] = new Rect(30, 114, 140, 140),
-            ["sweater"] = new Rect(30, 114, 140, 140),
+            ["sweater"] = new Rect(10, 98, 180, 180),
         };
 
         /// <summary>
@@ -1215,7 +1244,7 @@ namespace ClassAndClan.Creation
                 tile.Add(view);
                 cell.Add(tile);
                 cell.Add(Text(T("cc.hair." + hid), "cc-hair-name", selected ? "bold" : "medium"));
-                bool breaks = C.HairStyles.Any(h => h.id == hid && h.breaksRule) || (selected && R.HairTooLong(_c));
+                bool breaks = R.DressViolation(_c.school?.DressCode, "hair", hid) || (selected && R.HairTooLong(_c));
                 AddMatchLabel(cell, match, hid, breaks);
                 Tap(cell, () =>
                 {
@@ -1258,7 +1287,8 @@ namespace ClassAndClan.Creation
         /// </summary>
         VisualElement BuildHairColors() =>
             CustomColors(T("cc.sec.hairColor"), C.HairPresetColors.Select(id => (id, C.HairHex(id))).ToList(),
-                () => _c.hairColor, v => _c.hairColor = v, C.HairHex, id => T("cc.hairColor." + id), R.HairColorBreaks, "hair");
+                () => _c.hairColor, v => _c.hairColor = v, C.HairHex, id => T("cc.hairColor." + id),
+                id => R.DressViolation(_c.school?.DressCode, "hairColor", id), "hair");
 
         /// <summary>
         /// แถวสีแบบสีผม (#255): หัวข้อกับชื่อสีที่ใช้อยู่ (สีที่กำหนดเองแสดงรหัสสี) → วงสีให้แตะ + ปุ่ม "กำหนดสีเอง"
@@ -2395,10 +2425,10 @@ namespace ClassAndClan.Creation
                 rows.Add((T("cc.sec.hair"), F("cc.sum.colored", T("cc.hair." + _c.hair), T("cc.hairColor." + hairColor))));
             }
 
+            rows.Add((T("cc.sec.shirt"), T("cc.shirt." + _c.shirt)));
             var worn = new List<string>();
             foreach (var (slot, _) in C.AccessorySlots)
                 if (_c.Item(slot) != "none") worn.Add(T("cc.acc." + slot + "." + _c.Item(slot)));
-            if (_c.sweater != "none") worn.Add(T("cc.sweater." + _c.sweater));
             if (worn.Count > 0) rows.Add((T("cc.sum.wearing"), string.Join(", ", worn)));
 
             return rows;

@@ -234,10 +234,15 @@ namespace ClassAndClan.Game
             }
         }
 
-        public static string[] EffectiveTraitsOf(GameState state, Student s)
+        public static string[] EffectiveTraitsOf(GameState state, Student s) =>
+            s?.growth?.personality?.combined ?? BaseTraitsOf(state, s);
+
+        internal static string[] BaseTraitsOf(GameState state, Student s)
         {
             if (s == null) return Array.Empty<string>();
             if (s.traits != null && s.traits.Length > 0) return s.traits;
+            if (state?.placed == true && s.id == state.player.studentId && state.character?.traits != null)
+                return state.character.traits.ToArray();
             // สำหรับเซฟเก่าหรือตัวละครที่ยังไม่มี traits ในหน่วยความจำ ให้สังเคราะห์เชิงกำหนดโดยไม่แก้เซฟ
             var clone = new Student { id = s.id, group = s.group, study = s.study, room = s.room };
             var rng = new Random(unchecked((state?.seed ?? 1) * 92821 + s.id * 499));
@@ -308,7 +313,9 @@ namespace ClassAndClan.Game
 
         // ================= อารมณ์ประจำวัน & ชีวิตชีวา =================
 
-        public static MoodInfo MoodOf(GameState state, Student s)
+        public static MoodInfo MoodOf(GameState state, Student s) => ResolveMood(state, s, true);
+
+        static MoodInfo ResolveMood(GameState state, Student s, bool includeLifeContext)
         {
             if (s == null) return Moods[5];
             int turn = state.clock?.Turn ?? 0;
@@ -358,17 +365,41 @@ namespace ClassAndClan.Game
                     if (rel.hate >= 24) return Moods[8];                                            // annoyed
                     if (rel.npcStress >= 68 || rel.situationId == "exam_crunch") return Moods[7];   // stressed
                     if (rel.situationId == "sleep_deprived") return Moods[6];                       // sleepy
-                    if (rel.situationId == "inspired") return Moods[3];                             // fired_up
-                    if (rel.situationId == "proud_moment" || rel.npcHappiness >= 82) return Moods[1]; // excited
-                    if (rel.npcHappiness >= 66) return Moods[0];                                    // happy
-                    if (rel.npcHappiness <= 32) return Moods[12];                                   // down
-                    if (rel.npcHappiness <= 42) return Moods[8];                                    // annoyed
                 }
                 else if (rel.hate >= 24) return Moods[8]; // annoyed
             }
-            if (s.lifeInit != 0 && s.mood <= 20) return Moods[12]; // down
-            if (s.problem == "bullied") return Moods[13]; // anxious_fear
-            if (s.problem == "depressed") return Moods[14]; // depressed
+
+            // A real problem or sustained stress takes precedence over upbeat memories and daily flavor.
+            if (includeLifeContext)
+            {
+                switch (s.problem)
+                {
+                    case "depressed": return Moods[14];
+                    case "bullied": return Moods[13];
+                    case "worried_exam":
+                    case "burned_out": return Moods[7];
+                    case "failed_exam":
+                    case "fight":
+                    case "lonely":
+                    case "left_out":
+                    case "heartbroken": return Moods[12];
+                }
+                if (s.stress >= 70) return Moods[7];
+                if (s.lifeInit != 0 && s.mood <= 35) return Moods[12];
+            }
+            if (rel != null && rel.mindInit)
+            {
+                if (rel.situationId == "inspired") return Moods[3];
+                if (rel.situationId == "proud_moment" || rel.npcHappiness >= 82) return Moods[1];
+                if (rel.npcHappiness >= 66) return Moods[0];
+                if (rel.npcHappiness <= 32) return Moods[12];
+                if (rel.npcHappiness <= 42) return Moods[8];
+            }
+            if (s.lifeInit != 0 && s.mood <= 20) return Moods[12];
+            if (s.problem == "bullied") return Moods[13];
+            if (s.problem == "depressed") return Moods[14];
+            if (includeLifeContext && (NpcLifeSystem.PositiveInteractionThisTurn(rel, turn) != null ||
+                NpcLifeSystem.HasRecentFeeling(s, turn))) return Moods[0];
 
             uint roll = Hash(state.seed, turn, s.id) % 100u;
             string group = s.group >= 0 && s.group < CreationCatalog.Groups.Length
@@ -469,7 +500,7 @@ namespace ClassAndClan.Game
             return Loc.Get("game.people.tquirk." + roll);
         }
 
-        static uint Hash(int seed, int turn, int id)
+        internal static uint Hash(int seed, int turn, int id)
         {
             unchecked
             {
@@ -487,15 +518,17 @@ namespace ClassAndClan.Game
         public static CharacterData AppearanceOf(GameState state, Student s)
         {
             if (s == null) return CharacterData.CreateDefault();
-            if (s.id == state.player.studentId && state.character != null) return state.character;
+            if (s.id == state.player.studentId && state.character != null)
+                return state.character.WithEmotion(EmotionOf(state, s));
 
             EnsureCache(state);
             // อารมณ์เปลี่ยนได้ระหว่างวัน (เช่น หลังคุยหรือทำกิจกรรม) จึงเช็กอารมณ์ด้วย ไม่ใช่ดูแค่วัน
             var mood = MoodOf(state, s);
-            if (TurnStudentLooks.TryGetValue(s.id, out var cached) && TurnStudentMood.TryGetValue(s.id, out var cachedMood) && cachedMood == mood.Id)
+            if (TurnStudentLooks.TryGetValue(s.id, out var cached) && cached.grade == s.grade &&
+                cached.body == s.growth?.current && TurnStudentMood.TryGetValue(s.id, out var cachedMood) && cachedMood == mood.Id)
                 return cached;
 
-            if (!BaseStudentLooks.TryGetValue(s.id, out var baseData))
+            if (!BaseStudentLooks.TryGetValue(s.id, out var baseData) || baseData.grade != s.grade || baseData.body != s.growth?.current)
             {
                 baseData = BuildStudentAppearance(state, s);
                 BaseStudentLooks[s.id] = baseData;
@@ -523,30 +556,46 @@ namespace ClassAndClan.Game
             return withMood;
         }
 
-        static CharacterData BuildStudentAppearance(GameState state, Student s)
-        {
-            var rng = new Random(unchecked(state.seed * 48611 + s.id * 997 + 17));
-            var c = new CharacterData();
-            bool female = s.gender == "female";
-            c.gender = female ? "female" : "male";
+        internal static Random AppearanceRandom(int seed, int id) =>
+            new Random(unchecked(seed * 48611 + id * 997 + 17));
 
+        internal static Looks RollStudentLooks(Random rng)
+        {
+            var looks = new Looks();
             foreach (var part in CreationCatalog.Parts)
             {
                 int preset = rng.Next(part.presets.Length);
-                c.looks.ApplyPreset(part, preset);
+                looks.ApplyPreset(part, preset);
                 foreach (var sl in part.sliders)
                 {
-                    float v = c.looks.Get(sl);
+                    float v = looks.Get(sl);
                     float jitter = (float)(rng.NextDouble() - 0.5) * 0.22f;
-                    c.looks.Set(sl, v + jitter);
+                    looks.Set(sl, v + jitter);
                 }
             }
+            return looks;
+        }
+
+        internal static void InvalidateStudentLook(int id)
+        {
+            BaseStudentLooks.Remove(id);
+            TurnStudentLooks.Remove(id);
+            TurnStudentMood.Remove(id);
+        }
+
+        internal static CharacterData BuildStudentAppearance(GameState state, Student s, GrowthSnapshot? photo = null)
+        {
+            var rng = AppearanceRandom(state.seed, s.id);
+            var c = new CharacterData { looks = RollStudentLooks(rng), body = s.growth?.current };
+            bool female = s.gender == "female";
+            c.gender = female ? "female" : "male";
             float skinBase = s.origin == "lukkhrueng" ? 0.08f : 0.12f;
             float skinSpan = s.origin == "lukkhrueng" ? 0.50f : 0.68f;
             c.looks.Set("skinTone", skinBase + (float)rng.NextDouble() * skinSpan);
 
-            string group = s.group >= 0 && s.group < CreationCatalog.Groups.Length
-                ? CreationCatalog.Groups[s.group]
+            int groupId = photo?.group ?? s.group;
+            string group = groupId >= 0 && groupId < CreationCatalog.Groups.Length
+                ? CreationCatalog.Groups[groupId]
                 : "ordinary";
 
             var hairPool = (female ? CreationCatalog.HairForFemale : CreationCatalog.HairForMale)
@@ -562,11 +611,10 @@ namespace ClassAndClan.Game
             c.eyeColor = naturalEyes[rng.Next(Math.Min(s.origin == "lukkhrueng" ? naturalEyes.Length : 4, naturalEyes.Length))].id;
             c.lipColor = female && rng.Next(100) < 40 ? "pink" : "natural";
 
-            c.shirt = female
-                ? (rng.Next(100) < 85 ? "sailor_short" : "sailor_long")
-                : (rng.Next(100) < 85 ? "shirt_short" : "shirt_long");
+            c.grade = photo?.grade ?? s.grade;
+            c.shirt = c.UniformOptions[rng.Next(100) < 85 ? 0 : 1];
 
-            int glassesChance = group == "nerd" ? 55 : s.study >= 75 ? 25 : 10;
+            int glassesChance = group == "nerd" ? 55 : (photo?.study ?? s.study) >= 75 ? 25 : 10;
             if (rng.Next(100) < glassesChance)
                 c.glasses = rng.Next(2) == 0 ? "square" : "round";
 
@@ -575,13 +623,10 @@ namespace ClassAndClan.Game
             else if (female && rng.Next(100) < 28)
                 c.head = rng.Next(2) == 0 ? "headband" : "hairclip";
 
-            int sweaterChance = s.grade >= 4 ? 32 : s.wealth >= 4 ? 26 : 14;
-            if (rng.Next(100) < sweaterChance)
-            {
-                string[] sweaters = { "cardigan", "sweater", "track_jacket" };
-                c.sweater = sweaters[rng.Next(sweaters.Length)];
-            }
-
+            if (photo.HasValue)
+                photo.Value.outfit.Apply(c);
+            else if (s.style != null && !string.IsNullOrEmpty(s.style.current.hair))
+                s.style.current.Apply(c);
             return c;
         }
 
@@ -603,92 +648,54 @@ namespace ClassAndClan.Game
             c.hairColor = t.temper == "retiring" ? "silver" : CreationCatalog.HairPresetColors[rng.Next(CreationCatalog.HairPresetColors.Length)];
             c.eyeColor = "dark_brown";
             c.lipColor = female ? "nude" : "natural";
-            c.shirt = female ? "sailor_long" : "shirt_long";
+            c.teacherPortrait = true;
+            c.shirt = "shirt_long";
             c.sweater = rng.Next(100) < 65 ? "cardigan" : "sweater";
             if (rng.Next(100) < 55) c.glasses = rng.Next(2) == 0 ? "square" : "round";
             return c;
         }
 
-        static CharacterData ApplyMoodExpression(CharacterData src, string moodId)
+        /// <summary>แปลง moodId ของระบบจำลองโรงเรียนเป็นสีหน้า ChibiEmotion สำหรับผู้เล่นและ NPC</summary>
+        public static ChibiEmotion EmotionFromMoodId(string moodId)
         {
-            var copy = src.WithHair(src.hair);
-            copy.looks = src.looks.Clone();
             switch (moodId)
             {
-                case "happy":
-                    copy.looks.Set("smile", 0.78f);
-                    copy.looks.Set("eyeOpen", 0.75f);
-                    copy.looks.Set("blush", Math.Max(copy.looks.Get("blush"), 0.25f));
-                    break;
-                case "excited":
-                    copy.looks.Set("smile", 0.96f);
-                    copy.looks.Set("eyeOpen", 0.9f);
-                    break;
-                case "focused":
-                    copy.looks.Set("smile", 0.35f);
-                    copy.looks.Set("eyeOpen", 0.6f);
-                    copy.looks.Set("browHeight", 0.4f);
-                    break;
-                case "fired_up":
-                    copy.looks.Set("smile", 0.7f);
-                    copy.looks.Set("browArch", 0.78f);
-                    copy.looks.Set("eyeOpen", 0.85f);
-                    break;
-                case "calm":
-                    copy.looks.Set("smile", 0.58f);
-                    copy.looks.Set("eyeOpen", 0.52f);
-                    break;
-                case "sleepy":
-                    copy.looks.Set("smile", 0.32f);
-                    copy.looks.Set("eyeOpen", 0.2f);
-                    break;
-                case "stressed":
-                    copy.looks.Set("smile", 0.12f);
-                    copy.looks.Set("browArch", 0.85f);
-                    copy.looks.Set("browHeight", 0.35f);
-                    break;
-                case "annoyed":
-                    copy.looks.Set("smile", 0.18f);
-                    copy.looks.Set("eyeOpen", 0.42f);
-                    copy.looks.Set("browHeight", 0.34f);
-                    break;
-                case "angry":
-                    copy.looks.Set("smile", 0.06f);
-                    copy.looks.Set("eyeOpen", 0.78f);
-                    copy.looks.Set("browArch", 0.92f);
-                    copy.looks.Set("browHeight", 0.24f);
-                    break;
-                case "furious":
-                    copy.looks.Set("smile", 0.02f);
-                    copy.looks.Set("eyeOpen", 0.92f);
-                    copy.looks.Set("browArch", 1.0f);
-                    copy.looks.Set("browHeight", 0.18f);
-                    copy.looks.Set("blush", Math.Max(copy.looks.Get("blush"), 0.35f));
-                    break;
-                case "hurt":
-                    copy.looks.Set("smile", 0.08f);
-                    copy.looks.Set("eyeOpen", 0.45f);
-                    copy.looks.Set("browHeight", 0.65f);
-                    break;
-                case "down":
-                    copy.looks.Set("smile", 0.10f);
-                    copy.looks.Set("eyeOpen", 0.35f);
-                    copy.looks.Set("browHeight", 0.52f);
-                    break;
-                case "anxious_fear":
-                    copy.looks.Set("smile", 0.08f);
-                    copy.looks.Set("eyeOpen", 0.88f);
-                    copy.looks.Set("browHeight", 0.72f);
-                    break;
-                case "depressed":
-                    copy.looks.Set("smile", 0.03f);
-                    copy.looks.Set("eyeOpen", 0.24f);
-                    copy.looks.Set("browHeight", 0.58f);
-                    copy.looks.Set("blush", 0f);
-                    break;
-                default:
-                    copy.looks.Set("smile", 0.42f);
-                    break;
+                case "happy": return ChibiEmotion.Happy;
+                case "excited": return ChibiEmotion.Excited;
+                case "focused": return ChibiEmotion.Thinking;
+                case "fired_up": return ChibiEmotion.Confident;
+                case "calm": return ChibiEmotion.Neutral;
+                case "sleepy": return ChibiEmotion.Tired;
+                case "stressed": return ChibiEmotion.Nervous;
+                case "annoyed": return ChibiEmotion.Annoyed;
+                case "angry": return ChibiEmotion.Angry;
+                case "furious": return ChibiEmotion.Angry;
+                case "hurt": return ChibiEmotion.Crying;
+                case "down": return ChibiEmotion.Sad;
+                case "anxious_fear": return ChibiEmotion.Nervous;
+                case "depressed": return ChibiEmotion.Sad;
+                default: return ChibiEmotion.Neutral;
+            }
+        }
+
+        public static ChibiEmotion EmotionOf(GameState state, Student s) =>
+            s == null ? ChibiEmotion.Neutral : EmotionFromMoodId(MoodOf(state, s).Id);
+
+        public static ChibiEmotion EmotionOf(GameState state, Teacher t) =>
+            t == null ? ChibiEmotion.Neutral : EmotionFromMoodId(MoodOf(state, t).Id);
+
+        static CharacterData ApplyMoodExpression(CharacterData src, string moodId)
+        {
+            var copy = src.WithEmotion(EmotionFromMoodId(moodId));
+            if (moodId == "depressed")
+            {
+                copy.looks = src.looks.Clone();
+                copy.looks.Set("blush", 0f);
+            }
+            else if (moodId == "furious")
+            {
+                copy.looks = src.looks.Clone();
+                copy.looks.Set("blush", Math.Max(copy.looks.Get("blush"), 0.42f));
             }
             return copy;
         }
@@ -729,6 +736,7 @@ namespace ClassAndClan.Game
         {
             var list = state?.relations;
             if (list == null || studentId < 0) return null;
+            if (state.player != null && studentId == state.player.studentId) return null;
             var index = state.studentRelIndex;
             if (index != null && state.studentRelIndexCount == list.Count)
             {
@@ -760,6 +768,7 @@ namespace ClassAndClan.Game
 
         public static Relation FindOrCreateStudentRelation(GameState state, Student s)
         {
+            if (s == null || (state?.player != null && s.id == state.player.studentId)) return null;
             var rel = FindStudentRelation(state, s.id);
             if (rel != null)
             {
@@ -856,7 +865,7 @@ namespace ClassAndClan.Game
         {
             if (state?.relations == null || rel == null) return;
             if (!rel.starred && !rel.known && rel.unlockedMask == 0 && rel.lastTalkTurn < 0 &&
-                (rel.npcLogs == null || rel.npcLogs.Count == 0))
+                (rel.npcLogs == null || rel.npcLogs.Count == 0) && (rel.memories == null || rel.memories.Count == 0))
             {
                 state.relations.Remove(rel);
                 state.studentRelIndex = null;
@@ -1229,10 +1238,11 @@ namespace ClassAndClan.Game
 
             int turn = state.clock?.Turn ?? 0;
             uint h = Hash(state.seed ^ 0x336699, turn, s.id);
-            var mood = MoodOf(state, s);
+            // Keep the existing stat calculation independent of presentation changes.
+            var mood = ResolveMood(state, s, false);
             int study = Clamp(s.study + (mood.Id == "focused" ? 6 : mood.Id == "sleepy" ? -4 : 0) + (int)(h % 5u) - 2, 0, 100);
-            int baseHap = mood.Id == "happy" || mood.Id == "excited" ? 82 : mood.Id == "stressed" ? 36 : mood.Id == "sleepy" ? 48 : 65;
-            int happiness = Clamp(baseHap + (int)((h >> 4) % 13u) - 6, 15, 100);
+            var rel = FindStudentRelation(state, s.id);
+            int happiness = rel?.mindInit == true ? rel.npcHappiness : s.mood;
             int popBase = s.id == state.world.actingPresidentId ? 88
                 : (s.party >= 0 && s.party < state.world.parties.Count && state.world.parties[s.party]?.leader == s.id) ? 80
                 : (RoomOf(state, s)?.head == s.id) ? 68

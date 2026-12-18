@@ -21,6 +21,7 @@ namespace ClassAndClan.Game
         public GameClock clock = new GameClock();
         public World world = new World();
         public List<Relation> relations = new List<Relation>();
+        public List<YearbookMemory> yearbookArchive = new List<YearbookMemory>();
         [NonSerialized] public Dictionary<int, int> studentRelIndex;   // แคชดัชนี studentId -> ตำแหน่งใน relations (ไม่เซฟ)
         [NonSerialized] public int studentRelIndexCount = -1;          // จำนวน relations ตอนสร้างแคช (ไม่ตรง = สร้างใหม่)
         public List<FeedEntry> feed = new List<FeedEntry>();
@@ -29,7 +30,9 @@ namespace ClassAndClan.Game
         public StudyState study = new StudyState();
         public SocialState social = new SocialState();
         public ClubState clubs = new ClubState();
+        public FashionState fashion = new FashionState();
         public RomanceState romance = new RomanceState();   // ความรักในวัยเรียน (docs/Romances.md)
+        public PlaceState places = new PlaceState();        // ระบบสถานที่ (โรงเรียน & นอกโรงเรียน)
 
         public Student Me => world.students[player.studentId];
         public Room MyRoom => world.rooms[world.playerRoom];
@@ -39,6 +42,7 @@ namespace ClassAndClan.Game
     [Serializable]
     public class PlayerState
     {
+        public List<PlayerYearLook> yearLooks = new List<PlayerYearLook>();
         public int studentId;                  // ผู้เล่นเป็นนักเรียนคนหนึ่งในโลก นั่งอยู่ในห้องจริง
         public int study, happiness, health, recognition, conduct;
         public int money;
@@ -54,6 +58,7 @@ namespace ClassAndClan.Game
         public int freeGreetTurn;              // เก็บเป็น turn + 1 สำหรับนับโควตาทักคนแปลกหน้าฟรี
         public int freeGreetsUsed;             // ทักคนแปลกหน้าฟรีไปแล้วกี่คนในเทิร์นนี้
         public int[] skills = new int[GameCatalog.Skills.Length];
+        public int[] craftSkills = new int[4];  // ทักษะช่าง 4 สาย 0–100: ไม้ · ไฟฟ้า · เครื่องใช้และเครื่องเสียง · งานฝีมือและงานผ้า (docs/classroom-items-damage-plan.md ส่วนที่ 3)
         public int[] reputation = new int[GameCatalog.ReputationGroups]; // 6 กลุ่มนักเรียน + ครู
 
         // ---------- ระบบความเกลียดชัง อารมณ์แย่ ซึมเศร้า ทัณฑ์บน บาป และ Ending (Hostility Patch) ----------
@@ -104,6 +109,7 @@ namespace ClassAndClan.Game
         public int mentorId = -1;              // รุ่นพี่พี่เลี้ยง
         public int actingPresidentId = -1;     // ประธานนักเรียนรักษาการ (รัฐบาลปีที่แล้ว)
         public List<Room> rooms = new List<Room>();
+        [NonSerialized] internal int lifeCheckedCount;
         public List<Student> students = new List<Student>();
         public List<Teacher> teachers = new List<Teacher>();
         public List<Party> parties = new List<Party>();
@@ -133,6 +139,8 @@ namespace ClassAndClan.Game
     [Serializable]
     public class Student
     {
+        public GrowthProfile growth;
+        public NpcStyle style;
         public int id;
         public int room;                       // index ใน rooms
         public int grade;
@@ -160,6 +168,7 @@ namespace ClassAndClan.Game
         public int cliqueId = -1;              // รหัสแก๊งที่สังกัดอยู่ในปัจจุบัน (-1 = Floater/อิสระ)
         public string cliqueRole = "floater";  // leader · core · satellite · floater
         public NpcGoal personalGoal;
+        public NpcBrain brain;
         public int lastGroupShiftTurn = -99;   // เทิร์นล่าสุดที่เปลี่ยนกลุ่มตามเหตุผลชีวิต
         public List<string> groupHistory = new List<string>(); // ประวัติการเปลี่ยนกลุ่ม เช่น "ordinary>nerd@18"
 
@@ -189,6 +198,8 @@ namespace ClassAndClan.Game
         public bool depressed;                 // ภาวะซึมเศร้าของ NPC (จากผู้เล่นหรือ NPC กันเอง)
         public int depressedSince = -1;
         public int bulliedCount;               // จำนวนครั้งที่ถูกบูลลี่สะสม
+        public int bulliedAtRecovery;          // Lifetime count already accounted for at recovery.
+        public int severeHitsAtRecovery;
         public int lastBulliedBy = -1;         // studentId ของคนที่บูลลี่ล่าสุด
         public int npcSinScore;                // บาปของ NPC สายแสบ (สะสมจนโดนห้องเกลียด/โดนครูลงโทษได้)
     }
@@ -311,6 +322,11 @@ namespace ClassAndClan.Game
         public bool protectedPlayer;           // NPC คนนี้เคยออกหน้าช่วยปกป้องผู้เล่น
 
         public List<SocialMemory> memories = new List<SocialMemory>();
+
+        // ---------- ประวัติการทำกิจกรรมด้วยกัน (ActivityMemorySystem) ----------
+        public List<ActivityPairStat> activityStats = new List<ActivityPairStat>();
+        public int activityMercy;              // ความใจดีของผู้เล่นเวลาทำกิจกรรมกับคนนี้ (รวมทุกกิจกรรม)
+        public int activityRivalry;            // ความดุเดือดในการแข่งกับคนนี้ (รวมทุกกิจกรรม)
     }
 
     /// <summary>
@@ -568,6 +584,10 @@ namespace ClassAndClan.Game
         public int buddyId = -1;            // คู่หู: เพื่อนร่วมชุมนุมชั้นเดียวกัน 1 คน
         public int seniorId = -1;           // รุ่นพี่: สมาชิกชั้นสูงกว่า 1 คน
         public int nextEventIndex = 1;      // เหตุการณ์ถัดไปในเส้นเรื่อง (1–16 · >16 คือจบเส้นเรื่องปีแรกแล้ว)
+        public int yearsInClub; // Completed years, including non-consecutive membership.
+        public int clubYear, completedYear, storyYear, standingTerm, returnYear, electionYear;
+        public string standing = "", candidacy = "", yearbookLine = "";
+        public int juniorId = -1, successorId = -1;
         public int academicYearStarted = 1; // ปีการศึกษาที่เริ่มเส้นเรื่องนี้
         public List<string> flags = new List<string>();
         public List<string> pendingAbsentNotes = new List<string>();
@@ -577,6 +597,8 @@ namespace ClassAndClan.Game
     [Serializable]
     public class PendingClubSummary
     {
+        public int clubYear;
+        public bool farewell;
         public bool active;
         public string clubId = "";
         public string route = "A";

@@ -8,6 +8,10 @@ namespace ClassAndClan.Game
     /// <summary>แปลงข้อมูลเกมเป็นข้อความในภาษาปัจจุบัน · ชื่อ NPC ใช้ตัวไทยเมื่อเล่นภาษาไทย นอกนั้นใช้ตัวโรมัน</summary>
     public static class GameText
     {
+        public static string Measurements(CharacterData c) =>
+            Loc.Get("cc.sum.height") + " " + Loc.Format("cc.height.cm", c.HeightCm) + "   " +
+            Loc.Get("cc.sum.weight") + " " + Loc.Format("cc.weight.kg", c.WeightKg);
+
         static bool Thai => Loc.Current == "th";
 
         /// <summary>

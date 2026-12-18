@@ -14,6 +14,7 @@ namespace ClassAndClan.Game
     /// </summary>
     public static class NpcInviteSystem
     {
+        const int OfferLifetimeTurns = 3; // One school week, including the due turn.
         public const int InviteCooldownTurns = 6;       // คนเดิมชวนซ้ำได้ทุก 2 สัปดาห์
         public const int AcceptCloseBonus = 3;          // เพื่อนเป็นฝ่ายชวนเอง สนิทขึ้นมากกว่าชวนเอง
         public const int DeclineClosePenalty = 1;       // ปฏิเสธแล้วความสนิทลด 1 ทุกครั้ง
@@ -53,6 +54,8 @@ namespace ClassAndClan.Game
                     start = 1;
                 }
             }
+            // คำท้าแก้มือ / ชวนไปกิจกรรมประจำคู่ ที่ถึงเวลาในเทิร์นนี้ (ActivityMemorySystem) มาก่อนคำชวนสุ่ม
+            start += DeliverActivityOffers(state, used, turn, slots - start);
             for (int i = start; i < Math.Min(2, slots); i++)
             {
                 if (rng.Next(100) >= chance[i]) break;
@@ -63,6 +66,35 @@ namespace ClassAndClan.Game
                 soc.lastInviteTurn = turn;
                 state.world.students[inv.studentId].lastInviteTurn = turn;
             }
+        }
+
+        internal static int DeliverActivityOffers(GameState state, HashSet<int> used, int turn, int slots)
+        {
+            var soc = state.social;
+            var offers = soc.activityInviteOffers;
+            if (offers == null) return 0;
+            int sent = 0;
+            for (int i = 0; i < offers.Count;)
+            {
+                var offer = offers[i];
+                var s = StudentOf(state, offer);
+                var rel = s == null ? null : PeopleSystem.FindStudentRelation(state, s.id);
+                if (SocialSystem.IsGraduatedOrInactive(s) || rel?.known != true || HostilitySystem.IsHostileRefusing(rel)
+                    || turn - offer.turn >= OfferLifetimeTurns
+                    || SocialCatalog.FindActivity(offer.activityId) == null
+                    || ActivityMemorySystem.IsAvoided(state, rel, offer.activityId))
+                {
+                    offers.RemoveAt(i);
+                    continue;
+                }
+                if (sent >= slots || rel.situationId == "hurt_by_player" || !used.Add(s.id)) { i++; continue; }
+                offers.RemoveAt(i);
+                offer.turn = turn;
+                soc.pendingInvites.Add(offer);
+                s.lastInviteTurn = soc.lastInviteTurn = turn;
+                sent++;
+            }
+            return sent;
         }
 
         static NpcInvite PickInvite(GameState state, Random rng, HashSet<int> used, int turn)
@@ -84,10 +116,10 @@ namespace ClassAndClan.Game
             foreach (var rel in state.relations)
             {
                 if (rel == null || !rel.known || rel.student < 0 || rel.student >= state.world.students.Count) continue;
-                if (rel.close < 25 || rel.situationId == "hurt_by_player") continue;
+                if (rel.close < 25 || rel.situationId == "hurt_by_player" || HostilitySystem.IsHostileRefusing(rel)) continue;
                 var s = state.world.students[rel.student];
                 if (!Available(state, s, used, turn)) continue;
-                pool.Add((s, rel, rel.close + (rel.close >= 58 ? 40 : 0))); // เพื่อนสนิทชวนบ่อยกว่า
+                pool.Add((s, rel, rel.close + (rel.close >= 58 ? 40 : 0) + NpcBrainSystem.InvitationBias(s))); // เพื่อนสนิทชวนบ่อยกว่า
             }
             if (pool.Count == 0) return null;
             var pick = WeightedPick(pool, p => p.w, rng);
@@ -98,14 +130,18 @@ namespace ClassAndClan.Game
         {
             var kinds = new List<(string kind, int w)> { ("chat", 30) };
             // คนที่เพิ่งเลิกกับผู้เล่นเองไม่มาขอคำปรึกษาเรื่องอกหักกับผู้เล่น
-            if (!string.IsNullOrEmpty(s.problem) && rel.close >= 40 && !(s.problem == "heartbroken" && s.problemArg == state.player.studentId))
+            if (!string.IsNullOrEmpty(s.problem) && rel.close >= 40
+                && !((s.problem == "heartbroken" || s.problem == "bullied" || s.problem == "depressed")
+                     && s.problemArg == state.player.studentId))
                 kinds.Add(("help", 50));
             int tutorSubj = TutorSubjectFor(state, s);
-            if (tutorSubj >= 0) kinds.Add(("tutor", 30));
+            if (tutorSubj >= 0) kinds.Add(("tutor", s.personalGoal?.kind == NpcGoalKind.Study ? 55 : 30));
             int gossip = rel.close >= 58 ? PickGossip(state, s.id) : -1;
             if (gossip >= 0) kinds.Add(("gossip", 35));
             var act = rel.close >= 40 ? PickActivity(state, rel, rng) : null;
             if (act != null) kinds.Add(("activity", 25));
+            // เพื่อนต่างห้องชวนไปเที่ยวห้องตัวเอง (SchoolRoomsSystem) ห้องที่ไม่ชอบผู้เล่นไม่ชวน
+            if (SchoolRoomsSystem.CanInviteToRoom(state, s, rel)) kinds.Add(("room_visit", 18));
 
             string kind = WeightedPick(kinds, k => k.w, rng).kind;
             var inv = new NpcInvite { kind = kind, studentId = s.id, reason = "known", turn = turn };
@@ -196,7 +232,8 @@ namespace ClassAndClan.Game
 
         static SocialCatalog.ActivityDef PickActivity(GameState state, Relation rel, Random rng)
         {
-            var list = SocialCatalog.InSchoolActivities.Where(a => a.MinClose <= rel.close && a.MoneyCost <= state.player.money).ToList();
+            var list = SocialCatalog.InSchoolActivities.Where(a => a.MinClose <= rel.close && a.MoneyCost <= state.player.money
+                && !ActivityMemorySystem.IsAvoided(state, rel, a.Id)).ToList();
             return list.Count == 0 ? null : list[rng.Next(list.Count)];
         }
 
@@ -253,7 +290,11 @@ namespace ClassAndClan.Game
             public readonly List<(int who, string dim, int delta)> Effects = new List<(int, string, int)>();
         }
 
-        public static InviteResult Accept(GameState state, NpcInvite inv)
+        /// <summary>
+        /// ตอบรับคำชวน · mg = ผลมินิเกม (คำชวนกิจกรรมในโรงเรียนที่ผู้เล่นเลือก "เล่นด้วยกัน") ส่งต่อให้ ResolveActivity
+        /// เรียกหลังมินิเกมจบเท่านั้น พลังงานและเงินจึงหักครั้งเดียวตรงนี้ ระหว่างเล่นคำชวนยังค้างอยู่ในคิว
+        /// </summary>
+        public static InviteResult Accept(GameState state, NpcInvite inv, Minigames.MinigameResult mg = null)
         {
             if (inv != null && RomanceCatalog.IsRomanceInvite(inv.kind)) return RomanceSystem.AcceptInvite(state, inv);
             var res = new InviteResult();
@@ -283,8 +324,9 @@ namespace ClassAndClan.Game
                 res.IsTalk = true;
                 res.Ok = true;
                 res.Talk = new SocialSystem.TalkOutcome(t.Ok, true, t.Reply, t.MemoryEcho, t.StatusChangeNote, t.UnlockedLabel,
-                    t.EnergySpent, t.FatigueDelta, t.DeltaClose + AcceptCloseBonus, t.DeltaTrust, t.DeltaRespect, t.DeltaNpcPain, t.DeltaNpcHap + 4,
-                    hapKept, t.RepDelta, t.TopicAffinity, t.HasTopic);
+                    t.EnergySpent, t.FatigueDelta, t.DeltaClose + AcceptCloseBonus, t.DeltaTrust, t.DeltaRespect, t.DeltaNpcPain, rel.npcHappiness - npcHap0,
+                    hapKept, t.RepDelta, t.TopicAffinity, t.HasTopic, t.DeltaNpcStress);
+                NpcBrainSystem.ObserveReply(s, true);
                 Pop(state);
                 return res;
             }
@@ -306,9 +348,11 @@ namespace ClassAndClan.Game
                     if (act.MoneyCost > 0) p.money -= act.MoneyCost;
                     rel.lastActivityAskTurn = turn;
                     var rng = new Random(unchecked(state.seed * 31 + turn * 977 + s.id));
-                    SocialSystem.ResolveActivity(state, s, act, rng, ActivityRollBonus);
+                    bool played = mg != null && mg.Outcome != Minigames.MinigameOutcome.Skipped && !act.IsOutOfSchool;
+                    SocialSystem.ResolveActivity(state, s, act, rng, ActivityRollBonus + (played ? mg.RollBonus : 0), false, played ? mg : null);
                     SocialSystem.AddClose(rel, AcceptCloseBonus);
                     res.Headline = Loc.Format("game.soc.invite.res.activity", nick, Loc.Get("game.soc.act." + act.Id));
+                    if (played) res.Detail = mg.HighlightText ?? "";
                     break;
                 }
                 case "tutor":
@@ -334,7 +378,7 @@ namespace ClassAndClan.Game
                 {
                     string problem = s.problem;
                     int other = s.problemArg;
-                    NpcLifeSystem.ClearProblem(s);
+                    if (problem != "depressed" || !s.depressed) NpcLifeSystem.ClearProblem(s);
                     NpcLifeSystem.SetFeeling(state, s, "got_help", p.studentId);
                     NpcLifeSystem.AddMood(s, 10);
                     s.stress = Clamp(s.stress - 15, 0, 100);
@@ -357,6 +401,16 @@ namespace ClassAndClan.Game
                     RomanceSystem.OnPlayerHelped(state, s, problem == "burned_out" || problem == "failed_exam" || problem == "fight" || problem == "heartbroken");
                     res.Headline = Loc.Format("game.soc.invite.res.help", nick);
                     TurnEngine.AddFeed(state, "Smile", "game.soc.invite.feed.help", "s:" + s.id);
+                    break;
+                }
+                case "room_visit":
+                {
+                    SocialSystem.AddClose(rel, AcceptCloseBonus);
+                    rel.npcHappiness = Clamp(rel.npcHappiness + 3, 0, 100);
+                    NpcLifeSystem.AddMood(s, 3);
+                    TurnEngine.AddHappiness(p, 2);
+                    res.Detail = SchoolRoomsSystem.GuestVisit(state, s);
+                    res.Headline = Loc.Format("game.soc.invite.res.room_visit", nick, NpcLifeSystem.RoomLabel(state, s));
                     break;
                 }
                 case "gossip":
@@ -388,6 +442,7 @@ namespace ClassAndClan.Game
             Fx(-1, "money", p.money - money0);
             Fx(-1, "energy", p.energy - energy0);
             res.Ok = true;
+            NpcBrainSystem.ObserveReply(s, true);
             Pop(state);
             return res;
         }
@@ -405,6 +460,7 @@ namespace ClassAndClan.Game
                     rel.npcHappiness = Clamp(rel.npcHappiness - 2, 0, 100);
                     SocialSystem.SyncRelationExtremesAndStatuses(state, s, rel);
                 }
+                if (!RomanceCatalog.IsRomanceInvite(inv.kind)) NpcBrainSystem.ObserveReply(s, false);
                 NpcLifeSystem.AddMood(s, -2);
             }
             Pop(state);
