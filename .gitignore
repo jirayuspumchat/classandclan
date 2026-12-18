@@ -1,2 +1,9 @@
 # Raw sound library (only the chosen files are copied into unity/Assets/Resources/Audio/Sfx)
 /Sfx/
+
+# Big local-only references and backups (keep on your own machine, don't share via Git)
+/*.zip
+/*.mp4
+
+# Personal Claude Code settings (may hold machine-specific paths or tokens)
+.claude/settings.local.json

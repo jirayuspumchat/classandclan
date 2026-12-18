@@ -50,3 +50,10 @@ Thumbs.db
 
 # Android native build intermediates
 /.utmp/
+
+# Unity crash-recovery scenes
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
+
+# Old club-story template archive (78 MB, local reference only)
+/ClubStoriesArchive/
