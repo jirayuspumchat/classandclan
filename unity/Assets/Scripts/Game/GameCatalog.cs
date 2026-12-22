@@ -82,7 +82,8 @@ namespace ClassAndClan.Game
         public const int ClubCheckInStudyCost = 1;                        // เช็กชื่อวันจันทร์ (ทั้งปกติและสัปดาห์ที่มีเหตุการณ์) ใช้ 1📘
         public const int ClubExtraEffortStudyCost = 1;                    // ตัวเลือกทุ่มเต็มที่ในเหตุการณ์ใช้ 📘 เพิ่มอีก 1
         public const int ClubStartBond = 30;                              // ความผูกพันกับชุมนุมตั้งต้น (0–100)
-        public const int ClubRegistrationSeconds = 60;                    // จับเวลาเลือกชุมนุมแบบสด 1 นาที
+        public const int ClubPreviewSeconds = 5;                          // เวลาสำรวจชุมนุมก่อนเปิดลงทะเบียน (เริ่มเองเมื่อครบ)
+        public const int ClubRegistrationSeconds = 30;                    // จับเวลาเลือกชุมนุมแบบสด 30 วินาที
         public const int ClubMinMembers = 10;                             // ต่ำกว่านี้ถือว่าคนน้อยเกินและยุบชุมนุมในปีนั้น
         public const int ClubMaxOverrideSeats = 3;                        // ขยายโควตาพิเศษเพิ่มได้สูงสุดต่อชุมนุม
         public const int ClubWaitlistLastWeek = 9;                        // รายชื่อสำรองเช็กทุกวันจันทร์ W2–W9 เทอม 1 แล้วหมดอายุก่อนสอบกลางภาค

@@ -27,32 +27,6 @@ namespace ClassAndClan.Game
 
         static string TileTier(int score) => score >= 70 ? "" : score >= 50 ? "mid" : score >= 35 ? "warn" : "bad";
 
-        // ---------- การ์ดทางเข้าในหน้าโรงเรียน ----------
-
-        VisualElement BuildCampusCard()
-        {
-            var card = Box("pl-card", "pl-accent-classroom");
-            card.name = "pl-card-campus";
-            var body = Box("pl-card-body");
-            var titleRow = Box("pl-card-title-row");
-            var iconDot = Box("pl-card-icon-dot");
-            var ic = Icon(LineIconKind.School, "pl-card-icon");
-            ic.emphasized = true;
-            iconDot.Add(ic);
-            titleRow.Add(iconDot);
-            var nameCol = Box("pl-card-name-col");
-            nameCol.Add(Text(RoomsText("map.title"), "pl-card-title", "bold"));
-            titleRow.Add(nameCol);
-            var go = Box("pl-card-go");
-            go.Add(Icon(LineIconKind.ChevronRight, "pl-card-go-icon"));
-            titleRow.Add(go);
-            body.Add(titleRow);
-            body.Add(Text(RoomsText("map.desc", Math.Max(0, (_state.world?.rooms?.Count ?? 1) - 1)), "pl-card-desc"));
-            card.Add(body);
-            Tap(card, OpenCampusMap, SfxId.SheetOpen);
-            return card;
-        }
-
         // ---------- ผังตึก ----------
 
         void CloseCampus()
@@ -73,7 +47,7 @@ namespace ClassAndClan.Game
             var scrim = _campusOverlay = Box("gm-modal-scrim", "sheet");
             scrim.name = "gm-campus-map";
             var sheet = Box("gm-person-sheet", "soc-page", "standalone", "pl-place-sheet");
-            var head = Box("soc-page-head");
+            var head = Box("soc-page-head", "cm-head");
             var title = Box("soc-page-title");
             title.Add(Text(RoomsText("map.title"), "soc-page-title-txt", "bold"));
             head.Add(title);
@@ -83,7 +57,7 @@ namespace ClassAndClan.Game
             head.Add(close);
             scrim.RegisterCallback<ClickEvent>(e => { if (e.target == scrim) CloseCampus(); });
             sheet.Add(head);
-            sheet.Add(Text(RoomsText("map.hint", SchoolRoomsSystem.EnterEnergy), "ri-summary", "bold"));
+            sheet.Add(Text(RoomsText("map.hint", SchoolRoomsSystem.EnterEnergy), "ri-summary", "cm-hint", "bold"));
 
             // แถบเลือกชั้น 6 ปุ่มกว้างเท่ากัน อยู่กึ่งกลาง ไม่ต้องเลื่อน
             var pills = Box("cm-grade-row");
@@ -218,6 +192,8 @@ namespace ClassAndClan.Game
         {
             bool fromVisit = RoomItemSystem.Visiting(_state);
             SchoolRoomsSystem.Leave(_state);
+            // หน้าห้องส่วนกลางยังเปิดอยู่ข้างหลัง
+            if (_overlay != null && CommonRoomSystem.IsCommon(_openPlaceId)) CommonRoomSystem.Enter(_state, _openPlaceId);
             _itemsTitle = null;
             if (fromVisit) _renderVisit?.Invoke();
         }

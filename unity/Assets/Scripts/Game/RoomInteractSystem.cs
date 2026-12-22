@@ -87,7 +87,14 @@ namespace ClassAndClan.Game
         public static bool DoneThisTurn(RoomCareRuntime t, int turn, string interactId)
             => t != null && t.interactTurn == turn && t.interactedIds != null && t.interactedIds.Contains(interactId);
 
-        public static string Blocker(GameState s, string itemId, int unit, string interactId)
+        /// <summary>ทำอย่างนี้กับเพื่อนคนนี้ไปแล้วในเทิร์นนี้</summary>
+        public static bool DoneWith(RoomCareRuntime t, int turn, string interactId, Student mate)
+            => mate != null && DoneThisTurn(t, turn, MateKey(interactId, mate));
+
+        static string MateKey(string interactId, Student mate) => interactId + "@" + mate.id;
+
+        /// <summary>with = เพื่อนที่เลือกจากเมนูกิจกรรมของเพื่อน (นับแยกรายคน) · ไม่ระบุ = กดจากหน้าสิ่งของ (นับรวมทั้งชิ้น)</summary>
+        public static string Blocker(GameState s, string itemId, int unit, string interactId, Student with = null)
         {
             var inv = RoomItemSystem.Ensure(s);
             var x = inv?.items.Find(i => i.id == itemId);
@@ -98,8 +105,9 @@ namespace ClassAndClan.Game
             if (inv.pendingWitness >= 0) return "game.room.why.witness";
             if (RemainingBudget(s) <= 0) return "game.room.why.budget";
             var t = RoomItemSystem.Target(x, unit);
-            if (DoneThisTurn(t, s.clock.Turn, interactId)) return "game.room.why.int_done";
+            if (with != null ? DoneWith(t, s.clock.Turn, interactId, with) : DoneThisTurn(t, s.clock.Turn, interactId)) return "game.room.why.int_done";
             if (t.condition < def.MinCond) return "game.room.why.broken";
+            if ((itemId == "lib_pcs" || itemId == "lib_catalog_pc") && def.Care == 0 && LibrarySystem.ComputersDown(s)) return "game.lib.why.computers";
             if (s.player.energy < def.Energy) return "game.room.why.energy";
             if (s.player.money < def.Money) return "game.room.why.money";
             // ห้องคนอื่น: ไม่ยุ่งกับเงินกองกลางของห้องนั้น
@@ -107,8 +115,10 @@ namespace ClassAndClan.Game
             return null;
         }
 
-        static Teacher FindHomeroomTeacher(GameState s)
+        /// <summary>ครูที่ได้ผลจากการโต้ตอบ: ห้องเรียนคือครูประจำชั้น ห้องส่วนกลางคือครูผู้ดูแล</summary>
+        static Teacher RoomTeacher(GameState s)
         {
+            if (CommonRoomSystem.Focused(s)) return CommonRoomSystem.Caretaker(s, CommonRoomSystem.FocusPlace(s));
             var room = s?.MyRoom;
             var teachers = s?.world?.teachers;
             if (room == null || teachers == null || room.homeroomTeacher < 0) return null;
@@ -135,10 +145,11 @@ namespace ClassAndClan.Game
         static int ScalePositive(int val, bool diminished)
             => !diminished || val <= 1 ? val : Math.Max(1, val - 1);
 
-        public static InteractOutcome TryInteract(GameState s, string itemId, int unit, string interactId)
+        /// <summary>with = เพื่อนที่ผู้เล่นเลือกทำด้วย (เมนูกิจกรรมของเพื่อนในห้อง) · ไม่ระบุ = ระบบสุ่มเพื่อนในห้องให้</summary>
+        public static InteractOutcome TryInteract(GameState s, string itemId, int unit, string interactId, Student with = null)
         {
             var o = new InteractOutcome();
-            if (Blocker(s, itemId, unit, interactId) != null) return o;
+            if (Blocker(s, itemId, unit, interactId, with) != null) return o;
             var inv = RoomItemSystem.Ensure(s);
             var x = inv.items.Find(i => i.id == itemId);
             var itemDef = RoomItemSystem.DefOf(x);
@@ -168,6 +179,7 @@ namespace ClassAndClan.Game
             o.Ok = true;
             o.Tone = def.Tone;
             if (RoomItemSystem.Visiting(s)) SchoolRoomsSystem.OnPlayerInteract(s, def);
+            if (inv.placeId == PlaceCatalog.PlaceLibrary) LibrarySystem.OnUse(s, def.Id, def.Tone == "social");
 
             // สภาพสิ่งของชำรุดมีผลจริง + Skill Check 3 ระดับ (เยี่ยม / ปกติ / ติดขัด)
             bool diminished = def.Care == 0 && RoomItemSystem.NeedsCare(itemDef, t.condition);
@@ -210,7 +222,11 @@ namespace ClassAndClan.Game
             if (def.Popularity != 0) p.recognition = Clamp(p.recognition + Pos(def.Popularity));
             if (def.Conduct != 0) p.conduct = Clamp(p.conduct + Pos(def.Conduct));
             if (def.MoneyGain != 0) p.money += def.MoneyGain;
-            if (def.FundGain != 0) inv.classFund += def.FundGain;
+            if (def.FundGain != 0)
+            {
+                if (CommonRoomSystem.IsCommon(inv.placeId)) CommonRoomSystem.AddBudget(inv, def.FundGain);
+                else inv.classFund += def.FundGain;
+            }
             if (def.Suspicion != 0)
             {
                 int b = p.suspicion;
@@ -278,11 +294,18 @@ namespace ClassAndClan.Game
             // 5. ความสัมพันธ์กับเพื่อนร่วมห้อง (หรือเจ้าของโต๊ะ/เก้าอี้)
             if (def.InvolvesMate)
             {
-                var mate = PickMate(s, x, unit, interactId);
+                var mate = with != null && unit < 0 ? with : PickMate(s, x, unit, interactId);
                 if (mate != null)
                 {
                     o.Mate = mate;
+                    t.interactedIds.Add(MateKey(interactId, mate));
                     var rel = PeopleSystem.FindOrCreateStudentRelation(s, mate);
+                    // ชวนคนนี้ทำด้วยกันเองแบบเจาะจง ถือว่ารู้จักกันแล้ว (เหมือนกิจกรรมชวนติว)
+                    if (with != null)
+                    {
+                        rel.known = true;
+                        rel.lastTalkTurn = turn;
+                    }
                     if (def.MateClose != 0)
                     {
                         int b = rel.close;
@@ -325,7 +348,7 @@ namespace ClassAndClan.Game
             // 6. ความสัมพันธ์กับครูประจำชั้น
             if (def.TeacherRel != 0)
             {
-                var teacher = FindHomeroomTeacher(s);
+                var teacher = RoomTeacher(s);
                 if (teacher != null)
                 {
                     o.Teacher = teacher;

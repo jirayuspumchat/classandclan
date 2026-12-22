@@ -120,6 +120,7 @@ namespace ClassAndClan.Game
 
         void SyncOtherViews(string exceptTab)
         {
+            if (IsDetaching(Root)) return;
             if (exceptTab != "study")
             {
                 if (_studyMounted && _tab == "study")
@@ -172,6 +173,8 @@ namespace ClassAndClan.Game
 
         void Build()
         {
+            // กำลังออกจากหน้าเกม หน้าต่างที่ปิดตามมาไม่ต้องสร้างหน้าใหม่
+            if (IsDetaching(Root)) return;
             _statPopup = null;
             _studyView?.CloseOverlay();
             _placeView?.CloseOverlay();
@@ -238,6 +241,7 @@ namespace ClassAndClan.Game
 
         void CheckPendingExamOrReport()
         {
+            if (IsDetaching(Root)) return;
             var st = _state?.study;
             if (st == null) return;
             if (_state.player != null && _state.player.ended)
@@ -348,6 +352,7 @@ namespace ClassAndClan.Game
             else if (Root.Q("gm-people-modal") != null) Root.Q("gm-people-modal").RemoveFromHierarchy();
             else if (_placeView != null && _placeView.CloseRoomItems()) return;
             else if (_placeView != null && _placeView.BackOverlay()) return;
+            else if (_studyView != null && _studyView.ClubRushRunning) return;
             else if (_studyView != null && _studyView.CloseOverlay()) return;
             else Exit();
         }
@@ -368,13 +373,49 @@ namespace ClassAndClan.Game
             FillFeed();
             page.Add(_feed);
 
+            var required = RequiredActivitySystem.Pending(_state);
+            if (required.Count > 0) page.Add(BuildRequired(required));
+
             var next = Box("gm-next");
             next.name = "gm-next";
+            next.EnableInClassList("locked", required.Count > 0);
             next.Add(Text(Loc.Get("game.next"), "gm-next-label", "bold"));
             Tap(next, Advance, SfxId.None);
             page.Add(next);
             page.Add(BuildStatsBar());
             return page;
+        }
+
+        /// <summary>กิจกรรมภาคบังคับเหนือปุ่ม "ต่อไป": หัวข้อเล็กกับแถวการ์ดสี่เหลี่ยมจัตุรัส (แถวละ 3 ใบ)</summary>
+        VisualElement BuildRequired(List<string> ids)
+        {
+            var box = Box("gm-req");
+            box.name = "gm-required";
+            box.Add(Text(Loc.Get("game.required.title"), "gm-req-title", "bold"));
+            var row = Box("gm-req-row");
+            foreach (string id in ids)
+            {
+                var card = Box("gm-req-card", id);
+                card.name = "gm-req-" + id;
+                card.Add(Icon(RequiredIcon(id), "gm-req-icon"));
+                card.Add(Text(Loc.Get("game.required." + id), "gm-req-label", "bold"));
+                Tap(card, () => OpenRequired(id));
+                row.Add(card);
+            }
+            box.Add(row);
+            return box;
+        }
+
+        static LineIconKind RequiredIcon(string id) => id switch
+        {
+            RequiredActivitySystem.Club => LineIconKind.Users,
+            _ => LineIconKind.Star,
+        };
+
+        void OpenRequired(string id)
+        {
+            if (_busy || _closed) return;
+            if (id == RequiredActivitySystem.Club) EnsureStudyView().OpenClubChoice();
         }
 
         VisualElement BuildCard()
@@ -959,6 +1000,12 @@ namespace ClassAndClan.Game
             if (_state?.study != null && _state.study.graduated)
             {
                 EnsureStudyView().OpenGraduationModal(Exit);
+                return;
+            }
+            // กิจกรรมภาคบังคับยังไม่เสร็จ: ยังเดินวันต่อไม่ได้
+            if (RequiredActivitySystem.Pending(_state).Count > 0)
+            {
+                Toast(Loc.Get("game.required.blocked"));
                 return;
             }
             // เหตุการณ์ในห้องเรียน: ให้ผู้เล่นตัดสินใจก่อนสรุปผลเทิร์น แล้วค่อยเดินวันต่อ

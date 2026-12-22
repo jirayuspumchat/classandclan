@@ -137,8 +137,6 @@ namespace ClassAndClan.Game
         public const string ActClassroomNoteSweet = "classroom_note_sweet";
         public const string ActClassroomNoteTease = "classroom_note_tease";
 
-        public const string ActLibraryStudy = "library_study";
-        public const string ActLibraryLeisure = "library_leisure";
         public const string ActLibraryPeerTutor = "library_peer_tutor";
 
         public const string ActLabPractice = "lab_practice";
@@ -184,8 +182,7 @@ namespace ClassAndClan.Game
                 LineIconKind.PlaceLibrary,
                 "library",
                 "pl-accent-library",
-                new PlaceActionDef(ActLibraryStudy, PlaceLibrary, LineIconKind.Book, 5, 3, 0, 1),
-                new PlaceActionDef(ActLibraryLeisure, PlaceLibrary, LineIconKind.Smile, 5, 0, 0, 1),
+                // อ่านหนังสือ ยืมคืน ที่นั่ง และอาสา อยู่ใน LibrarySystem
                 new PlaceActionDef(ActLibraryPeerTutor, PlaceLibrary, LineIconKind.Users, 5, 2, 0, 1, 0, PlaceActionTarget.Student)
             ),
             new PlaceDef(

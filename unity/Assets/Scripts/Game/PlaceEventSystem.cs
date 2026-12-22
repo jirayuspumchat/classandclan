@@ -174,7 +174,7 @@ namespace ClassAndClan.Game
             int turn = state.clock.Turn;
             if (turn < ps.eventCooldownUntil) return false;
 
-            bool acUrgent = place.Id == PlaceCatalog.PlaceClassroom && RoomItemSystem.Item(state, "ac_unit")?.condition < 40
+            bool acUrgent = place.Id == PlaceCatalog.PlaceClassroom && RoomItemSystem.Item(state, "ac_unit", PlaceCatalog.PlaceClassroom)?.condition < 40
                 && !ps.classroomIssueLogged && !ps.recentEvents.Contains(EvClassAcBroken);
             int chance = acUrgent ? 75 : 40;
             int roll = Roll(state.seed, turn, place.Id, ps.turnCounts.Count + actionId.Length) % 100;
@@ -189,7 +189,7 @@ namespace ClassAndClan.Game
                 if (spec.Id == EvClassAcBroken && !acUrgent) continue;
                 if (spec.Id == "ev_chalk_markers" || spec.Id == "ev_brooms" || spec.Id == "ev_student_chairs")
                 {
-                    var item = RoomItemSystem.Item(state, spec.Id.Substring(3));
+                    var item = RoomItemSystem.Item(state, spec.Id.Substring(3), PlaceCatalog.PlaceClassroom);
                     if (item == null || item.condition >= RoomItemCatalog.Get(item.id).FaultBelow || item.repairReadyTurn >= 0) continue;
                 }
                 if (spec.Id == EvLibSameBook && FirstStudent(occupants) == null) continue;
@@ -241,6 +241,8 @@ namespace ClassAndClan.Game
                 return false;
             }
             var spec = Find(ev.eventId);
+            // ทางเลือกท้ายสุดมาจากหนังสือเสริมที่อ่านจบแล้ว ไม่ใช้พลังงาน
+            if (spec != null && choiceIndex == spec.Choices.Length && LibrarySystem.BookForEvent(state, ev.eventId) != null) return true;
             if (spec == null || choiceIndex < 0 || choiceIndex >= spec.Choices.Length)
             {
                 reasonKey = "game.place.err.unavailable";
@@ -269,25 +271,25 @@ namespace ClassAndClan.Game
             StudyPlan.Ensure(state);
             var ev = ps.pendingEvent;
             var spec = Find(ev.eventId);
-            var ch = spec.Choices[choiceIndex];
+            bool byBook = choiceIndex == spec.Choices.Length;
             var p = state.player;
             int turn = state.clock != null ? state.clock.Turn : 0;
+            int energy = byBook ? 0 : spec.Choices[choiceIndex].MainEnergyCost;
+            if (energy > 0) p.energy = Math.Max(0, p.energy - energy);
 
-            if (ch.MainEnergyCost > 0)
-                p.energy = Math.Max(0, p.energy - ch.MainEnergyCost);
-
-            switch (ev.eventId)
+            if (byBook) ResolveByBook(state, ev, res);
+            else switch (ev.eventId)
             {
                 case "ev_chalk_markers":
                 case "ev_brooms":
                 case "ev_student_chairs":
                     if (choiceIndex == 0)
                     {
-                        var item = RoomItemSystem.Item(state, ev.eventId.Substring(3));
+                        var item = RoomItemSystem.Item(state, ev.eventId.Substring(3), PlaceCatalog.PlaceClassroom);
                         if (item != null && item.condition < RoomItemCatalog.Get(item.id).FaultBelow)
                         {
                             RoomItemSystem.SetCondition(item, item.condition + 15);
-                            RoomItemSystem.ComputeRoomCondition(state);
+                            RoomItemSystem.ComputeRoomCondition(state, PlaceCatalog.PlaceClassroom);
                         }
                         p.conduct = Clamp(p.conduct + 1, 0, 100);
                         res.Summary = Loc.Get("game.room.helped");
@@ -333,6 +335,46 @@ namespace ClassAndClan.Game
         }
 
         // ================= ผลลัพธ์ของแต่ละอีเวนต์ทั้ง 11 เหตุการณ์ =================
+
+        /// <summary>ใช้วิธีจากหนังสือเสริม: ของที่เสียดีขึ้นโดยไม่เหนื่อย · เรื่องของคนจบลงด้วยดี · ได้ฝึกทักษะของหนังสือเล่มนั้น</summary>
+        static void ResolveByBook(GameState state, PendingPlaceEvent ev, PlaceActionResult res)
+        {
+            var p = state.player;
+            var book = LibrarySystem.BookForEvent(state, ev.eventId);
+            string itemId = ev.eventId == EvClassAcBroken ? "ac_unit" : ev.eventId.Substring(3);
+            var item = ev.placeId == PlaceCatalog.PlaceClassroom ? RoomItemSystem.Item(state, itemId, PlaceCatalog.PlaceClassroom) : null;
+            if (item != null)
+            {
+                RoomItemSystem.SetCondition(item, item.condition + 20);
+                RoomItemSystem.ComputeRoomCondition(state, PlaceCatalog.PlaceClassroom);
+            }
+            int hap = TurnEngine.AddHappiness(p, 2);
+            if (hap > 0) res.Chips.Add(Loc.Format("game.place.delta.hap_up", hap));
+            p.conduct = Clamp(p.conduct + 1, 0, 100);
+            res.Chips.Add(Loc.Format("game.place.delta.conduct_up", 1));
+            if (book.Topic.StartsWith("cr"))
+            {
+                int line = book.Topic[2] - '0';
+                RoomRepairSystem.AddSkill(state, line, 1);
+                res.Chips.Add(Loc.Format("game.place.delta.skill_up", Loc.Get("game.room.skill." + line), 1));
+            }
+            else
+            {
+                int skill = book.Topic == "pol" ? 4 : book.Topic[2] - '0';
+                AddSkill(p, skill, 1);
+                res.Chips.Add(Loc.Format("game.place.delta.skill_up", Loc.Get("game.skill." + GameCatalog.Skills[skill]), 1));
+            }
+            var mate = ev.placeId == PlaceCatalog.PlaceLibrary ? EventStudent(state, ev) : null;
+            if (mate != null)
+            {
+                var rel = PeopleSystem.FindOrCreateStudentRelation(state, mate);
+                rel.known = true;
+                SocialSystem.AddClose(rel, 3);
+                res.Chips.Add(Loc.Format("game.place.delta.close_up", GameText.Nick(mate), 3));
+            }
+            TurnEngine.AddFeed(state, "Book", "game.lib.ev.book_done", "k:game.lib.book." + book.Id);
+            res.Summary = Loc.Format("game.lib.ev.book_done", book.Title);
+        }
 
         static void ResolveClassAcBroken(GameState state, PendingPlaceEvent ev, int choice, PlaceActionResult res)
         {

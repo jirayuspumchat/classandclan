@@ -42,10 +42,13 @@ namespace ClassAndClan.Game
             }
         }
 
+        internal static uint TraceHash(GameState s, int salt) => Hash(s.seed ^ 0x71E, s.clock.Turn, salt);
+
         public static List<RoomLiveTrace> EnsureTraces(GameState s, RoomInventory inv = null)
         {
             // เหตุการณ์สดเกิดเฉพาะในห้องของผู้เล่น ห้องคนอื่นที่เดินดูอยู่ไม่มี
             if (inv == null && RoomItemSystem.Visiting(s)) return new List<RoomLiveTrace>();
+            if (inv == null && CommonRoomSystem.Focused(s)) return CommonRoomSystem.EnsureTraces(s, RoomItemSystem.Ensure(s));
             inv ??= RoomItemSystem.Ensure(s);
             if (inv == null || s?.clock == null) return new List<RoomLiveTrace>();
             inv.liveTraces ??= new List<RoomLiveTrace>();

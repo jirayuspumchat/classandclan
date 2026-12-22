@@ -5,7 +5,12 @@ namespace ClassAndClan.Game
 {
     public enum ItemDecayKind { Structural, Consumable, Upkeep }
     public enum ItemRepairChannel { ClassDuty, Maintenance, CouncilBudget }
-    public enum RoomSubZone { Front, Seating, Wall, Utilities, Entrance, Cleaning, Shared }
+    /// <summary>โซนย่อยของห้อง · 7 ค่าแรกเป็นของห้องเรียน ค่าถัดไปเป็นของห้องส่วนกลาง (CommonRoomZones) · เซฟและหน้าจออิงลำดับ เพิ่มต่อท้ายเท่านั้น</summary>
+    public enum RoomSubZone
+    {
+        Front, Seating, Wall, Utilities, Entrance, Cleaning, Shared,
+        LibCounter, LibShelves, LibSeats, LibMedia, LibAir, LibEntrance,
+    }
 
     /// <summary>
     /// แม่แบบหนึ่งช่องมีของจริงกี่ชิ้นในห้อง: ชิ้นเดียว หรือหนึ่งชิ้นต่อนักเรียนหนึ่งคน (โต๊ะเรียน เก้าอี้นักเรียน)
@@ -136,6 +141,13 @@ namespace ClassAndClan.Game
         public int fundTrust = 70;
         public int unapprovedFundSpend;
         public int lastFundAuditTurn = -1;
+        // ---------- ห้องส่วนกลาง (CommonRoomSystem) ห้องเรียนไม่ใช้ ----------
+        /// <summary>ครูผู้ดูแลห้อง (Teacher.id) และงบดูแลห้องของโรงเรียน</summary>
+        public int caretakerId = -1, careBudget = 600;
+        /// <summary>ของที่ผู้เล่นแจ้งครูผู้ดูแลไว้ เลื่อนขึ้นในคิวซ่อม</summary>
+        public List<string> reported = new List<string>();
+        /// <summary>สัปดาห์ล่าสุดที่แจ้งซ่อมแล้วครูนับถือเพิ่ม และเทิร์นล่าสุดที่อาสาช่วยซ่อม</summary>
+        public int reportRewardWeek = -1, volunteerTurn = -1;
         public List<RoomItemRuntime> items = new List<RoomItemRuntime>();
     }
 }

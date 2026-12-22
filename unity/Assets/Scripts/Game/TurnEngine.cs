@@ -314,7 +314,7 @@ namespace ClassAndClan.Game
                 p.money += allowance;
                 AddFeed(state, "Coin", "game.feed.allowance", "n:" + allowance);
                 foreach (var b in state.world.buildings)
-                    if (b.id != "classroom")
+                    if (b.id != "classroom" && !CommonRoomSystem.IsCommon(b.id))
                         b.condition = Math.Max(0, b.condition - GameCatalog.BuildingDecayPerWeek);
                 RoomItemSystem.OnMonday(state);
             }

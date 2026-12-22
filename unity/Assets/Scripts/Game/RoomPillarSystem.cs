@@ -33,6 +33,12 @@ namespace ClassAndClan.Game
                 case RoomSubZone.Utilities: return LineIconKind.ItemAc;
                 case RoomSubZone.Entrance: return LineIconKind.ItemDoor;
                 case RoomSubZone.Cleaning: return LineIconKind.ItemBroom;
+                case RoomSubZone.LibCounter: return LineIconKind.ItemLibCounter;
+                case RoomSubZone.LibShelves: return LineIconKind.ItemBookshelf;
+                case RoomSubZone.LibSeats: return LineIconKind.ItemLibCarrel;
+                case RoomSubZone.LibMedia: return LineIconKind.ItemLibCatalogPc;
+                case RoomSubZone.LibAir: return LineIconKind.ItemAc;
+                case RoomSubZone.LibEntrance: return LineIconKind.ItemDoor;
                 default: return LineIconKind.ItemFirstAid;
             }
         }
@@ -40,7 +46,8 @@ namespace ClassAndClan.Game
         /// <summary>คะแนนเฉลี่ยถ่วงน้ำหนักของโซนหนึ่ง (0–100) · โซน Seating ให้น้ำหนักโต๊ะและเก้าอี้ของผู้เล่นจริง</summary>
         public static int ZoneScore(GameState s, RoomSubZone zone)
         {
-            var inv = RoomItemSystem.Ensure(s);
+            // โซนบอกเองว่าเป็นของห้องไหน ผลของห้องเรียนต่อผู้เล่นจึงไม่เปลี่ยนตามหน้าที่เปิดอยู่
+            var inv = RoomItemSystem.Ensure(s, CommonRoomZones.PlaceOf(zone));
             if (inv == null) return 60;
             int total = 0, weights = 0;
             foreach (var x in inv.items)
@@ -141,7 +148,7 @@ namespace ClassAndClan.Game
         internal static void OnTurnTick(GameState s)
         {
             if (s?.world == null || s.player == null) return;
-            var inv = RoomItemSystem.Ensure(s);
+            var inv = RoomItemSystem.Ensure(s, PlaceCatalog.PlaceClassroom);
             if (inv == null) return;
 
             // 1. บรรยากาศห้อง (Utilities) ส่งผลต่ออารมณ์และความเครียดของเพื่อนในห้องจริง

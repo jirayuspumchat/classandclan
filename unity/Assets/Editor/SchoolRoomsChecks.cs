@@ -77,7 +77,7 @@ namespace ClassAndClan.EditorTools
                 Check(File.Exists(path), $"Missing {path}");
                 if (!File.Exists(path)) continue;
                 var map = FlatJson.Parse(File.ReadAllText(path));
-                var need = new List<string> { "game.room.why.visit", "game.rooms.why.own", "game.rooms.map.title", "game.rooms.map.desc",
+                var need = new List<string> { "game.room.why.visit", "game.rooms.why.own", "game.rooms.map.title", "game.rooms.visit_others",
                     "game.rooms.map.hint", "game.rooms.map.tile", "game.rooms.map.mine", "game.rooms.map.rival",
                    
                     "game.rooms.visit.open",
@@ -94,6 +94,8 @@ namespace ClassAndClan.EditorTools
                 foreach (var k in EncounterKinds) need.Add("game.rooms.enc.res." + k + ".no");
                 foreach (var k in SchoolRoomsSystem.Reactions) { need.Add("game.rooms.enc.title." + k); need.Add("game.rooms.enc.say." + k); }
                 need.Add("game.rooms.enc.ok");
+                foreach (var k in new[] { "talk", "activity", "me", "hint", "rest", "done" }) need.Add("game.place.mate." + k);
+                foreach (var (id, _) in RoomMateSystem.Table) need.Add("game.room.int." + id);
                 need.Add("game.rooms.visit.occ_head");
                 foreach (var a in SchoolRoomsSystem.Activities) need.Add("game.rooms.doing." + a);
                 foreach (var k in NoteKeys) need.Add("game.rooms.note." + k);
@@ -285,12 +287,28 @@ namespace ClassAndClan.EditorTools
             Check(changed > firstSets.Count / 2, $"Most rooms show different people next turn ({changed}/{firstSets.Count})");
             int fund0 = list.Sum(x => x.classFund);
             Exception crash = null;
+            var ownTurns = new List<List<PlaceOccupant>>();
+            int mateMissing = 0;
             try
             {
-                for (int t = 0; t < 36; t++) TurnEngine.Advance(state);
+                for (int t = 0; t < 36; t++)
+                {
+                    TurnEngine.Advance(state);
+                    ownTurns.Add(PlaceNpcPresence.GetOccupants(state, PlaceCatalog.PlaceClassroom));
+                    var mate = StudyPlan.SeatmateStudent(state);
+                    if (mate != null && !ownTurns[t].Any(o => o.IsSeatmate && o.Id == mate.id)) mateMissing++;
+                }
             }
             catch (Exception ex) { crash = ex; }
             Check(crash == null, "12 simulated weeks run without errors: " + crash);
+            // ห้องของผู้เล่นใช้กติกาคนในห้องเดียวกับห้องอื่น และเพื่อนข้างโต๊ะอยู่ในรายชื่อเสมอ
+            Check(ownTurns.All(o => o.Count >= 2 && o.Count <= 8 && o.Select(z => z.Key).Distinct().Count() == o.Count), "People in the player's room must be 2-8 without duplicates");
+            Check(ownTurns.Select(o => o.Count).Distinct().Count() >= 3, "Headcount in the player's room should vary between turns");
+            Check(mateMissing == 0, $"The seatmate is always listed in the player's room (missing {mateMissing} turns)");
+            var ownActs = ownTurns.SelectMany(o => o).Select(o => o.DoingKey).Distinct().ToList();
+            Check(ownActs.Count >= 6 && ownActs.All(k => SchoolRoomsSystem.Activities.Contains(k.Replace("game.rooms.doing.", ""))),
+                $"Activities in the player's room should vary (got {ownActs.Count}: {string.Join(" ", ownActs)})");
+            CheckMateActivities(state, Check);
             list = state.places.schoolRooms;
             Check(list.Count == w.rooms.Count - 1, "Room store stays complete after simulating");
             Check(list.All(x => x.classFund >= 0 && x.classFund <= SchoolRoomsSystem.FundCap), "Class funds stay in range");
@@ -324,6 +342,77 @@ namespace ClassAndClan.EditorTools
 
             passed = count - failures.Count;
             return failures;
+        }
+
+        /// <summary>เมนูกิจกรรมของเพื่อนแต่ละคนในห้องของผู้เล่น: ผลลงที่เพื่อนที่เลือก และทุกกิจกรรมของห้องเรียนยังมีที่กด</summary>
+        static void CheckMateActivities(GameState state, Action<bool, string> check)
+        {
+            var table = RoomMateSystem.Table.ToList();
+            check(table.Select(t => t.id).Distinct().Count() == table.Count, "Mate activities are listed once");
+            foreach (var (id, doings) in table)
+            {
+                var def = RoomDamageCatalog.InteractAction(id);
+                check(def != null && def.InvolvesMate, $"Mate activity {id} exists and involves a classmate");
+                check(def == null || def.Scope != "mine", $"Mate activity {id} is not limited to the player's own seat");
+                check(doings.All(d => Array.IndexOf(SchoolRoomsSystem.Activities, d) >= 0), $"Mate activity {id} uses known room activities");
+            }
+
+            // แถวผู้เล่นรับกิจกรรมคนเดียว แถวเพื่อนรับกิจกรรมกับเพื่อน · รวมกันต้องครบทุกอย่างของห้องเรียน
+            var friends = PlaceNpcPresence.GetOccupants(state, PlaceCatalog.PlaceClassroom);
+            var place = PlaceCatalog.FindPlace(PlaceCatalog.PlaceClassroom);
+            foreach (var act in place.Actions)
+                check(act.Target == PlaceActionTarget.None || friends.All(o => PlaceSystem.MatchesTarget(act, o)), $"Classroom action {act.Id} is reachable from the sheet");
+
+            int menus = 0, empty = 0, done = 0, fits = 0;
+            var seen = new HashSet<string>();
+            for (int t = 0; t < 12; t++)
+            {
+                TurnEngine.Advance(state);
+                friends = PlaceNpcPresence.GetOccupants(state, PlaceCatalog.PlaceClassroom);
+                foreach (var o in friends)
+                {
+                    var opts = RoomMateSystem.Options(state, o.Student);
+                    menus++;
+                    if (opts.Count == 0) empty++;
+                    if (opts.Any(x => x.Fits)) fits++;
+                    foreach (var x in opts) seen.Add(x.Def.Id);
+                    check(opts.Count <= RoomMateSystem.MaxOptions && opts.Select(x => x.ItemId).Distinct().Count() == opts.Count, "A friend's menu is short and uses each item once");
+                    check(opts.Select(x => x.Def.Id).SequenceEqual(RoomMateSystem.Options(state, o.Student).Select(x => x.Def.Id)), "A friend's menu stays the same within a turn");
+                    check(opts.All(x => x.Unit < 0 || RoomItemSystem.EnsureOwn(state).items.Find(i => i.id == x.ItemId).units[x.Unit].studentId == o.Id), "Seat activities use that friend's own seat");
+                }
+
+                // ทำกับเพื่อนคนสุดท้ายในรายชื่อ (ไม่ใช่คนที่ระบบสุ่มให้) แล้วผลต้องลงที่คนนั้นคนเดียว
+                var friend = friends[friends.Count - 1].Student;
+                state.player.energy = 20;
+                state.player.money = 500;
+                var before = RoomMateSystem.Options(state, friend).Select(x => x.Def.Id).ToList();
+                foreach (var opt in RoomMateSystem.Options(state, friend).Take(RoomInteractSystem.MaxInteractionsPerTurn))
+                {
+                    if (RoomInteractSystem.Blocker(state, opt.ItemId, opt.Unit, opt.Def.Id, friend) != null) continue;
+                    var others = state.relations.Where(r => r.student >= 0 && r.student != friend.id).ToDictionary(r => r.student, r => r.close);
+                    var res = RoomInteractSystem.TryInteract(state, opt.ItemId, opt.Unit, opt.Def.Id, friend);
+                    done++;
+                    check(res.Ok && res.Mate == friend, $"{opt.Def.Id} applies to the chosen friend");
+                    check(PeopleSystem.FindStudentRelation(state, friend.id)?.known == true, "Doing an activity together means you know each other");
+                    check(state.relations.Where(r => r.student >= 0 && r.student != friend.id).All(r => !others.TryGetValue(r.student, out int c) || c == r.close), $"{opt.Def.Id} leaves other friendships alone");
+                    var left = RoomMateSystem.Options(state, friend).Select(x => x.Def.Id).ToList();
+                    check(!left.Contains(opt.Def.Id), "A finished activity leaves that friend's menu for the day");
+                    check(left.All(before.Contains), "Finishing an activity never swaps new ones in");
+                    check(RoomInteractSystem.Blocker(state, opt.ItemId, opt.Unit, opt.Def.Id, friend) != null, "The same activity cannot be repeated with the same friend");
+                    if (opt.Unit < 0 && RoomInteractSystem.RemainingBudget(state) > 0)
+                    {
+                        int energy = state.player.energy;
+                        state.player.energy = 20;
+                        check(RoomInteractSystem.Blocker(state, opt.ItemId, opt.Unit, opt.Def.Id, friends[0].Student) != "game.room.why.int_done"
+                            || friends[0].Student == friend, "Another friend can still do the same activity");
+                        state.player.energy = energy;
+                    }
+                }
+            }
+            check(menus > 0 && empty == 0, $"Every friend has something to do together ({empty}/{menus} empty)");
+            check(done >= 12, $"Mate activities can be done (did {done})");
+            check(seen.Count >= 15, $"Mate activities vary (saw {seen.Count})");
+            check(fits * 2 >= menus, $"Menus usually match what the friend is doing ({fits}/{menus})");
         }
     }
 }

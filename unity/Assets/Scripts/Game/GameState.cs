@@ -690,7 +690,8 @@ namespace ClassAndClan.Game
         public string prevYearClubId = "";     // ชุมนุมปีที่แล้ว (ใช้เช็คสิทธิ์รุ่นพี่จองต่อ)
         public string waitlistClubId = "";     // ชุมนุมที่ลงชื่อสำรอง (Waitlist) ไว้
         public bool waitlistOfferReady;        // มีที่ว่างหลุดในชุมนุมสำรองแล้ว (รอผู้เล่นกดยืนยันย้าย)
-        public bool timedOutToCentral;         // หมดเวลา 1 นาทีตอนเลือกชุมนุม → เข้าชุมนุมกลางและเปิดสิทธิ์เลือกใหม่ W2
+        public float previewSpentSec;          // เวลาสำรวจก่อนลงทะเบียนที่ใช้ไปแล้วในปีนี้ (วินาที) ปิดแล้วเปิดใหม่นับต่อ
+        public bool timedOutToCentral;         // หมดเวลาตอนเลือกชุมนุม → เข้าชุมนุมกลางและเปิดสิทธิ์เลือกใหม่ W2
         public bool addDropUsed;               // ใช้สิทธิ์ย้าย/เปลี่ยนชุมนุมรอบ W2 ไปแล้วหรือยัง
         public bool waveFinalized;             // จัดสรร NPC ที่เหลือหลังจบการลงทะเบียนสดครบทุกคนแล้ว
         public bool renewalPromptPending;      // ขึ้นปีใหม่และมีสิทธิ์อยู่ชมรมเดิมต่อ (ให้เลือกว่าจะต่อหรือลงใหม่)

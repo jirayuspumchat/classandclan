@@ -309,7 +309,8 @@ namespace ClassAndClan.Game
             if (hall != null) council += Mathf.Min(8, hall.Count(h => h != null && h.isPlayer) * 4);
             if (StudentCouncilSystem.PlayerParty(state) >= 0) council += 2;
             int club = Mathf.Min(6, (int)((state.clubs?.playerClubYears ?? 0) * 1.5f));
-            int lead = Mathf.Min(16, council + club);
+            int librarian = st?.portfolio != null && st.portfolio.Contains(LibrarySystem.PortfolioTag) ? 3 : 0;   // หัวหน้าบรรณารักษ์อาสา
+            int lead = Mathf.Min(16, council + club + librarian);
             int house = 0;
             var se = state.schoolEvents;
             if (se != null && se.titles != null)

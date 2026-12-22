@@ -361,3 +361,201 @@ fund_collect_voluntary|class_fund_box|all|2|0|fund|15|fund:20,sk0:1,mate:1
 fund_check_balance|class_fund_box|all|0|0|observe|0|se:1,sk4:1
 fund_organize_coins|class_fund_box|all|1|0|care|0|care:5,con:1,cr3:1
 fund_suggest_spend|class_fund_box|all|1|0|social|15|mate:2,mResp:1,sk0:1,repC:1
+
+// ==================== ห้องสมุดกลาง (docs/zone1-rooms.md ส่วนที่ 3) ====================
+
+// lib_counter (เคาน์เตอร์ยืมคืน)
+lcounter_greet|lib_counter|all|0|0|teacher|0|teach:1,sk0:1
+lcounter_ask|lib_counter|all|1|0|study|15|mst:1,sk0:1
+lcounter_wipe|lib_counter|all|1|0|care|0|care:5,con:1
+lcounter_queue|lib_counter|all|1|0|civic|15|con:1,sk1:1,repC:1
+
+// lib_scanner (เครื่องสแกนบาร์โค้ด)
+lscan_try|lib_scanner|all|0|0|observe|15|hap:1,sk4:1
+lscan_clean_lens|lib_scanner|all|1|0|care|0|care:5,cr2:1
+lscan_help_teacher|lib_scanner|all|1|0|teacher|15|teach:2,con:1
+
+// lib_return_box (ตู้หยอดหนังสือคืน)
+lbox_empty|lib_return_box|all|1|0|care|0|care:4,con:1,teach:1
+lbox_peek|lib_return_box|all|0|0|observe|0|sk4:1,hap:1
+lbox_oil|lib_return_box|all|1|0|craft|0|cr0:2,care:3
+
+// lib_reserve_shelf (ชั้นหนังสือจอง)
+lres_check|lib_reserve_shelf|all|0|0|observe|0|se:1
+lres_tag|lib_reserve_shelf|all|1|0|care|0|care:5,con:1
+lres_remind|lib_reserve_shelf|all|1|0|social|15|mate:2,mTrust:1
+
+// lib_date_stamp (ตราปั๊มวันกำหนดคืน)
+lstamp_set|lib_date_stamp|all|0|0|care|0|care:2,con:1
+lstamp_collect|lib_date_stamp|all|0|0|observe|15|hap:1
+lstamp_art|lib_date_stamp|all|1|0|creative|15|sk3:2,hap:1,wear:1
+
+// lib_notice (ป้ายเวลาเปิดและกฎ)
+lnotice_read|lib_notice|all|0|0|civic|0|con:1,sk4:1
+lnotice_event|lib_notice|all|0|0|observe|0|hap:1,sk1:1
+lnotice_redo|lib_notice|all|2|0|creative|0|sk3:2,care:5,teach:1
+
+// lib_shelf_text (ชั้นหนังสือเรียน)
+ltext_skim|lib_shelf_text|all|1|0|study|15|mst:2,stu:1
+ltext_sort|lib_shelf_text|all|1|0|care|0|care:5,con:1
+ltext_mate|lib_shelf_text|all|1|0|social|15|mate:2,mst:1
+ltext_mark|lib_shelf_text|all|0|0|craft|0|cr3:1,care:2
+
+// lib_shelf_ref (ชั้นหนังสืออ้างอิง)
+lref_lookup|lib_shelf_ref|all|1|0|study|15|mst:1,stu:1,sk4:1
+lref_atlas|lib_shelf_ref|all|0|0|observe|15|hap:1,sk0:1
+lref_source|lib_shelf_ref|all|1|0|study|15|mst:1,sk4:1
+lref_dust|lib_shelf_ref|all|1|0|care|0|care:5,hlt:1
+
+// lib_shelf_fiction (ชั้นนิยาย)
+lfic_blurb|lib_shelf_fiction|all|0|0|rest|15|hap:2
+lfic_recommend|lib_shelf_fiction|all|1|0|social|15|mate:2,mResp:1,sk0:1
+lfic_quote|lib_shelf_fiction|all|1|0|creative|15|sk3:1,sk0:1,hap:1
+lfic_sort|lib_shelf_fiction|all|1|0|care|0|care:5,con:1
+
+// lib_shelf_comic (ชั้นการ์ตูนความรู้)
+lcomic_read|lib_shelf_comic|all|1|0|rest|15|hap:2,fat:-1,mst:1
+lcomic_tidy|lib_shelf_comic|all|1|0|care|0|care:6,con:1
+lcomic_share|lib_shelf_comic|all|1|0|social|15|mate:2,hap:1
+lcomic_draw|lib_shelf_comic|all|1|0|creative|15|sk3:2
+
+// lib_shelf_skill (ชั้นหนังสือเสริม)
+lskill_browse|lib_shelf_skill|all|1|0|study|15|sk4:1,stu:1
+lskill_try|lib_shelf_skill|all|1|0|craft|15|cr3:1,cr0:1
+lskill_talk|lib_shelf_skill|all|1|0|social|15|mate:2,mResp:1
+lskill_label|lib_shelf_skill|all|1|0|care|0|care:5,teach:1
+
+// lib_mag_rack (ชั้นนิตยสารและหนังสือพิมพ์)
+lmag_school|lib_mag_rack|all|0|0|observe|15|hap:1,sk4:1
+lmag_news|lib_mag_rack|all|1|0|civic|15|sk0:1,sk1:1
+lmag_match|lib_mag_rack|all|1|0|social|15|mate:2,hap:1
+lmag_clear|lib_mag_rack|all|1|0|care|0|care:6,con:1
+
+// lib_new_books (มุมหนังสือมาใหม่)
+lnew_look|lib_new_books|all|0|0|observe|0|hap:1,se:1
+lnew_review|lib_new_books|all|1|0|creative|15|sk0:1,sk3:1,repC:1
+lnew_display|lib_new_books|all|1|0|care|0|care:6,sk3:1
+lnew_suggest|lib_new_books|all|1|0|civic|0|sk1:1,teach:1
+
+// lib_book_cart (รถเข็นหนังสือ)
+lcart_push|lib_book_cart|all|1|0|teacher|15|teach:2,con:1
+lcart_oil|lib_book_cart|all|1|0|craft|0|cr0:2,care:3
+lcart_pick|lib_book_cart|all|0|0|observe|0|hap:1
+
+// lib_table_big (โต๊ะอ่านรวม)
+ltable_spread|lib_table_big|all|1|0|study|15|mst:1,se:1
+ltable_mate|lib_table_big|all|1|0|social|15|mate:2,mst:1
+ltable_clean|lib_table_big|all|1|0|care|0|care:5,con:1
+ltable_doodle|lib_table_big|all|0|0|rest|0|hap:1,fat:-1
+ltable_whisper|lib_table_big|all|0|0|social|15|mate:1,hap:1
+
+// lib_window_seat (ที่นั่งริมหน้าต่าง)
+lwin_gaze|lib_window_seat|all|0|0|rest|0|hap:1,fat:-2
+lwin_sketch|lib_window_seat|all|1|0|creative|15|sk3:2,hap:1
+lwin_plan|lib_window_seat|all|1|0|self_care|0|se:2,sk1:1
+lwin_wipe|lib_window_seat|all|1|0|care|0|care:5,hlt:1
+
+// lib_carrel (โต๊ะอ่านเดี่ยว)
+lcar_focus|lib_carrel|all|2|0|study|15|mst:2,stu:1
+lcar_note|lib_carrel|all|1|0|creative|15|sk0:1,se:1
+lcar_scrape|lib_carrel|all|1|0|care|0|care:5,con:1
+lcar_breathe|lib_carrel|all|0|0|self_care|0|fat:-1,se:1
+
+// lib_tutor_room (ห้องติวกลุ่ม)
+ltut_board_write|lib_tutor_room|all|1|0|social|15|mate:2,mst:1,sk0:1
+ltut_plan|lib_tutor_room|all|1|0|civic|15|sk1:2,repC:1
+ltut_wipe|lib_tutor_room|all|1|0|care|0|care:5,con:1
+ltut_rehearse|lib_tutor_room|all|1|0|creative|15|sk0:2
+
+// lib_sofa (โซฟามุมนิยาย)
+lsofa_sink|lib_sofa|all|0|0|rest|15|fat:-2,hap:1
+lsofa_chat|lib_sofa|all|1|0|social|15|mate:2,hap:1
+lsofa_fluff|lib_sofa|all|1|0|care|0|care:5,hap:1
+lsofa_patch|lib_sofa|all|1|0|craft|0|cr3:2,care:3
+
+// lib_chairs (เก้าอี้อ่านหนังสือ)
+lchair_push_in|lib_chairs|all|0|0|care|0|con:1,care:2
+lchair_tighten|lib_chairs|all|1|0|craft|0|cr0:2,care:3
+lchair_stretch|lib_chairs|all|0|0|self_care|0|fat:-1,hlt:1
+lchair_offer|lib_chairs|all|1|0|social|15|mate:2,mTrust:1
+
+// lib_catalog_pc (คอมสืบค้น)
+lcat_search|lib_catalog_pc|all|0|0|study|15|se:1,sk4:1
+lcat_teach|lib_catalog_pc|all|1|0|social|15|mate:2,mResp:1
+lcat_clear|lib_catalog_pc|all|1|0|craft|0|cr2:2,care:3
+
+// lib_pcs (คอมใช้งานทั่วไป)
+lpc_research|lib_pcs|all|2|0|study|15|mst:1,stu:1,sk4:1
+lpc_slides|lib_pcs|all|1|0|creative|15|sk3:1,sk0:1
+lpc_dust|lib_pcs|all|1|0|craft|0|cr2:2,care:4
+lpc_logout|lib_pcs|all|0|0|civic|0|con:1,mTrust:1
+
+// lib_printer (เครื่องพิมพ์และถ่ายเอกสาร)
+lprint_notes|lib_printer|all|1|5|study|15|mst:1,stu:1
+lprint_share|lib_printer|all|1|10|social|15|mate:3,mTrust:1
+lprint_paper|lib_printer|all|1|0|teacher|0|teach:1,care:3
+lprint_reuse|lib_printer|all|0|0|civic|0|con:1,care:2
+
+// lib_headphones (หูฟังและสื่อเสียง)
+lhead_listen|lib_headphones|all|1|0|study|15|mst:2
+lhead_story|lib_headphones|all|1|0|rest|15|hap:2,fat:-1
+lhead_pair|lib_headphones|all|1|0|social|15|mate:2,hap:1
+lhead_wind|lib_headphones|all|0|0|care|0|care:4,con:1
+
+// lib_outlets (ปลั๊กชาร์จ)
+lplug_charge|lib_outlets|all|0|0|self_care|15|se:1,hap:1
+lplug_lend|lib_outlets|all|1|0|social|15|mate:2,mTrust:1
+lplug_check|lib_outlets|all|1|0|craft|0|cr1:2,care:3
+
+// lib_ac (แอร์ห้องสมุด)
+lac_cool|lib_ac|all|0|0|rest|35|fat:-1,hap:1
+lac_temp|lib_ac|all|0|0|civic|15|con:1,repC:1
+lac_bucket|lib_ac|all|1|0|care|0|care:4,teach:1
+lac_filter_wash|lib_ac|all|2|0|craft|0|cr2:2,care:6
+
+// lib_fans (พัดลม)
+lfan_breeze|lib_fans|all|0|0|rest|15|fat:-1
+lfan_quiet|lib_fans|all|0|0|care|0|care:2,con:1
+lfan_wipe|lib_fans|all|1|0|care|0|care:6,hlt:1
+lfan_listen|lib_fans|all|1|0|craft|0|cr1:1,cr2:1
+
+// lib_lights (ไฟเพดาน)
+llight_seat|lib_lights|all|0|0|self_care|15|hlt:1,se:1
+llight_report|lib_lights|all|0|0|civic|0|con:1,teach:1
+llight_off|lib_lights|all|0|0|care|0|con:1,care:2
+
+// lib_lamps (โคมไฟโต๊ะ)
+llamp_adjust|lib_lamps|all|0|0|self_care|15|se:1,hlt:1
+llamp_swap|lib_lamps|all|1|0|craft|0|cr1:1,care:4
+llamp_off|lib_lamps|all|0|0|care|0|con:1,care:2
+
+// lib_curtains (ม่านกันแดด)
+lcurt_shade|lib_curtains|all|0|0|care|0|care:2,con:1
+lcurt_hide|lib_curtains|all|0|0|rest|0|hap:1,fat:-1
+lcurt_mend|lib_curtains|all|1|0|craft|0|cr3:2,care:3
+
+// lib_door (ประตูกระจก)
+ldoor_hold|lib_door|all|0|0|social|0|mate:1,con:1
+ldoor_soft|lib_door|all|0|0|civic|0|con:1,care:2
+ldoor_polish|lib_door|all|1|0|care|0|care:5,hlt:1
+
+// lib_shoe_rack (ชั้นวางรองเท้า)
+lshoe_align|lib_shoe_rack|all|1|0|care|0|care:5,con:1
+lshoe_find|lib_shoe_rack|all|1|0|social|0|mate:2,mTrust:1
+lshoe_wash|lib_shoe_rack|all|1|0|care|0|care:5,hlt:1
+
+// lib_lockers (ล็อกเกอร์ฝากกระเป๋า)
+llock_store|lib_lockers|all|0|0|self_care|15|fat:-1
+llock_found|lib_lockers|all|1|0|civic|0|con:2,teach:1
+llock_oil|lib_lockers|all|1|0|craft|0|cr0:2,care:3
+
+// lib_floor (พื้นห้องสมุด)
+lfloor_sweep|lib_floor|all|1|0|care|0|care:6,con:1
+lfloor_mop|lib_floor|all|2|0|care|0|care:8,con:1,hlt:1
+lfloor_sit|lib_floor|all|0|0|rest|15|hap:1,fat:-1
+lfloor_spill|lib_floor|all|1|0|civic|0|con:1,care:3,repC:1
+
+// lib_trash (ถังขยะแยกประเภท)
+ltrash_empty|lib_trash|all|1|0|care|0|care:7,con:1
+ltrash_sort|lib_trash|all|1|0|civic|0|con:2,care:4
+ltrash_paper|lib_trash|all|0|0|observe|0|cr3:1,hap:1

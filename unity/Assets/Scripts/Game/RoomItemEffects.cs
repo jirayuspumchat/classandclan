@@ -86,7 +86,7 @@ namespace ClassAndClan.Game
 
         public static int LevelOf(GameState s, RoomEffectDef e)
         {
-            var x = RoomItemSystem.Item(s, e.ItemId);
+            var x = RoomItemSystem.Item(s, e.ItemId, PlaceCatalog.PlaceClassroom);
             return x == null ? 0 : Level(RoomItemSystem.DefOf(x), EffectiveCondition(s, x, e));
         }
 
@@ -108,7 +108,7 @@ namespace ClassAndClan.Game
         {
             foreach (var e in All)
             {
-                var x = RoomItemSystem.Item(s, e.ItemId);
+                var x = RoomItemSystem.Item(s, e.ItemId, PlaceCatalog.PlaceClassroom);
                 if (x == null) continue;
                 int level = LevelOf(s, e);
                 if (level > x.effectLevelSeen)

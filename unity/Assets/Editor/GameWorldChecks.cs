@@ -957,21 +957,31 @@ namespace ClassAndClan.EditorTools
                 "advancing without the card auto-resolves a pending classroom event");
 
             // ผู้เล่นที่ได้คะแนน 4 หมวดเต็มเกณฑ์ยอดเยี่ยมติดเกียรตินิยม Top 5 ได้จริง
-            var aceGame = WorldGenerator.Generate(c, 9091);
-            WorldGenerator.Place(aceGame, 1);
-            StudyPlan.Ensure(aceGame);
-            aceGame.study.tasks.Clear();
-            for (int i = 0; i < 8; i++)
+            // ต้องผ่านกิจกรรมชุมนุมด้วย (เช็กชื่อครบเกณฑ์) เกรด 4.00 อย่างเดียวไม่พอ
+            TermReport AceReport(bool passClub)
             {
-                aceGame.study.classScoreX10[i] = 200;
-                aceGame.study.hwScoreX10[i] = 290;
-                aceGame.study.projScoreX10[i] = 100;
-                aceGame.study.midtermScore[i] = 19;
-                aceGame.study.finalScore[i] = 19;
+                var aceGame = WorldGenerator.Generate(c, 9091);
+                WorldGenerator.Place(aceGame, 1);
+                StudyPlan.Ensure(aceGame);
+                aceGame.study.tasks.Clear();
+                for (int i = 0; i < 8; i++)
+                {
+                    aceGame.study.classScoreX10[i] = 200;
+                    aceGame.study.hwScoreX10[i] = 290;
+                    aceGame.study.projScoreX10[i] = 100;
+                    aceGame.study.midtermScore[i] = 19;
+                    aceGame.study.finalScore[i] = 19;
+                }
+                ClubSystem.AssignTimeoutCentralClub(aceGame);
+                aceGame.clubs.attendedCount = GameCatalog.ClubPassMinSessions - (passClub ? 0 : 1);
+                return StudyPlan.CompleteTermAndGenerateReport(aceGame, 1);
             }
-            var aceRep = StudyPlan.CompleteTermAndGenerateReport(aceGame, 1);
+            var aceRep = AceReport(passClub: true);
             Check(aceRep.cleanRecord && aceRep.gpaX100 == 400 && aceRep.top5.Any(h => h.isPlayer),
                 "clean 4.00 top scorer earns Top 5 Honor Roll placement");
+            var aceNoClub = AceReport(passClub: false);
+            Check(aceNoClub.gpaX100 == 400 && !aceNoClub.cleanRecord && !aceNoClub.top5.Any(h => h.isPlayer),
+                "4.00 without passing club attendance stays off the Honor Roll");
 
             // 8. แปลงเซฟเก่ารุ่น focus + acts เป็น stances อัตโนมัติ
             var legacy = WorldGenerator.Generate(Sample(), 77);

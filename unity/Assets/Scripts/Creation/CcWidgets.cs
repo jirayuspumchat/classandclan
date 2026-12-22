@@ -35,6 +35,19 @@ namespace ClassAndClan.Creation
             el.RegisterCallback<PointerUpEvent>(e => ScrollGestures.ForwardUp(el, e.pointerId));
         }
 
+        /// <summary>
+        /// จริงระหว่างที่ชิ้นนี้ (หรือแม่ของมัน) กำลังถูกถอดออกจากจอ คือช่วงที่ DetachFromPanelEvent ทำงาน
+        /// ห้ามใส่ Label ใหม่ลงในหน้าตอนนั้น: Unity จะลงทะเบียนข้อความกับจอแต่ไม่ถอนชื่อออก
+        /// แล้วขึ้น "get_pixelsPerPoint can only be called from the main thread" ทุกครั้งที่จัดหน้าใหม่
+        /// </summary>
+        public static bool IsDetaching(VisualElement el)
+        {
+            if (el?.panel == null) return false;
+            var top = el;
+            while (top.hierarchy.parent != null) top = top.hierarchy.parent;
+            return top != el.panel.visualTree;
+        }
+
         public static VisualElement Box(params string[] classes)
         {
             var v = new VisualElement();

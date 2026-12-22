@@ -2837,6 +2837,7 @@ namespace ClassAndClan.Game
                 }
             }
 
+            if (info.Stage == StageFrame) qualityGain += LibrarySystem.ResearchBonus(state);
             qualityGain = Math.Max(1, qualityGain + Clamp(teamBonus, -2, 2));
             task.quality += qualityGain;
             task.step++;

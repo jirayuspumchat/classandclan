@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ClassAndClan.Creation;
 using ClassAndClan.Localization;
 using ClassAndClan.UI;
@@ -97,6 +98,7 @@ namespace ClassAndClan.Game
         /// <summary>ปุ่มย้อนกลับ: ปิดทีละชั้น หน้าห้องคนอื่น แล้วผังตึก แล้วหน้าต่างสถานที่</summary>
         public bool BackOverlay()
         {
+            if (_libSheet != null) { CloseLibSheet(); return true; }
             if (_overlay == null && _visitOverlay != null) { CloseVisit(); return true; }
             if (_overlay == null && _campusOverlay != null) { CloseCampus(); return true; }
             return CloseOverlay();
@@ -111,6 +113,8 @@ namespace ClassAndClan.Game
             var ov = _overlay;
             _overlay = null;
             _openPlaceId = null;
+            CloseLibSheet();
+            if (CommonRoomSystem.Focused(_state)) SchoolRoomsSystem.Leave(_state);
             _selectedOccupantKey = null;
             _lastResult = null;
             ov.RemoveFromHierarchy();
@@ -223,18 +227,15 @@ namespace ClassAndClan.Game
                 grid.Add(chip);
             }
             upcomingWrap.Add(grid);
-            scroll.Add(BuildCampusCard());
             scroll.Add(upcomingWrap);
         }
 
         VisualElement BuildPlaceCard(PlaceDef place)
         {
             int cond = PlaceSystem.BuildingCondition(_state, place);
-            var tier = PlaceCatalog.TierOf(cond);
             var myRoom = PlaceSystem.SafeMyRoom(_state);
             string roomKind = myRoom != null ? myRoom.kind : "regular";
             var occupants = PlaceNpcPresence.GetOccupants(_state, place.Id);
-            int openActs = PlaceSystem.AvailableActionsCount(_state, place);
             int visits = PlaceSystem.VisitCount(_state, place.Id);
 
             var card = Box("pl-card", place.AccentClass);
@@ -244,42 +245,15 @@ namespace ClassAndClan.Game
             var hero = Box("pl-card-hero");
             hero.Add(new PlaceBackdropView(place.Id, cond, roomKind, RoomItemSystem.EnsureOwn(_state, place.Id)));
 
-            var topRow = Box("pl-card-overlay-top");
-            var leftGroup = Box("pl-card-badge-group");
-
-            if (cond >= 0)
+            // ภาพปล่อยโล่ง ไม่มีป้ายสภาพห้องหรือจำนวนกิจกรรม (ผู้ออกแบบสั่ง 2026-12-22) ขึ้นป้ายเฉพาะตอนมีเหตุการณ์รออยู่
+            if (PlaceEventSystem.HasPendingAt(_state, place.Id))
             {
-                var condPill = Box("pl-cond-pill", TierClass(tier));
-                condPill.Add(Text(Loc.Format("game.place.cond_short", cond), "pl-cond-pill-txt", "bold"));
-                leftGroup.Add(condPill);
+                var topRow = Box("pl-card-overlay-top");
+                var evPill = Box("pl-avail-pill", "event");
+                evPill.Add(Text(Loc.Get("game.place.ev.badge"), "pl-avail-pill-txt", "bold"));
+                topRow.Add(evPill);
+                hero.Add(topRow);
             }
-            else
-            {
-                string tagText = SpecialtyBadgeText(place);
-                if (!string.IsNullOrEmpty(tagText))
-                {
-                    var specPill = Box("pl-spec-pill");
-                    specPill.Add(Text(tagText, "pl-spec-pill-txt", "bold"));
-                    leftGroup.Add(specPill);
-                }
-            }
-            topRow.Add(leftGroup);
-
-            bool hasEv = PlaceEventSystem.HasPendingAt(_state, place.Id);
-            var actPill = Box("pl-avail-pill");
-            actPill.EnableInClassList("done", !hasEv && openActs <= 0);
-            actPill.EnableInClassList("event", hasEv);
-            actPill.Add(Text(
-                hasEv
-                    ? Loc.Get("game.place.ev.badge")
-                    : (openActs > 0
-                        ? Loc.Format("game.place.acts_left", openActs)
-                        : Loc.Get("game.place.acts_done")),
-                "pl-avail-pill-txt",
-                "bold"));
-            topRow.Add(actPill);
-
-            hero.Add(topRow);
             card.Add(hero);
 
             // เนื้อหาการ์ดด้านล่าง
@@ -298,6 +272,11 @@ namespace ClassAndClan.Game
                 nameCol.Add(Text(Loc.Format("game.place.visits", visits), "pl-card-visits"));
             titleRow.Add(nameCol);
 
+            // หน้าคนที่อยู่ในสถานที่นี้ตอนนี้ วางก่อนปุ่มลูกศร ไม่มีตัวอักษร (ผู้ออกแบบสั่ง 2026-12-22)
+            // ห้ามใส่ opacity < 1 บนคอนเทนเนอร์ที่มี ChibiView เด็ดขาดตาม icon-style.md
+            if (occupants.Count > 0)
+                titleRow.Add(BuildCardFaces(occupants));
+
             var goCircle = Box("pl-card-go");
             goCircle.Add(Icon(LineIconKind.ChevronRight, "pl-card-go-icon"));
             titleRow.Add(goCircle);
@@ -305,32 +284,30 @@ namespace ClassAndClan.Game
 
             body.Add(Text(Loc.Get("game.place." + place.Id + ".desc"), "pl-card-desc"));
 
-            // แถบแสดงตัวละคร Chibi ที่อยู่ในสถานที่นี้ตอนนี้ (ห้ามใส่ opacity < 1 บนคอนเทนเนอร์ที่มี ChibiView เด็ดขาดตาม icon-style.md)
-            if (occupants.Count > 0)
-                body.Add(BuildCardPresenceStrip(occupants));
+            // ห้องเรียน: ปุ่มเข้มเต็มความกว้าง เปิดผังตึกไปดูห้องอื่น (ผู้ออกแบบสั่ง 2026-12-23)
+            if (place.Id == PlaceCatalog.PlaceClassroom && (_state.world?.rooms?.Count ?? 0) > 1)
+            {
+                var others = Box("pl-card-cta");
+                others.Add(Text(RoomsText("visit_others"), "pl-card-cta-txt", "bold"));
+                Tap(others, OpenCampusMap, SfxId.SheetOpen);
+                body.Add(others);
+            }
 
             card.Add(body);
             Tap(card, () => OpenPlaceModal(place), SfxId.SheetOpen);
             return card;
         }
 
-        VisualElement BuildCardPresenceStrip(List<PlaceOccupant> occupants)
+        const int CardFaceCount = 3;
+
+        /// <summary>หัวตัวละครไม่เกิน 3 คน คนรักกับคนที่ติดดาวขึ้นก่อน (ขอบสีบอกว่าเป็นใคร)</summary>
+        VisualElement BuildCardFaces(List<PlaceOccupant> occupants)
         {
-            var row = Box("pl-card-occ-row");
-            var avatars = Box("pl-card-occ-avatars");
-            int showAv = Math.Min(4, occupants.Count);
-            bool anyRomantic = false;
-            bool anyStarred = false;
-
-            for (int i = 0; i < occupants.Count; i++)
+            var faces = Box("pl-card-faces");
+            foreach (var occ in occupants
+                .OrderByDescending(o => o.IsRomantic ? 2 : o.IsStarred ? 1 : 0)
+                .Take(CardFaceCount))
             {
-                if (occupants[i].IsRomantic) anyRomantic = true;
-                if (occupants[i].IsStarred) anyStarred = true;
-            }
-
-            for (int i = 0; i < showAv; i++)
-            {
-                var occ = occupants[i];
                 var avBox = Box("pl-mini-av");
                 if (occ.IsRomantic) avBox.AddToClassList("romantic");
                 else if (occ.IsStarred) avBox.AddToClassList("starred");
@@ -339,31 +316,9 @@ namespace ClassAndClan.Game
                 var chibi = MakeHeadChibi(occ);
                 chibi.AddToClassList("pl-mini-chibi");
                 avBox.Add(chibi);
-                avatars.Add(avBox);
+                faces.Add(avBox);
             }
-            row.Add(avatars);
-
-            var names = new List<string>();
-            int nameTake = Math.Min(2, occupants.Count);
-            for (int i = 0; i < nameTake; i++)
-                names.Add(OccupantDisplayName(occupants[i]));
-            string summary = string.Join(", ", names);
-            if (occupants.Count > nameTake)
-                summary = Loc.Format("game.place.occ.more_summary", summary, occupants.Count - nameTake);
-            else
-                summary = Loc.Format("game.place.occ.summary", summary);
-
-            row.Add(Text(summary, "pl-card-occ-txt", "medium"));
-
-            if (anyRomantic || anyStarred)
-            {
-                var pin = Box("pl-occ-special-dot", anyRomantic ? "romantic" : "starred");
-                var pinIc = Icon(anyRomantic ? LineIconKind.Heart : LineIconKind.Star, "pl-occ-special-icon");
-                pinIc.emphasized = true;
-                pin.Add(pinIc);
-                row.Add(pin);
-            }
-            return row;
+            return faces;
         }
 
         // ================= Section 2: นอกโรงเรียน =================
@@ -424,6 +379,7 @@ namespace ClassAndClan.Game
             CloseOverlay();
             _openPlaceId = place.Id;
             _lastResult = null;
+            _openMateKey = null;
 
             var occupants = PlaceNpcPresence.GetOccupants(_state, place.Id);
             _selectedOccupantKey = occupants.Count > 0 ? occupants[0].Key : null;
@@ -447,6 +403,11 @@ namespace ClassAndClan.Game
         void RenderModalContent(PlaceDef place, bool animate)
         {
             if (_overlay == null || place == null) return;
+            // ห้องเรียนขึ้นผลเป็นการ์ดลอย จึงค้างตำแหน่งเลื่อนเดิมไว้ · ที่อื่นกลับไปบนสุดเพื่อให้เห็นแถบผล
+            bool common = CommonRoomSystem.IsCommon(place.Id);
+            if (common) CommonRoomSystem.Enter(_state, place.Id);
+            bool classroom = place.Id == PlaceCatalog.PlaceClassroom || common;
+            var keepScroll = classroom && !animate && _lastResult == null ? _overlay.Q<ScrollView>(className: "soc-page-body")?.scrollOffset : null;
             _overlay.Clear();
 
             PlaceSystem.Ensure(_state);
@@ -502,7 +463,7 @@ namespace ClassAndClan.Game
             // ภาพพื้นหลังประจำสถานที่ขนาดใหญ่
             var hero = Box("pl-sheet-hero");
             hero.Add(new PlaceBackdropView(place.Id, cond, roomKind, RoomItemSystem.EnsureOwn(_state, place.Id)));
-            if (cond >= 0)
+            if (cond >= 0 && !common)
             {
                 var topRow = Box("pl-card-overlay-top");
                 var condPill = Box("pl-cond-pill", TierClass(tier));
@@ -515,7 +476,13 @@ namespace ClassAndClan.Game
             body.Add(Text(Loc.Get("game.place." + place.Id + ".desc"), "pl-sheet-desc"));
 
             // กล่องสภาพอาคาร หรือ แบนเนอร์ความพิเศษของห้อง
-            if (cond >= 0)
+            bool banned = place.Id == PlaceCatalog.PlaceLibrary && LibrarySystem.Banned(_state);
+            if (common)
+            {
+                if (!banned) body.Add(BuildCommonRoomOverview(place, cond, tier));
+                if (place.Id == PlaceCatalog.PlaceLibrary) body.Add(BuildLibraryCards(banned));
+            }
+            else if (cond >= 0)
             {
                 var condBox = Box("pl-cond-box", TierClass(tier));
                 var condTop = Box("pl-cond-box-top");
@@ -587,23 +554,31 @@ namespace ClassAndClan.Game
             }
 
             // การ์ดอีเวนต์เฉพาะจุด (Phase 1.3) หากมีเหตุการณ์รอผู้เล่นตัดสินใจในสถานที่นี้
-            if (PlaceEventSystem.HasPendingAt(_state, place.Id))
+            if (!banned && PlaceEventSystem.HasPendingAt(_state, place.Id))
                 body.Add(BuildPendingEventCard(place));
 
             // ส่วน NPC ที่อยู่ในสถานที่นี้ตอนนี้ (เลือกคู่ทำกิจกรรม + เปิดโปรไฟล์)
-            if (occupants.Count > 0)
-                body.Add(BuildModalOccupantsSection(place, occupants, selectedOcc));
-
-            body.Add(Text(Loc.Get("game.place.actions_header"), "pl-actions-head", "bold"));
-
-            foreach (var act in place.Actions)
+            if (classroom)
             {
-                var target = PlaceSystem.DefaultTargetFor(act, occupants, selectedOcc);
-                body.Add(BuildActionCard(place, act, target));
+                if (!banned) body.Add(BuildMateSection(place, occupants));
+            }
+            else
+            {
+                if (occupants.Count > 0)
+                    body.Add(BuildModalOccupantsSection(place, occupants, selectedOcc));
+
+                body.Add(Text(Loc.Get("game.place.actions_header"), "pl-actions-head", "bold"));
+
+                foreach (var act in place.Actions)
+                {
+                    var target = PlaceSystem.DefaultTargetFor(act, occupants, selectedOcc);
+                    body.Add(BuildActionCard(place, act, target));
+                }
             }
 
             sheet.Add(body);
             _overlay.Add(sheet);
+            if (keepScroll is { } offset) body.schedule.Execute(() => body.scrollOffset = offset);
 
             if (animate)
             {
@@ -873,10 +848,14 @@ namespace ClassAndClan.Game
             card.Add(Text(PlaceEventSystem.EventBodyText(_state, ev), "pl-ev-body"));
 
             var choicesBox = Box("pl-ev-choices");
-            for (int i = 0; i < spec.Choices.Length; i++)
+            var book = LibrarySystem.BookForEvent(_state, spec.Id);
+            for (int i = 0; i < spec.Choices.Length + (book != null ? 1 : 0); i++)
             {
-                var ch = spec.Choices[i];
-                int idx = ch.Index;
+                bool byBook = i == spec.Choices.Length;
+                int idx = byBook ? i : spec.Choices[i].Index;
+                int energy = byBook ? 0 : spec.Choices[i].MainEnergyCost;
+                string label = byBook ? Loc.Format("game.lib.ev.book_choice", book.Title) : Loc.Get(spec.Choices[i].LabelKey);
+                string hint = Loc.Get(byBook ? "game.lib.ev.book_hint" : spec.Choices[i].HintKey);
                 bool can = PlaceEventSystem.CanChoose(_state, idx, out string errKey);
 
                 var btn = Box("pl-ev-choice");
@@ -884,15 +863,15 @@ namespace ClassAndClan.Game
                 btn.EnableInClassList("disabled", !can);
 
                 var cCol = Box("pl-ev-choice-col");
-                cCol.Add(Text(Loc.Get(ch.LabelKey), "pl-ev-choice-label", "bold"));
-                cCol.Add(Text(can ? Loc.Get(ch.HintKey) : Loc.Get(errKey), "pl-ev-choice-hint"));
+                cCol.Add(Text(label, "pl-ev-choice-label", "bold"));
+                cCol.Add(Text(can ? hint : Loc.Get(errKey), "pl-ev-choice-hint"));
                 btn.Add(cCol);
 
-                if (ch.MainEnergyCost > 0)
+                if (energy > 0)
                 {
                     var cost = Box("pl-ev-cost");
                     cost.Add(Icon(LineIconKind.Bolt, "pl-ev-cost-icon"));
-                    cost.Add(Text("-" + ch.MainEnergyCost, "pl-ev-cost-txt", "bold"));
+                    cost.Add(Text("-" + energy, "pl-ev-cost-txt", "bold"));
                     btn.Add(cost);
                 }
                 btn.Add(Icon(LineIconKind.ChevronRight, "pl-ev-choice-arrow"));
@@ -988,21 +967,6 @@ namespace ClassAndClan.Game
             if (place.Id == PlaceCatalog.PlaceClassroom && myRoom != null)
                 return Loc.Format("game.place.classroom.title_room", GameText.RoomLabel(myRoom));
             return Loc.Get("game.place." + place.Id + ".title");
-        }
-
-        string SpecialtyBadgeText(PlaceDef place)
-        {
-            if (place.Id == PlaceCatalog.PlaceLab)
-            {
-                var myRoom = PlaceSystem.SafeMyRoom(_state);
-                string kind = myRoom != null ? myRoom.kind : "regular";
-                if (kind == "ep" || kind == "stem")
-                    return Loc.Format("game.place.lab.badge_program", Loc.Get("game.program." + kind));
-                return Loc.Get("game.place.lab.badge");
-            }
-            if (place.Id == PlaceCatalog.PlaceTeachersRoom)
-                return Loc.Get("game.place.teachers_room.badge");
-            return "";
         }
 
         Teacher FindHomeroomTeacher() => PlaceSystem.FindHomeroomTeacher(_state, out _);

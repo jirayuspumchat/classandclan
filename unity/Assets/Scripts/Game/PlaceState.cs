@@ -52,6 +52,10 @@ namespace ClassAndClan.Game
         public int schoolRoomsWeek = -1, cleanAwardMonth = -1;
         /// <summary>ห้องที่ผู้เล่นกำลังเดินดูอยู่ เก็บเป็น index + 1 (0 = ห้องตัวเอง) ไม่ลงเซฟ เปิดเกมใหม่กลับห้องตัวเองเสมอ</summary>
         [NonSerialized] public int visitFocus;
+        /// <summary>ห้องส่วนกลางที่เปิดหน้าอยู่ (null = ห้องเรียน) ระบบสิ่งของทุกตัวใช้ห้องนี้ · ไม่ลงเซฟ ขึ้นเทิร์นใหม่ล้างเสมอ (CommonRoomSystem)</summary>
+        [NonSerialized] public string placeFocus;
+        /// <summary>ระบบห้องสมุด (LibrarySystem) เซฟเก่าไม่มี สร้างเมื่อใช้ครั้งแรก</summary>
+        public LibraryState library;
         public string activeSection = "school"; // school · outside
         public int turnTracker;                 // เก็บเป็น turn + 1 (0 = ยังไม่เคย) เพื่อปลอดภัยกับเซฟเก่า
         public int weekTracker;                 // เลขสัปดาห์ล่าสุดที่รีเซ็ตโควตารายสัปดาห์

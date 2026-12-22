@@ -158,6 +158,7 @@ namespace ClassAndClan.Game
             if (inSheet)
             {
                 _personSheet.Add(page);
+                FitSheetToPage(_personSheet, page, body);
                 SfxPlayer.Play(SfxId.SheetOpen);
                 Tween.Run(page, 0.3f, Easing.OutCubic, t => page.style.translate = new Translate(Length.Percent(100f * (1f - t)), 0));
             }
@@ -173,6 +174,52 @@ namespace ClassAndClan.Game
                 });
             }
             return (closeTarget, page, body);
+        }
+
+        /// <summary>
+        /// หน้าย่อยวางทับการ์ดคนแบบ absolute จึงดันความสูงเองไม่ได้: วัดความสูงที่หน้าย่อยต้องใช้จริงแล้วให้การ์ดคนยืดหดตาม
+        /// เพดานยังเป็น max-height ของการ์ดคน เนื้อหายาวกว่านั้นเลื่อนในหน้า · ปิดหน้าย่อยแล้วการ์ดกลับไปสูงตามเนื้อหาของตัวเอง
+        /// </summary>
+        static void FitSheetToPage(VisualElement sheet, VisualElement page, ScrollView body)
+        {
+            float target = -1f;
+            IVisualElementScheduledItem tween = null;
+
+            void Fit()
+            {
+                // หน้าย่อยซ้อนกันได้ เฉพาะหน้าบนสุดเป็นตัวกำหนดความสูง
+                if (page.panel == null || page.parent != sheet || sheet.IndexOf(page) != sheet.childCount - 1) return;
+                float content = body.contentContainer.layout.height;
+                if (float.IsNaN(content) || content <= 0f) return;
+                float need = 0f;
+                foreach (var child in page.Children())
+                {
+                    var rs = child.resolvedStyle;
+                    if (rs.display == DisplayStyle.None || rs.position == Position.Absolute) continue;
+                    need += (child == body ? content : child.layout.height) + rs.marginTop + rs.marginBottom;
+                }
+                need = Mathf.Ceil(need);
+                if (float.IsNaN(need)) return;
+                // หน้าย่อยที่เคยซ้อนอยู่ข้างบนอาจคืนความสูงเป็นอัตโนมัติไปแล้ว ต้องตั้งใหม่แม้ค่าที่ต้องใช้เท่าเดิม
+                bool released = sheet.style.height.keyword == StyleKeyword.Null;
+                if (!released && Mathf.Abs(need - target) < 1f) return;
+                target = need;
+                tween?.Pause();
+                float from = sheet.layout.height;
+                float to = need;
+                tween = Tween.Run(page, 0.22f, Easing.OutCubic, t => sheet.style.height = Mathf.Lerp(from, to, t));
+            }
+
+            page.RegisterCallback<GeometryChangedEvent>(_ => Fit());
+            body.RegisterCallback<GeometryChangedEvent>(_ => Fit());
+            body.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => Fit());
+            page.RegisterCallback<DetachFromPanelEvent>(_ =>
+            {
+                tween?.Pause();
+                target = -1f;
+                // คืนความสูงอัตโนมัติ ถ้ายังมีหน้าย่อยอื่นค้างอยู่ การเปลี่ยนขนาดนี้จะสั่งให้หน้านั้นวัดใหม่เอง
+                sheet.style.height = StyleKeyword.Null;
+            });
         }
 
         // ================= การ์ดผลลัพธ์ (ผู้ออกแบบสั่ง 2026-12-06) =================

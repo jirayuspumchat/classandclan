@@ -14,7 +14,7 @@ namespace ClassAndClan.Game
     /// <summary>
     /// หน้าจอระบบชุมนุม:
     /// ① แถววิชาชุมนุมในหน้าการเรียน + แบนเนอร์แจ้งเตือนลงทะเบียน/เช็คชื่อวันจันทร์/รอบ Add-Drop สัปดาห์ 2
-    /// ② หน้าต่างลงทะเบียนสดจับเวลา 60 วินาที ที่ NPC 3,600 คนทยอยตัดสินใจและกดเข้าชุมนุมแบบเรียลไทม์
+    /// ② หน้าต่างลงทะเบียนสด: สำรวจ 5 วินาที แล้วจับเวลา 30 วินาที ที่ NPC 3,600 คนทยอยตัดสินใจและกดเข้าชุมนุมแบบเรียลไทม์
     ///    พร้อมหมวด "เหมาะกับคุณ" 5 ชุมนุม, แถบแท็บหมวด (#247), แตะสองครั้งเพื่อยืนยัน, กดค้างดูรายละเอียด,
     ///    ป๊อปอัปถามลงชื่อสำรอง (Waitlist) + ขอขยายโควตาพิเศษ (#237) และระบบเข้าชุมนุมกลางอัตโนมัติเมื่อหมดเวลา
     /// ③ หน้ารายละเอียดชุมนุมปัจจุบัน: สถิติเข้าเรียน 80% (ผ/มผ), ครูที่ปรึกษา, ประธานชมรม, เพื่อนร่วมชุมนุม, ปุ่มเช็คชื่อ/กิจกรรมพิเศษ
@@ -46,7 +46,8 @@ namespace ClassAndClan.Game
         readonly Dictionary<string, LiveRowRefs> _liveCards = new Dictionary<string, LiveRowRefs>();
         VisualElement _regSheet;
         VisualElement _closeRegBtn;
-        VisualElement _startFooter;
+        bool _previewRunning;
+        int _lastCountdownSec;
         ScrollView _listScroll;
         Label _timerLabel;
         VisualElement _timerFill;
@@ -69,6 +70,7 @@ namespace ClassAndClan.Game
             public bool ReasonShowsFriend;
             public Label FriendLabel;
             public Label ConfirmLabel;
+            public VisualElement SeatCol;
             public Label SeatNumLabel;
             public Label SeatSubLabel;
             public int LastCount = -1;
@@ -92,8 +94,13 @@ namespace ClassAndClan.Game
             _refreshStudy = refreshStudy;
         }
 
+        /// <summary>กำลังจับเวลาลงทะเบียนอยู่: ปุ่มย้อนกลับปิดหน้านี้ไม่ได้ (ไม่งั้นเปิดใหม่แล้วได้เวลาเต็ม)</summary>
+        public bool RushRunning => _rushRunning && _overlay != null;
+
         public bool CloseOverlay()
         {
+            // ปิดระหว่างเวลาสำรวจ: จำเวลาที่ใช้ไปแล้วลงเซฟ เปิดใหม่จะนับต่อ
+            if (_previewRunning) SaveQuiet();
             StopLiveTicker();
             _tapState.Clear();
             ClearDetailRefs();
@@ -102,7 +109,6 @@ namespace ClassAndClan.Game
             _overlay = null;
             _regSheet = null;
             _closeRegBtn = null;
-            _startFooter = null;
             _listScroll = null;
             _timerLabel = null;
             _timerFill = null;
@@ -130,6 +136,7 @@ namespace ClassAndClan.Game
             }
             _rushRunning = false;
             _rushPaused = false;
+            _previewRunning = false;
         }
 
         // ================= ส่วนแทรกในหน้าการเรียน (StudyView) =================
@@ -676,6 +683,16 @@ namespace ClassAndClan.Game
 
         // ================= หน้าต่างรุ่นพี่ต่ออายุชุมนุมเดิม (Priority Renewal) =================
 
+        /// <summary>เลือกชุมนุมประจำปี: มีสิทธิ์อยู่ต่อให้ถามก่อน ไม่มีก็เปิดหน้าลงทะเบียน</summary>
+        public void OpenYearlyChoice()
+        {
+            var cs = ClubSystem.Ensure(_state);
+            if (cs == null) return;
+            if (cs.renewalPromptPending && !string.IsNullOrEmpty(cs.prevYearClubId)) OpenRenewalModal();
+            else if (ClubSystem.NeedsRegistrationNow(_state)) OpenRegistrationModal(isAddDrop: false);
+            else _refreshStudy?.Invoke();
+        }
+
         void OpenRenewalModal()
         {
             CloseOverlay();
@@ -950,7 +967,7 @@ namespace ClassAndClan.Game
             }
         }
 
-        // ================= หน้าต่างลงทะเบียนชุมนุมสด (60 วินาที + แตะสองครั้งเพื่อยืนยัน + กดค้างดูรายละเอียด) =================
+        // ================= หน้าต่างลงทะเบียนชุมนุมสด (สำรวจ 5 วินาที + ลงทะเบียน 30 วินาที + แตะสองครั้งเพื่อยืนยัน + กดค้างดูรายละเอียด) =================
 
         public void OpenRegistrationModal(bool isAddDrop)
         {
@@ -964,6 +981,7 @@ namespace ClassAndClan.Game
             _rushRunning = false;
             _rushPaused = false;
             _rushElapsed = 0f;
+            _lastCountdownSec = -1;
 
             // เตรียมคิวคลื่น NPC สด (เฉพาะรอบลงทะเบียนจริง ไม่ใช่ Add/Drop สัปดาห์ที่ 2)
             _session = isAddDrop ? null : ClubSystem.BeginLiveRegistration(_state);
@@ -982,6 +1000,7 @@ namespace ClassAndClan.Game
             _regSheet = sheet;
 
             BuildRegistrationSheetContents(sheet, isAddDrop);
+            if (!isAddDrop) StartPreview(sheet);
         }
 
         void BuildRegistrationSheetContents(VisualElement sheet, bool isAddDrop)
@@ -1005,29 +1024,25 @@ namespace ClassAndClan.Game
             header.Add(_closeRegBtn);
             sheet.Add(header);
 
-            // 2. กล่องจับเวลา (ตัวเลขใหญ่ + แถบ 6px เปลี่ยนเป็นส้ม #D97706 เมื่อเหลือ ≤10 วิ + อัปเดตสด 1 บรรทัด)
+            // 2. กล่องจับเวลากลางจอ (ตัวเลขใหญ่ + แถบ 6px เปลี่ยนเป็นส้ม #D97706 เมื่อเหลือ ≤10 วิ + อัปเดตสด 1 บรรทัด)
+            //    เปิดมาเป็นเวลาสำรวจ 5 วินาที แล้วเริ่มลงทะเบียน 30 วินาทีเอง
             //    รอบ Add/Drop สัปดาห์ที่ 2 ใช้หน้าจอเดียวกันโดยไม่แสดงตัวจับเวลา
             if (!isAddDrop)
             {
                 var timerBlock = Box("cl-timer-block");
                 var timerHead = Box("cl-timer-head");
-                float remain = Math.Max(0f, GameCatalog.ClubRegistrationSeconds - _rushElapsed);
-                _timerLabel = Text(FormatCountdown(remain), "cl-timer-big", "bold");
-                if (_rushRunning && remain <= 10f) _timerLabel.AddToClassList("urgent");
+                float previewLeft = Math.Max(0f, GameCatalog.ClubPreviewSeconds - _state.clubs.previewSpentSec);
+                _timerLabel = Text(FormatCountdown(previewLeft), "cl-timer-big", "preview", "bold");
                 timerHead.Add(_timerLabel);
                 timerBlock.Add(timerHead);
 
                 var track = Box("cl-timer-track");
-                _timerFill = Box("cl-timer-fill");
-                float pctLeft = Mathf.Clamp01(remain / GameCatalog.ClubRegistrationSeconds) * 100f;
-                _timerFill.style.width = Length.Percent(pctLeft);
-                if (_rushRunning && remain <= 10f) _timerFill.AddToClassList("urgent");
+                _timerFill = Box("cl-timer-fill", "preview");
+                _timerFill.style.width = Length.Percent(previewLeft / GameCatalog.ClubPreviewSeconds * 100f);
                 track.Add(_timerFill);
                 timerBlock.Add(track);
 
-                _tickerLabel = Text(
-                    Loc.Get(_rushRunning ? "game.club.reg.ticker_start" : "game.club.reg.ticker_prep"),
-                    "cl-ticker-line");
+                _tickerLabel = Text(Loc.Get("game.club.reg.ticker_prep"), "cl-ticker-line");
                 timerBlock.Add(_tickerLabel);
                 sheet.Add(timerBlock);
             }
@@ -1113,32 +1128,67 @@ namespace ClassAndClan.Game
             sheet.Add(_listScroll);
             RebuildClubList();
 
-            // 6. ปุ่ม "เริ่ม" ด้านล่างสีน้ำเงินดำเหมือนปุ่ม "ต่อไป" (#203) แสดงเฉพาะก่อนกดเริ่ม
-            if (!isAddDrop)
-            {
-                _startFooter = Box("cl-reg-footer");
-                var startBtn = Box("cl-start-btn");
-                startBtn.name = "cl-start-rush";
-                startBtn.Add(Text(Loc.Format("game.club.reg.start_btn", GameCatalog.ClubRegistrationSeconds), "cl-start-btn-txt", "bold"));
-                Tap(startBtn, () => StartLiveRush(sheet));
-                _startFooter.Add(startBtn);
-                if (_rushRunning) _startFooter.style.display = DisplayStyle.None;
-                sheet.Add(_startFooter);
-            }
-            else
-            {
-                _startFooter = null;
-            }
-
-            // 7. โฮสต์หน้าต่างย่อยซ้อนด้านใน (แผ่นรายละเอียด / ป๊อปอัปสำรอง / หมดเวลา)
+            // 6. โฮสต์หน้าต่างย่อยซ้อนด้านใน (แผ่นรายละเอียด / ป๊อปอัปสำรอง / หมดเวลา)
             _subDialogHost = Box("cl-sub-host");
             _subDialogHost.style.display = DisplayStyle.None;
             sheet.Add(_subDialogHost);
         }
 
+        /// <summary>เวลาสำรวจก่อนเปิดลงทะเบียน: แตะดูรายละเอียดได้แต่ยังเข้าชุมนุมไม่ได้ ครบแล้วเริ่มลงทะเบียนเอง</summary>
+        void StartPreview(VisualElement sheet)
+        {
+            bool firstTick = true;
+            _previewRunning = true;
+            var cs = _state.clubs;
+            _liveTicker = sheet.schedule.Execute(() =>
+            {
+                if (_rushRunning || _overlay == null) return;
+                double now = Time.realtimeSinceStartupAsDouble;
+                // เริ่มนับหลังวาดหน้าจอเสร็จ ผู้เล่นจะได้เวลาครบ
+                float dt = firstTick ? 0f : (float)Math.Max(0, Math.Min(0.5, now - _lastTickRealtime));
+                firstTick = false;
+                _lastTickRealtime = now;
+                cs.previewSpentSec += dt;
+
+                float remain = Math.Max(0f, GameCatalog.ClubPreviewSeconds - cs.previewSpentSec);
+                if (remain <= 0f) StartLiveRush(sheet);
+                else ShowCountdown(remain, GameCatalog.ClubPreviewSeconds, urgent: false, beat: true);
+            }).Every(100);
+        }
+
+        /// <summary>อัปเดตตัวเลขและแถบเวลา · beat = เด้งตัวเลขพร้อมเสียงติ๊กทุกวินาที</summary>
+        void ShowCountdown(float remain, float total, bool urgent, bool beat)
+        {
+            if (_timerFill != null)
+            {
+                _timerFill.style.width = Length.Percent(Mathf.Clamp01(remain / total) * 100f);
+                _timerFill.EnableInClassList("urgent", urgent);
+            }
+            int sec = Mathf.CeilToInt(remain);
+            if (_timerLabel == null || sec == _lastCountdownSec) return;
+            _lastCountdownSec = sec;
+            _timerLabel.text = FormatCountdown(remain);
+            _timerLabel.EnableInClassList("urgent", urgent);
+            if (!beat || sec <= 0) return;
+            Pop(_timerLabel, 1.16f);
+            SfxPlayer.Play(SfxId.Click);
+        }
+
+        /// <summary>เด้งขยายแล้วกลับขนาดเดิม บอกว่าตัวเลขเพิ่งเปลี่ยน</summary>
+        static void Pop(VisualElement el, float peak)
+        {
+            Tween.Run(el, 0.28f, t => t, t =>
+            {
+                float s = Mathf.Lerp(peak, 1f, t);
+                el.style.scale = new Scale(new Vector3(s, s, 1f));
+            }, () => el.style.scale = StyleKeyword.Null);
+        }
+
         void StartLiveRush(VisualElement sheet)
         {
             if (_rushRunning) return;
+            _liveTicker?.Pause();
+            _previewRunning = false;
             _rushRunning = true;
             _rushPaused = false;
             _rushElapsed = 0f;
@@ -1146,7 +1196,12 @@ namespace ClassAndClan.Game
             _tapState.Clear();
 
             // ใช้โครงจอเดิมต่อเนื่อง ไม่รีสร้างรายการเพื่อไม่ให้ตำแหน่งสกรอลล์กระโดด
-            if (_startFooter != null) _startFooter.style.display = DisplayStyle.None;
+            _lastCountdownSec = -1;
+            _timerLabel?.RemoveFromClassList("preview");
+            _timerFill?.RemoveFromClassList("preview");
+            ShowCountdown(GameCatalog.ClubRegistrationSeconds, GameCatalog.ClubRegistrationSeconds, urgent: false, beat: false);
+            if (_timerLabel != null) Pop(_timerLabel, 1.3f);
+            SfxPlayer.Play(SfxId.Positive);
             if (_closeRegBtn != null) _closeRegBtn.style.display = DisplayStyle.None;
             if (_tickerLabel != null) _tickerLabel.text = Loc.Get("game.club.reg.ticker_start");
             UpdateLiveCardsInPlace();
@@ -1169,16 +1224,7 @@ namespace ClassAndClan.Game
                 UpdateLiveCardsInPlace();
 
                 bool urgent = remain <= 10f;
-                if (_timerLabel != null)
-                {
-                    _timerLabel.text = FormatCountdown(remain);
-                    _timerLabel.EnableInClassList("urgent", urgent);
-                }
-                if (_timerFill != null)
-                {
-                    _timerFill.style.width = Length.Percent(Mathf.Clamp01(remain / GameCatalog.ClubRegistrationSeconds) * 100f);
-                    _timerFill.EnableInClassList("urgent", urgent);
-                }
+                ShowCountdown(remain, GameCatalog.ClubRegistrationSeconds, urgent, beat: urgent);
 
                 if (events.Count > 0 && _tickerLabel != null)
                 {
@@ -1192,15 +1238,17 @@ namespace ClassAndClan.Game
                         _tickerLabel.text = Loc.Format("game.club.ticker.near_full", cName, ev.SeatsLeft);
                 }
 
-                // หมดเวลา 1 นาที → เข้าชุมนุมกลางอัตโนมัติ + ให้โอกาสเลือกใหม่ในสัปดาห์หน้า
+                // หมดเวลา → เข้าชุมนุมกลางอัตโนมัติ + ให้โอกาสเลือกใหม่ในสัปดาห์หน้า
                 if (_rushElapsed >= GameCatalog.ClubRegistrationSeconds)
                 {
                     StopLiveTicker();
                     ClubSystem.AssignTimeoutCentralClub(_state, _session);
                     SaveQuiet();
+                    // ได้ชุมนุมแล้วตั้งแต่ตรงนี้ หน้าที่อยู่ข้างหลังต้องอัปเดตทันที เผื่อผู้เล่นปิดด้วยการแตะพื้นหลังหรือปุ่มย้อนกลับ
+                    _refreshStudy?.Invoke();
                     ShowTimeoutDialog();
                 }
-            }).Every(200);
+            }).Every(100);
         }
 
         void RebuildClubList()
@@ -1358,6 +1406,7 @@ namespace ClassAndClan.Game
                 ReasonShowsFriend = reasonShowsFriend,
                 FriendLabel = friendLbl,
                 ConfirmLabel = confirmLbl,
+                SeatCol = seatCol,
                 SeatNumLabel = seatNum,
                 SeatSubLabel = seatSub,
             };
@@ -1513,6 +1562,7 @@ namespace ClassAndClan.Game
                 int left = Math.Max(0, cap - count);
                 bool full = left == 0;
                 bool low = !full && left <= 5;
+                bool mid = !full && !low && left * 3 <= cap;   // เหลือไม่ถึง 1 ใน 3: ตัวเลขเริ่มเป็นสีเตือน
                 bool isCurrent = cs.playerClubId == r.Def.Id && cs.registeredYear == cs.academicYear;
 
                 // ถ้าชุมนุมที่กำลังเลือกอยู่เต็มกลางคัน ให้ยกเลิกสถานะเลือก
@@ -1523,8 +1573,12 @@ namespace ClassAndClan.Game
 
                 if (r.LastCount != count || r.LastFull != full)
                 {
+                    // ใกล้เต็มหรือเพิ่งเต็ม: ตัวเลขเด้งทุกครั้งที่มีคนแย่งไป
+                    if (_rushRunning && r.LastCount >= 0 && (low || full)) Pop(r.SeatCol, 1.2f);
                     r.LastCount = count;
                     r.LastFull = full;
+                    r.SeatCol.EnableInClassList("low", low && !isCurrent);
+                    r.SeatNumLabel.EnableInClassList("mid", mid && !isCurrent);
 
                     r.Row.EnableInClassList("full", full);
                     r.Row.EnableInClassList("current", isCurrent);
@@ -1719,7 +1773,8 @@ namespace ClassAndClan.Game
             _detailCtaBtn.Add(_detailCtaLabel);
             Tap(_detailCtaBtn, () =>
             {
-                bool liveNow = _isAddDrop || _rushRunning;
+                // เวลาสำรวจหมดพอดีตอนกำลังกด "ตกลง": ไม่นับเป็นการเข้าชุมนุม
+                bool liveNow = _isAddDrop || (_rushRunning && _rushElapsed > 0.6f);
                 DismissDetailModal();
                 if (!liveNow) return;
                 bool isCurrent = _state.clubs.playerClubId == def.Id && _state.clubs.registeredYear == _state.clubs.academicYear;

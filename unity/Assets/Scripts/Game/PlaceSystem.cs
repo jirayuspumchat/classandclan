@@ -34,7 +34,7 @@ namespace ClassAndClan.Game
             if (string.IsNullOrEmpty(ps.activeSection)) ps.activeSection = PlaceCatalog.SectionSchool;
             if (state.feed == null) state.feed = new List<FeedEntry>();
 
-            RoomItemSystem.Ensure(state);
+            RoomItemSystem.Ensure(state, PlaceCatalog.PlaceClassroom);
             SyncClock(state);
             return ps;
         }
@@ -237,12 +237,21 @@ namespace ClassAndClan.Game
             return 0;
         }
 
-        public static int RemainingUses(GameState state, PlaceActionDef action)
+        /// <summary>กิจกรรมกับเพื่อนในห้องเรียนนับแยกรายคน: ทำกับคนหนึ่งแล้วยังทำกับคนอื่นได้ในเทิร์นเดียวกัน · ที่อื่นนับรวมทุกคน</summary>
+        static string TurnKey(PlaceActionDef action, PlaceOccupant target)
+            => action.PlaceId == PlaceCatalog.PlaceClassroom && action.Target == PlaceActionTarget.Student && target != null
+                ? action.Id + "@" + target.Key : action.Id;
+
+        /// <summary>ทำครบแล้วในเทิร์นนี้ (กิจกรรมกับเพื่อนในห้องเรียนดูเฉพาะเพื่อนคนนี้)</summary>
+        public static bool DoneThisTurn(GameState state, PlaceActionDef action, PlaceOccupant target)
+            => action != null && action.MaxPerTurn > 0 && UsedThisTurn(state, TurnKey(action, target)) >= action.MaxPerTurn;
+
+        public static int RemainingUses(GameState state, PlaceActionDef action, PlaceOccupant target = null)
         {
             if (state == null || action == null) return 0;
             int rem = int.MaxValue;
             if (action.MaxPerTurn > 0)
-                rem = Math.Min(rem, Math.Max(0, action.MaxPerTurn - UsedThisTurn(state, action.Id)));
+                rem = Math.Min(rem, Math.Max(0, action.MaxPerTurn - UsedThisTurn(state, TurnKey(action, target))));
             if (action.MaxPerWeek > 0)
                 rem = Math.Min(rem, Math.Max(0, action.MaxPerWeek - UsedThisWeek(state, action.Id)));
             return rem == int.MaxValue ? 1 : rem;
@@ -279,8 +288,9 @@ namespace ClassAndClan.Game
             int open = 0;
             foreach (var a in place.Actions)
             {
-                if (RemainingUses(state, a) <= 0) continue;
-                if (a.Target != PlaceActionTarget.None && DefaultTargetFor(a, occupants) == null) continue;
+                if (a.Target == PlaceActionTarget.None
+                    ? RemainingUses(state, a) <= 0
+                    : !occupants.Any(o => MatchesTarget(a, o) && RemainingUses(state, a, o) > 0)) continue;
                 open++;
             }
             return open;
@@ -294,6 +304,11 @@ namespace ClassAndClan.Game
                 if (v != null && v.placeId == placeId) return v.visits;
             return 0;
         }
+
+        /// <summary>พลังงานหลักที่ใช้จริง · ติวคู่ในห้องติวของห้องสมุดใช้น้อยลง 1</summary>
+        public static int EffectiveMainCost(GameState state, PlaceActionDef action)
+            => action == null ? 0 : action.MainEnergyCost
+                - (action.Id == PlaceCatalog.ActLibraryPeerTutor && LibrarySystem.Seat(state) == LibrarySeat.Tutor ? 1 : 0);
 
         /// <summary>คำนวณต้นทุนพลังงานการเรียนจริง (เช่น คลินิกครูลดแต้มเมื่อผู้เล่นถนัดวิชานั้น)</summary>
         public static int EffectiveStudyCost(GameState state, PlaceActionDef action, PlaceOccupant target = null)
@@ -343,7 +358,7 @@ namespace ClassAndClan.Game
                 reasonKey = "game.place.err.week_limit";
                 return false;
             }
-            if (action.MaxPerTurn > 0 && UsedThisTurn(state, action.Id) >= action.MaxPerTurn)
+            if (DoneThisTurn(state, action, target))
             {
                 reasonKey = "game.place.err.turn_limit";
                 return false;
@@ -394,7 +409,14 @@ namespace ClassAndClan.Game
             }
 
             int sCost = EffectiveStudyCost(state, action, target);
-            if (action.MainEnergyCost > 0 && state.player.energy < action.MainEnergyCost)
+            if (action.Id == PlaceCatalog.ActLibraryPeerTutor && LibrarySystem.TutorBlocker(state) is { } seatWhy)
+            {
+                reasonKey = seatWhy;
+                return false;
+            }
+
+            int mainCost = EffectiveMainCost(state, action);
+            if (mainCost > 0 && state.player.energy < mainCost)
             {
                 reasonKey = "game.place.err.energy";
                 return false;
@@ -442,15 +464,17 @@ namespace ClassAndClan.Game
             var st = state.study;
             var ps = Ensure(state);
             int turnKey = state.clock.Turn + 1;
-            var tier = ConditionTier(state, place);
+            // ห้องส่วนกลางใช้ผลของโซนแทนตัวคูณสภาพอาคาร (docs/zone1-rooms.md ส่วนที่ 2.4)
+            var tier = CommonRoomSystem.IsCommon(place.Id) ? PlaceConditionTier.Normal : ConditionTier(state, place);
             float mult = PlaceCatalog.ConditionMultiplier(tier);
 
             // คลินิกครูและขอแนวข้อสอบหักพลังงานภายใน StudyPlan อยู่แล้ว จึงไม่หักซ้ำที่นี่
             bool delegatedCost = action.Id == PlaceCatalog.ActTeachersClinic || action.Id == PlaceCatalog.ActTeachersExamHint;
             if (!delegatedCost)
             {
-                if (action.MainEnergyCost > 0)
-                    p.energy = Math.Max(0, p.energy - action.MainEnergyCost);
+                int mainCost = EffectiveMainCost(state, action);
+                if (mainCost > 0)
+                    p.energy = Math.Max(0, p.energy - mainCost);
                 int sCost = EffectiveStudyCost(state, action, target);
                 if (sCost > 0)
                 {
@@ -472,12 +496,6 @@ namespace ClassAndClan.Game
                     break;
                 case PlaceCatalog.ActClassroomTidy:
                     ExecuteClassroomTidy(state, tier, turnKey, result);
-                    break;
-                case PlaceCatalog.ActLibraryStudy:
-                    ExecuteLibraryStudy(state, mult, tier, turnKey, result);
-                    break;
-                case PlaceCatalog.ActLibraryLeisure:
-                    ExecuteLibraryLeisure(state, mult, tier, result);
                     break;
                 case PlaceCatalog.ActLabPractice:
                     ExecuteLabPractice(state, turnKey, result);
@@ -519,7 +537,7 @@ namespace ClassAndClan.Game
                     break;
             }
 
-            IncrementCounter(ps.turnCounts, action.Id);
+            IncrementCounter(ps.turnCounts, TurnKey(action, target));
             if (action.MaxPerWeek > 0) IncrementCounter(ps.weekCounts, action.Id);
             RecordVisit(ps, place.Id, state.clock.Turn);
 
@@ -628,81 +646,6 @@ namespace ClassAndClan.Game
             if (hapDelta > 0) res.Chips.Add(Loc.Format("game.place.delta.hap_up", hapDelta));
             TurnEngine.AddFeed(state, "Check", "game.place.feed.classroom_tidy");
             res.Summary = Loc.Get("game.place.feed.classroom_tidy");
-        }
-
-        static void ExecuteLibraryStudy(GameState state, float mult, PlaceConditionTier tier, int turnKey, PlaceActionResult res)
-        {
-            var p = state.player;
-            var st = state.study;
-            int primary = PickWeakestSubject(st, null);
-            int secondary = PickWeakestSubject(st, primary);
-
-            int gain1 = Math.Max(4, (int)Math.Round(7.5f * mult));
-            int gain2 = Math.Max(1, (int)Math.Round(2.5f * mult));
-            int b1 = st.understanding[primary];
-            int b2 = st.understanding[secondary];
-            st.understanding[primary] = Clamp(b1 + gain1, 0, 100);
-            if (secondary != primary)
-                st.understanding[secondary] = Clamp(b2 + gain2, 0, 100);
-
-            StudyPlan.SyncStudy(state);
-            p.studyActTurn = turnKey;
-            p.fatigue = Clamp(p.fatigue + 2, 0, 100);
-
-            int d1 = st.understanding[primary] - b1;
-            int d2 = secondary != primary ? st.understanding[secondary] - b2 : 0;
-            if (d1 > 0)
-                res.Chips.Add(Loc.Format("game.place.delta.subj_up", SubjectLabel(primary), d1));
-            if (d2 > 0)
-                res.Chips.Add(Loc.Format("game.place.delta.subj_up", SubjectLabel(secondary), d2));
-            if (d1 <= 0 && d2 <= 0)
-            {
-                int bonusHap = TurnEngine.AddHappiness(p, 2);
-                if (bonusHap > 0) res.Chips.Add(Loc.Format("game.place.delta.hap_up", bonusHap));
-            }
-
-            if (tier == PlaceConditionTier.Excellent)
-            {
-                int hapDelta = TurnEngine.AddHappiness(p, 2);
-                if (hapDelta > 0) res.Chips.Add(Loc.Format("game.place.delta.hap_up", hapDelta));
-                GrantLibraryFocusBuff(state, 2);
-                res.Chips.Add(Loc.Format("game.place.delta.lib_focus", 2));
-            }
-            else if (tier == PlaceConditionTier.Critical)
-            {
-                int hapDelta = TurnEngine.AddHappiness(p, -1);
-                if (hapDelta < 0) res.Chips.Add(Loc.Format("game.place.delta.hap_down", -hapDelta));
-                res.NegativeNote = true;
-            }
-
-            string feedKey = tier == PlaceConditionTier.Excellent
-                ? "game.place.feed.library_study_great"
-                : "game.place.feed.library_study";
-            TurnEngine.AddFeed(state, "PlaceLibrary", feedKey, "k:game.subject." + GameCatalog.Subjects[primary]);
-            res.Summary = Loc.Format(feedKey, SubjectLabel(primary));
-        }
-
-        static void ExecuteLibraryLeisure(GameState state, float mult, PlaceConditionTier tier, PlaceActionResult res)
-        {
-            var p = state.player;
-            int hapGain = Math.Max(3, (int)Math.Round(5.5f * mult));
-            if (tier == PlaceConditionTier.Excellent) hapGain += 1;
-            int fatDrop = Math.Max(2, (int)Math.Round(4f * mult));
-            int oldFat = p.fatigue;
-
-            int hapDelta = TurnEngine.AddHappiness(p, hapGain);
-            p.fatigue = Clamp(p.fatigue - fatDrop, 0, 100);
-
-            int skillIdx = (state.clock.Turn % 2 == 0) ? 3 : 0; // arts / speech
-            AddSkill(p, skillIdx, 1);
-
-            if (hapDelta > 0) res.Chips.Add(Loc.Format("game.place.delta.hap_up", hapDelta));
-            if (oldFat - p.fatigue > 0)
-                res.Chips.Add(Loc.Format("game.place.delta.fatigue_down", oldFat - p.fatigue));
-            res.Chips.Add(Loc.Format("game.place.delta.skill_up", SkillLabel(skillIdx), 1));
-
-            TurnEngine.AddFeed(state, "PlaceLibrary", "game.place.feed.library_leisure");
-            res.Summary = Loc.Get("game.place.feed.library_leisure");
         }
 
         static void ExecuteLabPractice(GameState state, int turnKey, PlaceActionResult res)
@@ -1362,6 +1305,13 @@ namespace ClassAndClan.Game
                 }
             }
             list.Add(new PlaceActionCounter { id = id, count = 1 });
+        }
+
+        /// <summary>นับว่ามาที่นี่ครั้งหนึ่ง (ห้องที่มีระบบของตัวเองเรียกเอง)</summary>
+        internal static void NoteVisit(GameState state, string placeId)
+        {
+            var ps = Ensure(state);
+            if (ps != null) RecordVisit(ps, placeId, state.clock.Turn);
         }
 
         static void RecordVisit(PlaceState ps, string placeId, int turn)

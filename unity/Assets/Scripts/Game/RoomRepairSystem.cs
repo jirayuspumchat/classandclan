@@ -150,6 +150,8 @@ namespace ClassAndClan.Game
             var inv = RoomItemSystem.Ensure(s);
             var x = inv?.items.Find(i => i.id == itemId);
             if (x == null || s.player == null) return "game.room.why.none";
+            // ห้องส่วนกลาง: ครูผู้ดูแลซ่อมด้วยงบโรงเรียน ผู้เล่นแจ้งซ่อมหรืออาสาช่วยได้ (CommonRoomSystem)
+            if (CommonRoomSystem.IsCommon(inv.placeId)) return "game.room.why.none";
             // ห้องคนอื่น: ซ่อมและใช้เงินกองกลางของห้องนั้นไม่ได้ (SchoolRoomsSystem)
             if (RoomItemSystem.Visiting(s)) return "game.room.why.visit";
             if (RoomItemSystem.HasUnits(x) != (unit >= 0) || (RoomItemSystem.HasUnits(x) && unit >= x.units.Count)) return "game.room.why.none";

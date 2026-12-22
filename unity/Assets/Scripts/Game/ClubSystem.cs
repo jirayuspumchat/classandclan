@@ -9,7 +9,7 @@ namespace ClassAndClan.Game
     /// <summary>
     /// ระบบชุมนุมเต็มสเกล (90 ชุมนุม · 3,600 คน):
     /// - กระจายครูที่ปรึกษา + ประธานชมรม + สมาชิก NPC 3,600 คนอย่างสมจริง
-    /// - ลงทะเบียนแบบจับเวลาสด 60 วินาที ที่ NPC ทยอยตัดสินใจเลือกเข้าชุมนุมแบบเรียลไทม์
+    /// - ลงทะเบียนแบบจับเวลาสด 30 วินาที ที่ NPC ทยอยตัดสินใจเลือกเข้าชุมนุมแบบเรียลไทม์
     /// - หมดเวลา → เข้าชุมนุมกลางและเปิดโอกาสเลือกใหม่สัปดาห์หน้า (W2 Add/Drop)
     /// - ชุมนุมเต็ม/คัดตัวไม่ผ่าน → ถามลงชื่อสำรอง (Waitlist) + ขอครู/รุ่นพี่ขยายโควตาพิเศษ
     /// - เช็คชื่อทุกวันจันทร์ในหน้าการเรียน (1–2 📘) · นับ 17 ครั้ง/เทอม · เกณฑ์ 80% (>=14 ครั้ง = ผ, <14 = มผ)
@@ -377,7 +377,7 @@ namespace ClassAndClan.Game
             cs.activityWeeks.Sort();
         }
 
-        // ================= การกระจาย NPC 3,600 คน + คลื่นลงทะเบียนสด 60 วินาที =================
+        // ================= การกระจาย NPC 3,600 คน + คลื่นลงทะเบียนสด 30 วินาที =================
 
         static void SeatReturningSeniorsOnly(GameState state)
         {
@@ -461,7 +461,7 @@ namespace ClassAndClan.Game
             cs.waveFinalized = false;
         }
 
-        /// <summary>สร้างเซสชันลงทะเบียนสด 60 วินาที: เตรียมคิว NPC ทั้งหมดที่ยังไม่มีชุมนุมให้ทยอยตัดสินใจและกดเข้าทีละระลอก</summary>
+        /// <summary>สร้างเซสชันลงทะเบียนสด 30 วินาที: เตรียมคิว NPC ทั้งหมดที่ยังไม่มีชุมนุมให้ทยอยตัดสินใจและกดเข้าทีละระลอก</summary>
         public static LiveRegistrationSession BeginLiveRegistration(GameState state)
         {
             var cs = Ensure(state);
@@ -509,7 +509,7 @@ namespace ClassAndClan.Game
                 if (ranked.Length == 0) continue;
 
                 var topDef = ClubCatalog.Find(ranked[0]);
-                // กระจายเวลาการตัดสินใจของ NPC ตลอด 60 วินาที:
+                // กระจายเวลาการตัดสินใจของ NPC บนเส้นเวลา 60 หน่วย แล้วค่อยย่อลงเท่าเวลาลงทะเบียนจริงด้านล่าง:
                 // - ชมรมฮิต/เต็มไว + เด็กสายตื่นตัว (J / diligence สูง / กิจกรรม / กีฬา) ตัดสินใจไวใน 1.5–28 วิ
                 // - เด็กทั่วไป 14–48 วิ · เด็กชิล/ขี้เกียจ 34–58.5 วิ
                 float baseSec;
@@ -548,6 +548,9 @@ namespace ClassAndClan.Game
                 late.EnrollAtSec = Math.Min(late.EnrollAtSec, Math.Min(58.8f, early.EnrollAtSec + 0.5f + (float)rng.NextDouble() * 3.5f));
             }
 
+            // ย่อเส้นเวลา 60 หน่วยให้พอดีเวลาลงทะเบียน (30 วินาที = NPC แย่งที่นั่งเร็วขึ้น 2 เท่า) ลำดับก่อนหลังเหมือนเดิม
+            foreach (var e in session.Queue) e.EnrollAtSec *= GameCatalog.ClubRegistrationSeconds / 60f;
+
             session.Queue.Sort((a, b) => a.EnrollAtSec.CompareTo(b.EnrollAtSec));
             session.ActiveApplicants = session.Queue.Count;
             session.Ctx = ctx;
@@ -555,11 +558,11 @@ namespace ClassAndClan.Game
         }
 
         /// <summary>ช่วงเวลา (วินาที) ที่ที่นั่งของรุ่นพี่ซึ่งจองไว้แล้วค่อย ๆ ขึ้นบนการ์ดหลังกดเริ่มจับเวลา</summary>
-        public const float PreSeatRevealSeconds = 10f;
+        public const float PreSeatRevealSeconds = 5f;
 
         /// <summary>
         /// จำนวนสมาชิกที่แสดงบนการ์ดตอนลงทะเบียนสด: ก่อนกดเริ่มเป็น 0 (ยกเว้นคนที่เข้าระหว่างคลื่นนี้แล้ว)
-        /// หลังเริ่มจับเวลา ที่นั่งรุ่นพี่ที่จองไว้ค่อย ๆ ขึ้นใน 10 วินาทีแรก ชุมนุมที่เต็มจริงแสดงเต็มเสมอ
+        /// หลังเริ่มจับเวลา ที่นั่งรุ่นพี่ที่จองไว้ค่อย ๆ ขึ้นใน 5 วินาทีแรก ชุมนุมที่เต็มจริงแสดงเต็มเสมอ
         /// ไม่มีเซสชัน (Add/Drop) หรือปิดคลื่นแล้ว ใช้จำนวนจริง
         /// </summary>
         public static int DisplayedMemberCount(LiveRegistrationSession session, ClubRuntime rt, int capacity, float elapsedSec, bool running)
@@ -573,7 +576,7 @@ namespace ClassAndClan.Game
             return rt.memberCount - pre + (int)Math.Round(pre * eased);
         }
 
-        /// <summary>เดินคลื่นการตัดสินใจของ NPC ตามเวลาจริงที่ผ่านไปในหน้าต่างจับเวลา 60 วินาที</summary>
+        /// <summary>เดินคลื่นการตัดสินใจของ NPC ตามเวลาจริงที่ผ่านไปในหน้าต่างจับเวลา</summary>
         public static int TickLiveRegistration(
             GameState state,
             LiveRegistrationSession session,
@@ -962,7 +965,7 @@ namespace ClassAndClan.Game
             FinalizeLiveRegistration(state, session);
         }
 
-        /// <summary>หมดเวลา 60 วินาที: ลงชื่อเข้าชุมนุมกลางอัตโนมัติและให้สิทธิ์เลือกใหม่ในสัปดาห์หน้า (W2) โดยยังไม่นับเป็นปีแรกของชุมนุมกลาง</summary>
+        /// <summary>หมดเวลาลงทะเบียน: ลงชื่อเข้าชุมนุมกลางอัตโนมัติและให้สิทธิ์เลือกใหม่ในสัปดาห์หน้า (W2) โดยยังไม่นับเป็นปีแรกของชุมนุมกลาง</summary>
         public static void AssignTimeoutCentralClub(GameState state, LiveRegistrationSession session = null)
         {
             var cs = Ensure(state);
@@ -1544,6 +1547,7 @@ namespace ClassAndClan.Game
             cs.waitlistOfferReady = false;
             cs.timedOutToCentral = false;
             cs.addDropUsed = false;
+            cs.previewSpentSec = 0f;
             cs.overrideTriedClubs.Clear();
             cs.waveFinalized = false;
 

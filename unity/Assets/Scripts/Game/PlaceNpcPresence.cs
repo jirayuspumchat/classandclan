@@ -76,37 +76,40 @@ namespace ClassAndClan.Game
         }
 
         // ================= 1. ห้องเรียนของเรา =================
+        // จำนวนคนและสิ่งที่ทำใช้กติกาเดียวกับห้องอื่นอีก 89 ห้อง (SchoolRoomsSystem) ต่างกันแค่เพื่อนข้างโต๊ะอยู่ในรายชื่อเสมอ
         static void BuildClassroom(GameState state, List<PlaceOccupant> outList)
         {
             var students = state.world.students;
             if (students == null || students.Count == 0) return;
 
-            int myId = state.player != null ? state.player.studentId : -1;
             int myRoomIdx = state.world.playerRoom;
             int turn = state.clock != null ? state.clock.Turn : 0;
             var seatmate = StudyPlan.SeatmateStudent(state);
             int seatmateId = seatmate != null ? seatmate.id : -1;
 
+            // นิสัยห้องและของประจำห้องต้องพร้อมก่อน จำนวนคนจะได้ไม่เปลี่ยนกลางเทิร์น
+            SchoolRoomsSystem.EnsureAll(state);
+            var inv = SchoolRoomsSystem.Get(state, myRoomIdx);
+
             var candidates = new List<(Student s, int score)>();
-            for (int i = 0; i < students.Count; i++)
+            foreach (var s in SchoolRoomsSystem.Students(state, myRoomIdx))
             {
-                var s = students[i];
-                if (s == null || s.id == myId || s.room != myRoomIdx || !string.IsNullOrEmpty(s.reserveKind)) continue;
                 int score = DailyJitter(state.seed, turn, 101, s.id) % 45;
                 if (s.id == seatmateId) score += 90;
+                else if (SchoolRoomsSystem.IsAway(s)) score -= SchoolRoomsSystem.AwayPenalty;
                 score += SocialPriorityBonus(state, s);
                 candidates.Add((s, score));
             }
 
             candidates.Sort((a, b) => b.score != a.score ? b.score.CompareTo(a.score) : a.s.id.CompareTo(b.s.id));
-            int take = Math.Min(5, candidates.Count);
+            int take = Math.Min(SchoolRoomsSystem.PresentCount(state, myRoomIdx), candidates.Count);
+            int mateAt = candidates.FindIndex(c => c.s.id == seatmateId);
+            if (mateAt >= take && take > 0) candidates[take - 1] = candidates[mateAt];
             for (int i = 0; i < take; i++)
             {
                 var s = candidates[i].s;
-                string doing = s.study >= 72
-                    ? "game.place.doing.class_review"
-                    : (s.id == seatmateId ? "game.place.doing.class_seatmate" : "game.place.doing.class_chill");
-                outList.Add(MakeStudentOccupant(state, s, s.id == seatmateId, doing));
+                outList.Add(MakeStudentOccupant(state, s, s.id == seatmateId,
+                    "game.rooms.doing." + SchoolRoomsSystem.ActivityOf(state, s, inv)));
             }
         }
 
@@ -121,6 +124,11 @@ namespace ClassAndClan.Game
             int myGrade = myRoom != null ? myRoom.grade : 1;
             int turn = state.clock != null ? state.clock.Turn : 0;
 
+            // ครูผู้ดูแลห้องสมุดอยู่ประจำทุกวัน
+            var librarian = CommonRoomSystem.Caretaker(state, PlaceCatalog.PlaceLibrary);
+            if (librarian != null)
+                outList.Add(MakeTeacherOccupant(state, librarian, SubjectIndexOf(librarian.subject), myRoom != null && myRoom.homeroomTeacher == librarian.id, "game.place.doing.lib_teacher"));
+
             var candidates = new List<(Student s, int score)>();
             for (int i = 0; i < students.Count; i++)
             {
@@ -131,7 +139,8 @@ namespace ClassAndClan.Game
                 bool starred = rel != null && rel.starred;
                 bool romantic = IsRomanticTarget(state, s);
                 bool close = rel != null && rel.known && rel.close >= 55;
-                bool bookish = s.study >= 68 || s.group == 0 || s.group == 3; // เนิร์ด / เด็กเรียนเก่ง / สายศิลป์อ่านนิยาย
+                bool going = s.doing == "library"; // วันนี้ตั้งใจมาห้องสมุด
+                bool bookish = going || s.study >= 68 || s.group == 0 || s.group == 3; // เนิร์ด / เด็กเรียนเก่ง / สายศิลป์อ่านนิยาย
 
                 if (!bookish && !starred && !romantic && !close) continue;
 
@@ -142,6 +151,7 @@ namespace ClassAndClan.Game
                 int score = roll;
                 if (s.grade == myGrade) score += 18;
                 if (s.study >= 78) score += 20;
+                if (going) score += 30;
                 score += SocialPriorityBonus(state, s);
                 candidates.Add((s, score));
             }

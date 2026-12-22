@@ -108,8 +108,24 @@ namespace ClassAndClan.Game
             pickingMode = PickingMode.Ignore;
             AddToClassList("vn-stage");
             style.backgroundColor = InteractionSceneTheme.ColorFor(initial, variant);
-            style.height = Length.Percent(32);
+            style.height = 240;
             style.maxHeight = 240;
+        }
+
+        // The card is sized by its content, so the stage needs a pixel height of its own
+        // (a percentage of an auto-height parent would collapse it).
+        public void FitTo(VisualElement frame)
+        {
+            if (frame == null) return;
+            void Apply()
+            {
+                float h = frame.layout.height;
+                if (h > 0f) style.height = Mathf.Min(240f, Mathf.Round(h * .29f));
+            }
+            Apply();
+            EventCallback<GeometryChangedEvent> onResize = _ => Apply();
+            frame.RegisterCallback(onResize);
+            RegisterCallback<DetachFromPanelEvent>(_ => frame.UnregisterCallback(onResize));
         }
 
         public void Populate(IEnumerable<Student> students, Teacher teacher, bool teacherFirst)
@@ -230,7 +246,9 @@ namespace ClassAndClan.Game
             var students = new[] { student, other }.Concat(additional ?? Array.Empty<Student>()).Where(s => s != null).Distinct().ToList();
             if (students.Count == 0 && teacher == null) return null;
             card.AddToClassList("vn-card");
-            if (!card.ClassListContains("in-sheet")) card.style.height = Length.Percent(90);
+            // Height follows the content; only cap it so long content scrolls inside the card.
+            bool inSheet = card.ClassListContains("in-sheet");
+            if (!inSheet) card.style.maxHeight = Length.Percent(90);
             var label = Text("", "vn-speaker", "bold");
             var stage = new InteractionSceneView(state, tone, label);
             int index = card.childCount > 0 ? 1 : 0;
@@ -238,6 +256,7 @@ namespace ClassAndClan.Game
             card.Insert(index + 1, label);
             card.Q(className: "soc-page-av")?.RemoveFromHierarchy();
             stage.Populate(students, teacher, teacherFirst);
+            stage.FitTo(inSheet ? card.parent?.parent : card.parent);
             return stage;
         }
     }

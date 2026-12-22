@@ -61,21 +61,27 @@ namespace ClassAndClan.Game
         public static void Focus(GameState s, int index)
         {
             if (s?.places == null || !ValidRoom(s, index) || IsOwn(s, index)) { Leave(s); return; }
+            s.places.placeFocus = null;
             s.places.visitFocus = index + 1;
         }
 
+        /// <summary>กลับมาใช้ห้องเรียนของผู้เล่น ทั้งจากห้องคนอื่นและจากห้องส่วนกลาง</summary>
         public static void Leave(GameState s)
         {
-            if (s?.places != null) s.places.visitFocus = 0;
+            if (s?.places == null) return;
+            s.places.visitFocus = 0;
+            s.places.placeFocus = null;
         }
 
         /// <summary>ทำงานกับห้องหนึ่งชั่วคราว แล้วคืนห้องที่เดินดูอยู่เดิม</summary>
         static void WithFocus(GameState s, int index, Action run)
         {
             int keep = s.places.visitFocus;
+            string keepPlace = s.places.placeFocus;
             s.places.visitFocus = index + 1;
+            s.places.placeFocus = null;
             try { run(); }
-            finally { s.places.visitFocus = keep; }
+            finally { s.places.visitFocus = keep; s.places.placeFocus = keepPlace; }
         }
 
         /// <summary>ของในห้องหนึ่ง (ห้องของผู้เล่นคืนห้องของผู้เล่น) · สร้างทั้งโรงเรียนครั้งแรกที่เรียก</summary>
@@ -542,7 +548,7 @@ namespace ClassAndClan.Game
             Note(Get(s, from), s, "prank_did", actor.id, otherRoom: to, item: item.id);
             if (IsOwn(s, to))
             {
-                RoomItemSystem.ComputeRoomCondition(s);
+                RoomItemSystem.ComputeRoomCondition(s, PlaceCatalog.PlaceClassroom);
                 // มีคนในห้องเห็นแล้วเอามาเล่า (ไม่ใช่ทุกครั้ง)
                 if (rng.Next(100) < 55)
                     TurnEngine.AddFeed(s, "Info", "game.rooms.feed.prank", "s:" + actor.id, "r:" + from, "k:game.room.item." + item.id);
@@ -567,7 +573,7 @@ namespace ClassAndClan.Game
                 Note(inv, s, "helped", guest.id, host.id, guest.room, x.id);
                 if (IsOwn(s, host.room))
                 {
-                    RoomItemSystem.ComputeRoomCondition(s);
+                    RoomItemSystem.ComputeRoomCondition(s, PlaceCatalog.PlaceClassroom);
                     var rel = PeopleSystem.FindStudentRelation(s, guest.id);
                     if (rel != null && rel.known && rel.close >= 30)
                         TurnEngine.AddFeed(s, "Smile", "game.rooms.feed.helped", "s:" + guest.id, "r:" + guest.room);
@@ -582,7 +588,7 @@ namespace ClassAndClan.Game
                 RoomItemSystem.SetCondition(x, x.condition - 6);
                 RoomItemSystem.SetCondition(mine, mine.condition + 6);
                 Note(inv, s, "borrowed", guest.id, host.id, guest.room, x.id);
-                if (IsOwn(s, host.room)) RoomItemSystem.ComputeRoomCondition(s);
+                if (IsOwn(s, host.room)) RoomItemSystem.ComputeRoomCondition(s, PlaceCatalog.PlaceClassroom);
             }
         }
 
@@ -738,6 +744,8 @@ namespace ClassAndClan.Game
 
         /// <summary>กิจกรรมของ NPC เทิร์นนี้ (Student.doing จาก NpcLifeSystem) ที่ทำให้ไม่อยู่ในห้อง</summary>
         static readonly string[] AwayDoings = { "library", "club", "sport", "canteen", "council", "clique_sports_drill" };
+        internal const int AwayPenalty = 35;
+        internal static bool IsAway(Student st) => st != null && Array.IndexOf(AwayDoings, st.doing) >= 0;
 
         static int VibeCrowd(string vibe)
         {
@@ -776,7 +784,7 @@ namespace ClassAndClan.Game
                 {
                     var rel = PeopleSystem.FindStudentRelation(s, st.id);
                     int score = (int)(Hash(s.seed, turn * 101 + index, st.id) % 45u) + (rel != null && rel.known ? 20 + rel.close / 4 : 0);
-                    if (Array.IndexOf(AwayDoings, st.doing) >= 0) score -= 35;
+                    if (IsAway(st)) score -= AwayPenalty;
                     return (st, score);
                 })
                 .OrderByDescending(x => x.score).ThenBy(x => x.st.id).Take(max).Select(x => x.st).ToList();
@@ -1001,7 +1009,7 @@ namespace ClassAndClan.Game
                         if (mine != null) RoomItemSystem.SetCondition(mine, mine.condition - 8);
                         if (theirs != null) RoomItemSystem.SetCondition(theirs, theirs.condition + 10);
                         RoomItemSystem.Score(inv);
-                        RoomItemSystem.ComputeRoomCondition(s);
+                        RoomItemSystem.ComputeRoomCondition(s, PlaceCatalog.PlaceClassroom);
                         SocialSystem.AddClose(rel, 4);
                         rel.trust = Clamp(rel.trust + 3);
                         inv.attitude += 5;

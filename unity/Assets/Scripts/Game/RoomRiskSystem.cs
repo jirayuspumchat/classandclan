@@ -24,7 +24,7 @@ namespace ClassAndClan.Game
     /// </summary>
     public static class RoomRiskSystem
     {
-        public const string IncidentKind = "property_damage", IncidentLabel = "game.room.case";
+        public const string IncidentKind = "property_damage", IncidentLabel = "game.room.case", CommonIncidentLabel = "game.room.common.case";
         public const int BribePerSeverity = 60, BribeSuspicion = 6;
         static int Clamp(int n, int lo = 0, int hi = 100) => Math.Max(lo, Math.Min(hi, n));
 
@@ -69,6 +69,7 @@ namespace ClassAndClan.Game
             int turn = s.clock.Turn;
             t.lastRiskyTurn = turn;
             o.Ok = true;
+            if (inv.placeId == PlaceCatalog.PlaceLibrary) LibrarySystem.OnUse(s, riskyId, false);
 
             // ได้ค่าสถานะทุกครั้ง (ผู้ออกแบบสั่ง 2026-12-15)
             int hap = p.happiness;
@@ -159,9 +160,9 @@ namespace ClassAndClan.Game
 
         static void Report(GameState s, RoomInventory inv, Student w, int severity, int cost, List<int> others)
         {
-            // ค่าชดใช้เป็นหนี้ของผู้เล่นเสมอ ทำของห้องไหนเสียก็จ่ายตอนตัดสินคดีเหมือนกัน
-            if (InvestigationSystem.FileCase(s, w, IncidentKind, IncidentLabel, severity, others))
-                (RoomItemSystem.EnsureOwn(s) ?? inv).owedForDamage += cost;
+            // ค่าชดใช้เป็นหนี้ของผู้เล่นเสมอ ทำของห้องไหนเสียก็จ่ายตอนตัดสินคดีเหมือนกัน · ห้องส่วนกลางจดไว้ที่ห้องนั้น เงินจะได้เข้างบดูแลห้อง
+            if (InvestigationSystem.FileCase(s, w, IncidentKind, CommonRoomSystem.IsCommon(inv.placeId) ? CommonIncidentLabel : IncidentLabel, severity, others))
+                (CommonRoomSystem.IsCommon(inv.placeId) ? inv : RoomItemSystem.EnsureOwn(s) ?? inv).owedForDamage += cost;
         }
 
         public static int BribePrice(RoomInventory inv) => BribePerSeverity * Math.Max(1, inv.pendingWitnessSeverity);
@@ -176,9 +177,10 @@ namespace ClassAndClan.Game
 
         /// <summary>ผู้เล่นตอบเพื่อนที่มาบอกตรงๆ · คืน true = เพื่อนเก็บเรื่องไว้ · false = เพื่อนฟ้องครู หรือยังไม่รู้ (ปล่อยไป)</summary>
         public static bool ResolveWitness(GameState s, WitnessChoice choice)
+            => WitnessBlocker(s, choice) == null && Resolve(s, RoomItemSystem.Ensure(s), choice);
+
+        static bool Resolve(GameState s, RoomInventory inv, WitnessChoice choice)
         {
-            if (WitnessBlocker(s, choice) != null) return false;
-            var inv = RoomItemSystem.Ensure(s);
             var w = s.world.students.Find(z => z != null && z.id == inv.pendingWitness);
             int severity = inv.pendingWitnessSeverity, cost = inv.pendingWitnessCost;
             inv.pendingWitness = -1;
@@ -217,7 +219,7 @@ namespace ClassAndClan.Game
         /// <summary>ต้นเทิร์น: ผู้เล่นไม่ได้ตอบเพื่อนที่มาบอก ถือว่าปล่อยไป</summary>
         internal static void ExpireWitness(GameState s, RoomInventory inv)
         {
-            if (inv.pendingWitness >= 0) ResolveWitness(s, WitnessChoice.LetGo);
+            if (inv.pendingWitness >= 0) Resolve(s, inv, WitnessChoice.LetGo);
         }
 
         /// <summary>
@@ -227,15 +229,21 @@ namespace ClassAndClan.Game
         public static void OnVerdict(GameState s, PendingInvestigation inv, bool escaped)
         {
             if (inv == null || inv.incidentKind != IncidentKind) return;
-            var room = RoomItemSystem.EnsureOwn(s);
-            if (room == null || room.owedForDamage <= 0) return;
-            int owed = room.owedForDamage;
-            room.owedForDamage = 0;
-            if (escaped) return;
-            int paid = Math.Min(owed, Math.Max(0, s.player.money));
-            s.player.money -= paid;
-            room.classFund += paid;
-            TurnEngine.AddFeed(s, "Coin", "game.room.feed.compensation", "n:" + paid);
+            Settle(RoomItemSystem.EnsureOwn(s), "game.room.feed.compensation");
+            foreach (var room in CommonRoomSystem.Existing(s)) Settle(room, "game.room.feed.compensation_common");
+
+            void Settle(RoomInventory room, string feedKey)
+            {
+                if (room == null || room.owedForDamage <= 0) return;
+                int owed = room.owedForDamage;
+                room.owedForDamage = 0;
+                if (escaped) return;
+                int paid = Math.Min(owed, Math.Max(0, s.player.money));
+                s.player.money -= paid;
+                if (CommonRoomSystem.IsCommon(room.placeId)) CommonRoomSystem.AddBudget(room, paid);
+                else room.classFund += paid;
+                TurnEngine.AddFeed(s, "Coin", feedKey, "n:" + paid);
+            }
         }
     }
 }

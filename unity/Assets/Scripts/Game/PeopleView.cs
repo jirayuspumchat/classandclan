@@ -90,6 +90,7 @@ namespace ClassAndClan.Game
 
         public VisualElement Build()
         {
+            if (IsDetaching(_page)) return _page;
             SocialSystem.Ensure(_state);
             InitDefaultRoom();
             // จำตำแหน่งเลื่อนไว้ สร้างหน้าใหม่แล้วคืนตำแหน่งเดิม (เปลี่ยนโหมดเท่านั้นที่กลับไปบนสุด)
@@ -1197,8 +1198,9 @@ namespace ClassAndClan.Game
 
         /// <summary>
         /// การ์ดคน R17 แบบ A: หน้าเดียวไม่มีแท็บ เรียงตาม #234
-        /// หัวการ์ด → คำพูด → ผลล่าสุด/นัด → ความสัมพันธ์ 3 ช่อง → ปุ่มคุย + ตารางไอคอน → แถวหุบ (ข้อมูลตัวละคร กิจกรรม ไปดูห้อง)
-        /// initialTab "profile" หรือ "activity" จะเปิดแถวหุบนั้นไว้ตั้งแต่แรก
+        /// หัวการ์ด → คำพูด → ผลล่าสุด/นัด → ความสัมพันธ์ 3 ช่อง → ปุ่มคุย + ตารางไอคอน → แถวหุบ (ข้อมูลตัวละคร ไปดูห้อง)
+        /// สมุดภาพ ชีวิตวันนี้ และความทรงจำร่วมกัน ไม่แสดงบนการ์ดนี้ (ผู้ออกแบบสั่ง 2026-12-22) ข้อมูลยังบันทึกเบื้องหลังตามเดิม
+        /// initialTab "profile" จะเปิดแถวหุบนั้นไว้ตั้งแต่แรก
         /// </summary>
         void OpenStudentModal(Student s, string initialTab = "actions", Action onChanged = null)
         {
@@ -1206,7 +1208,7 @@ namespace ClassAndClan.Game
             if (onChanged != null) scrim.RegisterCallback<DetachFromPanelEvent>(_ => onChanged());
             // หน้าย่อย (คุย ทำกิจกรรม ลอกการบ้าน ฯลฯ) จะเลื่อนเข้ามาในการ์ดนี้แทนการเปิดหน้าต่างซ้อน
             SocialModals.AttachPersonSheet(scrim, topBar.parent, _state, s);
-            string openFold = initialTab == "profile" || initialTab == "activity" ? initialTab : null;
+            string openFold = initialTab == "profile" ? initialTab : null;
             string[] shownStatus = null;
 
             bool isMe = s.id == _state.player.studentId;
@@ -1215,14 +1217,15 @@ namespace ClassAndClan.Game
 
             void RenderModal()
             {
+                // หน้าย่อยที่เปิดค้างจะสั่งวาดการ์ดใหม่ตอนปิด ถ้าการ์ดเองกำลังปิดอยู่ไม่ต้องวาด
+                if (IsDetaching(body)) return;
                 body.Clear();
                 var rel = PeopleSystem.FindStudentRelation(_state, s.id);
                 var mood = PeopleSystem.MoodOf(_state, s);
                 var room = PeopleSystem.RoomOf(_state, s);
                 string roleId = PeopleSystem.RoleIdOf(_state, s);
-                bool canActivity = PeopleSystem.CanViewActivity(rel, isMe);
 
-                // ===== หัวการ์ด: รูปพร้อมขอบสีพรรค + ชื่อ + ประโยคแนะนำตัว + อารมณ์ ประเภท ความเข้ากันได้ =====
+                // ===== หัวการ์ด: รูปพร้อมขอบสีพรรค + ชื่อ + ประโยคแนะนำตัว + อารมณ์ ความเข้ากันได้ (กลุ่ม ส่วนสูง น้ำหนัก อยู่ในข้อมูลตัวละคร) =====
                 var top = Box("gm-modal-top");
                 var ring = Box("gm-modal-avatar-ring");
                 string ringHex = PeopleSystem.PartyRingHex(s, isMe, _state);
@@ -1265,15 +1268,12 @@ namespace ClassAndClan.Game
                         ? Loc.Format("game.people.modal.sub_party", nick, roomLabel, GameText.Party(_state, s.party))
                         : Loc.Format("game.people.modal.sub_noparty", nick, roomLabel);
                 info.Add(Text(subLine, "gm-modal-sub"));
-                info.Add(Text(GameText.Measurements(chibi.Data), "gm-modal-sub"));
 
                 var meta = Box("gm-modal-meta");
                 var moodInline = Box("gm-modal-mood-inline");
                 moodInline.Add(EmojiLabel(mood.Emoji, "gm-modal-mood-emoji"));
                 moodInline.Add(Text(Loc.Get("game.people.mood." + mood.Id), "gm-modal-meta-text"));
                 meta.Add(moodInline);
-                if (s.group >= 0 && s.group < CreationCatalog.Groups.Length)
-                    meta.Add(Text(Loc.Get("cc.group." + CreationCatalog.Groups[s.group]), "gm-modal-meta-text"));
                 if (!isMe)
                     meta.Add(Text(Loc.Format("game.people.modal.compat_short", PeopleSystem.Compatibility(_state, s)), "gm-modal-meta-text", "strong", "bold"));
                 else
@@ -1281,18 +1281,11 @@ namespace ClassAndClan.Game
                 info.Add(meta);
                 top.Add(info);
                 body.Add(top);
-                body.Add(YearbookView.Entry(_modalHost, _state, s));
 
                 // ===== กล่องเทาบอกชีวิตตอนนี้ของคนนี้ แบบคนเล่าบรรยาย (ผู้ออกแบบสั่ง 2026-12-02 แทนประโยคประจำวัน)
                 // เลือกเรื่องสำคัญที่สุด: ปัญหาพร้อมใบ้ว่าผู้เล่นช่วยอะไรได้ → ความรู้สึกพร้อมเหตุผล → กำลังทำอะไร → เป้าหมาย
                 var quote = Box("gm-modal-quote-box");
                 quote.Add(Text(NpcLifeSystem.NarrativeOf(_state, s, mood.Id), "gm-modal-quote"));
-                if (!isMe && s.style?.lastInfluenceWeek > 0 && !string.IsNullOrEmpty(s.style.lastInfluence))
-                {
-                    var p = s.style;
-                    quote.Add(Text(Loc.Format("game.fashion." + p.lastInfluence, p.lastInfluenceWeek,
-                        string.IsNullOrEmpty(p.lastFashionItem) ? "" : Loc.Get(p.lastFashionItem)), "gm-modal-quote"));
-                }
                 string goalText = isMe ? "" : NpcLifeSystem.GoalText(_state, s);
                 if (goalText.Length > 0) quote.Add(Text(goalText, "gm-modal-quote"));
                 // อ่านใจจากท่าทีเมื่อไม่มีตัวเลขบอก (ความรู้สึกพิเศษซ่อนเสมอ #277)
@@ -1475,7 +1468,7 @@ namespace ClassAndClan.Game
                         grid.Add(ActionTile(LineIconKind.Heart, "love", Loc.Get("game.rom.menu.confess"), confessCost, false, null));
                     }
                     else
-                        grid.Add(ActionTile(LineIconKind.Bolt, "bully", Loc.Get("game.hos.btn.bully"), 1, energyNow >= 1,
+                        grid.Add(ActionTile(LineIconKind.Bolt, "bully", Loc.Get("game.hos.btn.bully"), 0, energyNow >= 1,
                             () => SocialModals.OpenBullyModal(_modalHost, _state, s, OnSocialDone)));
 
                     if (HostilitySystem.CanShowApology(rel))
@@ -1562,13 +1555,6 @@ namespace ClassAndClan.Game
                 }
 
                 AddFold("profile", LineIconKind.User, Loc.Get("game.people.tab.profile"), host => BuildStudentProfile(host, s, rel, isMe, scrim, onChanged));
-                // การ์ดของตัวเองไม่ต้องมีแถว "วันนี้ทำอะไรอยู่" (วันของผู้เล่นอยู่ในแท็บฉันแล้ว)
-                if (!isMe)
-                    AddFold("activity", LineIconKind.Clock, Loc.Format("game.people.fold.today", nick),
-                        host => BuildStudentActivity(host, s, rel, canActivity));
-                if (!isMe && rel?.known == true)
-                    AddFold("memories", LineIconKind.Book, Loc.Get("game.soc.mem.title"),
-                        host => host.Add(SocialModals.BuildMemoriesCard(_state, s, rel)));
 
                 if (room != null && (_mode != "classrooms" || _selectedRoomId != room.id))
                 {
@@ -1638,6 +1624,9 @@ namespace ClassAndClan.Game
                 ? Loc.Get("cc.group." + CreationCatalog.Groups[s.group]) : "-";
             // แสดงแค่กลุ่มหลัก ไม่แสดงประเภทย่อยและแก๊งที่สังกัด (ผู้ออกแบบสั่งซ่อน 2026-11-30)
             grid.Add(SpecCell(Loc.Get("game.people.filter.group"), grpBase));
+            var looks = PeopleSystem.AppearanceOf(_state, s);
+            grid.Add(SpecCell(Loc.Get("cc.sum.height"), Loc.Format("cc.height.cm", looks.HeightCm)));
+            grid.Add(SpecCell(Loc.Get("cc.sum.weight"), Loc.Format("cc.weight.kg", looks.WeightKg)));
 
             if (s.groupHistory != null && s.groupHistory.Count > 0 && (hasTraits || isMe))
             {
@@ -1776,7 +1765,7 @@ namespace ClassAndClan.Game
             return row;
         }
 
-        /// <summary>เนื้อหาแถวหุบ "วันนี้...ทำอะไรอยู่" (เดิมคือแท็บกิจกรรม) ถ้ายังล็อกจะบอกเหตุผลข้างใน</summary>
+        /// <summary>เนื้อหา "วันนี้...ทำอะไรอยู่" (เดิมคือแท็บกิจกรรม) ถอดออกจากการ์ดคนแล้ว 2026-12-22 เก็บไว้เผื่อนำกลับมาใช้</summary>
         void BuildStudentActivity(VisualElement body, Student s, Relation rel, bool canActivity)
         {
             // คนที่เรียนจบแล้วไม่มีตารางชีวิตในโรงเรียนให้ดู
@@ -1934,7 +1923,7 @@ namespace ClassAndClan.Game
         /// <summary>
         /// การ์ดครู หน้าตาเดียวกับการ์ดนักเรียน (ผู้ออกแบบสั่ง 2026-12-11): แผ่นเลื่อนขึ้นจากขอบล่าง ปุ่มดาวกับปุ่มปิดบนหัว
         /// หัวการ์ด (รูป ชื่อ ประโยคแนะนำ อารมณ์ นิสัย ความเข้ากันได้) → กล่องเทาเล่าวันนี้ของครู → สถานะ 3 ช่อง
-        /// → ปุ่มใหญ่ "ทักทายคุณครู" + ช่องไอคอน (ขอคำปรึกษา สังเกตการสอน) → แถวหุบ ข้อมูลตัวละคร / วันนี้
+        /// → ปุ่มใหญ่ "ทักทายคุณครู" + ช่องไอคอน (ขอคำปรึกษา สังเกตการสอน) → แถวหุบ ข้อมูลตัวละคร (แถว "วันนี้" ถอดออก 2026-12-22)
         /// การกระทำเป็นของครูตามเดิม ผลขึ้นเป็นการ์ดผลลัพธ์แบบเดียวกับนักเรียน
         /// </summary>
         void OpenTeacherModal(Teacher t, bool isHomeroom, string initialTab = "actions", Action onChanged = null)
@@ -1942,7 +1931,7 @@ namespace ClassAndClan.Game
             var (scrim, topBar, closeBtn, body) = CreatePersonSheet();
             if (onChanged != null) scrim.RegisterCallback<DetachFromPanelEvent>(_ => onChanged());
             AttachIconStar(topBar, () => PeopleSystem.IsTeacherStarred(_state, t.id), () => PeopleSystem.ToggleTeacherStar(_state, t));
-            string openFold = initialTab == "profile" || initialTab == "activity" ? initialTab : null;
+            string openFold = initialTab == "profile" ? initialTab : null;
             string[] shownStatus = null;
             string name = GameText.TeacherName(t);
 
@@ -1950,10 +1939,11 @@ namespace ClassAndClan.Game
             body.AddToClassList("vn-scroll");
             void RenderModal()
             {
+                // หน้าย่อยที่เปิดค้างจะสั่งวาดการ์ดใหม่ตอนปิด ถ้าการ์ดเองกำลังปิดอยู่ไม่ต้องวาด
+                if (IsDetaching(body)) return;
                 body.Clear();
                 var rel = PeopleSystem.FindTeacherRelation(_state, t.id);
                 var mood = PeopleSystem.MoodOf(_state, t);
-                bool canActivity = PeopleSystem.CanViewActivity(rel, false);
 
                 // ===== หัวการ์ด: รูปพร้อมขอบสี (ครูประจำชั้นเขียว หัวก้าวหน้าฟ้า หัวอนุรักษ์เทา) + ชื่อ + ประโยคแนะนำ + อารมณ์ นิสัย ความเข้ากันได้ =====
                 var top = Box("gm-modal-top");
@@ -2100,22 +2090,6 @@ namespace ClassAndClan.Game
                 }
 
                 AddFold("profile", LineIconKind.User, Loc.Get("game.people.tab.profile"), host => BuildTeacherProfile(host, t, rel));
-                AddFold("activity", LineIconKind.Clock, Loc.Format("game.people.fold.today", name), host =>
-                {
-                    if (!canActivity)
-                    {
-                        int curClose = rel?.close ?? 0;
-                        host.Add(Text(Loc.Format("game.people.act_tab.locked_desc", curClose, 45), "gm-modal-locked-hint"));
-                        host.Add(RelBar(Loc.Get("game.people.bar.close"), Math.Min(45, curClose) * 100 / 45, "--mint"));
-                    }
-                    else
-                    {
-                        var tHead = Box("gm-npc-today-head");
-                        tHead.Add(Text(GameText.DayTitle(_state.clock.week, _state.clock.day), "gm-npc-day-title", "bold"));
-                        tHead.Add(Text(PeopleSystem.DailyQuoteOf(_state, t), "gm-npc-doing"));
-                        host.Add(tHead);
-                    }
-                });
                 body.Add(folds);
             }
 

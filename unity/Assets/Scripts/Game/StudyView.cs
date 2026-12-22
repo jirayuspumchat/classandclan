@@ -2139,6 +2139,12 @@ namespace ClassAndClan.Game
             Render();
         }
 
+        /// <summary>กำลังจับเวลาลงทะเบียนชุมนุมอยู่ ห้ามปิดด้วยปุ่มย้อนกลับ</summary>
+        public bool ClubRushRunning => _clubView != null && _clubView.RushRunning;
+
+        /// <summary>เปิดหน้าเลือกชุมนุมประจำปีจากการ์ดกิจกรรมภาคบังคับบนหน้าแรก</summary>
+        public void OpenClubChoice() => _clubView?.OpenYearlyChoice();
+
         public void OpenClubTermSummaryModal(Action onDone = null)
         {
             // _clubView สร้างไว้ตั้งแต่ตัวสร้างของ StudyView แล้ว (เดิมเรียก EnsureClubView ที่ไม่มีอยู่จริง ทำให้คอมไพล์ไม่ผ่าน)

@@ -492,7 +492,7 @@ namespace ClassAndClan.Game
             me.grade = toGrade;
             me.trackId = targetTrack;
             w.playerRoom = targetRoom.id;
-            RoomItemSystem.Ensure(state);
+            RoomItemSystem.Ensure(state, PlaceCatalog.PlaceClassroom);
             if (state.character != null)
             {
                 state.character.grade = toGrade;

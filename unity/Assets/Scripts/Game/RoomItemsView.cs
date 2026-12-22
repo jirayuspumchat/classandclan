@@ -26,6 +26,12 @@ namespace ClassAndClan.Game
 
         static string RoomText(string key, params object[] args) => Loc.Format("game.room." + key, args);
 
+        /// <summary>ข้อความที่ห้องส่วนกลางใช้คำต่างจากห้องเรียน: game.room.common.{key}</summary>
+        static string PlaceText(RoomInventory inv, string key, params object[] args)
+            => RoomText((CommonRoomSystem.IsCommon(inv.placeId) ? "common." : "") + key, args);
+
+        static int FundOf(RoomInventory inv) => CommonRoomSystem.IsCommon(inv.placeId) ? inv.careBudget : inv.classFund;
+
         static string ItemName(RoomItemRuntime x) => RoomText("item." + x.id);
 
         /// <summary>ชื่อชิ้นย่อยรายคน "โต๊ะของมีน" · ของผู้เล่นเป็น "โต๊ะของคุณ" (รูปแบบชื่อรอผู้ออกแบบ 💡)</summary>
@@ -146,7 +152,8 @@ namespace ClassAndClan.Game
             Tap(back, () => CloseRoomItems());
             head.Add(back);
             var title = Box("soc-page-title");
-            string mainTitle = _itemsTitle ?? RoomText("title");
+            string mainTitle = _itemsTitle ?? PlaceText(inv, "title");
+            var zones = CommonRoomZones.Of(inv.placeId);
             var titleText = Text(mainTitle, "soc-page-title-txt", "bold");
             title.Add(titleText);
             head.Add(title);
@@ -188,11 +195,11 @@ namespace ClassAndClan.Game
                 titleText.text = inside ? ItemName(open) : mainTitle;
                 back.style.display = inside ? DisplayStyle.Flex : DisplayStyle.None;
                 summary.style.display = filters.style.display = zoneStrip.style.display = inside ? DisplayStyle.None : DisplayStyle.Flex;
-                summary.text = RoomText("summary_v2", condition, liveCount, budgetLeft, RoomInteractSystem.MaxInteractionsPerTurn, inv.classFund);
+                summary.text = PlaceText(inv, "summary_v2", condition, liveCount, budgetLeft, RoomInteractSystem.MaxInteractionsPerTurn, FundOf(inv));
 
                 // แถบ 7 เสาหลักประจำโซน (แตะเพื่อกรองตรงโซนได้ทันที)
                 zoneStrip.Clear();
-                foreach (RoomSubZone z in Enum.GetValues(typeof(RoomSubZone)))
+                foreach (RoomSubZone z in zones)
                 {
                     var capturedZone = z;
                     int zScore = RoomPillarSystem.ZoneScore(_state, z);
@@ -208,8 +215,8 @@ namespace ClassAndClan.Game
                     zoneStrip.Add(zp);
                 }
 
-                for (int i = 0; i < pills.childCount; i++)
-                    pills[i].EnableInClassList("primary", i == filter + 2);
+                foreach (var pill in pills.Children())
+                    pill.EnableInClassList("primary", (int)pill.userData == filter);
                 var offset = body.scrollOffset;
                 body.Clear();
                 body.Add(BuildResourceBar(compact: true));
@@ -272,6 +279,7 @@ namespace ClassAndClan.Game
             void Filter(int value, string label)
             {
                 var pill = Box("ri-button");
+                pill.userData = value;
                 pill.Add(Text(label, "ri-label", "bold"));
                 Tap(pill, () =>
                 {
@@ -282,7 +290,7 @@ namespace ClassAndClan.Game
             }
             Filter(-2, RoomText("urgent"));
             Filter(-1, RoomText("all", inv.items.Count + (inv.decor?.Count ?? 0)));
-            foreach (RoomSubZone zone in Enum.GetValues(typeof(RoomSubZone)))
+            foreach (RoomSubZone zone in zones)
                 Filter((int)zone, RoomText("zone." + zone));
             Render();
         }
@@ -470,7 +478,9 @@ namespace ClassAndClan.Game
                     bool severe = Warn(x, t.condition);
                     useRow.EnableInClassList("on", severe);
                     useRow.Add(Icon(LineIconKind.Wrench, "ri-effect-icon"));
-                    useRow.Add(Text(Loc.Get(RoomInteractSystem.UsabilityImpactKey(d, t.condition)), "ri-effect-txt", severe ? "bold" : "medium"));
+                    string impactKey = RoomInteractSystem.UsabilityImpactKey(d, t.condition);
+                    if (CommonRoomSystem.IsCommon(inv.placeId)) impactKey = impactKey.Replace("game.room.", "game.room.common.");
+                    useRow.Add(Text(Loc.Get(impactKey), "ri-effect-txt", severe ? "bold" : "medium"));
                     box.Add(useRow);
                 }
                 foreach (var n in notes) box.Add(Text(n, "ri-note-txt"));
@@ -490,10 +500,12 @@ namespace ClassAndClan.Game
             // ห้องคนอื่น: ไม่มีแท็บซ่อม (ซ่อมและใช้เงินกองกลางห้องนั้นไม่ได้)
             bool visiting = RoomItemSystem.Visiting(_state);
             Tab(0, RoomText("tab.interact"));
-            if (!visiting) Tab(1, causes.Count > 0 ? RoomText("tab.fix_n", causes.Count) : RoomText("tab.fix"));
+            bool common = CommonRoomSystem.IsCommon(inv.placeId);
+            if (!visiting) Tab(1, causes.Count > 0 ? PlaceText(inv, "tab.fix_n", causes.Count) : PlaceText(inv, "tab.fix"));
             body.Add(tabs);
 
             if (tab == 0 || visiting) FillInteract(body, inv, x, unit, t, name, rerender);
+            else if (common) FillCare(body, inv, x, name, rerender);
             else FillRepairs(body, inv, x, unit, t, name, rerender);
 
             scrim.Add(sheet);
@@ -752,7 +764,7 @@ namespace ClassAndClan.Game
                 {
                     var captured = chDef;
                     string why = RoomLiveSystem.Blocker(_state, trace, captured.Index);
-                    Option(card, RoomText(captured.LabelKey, aNick, rNick), null, why != null ? Loc.Get(why) : null,
+                    Option(card, TraceLabel(inv, captured, aNick, rNick), null, why != null ? Loc.Get(why) : null,
                         () => RunTrace(inv, x, unit, trace, captured.Index, name, aNick, rNick, rerender),
                         TraceChoiceBadges(captured));
                 }
@@ -823,6 +835,10 @@ namespace ClassAndClan.Game
             return go();
         }
 
+        /// <summary>แจ้งครู: ห้องเรียนคือครูประจำชั้น ห้องส่วนกลางคือครูผู้ดูแลห้อง</summary>
+        static string TraceLabel(RoomInventory inv, TraceChoiceDef c, string aNick, string rNick)
+            => c.LabelKey == "trace.culprit_vandal.c1" ? PlaceText(inv, c.LabelKey) : RoomText(c.LabelKey, aNick, rNick);
+
         void TraceNicks(RoomLiveTrace trace, out string aNick, out string rNick)
         {
             var actor = _state.world.students.Find(z => z != null && z.id == trace.actorId);
@@ -847,7 +863,7 @@ namespace ClassAndClan.Game
                 return true;
             }
             var def = RoomLiveSystem.ChoicesFor(trace).First(c => c.Index == choice);
-            string picked = RoomText("trace.auto", RoomText(def.LabelKey, aNick, rNick));
+            string picked = RoomText("trace.auto", TraceLabel(inv, def, aNick, rNick));
             return RunTrace(inv, x, unit, trace, choice, name, aNick, rNick, rerender, picked);
         }
 
@@ -866,7 +882,7 @@ namespace ClassAndClan.Game
             return new Snapshot
             {
                 Energy = p.energy, Money = p.money, Conduct = p.conduct, Happy = p.happiness, Pop = p.recognition,
-                Fatigue = p.fatigue, Fund = inv.classFund, Condition = RoomItemSystem.Target(x, unit).condition,
+                Fatigue = p.fatigue, Fund = FundOf(inv), Condition = RoomItemSystem.Target(x, unit).condition,
                 Craft = (int[])RoomRepairSystem.Skills(_state).Clone(), Effect = EffectFor(x, unit),
             };
         }
@@ -918,7 +934,7 @@ namespace ClassAndClan.Game
             var craft = RoomRepairSystem.Skills(_state);
             for (int i = 0; i < craft.Length; i++)
                 Delta(LineIconKind.Wrench, RoomText("skill." + i), craft[i] - b.Craft[i]);
-            Delta(LineIconKind.Coin, RoomText("fx.fund"), inv.classFund - b.Fund, "฿");
+            Delta(LineIconKind.Coin, PlaceText(inv, "fx.fund"), FundOf(inv) - b.Fund, "฿");
             Delta(LineIconKind.Coin, Loc.Get("game.stat.money"), p.money - b.Money, "฿");
             Delta(LineIconKind.Bolt, Loc.Get("game.stat.energy"), p.energy - b.Energy);
             Delta(LineIconKind.Shield, Loc.Get("game.stat.conduct"), p.conduct - b.Conduct);
@@ -1037,25 +1053,25 @@ namespace ClassAndClan.Game
             ShowResult(name, headline, Deltas(before, inv, x, -1));
         }
 
-        void RunInteract(RoomInventory inv, RoomItemRuntime x, int unit, RoomDamageCatalog.InteractDef def, string name, Action rerender)
+        void RunInteract(RoomInventory inv, RoomItemRuntime x, int unit, RoomDamageCatalog.InteractDef def, string name, Action rerender, Student with = null)
         {
             var before = Take(inv, x, unit);
-            var o = RoomInteractSystem.TryInteract(_state, x.id, unit, def.Id);
+            var o = RoomInteractSystem.TryInteract(_state, x.id, unit, def.Id, with);
             if (!o.Ok)
             {
-                _toast?.Invoke(Loc.Get(RoomInteractSystem.Blocker(_state, x.id, unit, def.Id) ?? "game.room.why.none"));
+                _toast?.Invoke(Loc.Get(RoomInteractSystem.Blocker(_state, x.id, unit, def.Id, with) ?? "game.room.why.none"));
                 return;
             }
             AfterAction(rerender);
             string partner = o.Mate != null ? GameText.Nick(o.Mate)
                 : o.Teacher != null ? GameText.TeacherName(o.Teacher)
                 : o.Tone == "teacher" ? RoomText("tag.teacher") : RoomText("tag.mate");
-            string headline = RoomText("int_res." + o.Tone, name, partner);
+            string headline = o.Tone == "care" ? PlaceText(inv, "int_res.care", name) : RoomText("int_res." + o.Tone, name, partner);
             if (o.UsedCheck && o.CheckGrade > 0) headline += " " + RoomText("int_res.great");
             else if (o.UsedCheck && o.CheckGrade < 0) headline += " " + RoomText("int_res.slip");
             if (o.Diminished) headline += " " + RoomText("int_res.diminished");
             SfxPlayer.Play(o.MateHateDelta > 0 ? SfxId.None : SfxId.Positive);
-            ShowResult(RoomText("int." + def.Id), headline, Deltas(before, inv, x, unit, o), null, o.Mate);
+            ShowResult(RoomText("int." + def.Id), headline, Deltas(before, inv, x, unit, o), ShowLibraryNotice, o.Mate);
         }
 
         void RunRisky(RoomInventory inv, RoomItemRuntime x, int unit, string riskyId, string name, Action rerender)
@@ -1072,7 +1088,7 @@ namespace ClassAndClan.Game
             var who = o.ConfrontId >= 0 ? _state.world.students.Find(s => s != null && s.id == o.ConfrontId) : null;
             SfxPlayer.Play(o.Damaged ? SfxId.None : SfxId.Positive);
             ShowResult(RoomText("risky." + riskyId), headline, Deltas(before, inv, x, unit),
-                who != null ? () => OpenWitnessCard(inv, who, name) : (Action)null);
+                who != null ? () => OpenWitnessCard(inv, who, name) : ShowLibraryNotice);
         }
 
         /// <summary>
@@ -1093,13 +1109,13 @@ namespace ClassAndClan.Game
                 bool kept = RoomRiskSystem.ResolveWitness(_state, choice);
                 _onStateChanged?.Invoke();
                 Refresh();
-                if (choice == WitnessChoice.LetGo) return;
+                if (choice == WitnessChoice.LetGo) { ShowLibraryNotice(); return; }
                 var tiles = new List<VisualElement>();
                 if (_state.player.money != money)
                     tiles.Add(SocialModals.StatTile(LineIconKind.Coin, Loc.Get("game.stat.money"), "-฿" + (money - _state.player.money), false));
                 string key = choice == WitnessChoice.Plead ? (kept ? "witness.plead_ok" : "witness.plead_fail")
                     : kept ? "witness.bribe_ok" : "witness.bribe_fail";
-                ShowResult(nick, RoomText(key, nick), tiles, null, who);
+                ShowResult(nick, RoomText(key, nick), tiles, ShowLibraryNotice, who);
             }
             card = SocialModals.OpenResultCard(_overlayHost, _state, nick, null, who, body =>
             {

@@ -34,6 +34,13 @@ namespace ClassAndClan.Game
         public static RoomItemDef DefOf(RoomItemRuntime x) => RoomItemCatalog.Get(x.id);
         public static bool HasUnits(RoomItemRuntime x) => x?.units != null && x.units.Count > 0;
 
+        /// <summary>
+        /// ตัวเลขประจำห้องสำหรับสุ่ม: ห้องเรียนใช้เลขห้อง ห้องส่วนกลางไม่มีเลขห้องจึงรวมรหัสตัวอักษรของชื่อสถานที่
+        /// (string.GetHashCode ให้ค่าไม่เท่ากันทุกครั้งที่เปิดเกม ใช้ไม่ได้)
+        /// </summary>
+        static int RoomSalt(string placeId, int roomId)
+            => unchecked(roomId * 7919 + (placeId == Classroom || string.IsNullOrEmpty(placeId) ? 0 : placeId.Aggregate(17, (h, c) => h * 31 + c)));
+
         /// <summary>สิ่งที่ถูกดูแลจริง: ชิ้นย่อยรายคนเมื่อระบุ unit ไม่อย่างนั้นคือทั้งชิ้น</summary>
         public static RoomCareRuntime Target(RoomItemRuntime x, int unit)
             => unit >= 0 && HasUnits(x) && unit < x.units.Count ? x.units[unit] : (RoomCareRuntime)x;
@@ -152,7 +159,7 @@ namespace ClassAndClan.Game
                 {
                     if (c.causes != null && c.causes.Count > 0) continue;
                     if (c.condition >= 100) { c.causes ??= new List<RoomCauseRuntime>(); continue; }
-                    Seed(c, x.id, c.condition, new Random(unchecked(s.seed + inv.roomId * 7919 + c.condition * 131 + x.id.Length)));
+                    Seed(c, x.id, c.condition, new Random(unchecked(s.seed + RoomSalt(inv.placeId, inv.roomId) + c.condition * 131 + x.id.Length)));
                 }
             }
         }
@@ -162,9 +169,11 @@ namespace ClassAndClan.Game
         /// <summary>
         /// ของในห้องเรียนที่ระบบห้องทุกตัวใช้อยู่ตอนนี้: ห้องที่ผู้เล่นกำลังเดินดู (SchoolRoomsSystem) หรือห้องของผู้เล่นเอง
         /// ระบบที่ต้องได้ห้องของผู้เล่นเสมอ (เวลาเดิน ผลต่อผู้เล่น) ใช้ EnsureOwn
+        /// ไม่ระบุสถานที่ = ห้องที่เปิดหน้าอยู่ (ห้องส่วนกลางที่เข้าไป หรือห้องเรียน)
         /// </summary>
-        public static RoomInventory Ensure(GameState s, string placeId = Classroom)
+        public static RoomInventory Ensure(GameState s, string placeId = null)
         {
+            placeId ??= CommonRoomSystem.FocusPlace(s);
             if (placeId == Classroom && Visiting(s))
             {
                 var visited = SchoolRoomsSystem.Focused(s);
@@ -179,7 +188,8 @@ namespace ClassAndClan.Game
 
         /// <summary>เพื่อนในห้องที่ระบบห้องใช้อยู่ตอนนี้ (พยาน คนที่ช่วย ต้นเหตุ) ไม่รวมผู้เล่น</summary>
         public static List<Student> Peers(GameState s)
-            => Visiting(s) ? SchoolRoomsSystem.Students(s, s.places.visitFocus - 1) : SocialSystem.ActiveClassmates(s);
+            => CommonRoomSystem.Focused(s) ? CommonRoomSystem.StudentsHere(s, CommonRoomSystem.FocusPlace(s))
+            : Visiting(s) ? SchoolRoomsSystem.Students(s, s.places.visitFocus - 1) : SocialSystem.ActiveClassmates(s);
 
         public static RoomInventory EnsureOwn(GameState s, string placeId = Classroom)
         {
@@ -239,7 +249,7 @@ namespace ClassAndClan.Game
         {
             int roomId = room?.id ?? -1;
             var profile = Profile(s);
-            var rng = new Random(unchecked(s.seed + roomId * 7919));
+            var rng = new Random(unchecked(s.seed + RoomSalt(placeId, roomId)));
             bool special = room != null && (room.kind == "ep" || room.kind == "stem");
             var inv = new RoomInventory { placeId = placeId, roomId = roomId, detailed = detailed,
                 classFund = 350 + 50 * Math.Sign(profile.BudgetPercent) + (special ? 100 : 0) };
@@ -311,7 +321,7 @@ namespace ClassAndClan.Game
                 if (x.units.Select(u => u.studentId).SequenceEqual(seats)) continue;
                 // string.GetHashCode สุ่มต่างกันทุกครั้งที่เปิดเกมบน .NET ใหม่ จึงรวมรหัสตัวอักษรเองให้ได้ค่าเดิมเสมอ
                 int salt = x.id.Aggregate(17, (h, c) => unchecked(h * 31 + c));
-                var rng = new Random(unchecked(s.seed + inv.roomId * 7919 + salt));
+                var rng = new Random(unchecked(s.seed + RoomSalt(inv.placeId, inv.roomId) + salt));
                 int baseline = Clamp(x.condition);
                 var next = new List<RoomUnitRuntime>(seats.Count);
                 foreach (int id in seats)
@@ -358,8 +368,9 @@ namespace ClassAndClan.Game
             return ScoreRaw(inv);
         }
 
-        public static int ComputeRoomCondition(GameState s, string placeId = Classroom)
+        public static int ComputeRoomCondition(GameState s, string placeId = null)
         {
+            placeId ??= CommonRoomSystem.FocusPlace(s);
             var inv = Ensure(s, placeId);
             // ห้องที่เดินดูอยู่ไม่ใช่อาคารห้องเรียนของผู้เล่น ให้แค่คะแนนห้องนั้น ไม่เขียนทับสภาพอาคาร
             if (placeId == Classroom && Visiting(s)) return inv == null ? -1 : Score(inv);
@@ -369,7 +380,7 @@ namespace ClassAndClan.Game
             return building.condition;
         }
 
-        public static RoomItemRuntime Item(GameState s, string id, string placeId = Classroom)
+        public static RoomItemRuntime Item(GameState s, string id, string placeId = null)
             => Ensure(s, placeId)?.items.Find(x => x.id == id);
 
         public static IEnumerable<RoomItemRuntime> ActiveFaults(GameState s, string placeId)
@@ -381,7 +392,7 @@ namespace ClassAndClan.Game
         }
 
         internal static Random TurnRandom(GameState s, RoomInventory inv, int salt = 0)
-            => new Random(unchecked(s.seed + inv.roomId * 7919 + s.clock.Turn * 104729 + salt * 15485863));
+            => new Random(unchecked(s.seed + RoomSalt(inv.placeId, inv.roomId) + s.clock.Turn * 104729 + salt * 15485863));
 
         // ---------- เวลาเดิน ----------
 
@@ -444,7 +455,9 @@ namespace ClassAndClan.Game
 
         public static void OnMonday(GameState s)
         {
-            if (s?.places != null) s.places.visitFocus = 0;
+            SchoolRoomsSystem.Leave(s);
+            // ห้องส่วนกลางเดินเวลาแยกจากห้องเรียน (งบ ของสึก คิวซ่อมของครูผู้ดูแล)
+            CommonRoomSystem.OnMonday(s);
             var inv = EnsureOwn(s);
             if (inv == null) return;
             var rng = TurnRandom(s, inv);
@@ -471,7 +484,8 @@ namespace ClassAndClan.Game
 
         internal static void CompleteRepairs(GameState s)
         {
-            if (s?.places != null) s.places.visitFocus = 0;
+            SchoolRoomsSystem.Leave(s);
+            CommonRoomSystem.OnTurnStart(s);
             var inv = EnsureOwn(s);
             if (inv == null) return;
             var rng = TurnRandom(s, inv);

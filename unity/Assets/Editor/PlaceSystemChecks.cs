@@ -130,7 +130,7 @@ namespace ClassAndClan.EditorTools
                 if (!ok) failures.Add(msg);
             }
 
-            // 1. ตรวจสอบนิยาม Catalog โซน 1 และสถานที่ทั้ง 4 จุด (รวม 17 กิจกรรมของ Phase 1.1 + 1.2)
+            // 1. ตรวจสอบนิยาม Catalog โซน 1 และสถานที่ทั้ง 4 จุด (15 กิจกรรม ส่วนการอ่านในห้องสมุดอยู่ใน LibrarySystem)
             Check(PlaceCatalog.Zones.Length == 5, "Expected 5 school zones in PlaceCatalog");
             Check(PlaceCatalog.Places.Length >= 4, "Expected at least 4 places in Zone 1");
             int totalActions = 0;
@@ -142,7 +142,7 @@ namespace ClassAndClan.EditorTools
                 foreach (var a in p.Actions)
                     Check(PlaceCatalog.FindAction(a.Id) == a, "FindAction failed for " + a.Id);
             }
-            Check(totalActions >= 17, "Expected at least 17 actions across Zone 1 in Phase 1.2");
+            Check(totalActions >= 15, "Expected at least 15 actions across Zone 1 (reading moved to LibrarySystem)");
 
             // 2. ตรวจสอบ Localization 5 ภาษาและห้ามมี middle dot ·
             foreach (string lang in Languages)
@@ -232,6 +232,9 @@ namespace ClassAndClan.EditorTools
             var meenClassOcc = PlaceNpcPresence.GetOccupants(sCoop, PlaceCatalog.PlaceClassroom).First(o => o.IsStudent && o.Student.id == 1);
             var rSweet = PlaceSystem.Run(sCoop, PlaceCatalog.ActClassroomNoteSweet, meenClassOcc);
             Check(rSweet.Ok, "classroom_note_sweet should succeed");
+            var sweetDef = PlaceCatalog.FindAction(PlaceCatalog.ActClassroomNoteSweet);
+            Check(PlaceSystem.DoneThisTurn(sCoop, sweetDef, meenClassOcc) && !PlaceSystem.CanRun(sCoop, sweetDef, meenClassOcc, out string sweetAgain)
+                && sweetAgain == "game.place.err.turn_limit", "a classroom note is once per friend per turn");
             var romLink = RomanceSystem.Link(sCoop, 1);
             Check(romLink != null && romLink.playerFeel > 0, "sweet desk note must grow playerFeel when open");
 
@@ -240,6 +243,7 @@ namespace ClassAndClan.EditorTools
             int beforeCunning = sCoop.player.skills[4];
             var rTease = PlaceSystem.Run(sCoop, PlaceCatalog.ActClassroomNoteTease, guyClassOcc);
             Check(rTease.Ok && rTease.NegativeNote, "classroom_note_tease should succeed with NegativeNote");
+            Check(!PlaceSystem.DoneThisTurn(sCoop, sweetDef, guyClassOcc), "the same note is still open for another friend");
             Check(sCoop.player.suspicion > beforeSusp && sCoop.player.skills[4] > beforeCunning,
                 "tease note must raise suspicion and cunning skill");
 
@@ -326,8 +330,11 @@ namespace ClassAndClan.EditorTools
 
             var sEv = MakeTestState("stem", classroomCond: 25, libraryCond: 88);
             // บัฟโฟกัสอัตโนมัติจากห้องสมุดสภาพดีเยี่ยม
-            var rLibGreat = PlaceSystem.Run(sEv, PlaceCatalog.ActLibraryStudy);
-            Check(rLibGreat.Ok && PlaceSystem.HasLibraryFocusBuff(sEv), "library_study in excellent library must grant LibraryFocusBuff");
+            var readBook = LibraryCatalog.Books.First(b => b.Kind == BookKind.Text && LibrarySystem.Plan(sEv, b, true).Why == null);
+            bool calmLibrary = LibrarySystem.Quiet(sEv) >= LibraryCatalog.QuietGood;
+            var rLibGreat = LibrarySystem.Read(sEv, readBook, true);
+            Check(rLibGreat.Ok && rLibGreat.FocusBuff == calmLibrary && PlaceSystem.HasLibraryFocusBuff(sEv) == calmLibrary, "reading a textbook in a quiet library must grant LibraryFocusBuff");
+            if (PlaceEventSystem.HasPendingAt(sEv, PlaceCatalog.PlaceLibrary)) PlaceEventSystem.ResolveChoice(sEv, 0);
 
             // ทดสอบอีเวนต์แอร์เสีย -> จดบันทึกยื่นสภา
             Check(PlaceEventSystem.ForceTrigger(sEv, PlaceEventSystem.EvClassAcBroken), "ForceTrigger EvClassAcBroken");
@@ -386,7 +393,7 @@ namespace ClassAndClan.EditorTools
             {
                 var first = RoomDamageCatalog.CausesOf(d.Id).FirstOrDefault();
                 Check(first != null && first.IsWear, "wear cause first " + d.Id);
-                Check(RoomDamageCatalog.RiskyOf(d.Id).Any(), "risky actions for " + d.Id);
+                if (d.PlaceId == PlaceCatalog.PlaceClassroom) Check(RoomDamageCatalog.RiskyOf(d.Id).Any(), "risky actions for " + d.Id);
             }
             Check(RoomDamageCatalog.Causes.All(k => RoomDamageCatalog.RepairFor(k.Id) != null && RoomItemCatalog.All.Any(d => d.Id == k.Item)), "every cause has a repair");
             Check(RoomDamageCatalog.Risky.All(r => RoomDamageCatalog.Cause(r.Cause)?.Item == r.Item), "risky actions damage their own item");
@@ -404,7 +411,8 @@ namespace ClassAndClan.EditorTools
             var roomState = MakeTestState("stem", 51);
             var inv = RoomItemSystem.Ensure(roomState);
             Check(inv.items.Select(x => x.id).Distinct().Count() == 40, "40 unique items");
-            Check(RoomItemCatalog.All.GroupBy(d => d.SubZone).Select(g => g.Count()).SequenceEqual(new[] {9,5,6,6,4,6,4}), "zone sizes");
+            var classItems = RoomItemCatalog.All.Where(d => d.PlaceId == PlaceCatalog.PlaceClassroom).ToList();
+            Check(classItems.GroupBy(d => d.SubZone).Select(g => g.Count()).SequenceEqual(new[] {9,5,6,6,4,6,4}), "zone sizes");
             Check(inv.items.Where(x => x.units.Count > 0).Select(x => x.id).SequenceEqual(new[] {"student_desks", "student_chairs"})
                 && inv.items.Find(x => x.id == "student_desks").units.Select(u => u.studentId).SequenceEqual(new[] {0, 1, 2}),
                 "per-seat units follow the roster");
@@ -420,7 +428,7 @@ namespace ClassAndClan.EditorTools
             RoomItemSystem.SetCondition(Item("board"), 0);
             Item("student_desks").tier = 3;
             int score = RoomItemSystem.ComputeRoomCondition(roomState);
-            int weights = RoomItemCatalog.All.Sum(d => d.Weight);
+            int weights = classItems.Sum(d => d.Weight);
             Check(score == (int)Math.Round(50.0 * (weights - 5) / weights) + 6 && score == roomState.world.buildings[0].condition, "weighted condition");
             Check(RoomItemSystem.ActiveFaults(roomState, "classroom").Single().id == "board", "fault detection");
             // ระบบสภาซ่อนไว้: ไม่มีปุ่มแจ้งสภา แต่เหตุการณ์แอร์พังยังเก็บธงไว้ได้
@@ -602,8 +610,9 @@ namespace ClassAndClan.EditorTools
             var decay = typeof(TurnEngine).GetMethod("ApplyTurnStatDecay", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
             var hotGood = MakeTestState("regular", 80);
             var hotBad = MakeTestState("regular", 80);
-            foreach (var x in RoomItemSystem.Ensure(hotGood).items) RoomItemSystem.SetCondition(x, 80);
-            foreach (var x in RoomItemSystem.Ensure(hotBad).items) RoomItemSystem.SetCondition(x, 80);
+            // สภาพ 70: ทั้งสองห้องอยู่ระดับปกติของโซน จึงวัดผลของแอร์กับพัดลมล้วน ๆ (75 ขึ้นไปได้โบนัสโซน ต่ำกว่า 40 โดนหักโซน)
+            foreach (var x in RoomItemSystem.Ensure(hotGood).items) RoomItemSystem.SetCondition(x, 70);
+            foreach (var x in RoomItemSystem.Ensure(hotBad).items) RoomItemSystem.SetCondition(x, 70);
             RoomItemSystem.SetCondition(RoomItemSystem.Item(hotBad, "ac_unit"), 5);
             RoomItemSystem.SetCondition(RoomItemSystem.Item(hotBad, "ceiling_fans"), 5);
             foreach (var st in new[] { hotGood, hotBad }) { st.player.happiness = 60; st.player.fatigue = 40; }
@@ -611,6 +620,15 @@ namespace ClassAndClan.EditorTools
             decay.Invoke(null, new object[] { hotBad, hotBad.clock.Turn, 30, 60, false });
             Check(hotGood.player.happiness - hotBad.player.happiness == 2 && hotBad.player.fatigue - hotGood.player.fatigue == 6,
                 "broken AC and fans drain happiness and add fatigue");
+            Check(RoomPillarSystem.HappinessDrainDelta(hotGood) == 0 && RoomPillarSystem.HappinessDrainDelta(hotBad) == 0,
+                "the AC check compares rooms without any zone bonus or penalty");
+            // ห้องสภาพดีเยี่ยมได้โบนัสโซน แอร์กับพัดลมพังแล้วเสียโบนัสนี้ไปด้วย
+            foreach (var st in new[] { hotGood, hotBad })
+                foreach (var x in RoomItemSystem.Ensure(st).items) RoomItemSystem.SetCondition(x, 80);
+            RoomItemSystem.SetCondition(RoomItemSystem.Item(hotBad, "ac_unit"), 5);
+            RoomItemSystem.SetCondition(RoomItemSystem.Item(hotBad, "ceiling_fans"), 5);
+            Check(RoomPillarSystem.HappinessDrainDelta(hotBad) - RoomPillarSystem.HappinessDrainDelta(hotGood) == 1,
+                "broken AC and fans also lose the excellent Utilities zone bonus");
             // ข่าวเตือนขึ้นครั้งเดียวต่อการพัง · ซ่อมแล้วพังอีกก็เตือนอีก
             int Feeds() => hotBad.feed.Count(f => f.key == "game.room.effect.feed.ac_unit");
             RoomItemEffects.Notify(hotBad);
@@ -628,6 +646,11 @@ namespace ClassAndClan.EditorTools
             const System.Reflection.BindingFlags methods = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
             typeof(PlaceView).GetMethod("OpenPlaceModal", methods).Invoke(view, new object[] {PlaceCatalog.FindPlace("classroom")});
             Check(host.Q("gm-place-modal") != null && host.Q(className: "ri-tile") == null, "compact overview");
+            // ห้องเรียน: แถวผู้เล่น 1 แถวกับเพื่อนทุกคน เมนูหุบอยู่ และไม่มีรายการกิจกรรมท้ายหน้า
+            int mateRows = PlaceNpcPresence.GetOccupants(uiState, "classroom").Count + 1;
+            Check(host.Query(className: "pl-mate").ToList().Count == mateRows && host.Query("pl-mate-talk").ToList().Count == mateRows - 1
+                && host.Query("pl-mate-act").ToList().Count == mateRows && host.Q(className: "pl-mate-menu") == null
+                && host.Q(className: "pl-act-card") == null, "classroom people rows replace the activity list");
             void OpenItems() => typeof(PlaceView).GetMethod("OpenRoomItems", methods).Invoke(view, new object[] {RoomItemSystem.Ensure(uiState)});
             int RealTiles() => host.Query(className: "ri-tile").ToList().Count(t => !t.ClassListContains("blank"));
             OpenItems();
