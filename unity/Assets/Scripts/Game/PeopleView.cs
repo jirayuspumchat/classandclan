@@ -544,11 +544,13 @@ namespace ClassAndClan.Game
             }
         }
 
+        static string PartyFilterId(int i) => i >= 0 && i < GameCatalog.Parties.Length ? GameCatalog.Parties[i].Id : "p" + i;
+
         bool MatchesPartyFilter(Student s)
         {
             if (_partyFilter == "all") return true;
             if (_partyFilter == "none") return s.party < 0;
-            return s.party >= 0 && s.party < GameCatalog.Parties.Length && GameCatalog.Parties[s.party].Id == _partyFilter;
+            return s.party >= 0 && PartyFilterId(s.party) == _partyFilter;
         }
 
         bool MatchesRoleFilter(Student s)
@@ -797,12 +799,19 @@ namespace ClassAndClan.Game
                 ? Loc.Get(baseKey)
                 : Loc.Format("game.people.filter.active", Loc.Get(baseKey), Loc.Get(valPrefix + current));
 
+        string PartyFilterName()
+        {
+            for (int i = 0; i < _state.world.parties.Count; i++)
+                if (PartyFilterId(i) == _partyFilter) return GameText.Party(_state, i);
+            return "";
+        }
+
         string PartyChipLabel()
         {
             if (_partyFilter == "all") return Loc.Get("game.people.filter.party");
             string val = _partyFilter == "none"
                 ? Loc.Get("game.people.party_none")
-                : Loc.Get("game.party." + _partyFilter);
+                : PartyFilterName();
             return Loc.Format("game.people.filter.active", Loc.Get("game.people.filter.party"), val);
         }
 
@@ -889,8 +898,11 @@ namespace ClassAndClan.Game
             {
                 ("all", Loc.Get("game.people.party_all"), ""),
             };
-            foreach (var p in GameCatalog.Parties)
-                opts.Add((p.Id, Loc.Get("game.party." + p.Id), ""));
+            for (int i = 0; i < _state.world.parties.Count; i++)
+            {
+                if (_state.world.parties[i] == null || _state.world.parties[i].disbanded) continue;
+                opts.Add((PartyFilterId(i), GameText.Party(_state, i), ""));
+            }
             opts.Add(("none", Loc.Get("game.people.party_none"), ""));
             return opts;
         }
@@ -1017,7 +1029,7 @@ namespace ClassAndClan.Game
             var mood = PeopleSystem.MoodOf(_state, s);
             var avatarWrap = Box("gm-person-avatar-wrap");
             var ring = Box("gm-person-avatar-ring");
-            string ringHex = PeopleSystem.PartyRingHex(s, isMe);
+            string ringHex = PeopleSystem.PartyRingHex(s, isMe, _state);
             if (!string.IsNullOrEmpty(ringHex))
             {
                 var col = ChibiView.Hex(ringHex);
@@ -1213,7 +1225,7 @@ namespace ClassAndClan.Game
                 // ===== หัวการ์ด: รูปพร้อมขอบสีพรรค + ชื่อ + ประโยคแนะนำตัว + อารมณ์ ประเภท ความเข้ากันได้ =====
                 var top = Box("gm-modal-top");
                 var ring = Box("gm-modal-avatar-ring");
-                string ringHex = PeopleSystem.PartyRingHex(s, isMe);
+                string ringHex = PeopleSystem.PartyRingHex(s, isMe, _state);
                 if (!string.IsNullOrEmpty(ringHex))
                 {
                     var col = ChibiView.Hex(ringHex);
@@ -1245,12 +1257,12 @@ namespace ClassAndClan.Game
 
                 // บรรทัดใต้ชื่อเขียนเป็นประโยค ไม่ใช้ตัวคั่นต่อกัน (กติกาภาษาข้อ 6)
                 string roomLabel = room != null ? GameText.RoomLabel(room) : "";
-                bool hasParty = s.party >= 0 && s.party < GameCatalog.Parties.Length;
+                bool hasParty = s.party >= 0 && s.party < _state.world.parties.Count;
                 // คนที่เรียนจบหรือไม่มีห้องแล้ว ไม่ขึ้นประโยค "อยู่ห้อง ..." ที่แหว่ง
                 string subLine = room == null || SocialSystem.IsGraduatedOrInactive(s)
                     ? Loc.Format("game.people.modal.sub_graduated", nick)
                     : hasParty
-                        ? Loc.Format("game.people.modal.sub_party", nick, roomLabel, GameText.Party(s.party))
+                        ? Loc.Format("game.people.modal.sub_party", nick, roomLabel, GameText.Party(_state, s.party))
                         : Loc.Format("game.people.modal.sub_noparty", nick, roomLabel);
                 info.Add(Text(subLine, "gm-modal-sub"));
                 info.Add(Text(GameText.Measurements(chibi.Data), "gm-modal-sub"));
@@ -1618,10 +1630,10 @@ namespace ClassAndClan.Game
             string clubId = PeopleSystem.EffectiveClubOf(_state, s);
             grid.Add(SpecCell(Loc.Get("game.people.profile.club"),
                 !string.IsNullOrEmpty(clubId) ? ClubCatalog.DisplayName(clubId) : Loc.Get("game.people.profile.none_yet"), emptySlot: string.IsNullOrEmpty(clubId)));
-            string partyVal = s.party >= 0 && s.party < GameCatalog.Parties.Length ? GameText.Party(s.party) : Loc.Get("game.people.profile.none_yet");
+            string partyVal = s.party >= 0 && s.party < _state.world.parties.Count ? GameText.Party(_state, s.party) : Loc.Get("game.people.profile.none_yet");
             grid.Add(SpecCell(Loc.Get("game.people.filter.party"), partyVal, emptySlot: s.party < 0));
-            string colorVal = s.color >= 0 && s.color < 5 ? Loc.Get("game.people.sport_color." + s.color) : Loc.Get("game.people.profile.not_set");
-            grid.Add(SpecCell(Loc.Get("game.people.profile.color"), colorVal, emptySlot: s.color < 0));
+            string colorVal = Loc.Get("game.people.sport_color." + SchoolEventSystem.HouseOf(_state, s.id));
+            grid.Add(SpecCell(Loc.Get("game.people.profile.color"), colorVal, emptySlot: false));
             string grpBase = s.group >= 0 && s.group < CreationCatalog.Groups.Length
                 ? Loc.Get("cc.group." + CreationCatalog.Groups[s.group]) : "-";
             // แสดงแค่กลุ่มหลัก ไม่แสดงประเภทย่อยและแก๊งที่สังกัด (ผู้ออกแบบสั่งซ่อน 2026-11-30)

@@ -21,6 +21,7 @@ namespace ClassAndClan.UI
         readonly Action _onBack;
         List<SaveHeader> _saves;
         bool _closed;
+        bool _delMode;
 
         public VisualElement Root { get; }
 
@@ -59,7 +60,15 @@ namespace ClassAndClan.UI
             Tap(back, Back, SfxId.None);
             header.Add(back);
             header.Add(Text(Loc.Get("menu.load"), "lg-title", "bold"));
+            var del = Box("lg-icon-button", "lg-del-toggle");
+            del.EnableInClassList("on", _delMode);
+            del.Add(Icon(LineIconKind.ItemTrashBin, "cc-icon"));
+            Tap(del, () => { _delMode = !_delMode; Build(); }, SfxId.Select);
+            header.Add(del);
             Root.Add(header);
+
+            if (_delMode && _saves.Count > 0)
+                Root.Add(Text(Loc.Get("load.delete_hint"), "lg-del-hint", "medium"));
 
             var scroll = new ScrollView(ScrollViewMode.Vertical);
             scroll.AddToClassList("lg-scroll");
@@ -100,6 +109,7 @@ namespace ClassAndClan.UI
             card.Add(Box("lg-top-rule"));
             card.Add(Text(Date(save), "lg-top-date"));
             if (save.auto) card.Add(Text(Loc.Get("load.auto"), "lg-auto"));
+            card.EnableInClassList("del", _delMode);
             Tap(card, () => Pick(save), SfxId.None);
             return card;
         }
@@ -121,6 +131,7 @@ namespace ClassAndClan.UI
             right.Add(Text(Date(save), "lg-row-date"));
             if (save.auto) right.Add(Text(Loc.Get("load.auto"), "lg-auto"));
             row.Add(right);
+            row.EnableInClassList("del", _delMode);
             Tap(row, () => Pick(save), SfxId.None);
             return row;
         }
@@ -155,6 +166,7 @@ namespace ClassAndClan.UI
         void Pick(SaveHeader save)
         {
             if (_closed) return;
+            if (_delMode) { Confirm(save); return; }
             var state = SaveSlots.Load(save);
             if (state == null)
             {
@@ -166,6 +178,37 @@ namespace ClassAndClan.UI
             _closed = true;
             Root.RemoveFromHierarchy();
             _onLoad(state);
+        }
+
+        void Confirm(SaveHeader save)
+        {
+            Root.Q("lg-confirm")?.RemoveFromHierarchy();
+            var scrim = Box("lg-confirm");
+            scrim.name = "lg-confirm";
+            Tap(scrim, () => scrim.RemoveFromHierarchy(), SfxId.SheetClose);
+            var card = Box("lg-confirm-card");
+            card.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
+            card.Add(Text(Loc.Get("load.delete_title"), "lg-confirm-title", "bold"));
+            card.Add(Text(Name(save) + "  " + Date(save), "lg-confirm-sub", "medium"));
+            card.Add(Text(Loc.Get("load.delete_warn"), "lg-confirm-warn"));
+            var btns = Box("lg-confirm-btns");
+            var no = Box("lg-confirm-btn");
+            no.Add(Text(Loc.Get("load.delete_cancel"), "lg-confirm-btn-txt", "bold"));
+            Tap(no, () => scrim.RemoveFromHierarchy(), SfxId.SheetClose);
+            var yes = Box("lg-confirm-btn", "danger");
+            yes.Add(Text(Loc.Get("load.delete_do"), "lg-confirm-btn-txt", "bold"));
+            Tap(yes, () =>
+            {
+                scrim.RemoveFromHierarchy();
+                if (SaveSlots.Delete(save)) _saves.Remove(save);
+                if (_saves.Count == 0) _delMode = false;
+                Build();
+            }, SfxId.Select);
+            btns.Add(no);
+            btns.Add(yes);
+            card.Add(btns);
+            scrim.Add(card);
+            Root.Add(scrim);
         }
 
         /// <summary>กลับหน้าเปิดเกม · ใช้กับปุ่ม Esc และปุ่มย้อนกลับของ Android ด้วย</summary>

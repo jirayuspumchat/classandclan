@@ -2242,10 +2242,10 @@ namespace ClassAndClan.Game
 
         (VisualElement scrim, VisualElement card) CreateCenterModal(bool allowScrimClose)
         {
-            var scrim = Box("st-modal-scrim");
+            var scrim = Box("st-modal-scrim", "mid");   // หน้าต่างเรื่องราวชมรมอยู่กลางจอ ไม่ติดขอบล่าง
             if (allowScrimClose) Tap(scrim, () => { SfxPlayer.Play(SfxId.SheetClose); CloseOverlay(); }, SfxId.None);
 
-            var card = Box("st-modal-card");
+            var card = Box("st-modal-card", "mid");
             card.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
             scrim.Add(card);
             _overlayHost.Add(scrim);
@@ -2257,7 +2257,7 @@ namespace ClassAndClan.Game
             Tween.Run(card, 0.3f, Easing.OutCubic, t =>
             {
                 scrim.style.opacity = Mathf.Clamp01(t * 1.6f);
-                card.style.translate = new Translate(0, 160f * (1f - t));
+                card.style.translate = new Translate(0, 40f * (1f - t));
             });
             return (scrim, card);
         }

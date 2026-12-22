@@ -62,3 +62,22 @@
 
 /* เซฟอัตโนมัติ: ข้อความเล็กสีมิ้นต์ใต้วันที่ */
 .lg-auto { margin-top: 4px; font-size: 11px; color: var(--mint-mid); }
+
+/* โหมดลบเซฟ */
+.lg-del-toggle.on { background-color: #FEE2E2; }
+.lg-del-toggle.on .cc-icon { color: #DC2626; }
+.lg-del-hint { font-size: 13px; color: #B91C1C; margin: 0 16px 6px 16px; white-space: normal; }
+.lg-top-card.del, .lg-row.del { background-color: #FEE2E2; }
+.lg-confirm {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(15, 23, 42, 0.45); align-items: center; justify-content: center; padding: 24px;
+}
+.lg-confirm-card { background-color: var(--bg); border-radius: var(--r-sheet); padding: 20px 18px 16px 18px; align-self: stretch; }
+.lg-confirm-title { font-size: 18px; color: var(--ink); white-space: normal; }
+.lg-confirm-sub { font-size: 13px; color: var(--ink-2); margin-top: 6px; white-space: normal; }
+.lg-confirm-warn { font-size: 13px; color: #B91C1C; margin-top: 8px; white-space: normal; }
+.lg-confirm-btns { flex-direction: row; margin-top: 16px; }
+.lg-confirm-btn { flex-grow: 1; flex-basis: 0; min-height: 44px; margin: 0 4px; border-radius: var(--r-choice); background-color: var(--surface); align-items: center; justify-content: center; }
+.lg-confirm-btn.danger { background-color: #DC2626; }
+.lg-confirm-btn-txt { font-size: 14px; color: var(--ink); }
+.lg-confirm-btn.danger .lg-confirm-btn-txt { color: #FFFFFF; }

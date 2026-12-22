@@ -35,12 +35,13 @@ namespace ClassAndClan.Game
         PeopleView _peopleView;
         StudyView _studyView;
         PlaceView _placeView;
+        LifeView _lifeView;
         VisualElement _statPopup;
         bool _busy, _animateToday, _closed;
         const int InitialFeedDays = 12;
         const int FeedDaysStep = 12;
 
-        bool _meMounted, _peopleMounted, _studyMounted, _placesMounted;
+        bool _meMounted, _peopleMounted, _studyMounted, _placesMounted, _lifeMounted;
         bool _meDirty, _studyDirty, _placesDirty;
         int _clearanceShownTurn = -1;
         int _visibleFeedDays = InitialFeedDays;
@@ -73,6 +74,13 @@ namespace ClassAndClan.Game
             });
         }
 
+        LifeView EnsureLifeView() => _lifeView ?? (_lifeView = new LifeView(
+            _state,
+            Root,
+            Toast,
+            () => SyncOtherViews("life"),
+            st => EnsurePeopleView().OpenStudentProfile(st, SyncViews)));
+
         PeopleView EnsurePeopleView() => _peopleView ?? (_peopleView = new PeopleView(_state, Root, ShowActivityFeed, ShowPeopleTab, SyncViews));
 
         // ปุ่ม "ไปดูห้อง" ในการ์ดคนที่เปิดจากแท็บอื่น ต้องสลับมาแท็บผู้คนด้วย
@@ -80,6 +88,7 @@ namespace ClassAndClan.Game
         {
             _studyView?.CloseOverlay();
             _placeView?.CloseOverlay();
+            _lifeView?.CloseOverlay();
             SelectTab("people");
         }
 
@@ -87,6 +96,7 @@ namespace ClassAndClan.Game
         {
             _studyView?.CloseOverlay();
             _placeView?.CloseOverlay();
+            _lifeView?.CloseOverlay();
             SelectTab("me");
         }
 
@@ -165,6 +175,7 @@ namespace ClassAndClan.Game
             _statPopup = null;
             _studyView?.CloseOverlay();
             _placeView?.CloseOverlay();
+            _lifeView?.CloseOverlay();
             Root.Clear();
             _pageList.Clear();
             _tabList.Clear();
@@ -172,6 +183,7 @@ namespace ClassAndClan.Game
             _peopleMounted = false;
             _studyMounted = false;
             _placesMounted = false;
+            _lifeMounted = false;
             _meDirty = false;
             _studyDirty = false;
             _placesDirty = false;
@@ -194,12 +206,17 @@ namespace ClassAndClan.Game
                     page = EnsureStudyView().Build();
                     _studyMounted = true;
                 }
+                else if (id == "life" && _tab == "life")
+                {
+                    page = EnsureLifeView().Build();
+                    _lifeMounted = true;
+                }
                 else if (id == "places" && _tab == "places")
                 {
                     page = EnsurePlaceView().Build();
                     _placesMounted = true;
                 }
-                else if (id == "me" || id == "people" || id == "study" || id == "places")
+                else if (id == "me" || id == "people" || id == "study" || id == "places" || id == "life")
                 {
                     // สร้างเฉพาะแท็บที่เปิดอยู่ ลดการวาดตัวละครและจัดเลย์เอาต์ของแท็บที่ซ่อนไว้ทุกเทิร์น
                     page = Box("gm-page");
@@ -265,6 +282,26 @@ namespace ClassAndClan.Game
             else if (st.pendingExamKind != StudyPlan.ExamNone)
             {
                 EnsureStudyView().OpenExamSessionModal();
+            }
+            else if (StudentCouncilSystem.PendingVote(_state))
+            {
+                EnsureLifeView().OpenElectionModal(() => Build());
+            }
+            else if (StudentCouncilSystem.PendingSession(_state).Length > 0)
+            {
+                EnsureLifeView().OpenSessionModal(() => Build());
+            }
+            else if (StudentCouncilSystem.PendingDrama(_state).Length > 0)
+            {
+                EnsureLifeView().OpenDramaModal(() => Build());
+            }
+            else if (SchoolEventSystem.Pending(_state) != null)
+            {
+                EnsureStudyView().OpenSchoolEventModal();
+            }
+            else if (FutureSystem.Pending(_state) != null)
+            {
+                EnsureStudyView().OpenFutureModal();
             }
             else if (ClassroomEventSystem.Pending(_state) != null)
             {
@@ -368,6 +405,13 @@ namespace ClassAndClan.Game
             who.Add(Text(GameText.Measurements(c), "gm-status"));
             top.Add(who);
 
+            var saveBtn = Box("gm-round-button", "gm-save-button");
+            saveBtn.name = "gm-save";
+            saveBtn.tooltip = Loc.Get("game.menu.save");
+            saveBtn.Add(Icon(LineIconKind.Folder, "gm-round-icon"));
+            Tap(saveBtn, SaveCopy);
+            top.Add(saveBtn);
+
             _gear = Box("gm-round-button");
             _gear.name = "gm-settings";
             _gear.tooltip = Loc.Get("game.menu.settings");
@@ -380,7 +424,7 @@ namespace ClassAndClan.Game
             var day = Box("gm-day");
             day.Add(Text(Loc.Format("game.week_label", _state.clock.week), "gm-week-label", "medium"));
             day.Add(Text(Loc.Get("game.day." + _state.clock.day), "gm-day-title", "bold"));
-            string countdown = GameText.Countdown(_state.clock);
+            string countdown = GameText.Countdown(_state);
             if (countdown.Length > 0) day.Add(Text(countdown, "gm-countdown"));
             dayRow.Add(day);
 
@@ -634,9 +678,28 @@ namespace ClassAndClan.Game
                 _feed.Add(loadOlder);
             }
 
+            // เรื่องชนิดเดียวกันในวันเดียวกันรวมเป็นก้อนเดียว (กดดูเพิ่มได้) ฟีดจะสั้นลงและอ่านง่ายขึ้น
+            var seenInTurn = new Dictionary<string, List<FeedEntry>>();
+            var groupOf = new Dictionary<FeedEntry, List<FeedEntry>>();
+            foreach (var entry in entries)
+            {
+                int gt = (entry.week - 1) * 3 + entry.day;
+                if (string.IsNullOrEmpty(entry.key) || entry.key == "game.feed.class.learned") continue;
+                string gk = gt + "|" + entry.key;
+                if (!seenInTurn.TryGetValue(gk, out var list))
+                {
+                    list = new List<FeedEntry>();
+                    seenInTurn[gk] = list;
+                }
+                list.Add(entry);
+                groupOf[entry] = list;
+            }
+
             foreach (var entry in entries)
             {
                 int turn = (entry.week - 1) * 3 + entry.day;
+                if (groupOf.TryGetValue(entry, out var members) && members.Count > 1 && members[0] != entry)
+                    continue; // อยู่ในก้อนที่แสดงไปแล้ว
                 if (turn != lastTurn)
                 {
                     _feed.Add(Divider(entry.week, entry.day, turn == today));
@@ -647,6 +710,10 @@ namespace ClassAndClan.Game
                 {
                     var cardData = StudyPlan.ParseLearnedNote(_state, entry);
                     row = cardData != null ? BuildLearnedNoteEntry(cardData) : BuildPlainFeedEntry(entry);
+                }
+                else if (groupOf.TryGetValue(entry, out var grp) && grp.Count > 1)
+                {
+                    row = BuildGroupedFeedEntry(grp);
                 }
                 else
                 {
@@ -789,9 +856,62 @@ namespace ClassAndClan.Game
         {
             var row = Box("gm-entry");
             var kind = Enum.TryParse(entry.icon, out LineIconKind parsed) ? parsed : LineIconKind.Info;
-            row.Add(Icon(kind, "gm-entry-icon"));
+            var badge = Box("gm-entry-badge", FeedTone(kind));
+            badge.Add(Icon(kind, "gm-entry-icon"));
+            row.Add(badge);
             row.Add(Text(GameText.Feed(_state, entry), "gm-entry-text"));
             return row;
+        }
+
+        /// <summary>สีประจำหมวดของเรื่องในฟีด ให้แยกหมวดได้ด้วยสายตา (เรียน · คน · หัวใจ · เงินและรางวัล · เตือน · ทั่วไป)</summary>
+        static string FeedTone(LineIconKind kind)
+        {
+            switch (kind)
+            {
+                case LineIconKind.Book: case LineIconKind.BookCrit: case LineIconKind.BookWarn:
+                case LineIconKind.GraduationCap: case LineIconKind.ExamPaper: case LineIconKind.School:
+                case LineIconKind.PlaceClassroom: case LineIconKind.PlaceLibrary: case LineIconKind.PlaceLab:
+                case LineIconKind.PlaceTeachersRoom: case LineIconKind.Search:
+                    return "t-study";
+                case LineIconKind.Users: case LineIconKind.Chat: case LineIconKind.Megaphone:
+                    return "t-people";
+                case LineIconKind.Heart: case LineIconKind.Smile:
+                    return "t-heart";
+                case LineIconKind.Coin: case LineIconKind.Trophy: case LineIconKind.Star: case LineIconKind.Flag:
+                    return "t-reward";
+                case LineIconKind.FaceWarn: case LineIconKind.FaceCrit: case LineIconKind.Wrench:
+                case LineIconKind.MedicalCross: case LineIconKind.Clock:
+                    return "t-warn";
+                case LineIconKind.Check: case LineIconKind.Shield:
+                    return "t-good";
+                default:
+                    return "t-plain";
+            }
+        }
+
+        /// <summary>เรื่องชนิดเดียวกันหลายเรื่องในวันเดียว: แสดงเรื่องแรก แล้วมีปุ่มกดดูที่เหลือ</summary>
+        VisualElement BuildGroupedFeedEntry(List<FeedEntry> members)
+        {
+            var wrap = Box("gm-entry-group");
+            wrap.Add(BuildPlainFeedEntry(members[0]));
+            var extra = Box("gm-entry-extra");
+            extra.style.display = DisplayStyle.None;
+            for (int i = 1; i < members.Count; i++) extra.Add(BuildPlainFeedEntry(members[i]));
+            wrap.Add(extra);
+
+            int more = members.Count - 1;
+            var chip = Box("gm-entry-more");
+            var label = Text(Loc.Format("game.feed.more_similar", more), "gm-entry-more-txt", "bold");
+            chip.Add(label);
+            bool open = false;
+            Tap(chip, () =>
+            {
+                open = !open;
+                extra.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+                label.text = open ? Loc.Get("game.feed.less") : Loc.Format("game.feed.more_similar", more);
+            }, SfxId.Tab);
+            wrap.Add(chip);
+            return wrap;
         }
 
         VisualElement BuildLearnedNoteEntry(StudyPlan.LearnedNoteCard note)
@@ -898,7 +1018,8 @@ namespace ClassAndClan.Game
                         catch (Exception e) { Debug.LogException(e); Toast(Loc.Get("game.save_failed")); }
                     })),
                 (Loc.Get("game.yearbook.title"), Loc.Get("game.yearbook.sub"), false, () => YearbookView.Open(Root, _state, _state.Me)),
-                (Loc.Get("game.menu.save"), Loc.Get("game.menu.save_sub"), false, SaveCopy),
+                (Loc.Get("game.admin.title"), Loc.Get("game.admin.sub"), false, () =>
+                    AdminPanel.Open(Root, _state, () => { Build(); CheckPendingExamOrReport(); })),
                 (Loc.Get("game.menu.exit"), Loc.Get("game.menu.exit_sub"), false, Exit),
             });
         }
@@ -1038,6 +1159,15 @@ namespace ClassAndClan.Game
                 {
                     _peopleView?.RefreshIfStale();
                 }
+            }
+            else if (id == "life")
+            {
+                if (!_lifeMounted)
+                {
+                    MountPage("life", EnsureLifeView().Build());
+                    _lifeMounted = true;
+                }
+                else _lifeView?.Refresh();
             }
             else if (id == "places")
             {

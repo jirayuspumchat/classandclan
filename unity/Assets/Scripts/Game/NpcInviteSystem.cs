@@ -205,6 +205,8 @@ namespace ClassAndClan.Game
         {
             var st = state.study;
             if (st?.understanding == null) return -1;
+            if (TurnEngine.SeniorBreak(state)) return -1;
+            if (TurnEngine.SeniorEase(state) && (state.clock.week + s.id) % 3 != 0) return -1;   // ม.6 หลังยื่นพอร์ต เพื่อนมาขอติวน้อยลง
             int best = -1, bestGap = TutorGapNeeded - 1;
             for (int i = 0; i < Math.Min(GameCatalog.Subjects.Length, st.understanding.Length); i++)
             {

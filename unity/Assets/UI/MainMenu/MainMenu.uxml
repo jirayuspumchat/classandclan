@@ -76,6 +76,18 @@
                 </ui:VisualElement>
             </ui:VisualElement>
 
+            <ui:VisualElement name="credits" class="credits intro-item">
+                <ui:Label text="@menu.credits.title" class="credits-title bold" />
+                <ui:VisualElement class="credits-names">
+                    <ui:VisualElement class="credit-chip">
+                        <ui:Label text="@menu.credits.dev1" class="credit-name bold" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="credit-chip">
+                        <ui:Label text="@menu.credits.dev2" class="credit-name bold" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
             <ui:VisualElement name="menu-footer" class="menu-footer intro-item">
                 <ui:Label name="version" text="เวอร์ชัน 0.1.0" class="version" />
                 <ui:VisualElement class="social-links">

@@ -11,14 +11,12 @@
   "settings.music": "Musik",
   "settings.sfx": "Efek Suara",
   "menu.version": "Versi {0}",
-
   "role.student": "Siswa biasa",
   "load.empty": "Belum ada game yang disimpan",
   "load.auto": "Simpan otomatis",
   "role.room_head": "Ketua Kelas",
   "role.party_leader": "Ketua Partai",
   "role.acting_president": "Pelaksana Tugas Ketua OSIS",
-
   "slogan.01": "Satu suaramu bisa mengubah seisi kelas.",
   "slogan.02": "Kelas yang hebat dimulai dari orang yang berani bicara.",
   "slogan.03": "Pemimpin yang baik mendengar sebelum bicara.",
@@ -29,17 +27,23 @@
   "slogan.08": "Istirahat yang cukup, besok masih harus berjuang.",
   "slogan.09": "Setiap Senin adalah awal baru. Atur rencana belajarmu.",
   "slogan.10": "Nilai ujian itu penting, tapi teman lebih penting.",
-
   "lang.title": "Bahasa",
   "lang.search.placeholder": "Ketik bahasamu, misalnya Indonesia",
   "lang.note.soon": "Bahasa baru akan segera hadir",
   "lang.note.help": "Bantu terjemahkan ke bahasamu",
   "lang.note.link": "di sini",
   "lang.empty": "Bahasa tidak ditemukan",
-
   "lang.th": "Thai",
   "lang.en": "Inggris",
   "lang.id": "Indonesia",
   "lang.zh-TW": "Mandarin (Tradisional)",
-  "lang.fil": "Filipina"
+  "lang.fil": "Filipina",
+  "menu.credits.title": "Dikembangkan oleh",
+  "menu.credits.dev1": "Nithis Boonrit",
+  "menu.credits.dev2": "Jirayus Pumchat",
+  "load.delete_hint": "Mode hapus: ketuk save yang ingin dihapus",
+  "load.delete_title": "Hapus save ini?",
+  "load.delete_warn": "Tidak bisa dibatalkan",
+  "load.delete_cancel": "Batal",
+  "load.delete_do": "Hapus"
 }

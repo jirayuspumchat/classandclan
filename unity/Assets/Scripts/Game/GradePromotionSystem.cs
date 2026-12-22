@@ -85,7 +85,17 @@ namespace ClassAndClan.Game
             var cl = st?.clearance;
             if (cl == null || !cl.active) return;
             cl.active = false;
-            if (!st.repeatedGrades.Contains(cl.stageGrade)) st.repeatedGrades.Add(cl.stageGrade);
+            int repeats = 0;
+            foreach (int g in st.repeatedGrades) if (g == cl.stageGrade) repeats++;
+            if (repeats >= GameCatalog.MaxRepeatPerStage)
+            {
+                // ซ้ำชั้นครบเพดานแล้ว: ครูอนุโลมให้ผ่านช่วงชั้นเพื่อไม่ให้เกมค้างไม่จบ
+                var rep = st.reports.FindLast(r => r.term == cl.reportTerm) ?? (st.reports.Count > 0 ? st.reports[st.reports.Count - 1] : null);
+                TurnEngine.AddFeed(state, "GraduationCap", "game.feed.clearance.passed", "n:" + cl.stageGrade);
+                PrepareAnnualPromotion(state, rep);
+                return;
+            }
+            st.repeatedGrades.Add(cl.stageGrade);
             st.graduated = false;
             ExecuteRepeatYear(state);
             var p = state.player;

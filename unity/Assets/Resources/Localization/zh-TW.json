@@ -11,14 +11,12 @@
   "settings.music": "音樂",
   "settings.sfx": "音效",
   "menu.version": "版本 {0}",
-
   "role.student": "一般學生",
   "load.empty": "還沒有存檔",
   "load.auto": "自動存檔",
   "role.room_head": "班長",
   "role.party_leader": "政黨領袖",
   "role.acting_president": "代理學生會長",
-
   "slogan.01": "你的一票，能改變整個班級。",
   "slogan.02": "好的班級，從勇敢發聲的人開始。",
   "slogan.03": "好的領袖，總是先聽再說。",
@@ -29,17 +27,23 @@
   "slogan.08": "好好休息，明天才有力氣繼續拚。",
   "slogan.09": "每個星期一都是新的開始，好好規劃課業。",
   "slogan.10": "考試分數很重要，但朋友更重要。",
-
   "lang.title": "語言",
   "lang.search.placeholder": "輸入你的語言，例如 中文",
   "lang.note.soon": "更多語言即將推出",
   "lang.note.help": "協助翻譯成你的語言，",
   "lang.note.link": "點這裡",
   "lang.empty": "找不到這個語言",
-
   "lang.th": "泰文",
   "lang.en": "英文",
   "lang.id": "印尼文",
   "lang.zh-TW": "繁體中文",
-  "lang.fil": "菲律賓文"
+  "lang.fil": "菲律賓文",
+  "menu.credits.title": "開發團隊",
+  "menu.credits.dev1": "Nithis Boonrit",
+  "menu.credits.dev2": "Jirayus Pumchat",
+  "load.delete_hint": "刪除模式：點選要刪除的存檔",
+  "load.delete_title": "要刪除這個存檔嗎？",
+  "load.delete_warn": "刪除後無法復原",
+  "load.delete_cancel": "取消",
+  "load.delete_do": "刪除"
 }

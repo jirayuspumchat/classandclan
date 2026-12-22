@@ -40,6 +40,11 @@ namespace ClassAndClan.Game
 
         public static string TeacherName(Teacher t) => Loc.Format("game.teacher", Thai ? t.firstTh : t.firstEn);
 
+        /// <summary>ชื่อพรรคจากโลกของเซฟนี้ รวมพรรคที่ผู้เล่นหรือ NPC ตั้งเอง</summary>
+        public static string Party(GameState state, int index) =>
+            state?.world?.parties != null && index >= 0 && index < state.world.parties.Count
+                ? StudentCouncilSystem.PartyName(state, index) : Party(index);
+
         public static string Party(int index) =>
             index >= 0 && index < GameCatalog.Parties.Length ? Loc.Get("game.party." + GameCatalog.Parties[index].Id) : "";
 
@@ -86,6 +91,18 @@ namespace ClassAndClan.Game
                 case 'q': return StudyPlan.NoteText(rest);
                 default: return arg;
             }
+        }
+
+        /// <summary>นับถอยหลังถึงสิ่งที่ใกล้สุดระหว่างหมุดหมายประจำปีกับงานโรงเรียน</summary>
+        public static string Countdown(GameState state)
+        {
+            var next = TurnEngine.NextMilestone(state.clock, out int mDays);
+            var ev = SchoolEventSystem.NextStage(state, out int eDays);
+            if (ev == null || (next != null && mDays <= eDays)) return Countdown(state.clock);
+            string name = Loc.Get("game.sev.title." + ev.Id);
+            if (eDays == 0) return Loc.Format("game.countdown.today", name);
+            if (eDays >= 14) return Loc.Format("game.countdown.weeks", eDays / 7, name);
+            return Loc.Format("game.countdown.days", eDays, name);
         }
 
         /// <summary>บรรทัดใต้ชื่อวัน: นับถอยหลังถึงหมุดหมายถัดไป · ผ่านหมดแล้วคืนค่าว่าง</summary>

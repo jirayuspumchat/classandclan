@@ -2111,6 +2111,99 @@ namespace ClassAndClan.UI
             FillRoundRect(p, P, 10.0f, 11.4f, 14.0f, 14.8f, 1.3f, t.Soft);
         }
 
+        // ---------- ไอคอนสภานักเรียนและงานโรงเรียน (ใช้ผ่านอีโมจิ 🏛 🗳 ⏰ 🔔 ⛺ 🚌 🎈 🎽) ----------
+
+        static void DrawDuoCouncilHall(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            FillPlumpPoly(p, new[] { P(2.4f, 9.8f), P(12.0f, 3.0f), P(21.6f, 9.8f) }, 1.4f * k, t.Main, 0.3f);
+            FillCircle(p, P(12.0f, 7.6f), 1.3f * k, t.Soft);
+            foreach (float x in new[] { 6.2f, 10.1f, 13.9f, 17.8f })
+                FillPill(p, P(x, 11.6f), P(x, 17.2f), 2.5f * k, t.Light);
+            FillRoundRect(p, P, 3.2f, 18.4f, 20.8f, 21.4f, 1.3f, t.Main);
+            FillRoundRect(p, P, 2.0f, 20.6f, 22.0f, 22.6f, 1.0f, t.Deep);
+        }
+
+        static void DrawDuoBallotBox(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            FillRoundRect(p, P, 8.0f, 2.8f, 16.0f, 12.2f, 1.4f, t.Light);
+            FillPill(p, P(9.8f, 6.6f), P(11.2f, 8.2f), 1.3f * k, t.Deep);
+            FillPill(p, P(11.2f, 8.2f), P(14.2f, 4.8f), 1.3f * k, t.Deep);
+            FillRoundRect(p, P, 3.6f, 10.6f, 20.4f, 21.2f, 2.6f, t.Main);
+            FillRoundRect(p, P, 8.2f, 12.8f, 15.8f, 14.6f, 0.9f, t.Deep);
+            FillPill(p, P(7.0f, 18.2f), P(17.0f, 18.2f), 1.6f * k, t.Soft);
+        }
+
+        static void DrawDuoAlarmClock(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            FillCircle(p, P(5.2f, 5.6f), 2.6f * k, t.Deep);
+            FillCircle(p, P(18.8f, 5.6f), 2.6f * k, t.Deep);
+            FillPill(p, P(6.6f, 20.6f), P(5.0f, 22.4f), 1.8f * k, t.Deep);
+            FillPill(p, P(17.4f, 20.6f), P(19.0f, 22.4f), 1.8f * k, t.Deep);
+            FillCircle(p, P(12.0f, 13.0f), 8.6f * k, t.Main);
+            FillCircle(p, P(12.0f, 13.0f), 6.4f * k, t.Soft);
+            FillPill(p, P(12.0f, 13.0f), P(12.0f, 8.8f), 1.6f * k, t.Deep);
+            FillPill(p, P(12.0f, 13.0f), P(15.2f, 14.8f), 1.6f * k, t.Deep);
+        }
+
+        static void DrawDuoBell(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            FillCircle(p, P(12.0f, 3.6f), 1.4f * k, t.Deep);
+            p.fillColor = t.Main;
+            p.BeginPath();
+            p.MoveTo(P(12.0f, 3.8f));
+            p.BezierCurveTo(P(7.8f, 3.8f), P(6.6f, 7.2f), P(6.6f, 10.6f));
+            p.LineTo(P(6.6f, 14.0f));
+            p.LineTo(P(4.2f, 17.2f));
+            p.LineTo(P(19.8f, 17.2f));
+            p.LineTo(P(17.4f, 14.0f));
+            p.LineTo(P(17.4f, 10.6f));
+            p.BezierCurveTo(P(17.4f, 7.2f), P(16.2f, 3.8f), P(12.0f, 3.8f));
+            p.ClosePath();
+            p.Fill();
+            FillPill(p, P(9.4f, 7.4f), P(9.4f, 11.6f), 1.7f * k, t.Light);
+            FillCircle(p, P(12.0f, 19.8f), 2.1f * k, t.Deep);
+        }
+
+        static void DrawDuoTent(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            FillPlumpPoly(p, new[] { P(2.4f, 20.2f), P(12.0f, 4.2f), P(21.6f, 20.2f) }, 1.4f * k, t.Main, 0.3f);
+            FillPlumpPoly(p, new[] { P(12.0f, 11.2f), P(16.2f, 20.2f), P(7.8f, 20.2f) }, 1.0f * k, t.Deep, 0.3f);
+            FillPill(p, P(12.0f, 4.2f), P(12.0f, 2.4f), 1.5f * k, t.Deep);
+            FillPill(p, P(2.8f, 21.4f), P(21.2f, 21.4f), 1.7f * k, t.Light);
+        }
+
+        static void DrawDuoBus(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            FillRoundRect(p, P, 3.0f, 4.4f, 21.0f, 18.4f, 3.4f, t.Main);
+            FillRoundRect(p, P, 5.2f, 7.0f, 10.8f, 12.2f, 1.3f, t.Soft);
+            FillRoundRect(p, P, 13.2f, 7.0f, 18.8f, 12.2f, 1.3f, t.Soft);
+            FillPill(p, P(5.0f, 14.8f), P(19.0f, 14.8f), 1.5f * k, t.Deep);
+            FillCircle(p, P(7.8f, 19.0f), 2.5f * k, t.Deep);
+            FillCircle(p, P(16.2f, 19.0f), 2.5f * k, t.Deep);
+            FillCircle(p, P(7.8f, 19.0f), 1.0f * k, t.Light);
+            FillCircle(p, P(16.2f, 19.0f), 1.0f * k, t.Light);
+        }
+
+        static void DrawDuoBalloon(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            p.strokeColor = t.Light;
+            p.lineWidth = 1.3f * k;
+            p.lineCap = LineCap.Round;
+            p.BeginPath();
+            p.MoveTo(P(12.0f, 17.6f));
+            p.BezierCurveTo(P(10.2f, 19.2f), P(13.8f, 20.6f), P(12.0f, 22.8f));
+            p.Stroke();
+            FillRoundRect(p, P, 6.2f, 2.4f, 17.8f, 15.8f, 5.8f, t.Main);
+            FillPlumpPoly(p, new[] { P(12.0f, 14.8f), P(10.4f, 17.6f), P(13.6f, 17.6f) }, 0.6f * k, t.Deep, 0.3f);
+            FillPill(p, P(9.4f, 5.6f), P(8.9f, 8.6f), 1.7f * k, t.Light);
+        }
+
+        static void DrawDuoJersey(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
+        {
+            FillPlumpPoly(p, new[] { P(6.2f, 3.0f), P(9.8f, 3.0f), P(12.0f, 6.4f), P(14.2f, 3.0f), P(17.8f, 3.0f), P(17.4f, 9.4f), P(19.2f, 21.0f), P(4.8f, 21.0f), P(6.6f, 9.4f) }, 1.2f * k, t.Main, 0.3f);
+            FillPill(p, P(12.0f, 11.2f), P(12.0f, 17.4f), 2.1f * k, t.Light);
+        }
+
         static void DrawDuoStore(Painter2D p, System.Func<float, float, Vector2> P, float k, DuoTone t)
         {
             FillRoundRect(p, P, 4.0f, 9.4f, 20.0f, 21.0f, 2.4f, t.Light);
@@ -3537,6 +3630,14 @@ namespace ClassAndClan.UI
                 case "📻": DrawEmojiRadio(p, P, k, badge, bt); break;
                 case "🏮": DrawEmojiLantern(p, P, k, badge, bt); break;
                 case "🚀": DrawEmojiRocket(p, P, k, badge, bt); break;
+                case "🏛": DrawDuoCouncilHall(p, P, k, Tone("#2563EB")); break;
+                case "🗳": DrawDuoBallotBox(p, P, k, Tone("#00B86B")); break;
+                case "⏰": DrawDuoAlarmClock(p, P, k, Tone("#EF4444")); break;
+                case "🔔": DrawDuoBell(p, P, k, Tone("#F59E0B")); break;
+                case "⛺": DrawDuoTent(p, P, k, Tone("#10B981")); break;
+                case "🚌": DrawDuoBus(p, P, k, Tone("#F59E0B")); break;
+                case "🎈": DrawDuoBalloon(p, P, k, Tone("#EC4899")); break;
+                case "🎽": DrawDuoJersey(p, P, k, Tone("#2563EB")); break;
                 case "🚩": DrawDuoFlag(p, P, k, Tone("#EF4444")); break;
                 case "🏺": DrawEmojiPottery(p, P, k, badge, bt); break;
                 case "🗼": DrawEmojiTower(p, P, k, badge, bt); break;

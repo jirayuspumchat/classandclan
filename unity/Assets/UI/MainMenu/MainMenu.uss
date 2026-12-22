@@ -58,13 +58,13 @@
     flex-grow: 1;
     justify-content: center;
     align-items: center;
-    padding-top: 24px;
-    padding-bottom: 24px;
+    padding-top: 8px;
+    padding-bottom: 16px;
 }
 
 .game-logo {
-    width: 184px;
-    height: 114px;
+    width: 208px;
+    height: 129px;
     flex-shrink: 0;
     margin-bottom: 16px;
     background-image: url("/Assets/UI/Images/ClassAndClanLineArt.png");
@@ -370,4 +370,46 @@
     top: 0;
     right: 0;
     bottom: 0;
+}
+
+/* ---------- ชื่อผู้พัฒนา (การ์ดเบากว่าปุ่มหลัก กว้างเท่าปุ่ม ให้หน้าไม่หนักล่าง) ---------- */
+.credits {
+    align-self: stretch;
+    align-items: center;
+    margin-top: 0;
+    margin-bottom: 6px;
+    padding-top: 10px;
+    padding-bottom: 8px;
+    padding-left: 12px;
+    padding-right: 12px;
+    border-radius: var(--r-choice);
+    background-color: rgba(255, 255, 255, 0.75);
+    border-width: 1px;
+    border-color: rgba(15, 23, 42, 0.14);
+}
+
+.credits-title {
+    font-size: var(--fs-min);
+    color: var(--ink-2);
+    margin-bottom: 4px;
+    letter-spacing: 2px;
+}
+
+.credits-names {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.credit-chip {
+    margin: 2px 4px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    background-color: rgba(15, 23, 42, 0.07);
+}
+
+.credit-name {
+    font-size: 14px;
+    color: var(--ink);
+    white-space: normal;
 }

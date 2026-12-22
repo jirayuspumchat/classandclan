@@ -3012,9 +3012,9 @@ namespace ClassAndClan.Game
             int turn = state.clock.Turn;
             if (soc.activeArc.active && turn >= soc.activeArc.nextTurn) return true;
             if (soc.loans.Any(l => !l.repaid && turn >= l.dueTurn) && !IsEventOnCooldown(state, "react_debt_confront", turn)) return true;
-            if ((soc.missedHomeworkStreak >= 2 || (state.clock.week >= 3 && state.player.study < 38))
+            if ((soc.missedHomeworkStreak >= 2 || (state.clock.week >= 3 && state.player.study < 38)) && !TurnEngine.SeniorBreak(state)
                 && !HasActivePromise(soc, "teacher_grade") && !IsEventOnCooldown(state, "react_teacher_warning", turn)) return true;
-            if (state.clock.week >= 4 && (state.player.study < 36 || state.player.conduct < 78)
+            if (state.clock.week >= 4 && !TurnEngine.SeniorBreak(state) && (state.player.study < 36 || state.player.conduct < 78)
                 && !HasActivePromise(soc, "parent_grade") && !IsEventOnCooldown(state, "react_parent_pressure", turn)) return true;
             if ((soc.burnoutActive || state.player.happiness < 28) && !IsEventOnCooldown(state, "react_burnout_checkin", turn)) return true;
             return false;
@@ -3233,7 +3233,7 @@ namespace ClassAndClan.Game
             }
 
             // 2. ค้างการบ้านสะสม / คะแนนเรียนตก -> ครูเรียกคุย (ข้ามหากกำลังกักตัวซ่อมหรือมีสัญญาอยู่แล้ว)
-            if ((soc.missedHomeworkStreak >= 2 || (state.clock.week >= 3 && state.player.study < 38))
+            if ((soc.missedHomeworkStreak >= 2 || (state.clock.week >= 3 && state.player.study < 38)) && !TurnEngine.SeniorBreak(state)
                 && turn > soc.detentionUntilTurn
                 && !HasActivePromise(soc, "teacher_grade")
                 && !IsEventOnCooldown(state, "react_teacher_warning", turn))
@@ -3243,7 +3243,7 @@ namespace ClassAndClan.Game
             }
 
             // 3. เกรดตก / ความประพฤติตก -> ที่บ้านเรียกคุยเรื่องหักค่าขนม/งดเที่ยว (ข้ามหากโดนหัก/งดเที่ยวหรือมีสัญญาอยู่แล้ว)
-            if (state.clock.week >= 4 && (state.player.study < 36 || state.player.conduct < 78)
+            if (state.clock.week >= 4 && !TurnEngine.SeniorBreak(state) && (state.player.study < 36 || state.player.conduct < 78)
                 && turn > soc.allowancePenaltyUntilTurn && turn > soc.groundingUntilTurn
                 && !HasActivePromise(soc, "parent_grade")
                 && !IsEventOnCooldown(state, "react_parent_pressure", turn))

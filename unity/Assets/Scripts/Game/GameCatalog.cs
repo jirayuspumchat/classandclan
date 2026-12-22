@@ -72,6 +72,7 @@ namespace ClassAndClan.Game
         public const int RemedialMsMainCost = 8;                          // เรียนชดเชยแก้ มส ต่อขั้น (2 ขั้น ใช้ ⚡ เท่านั้น)
         public const int RemedialActivityMainCost = 10;                   // จิตอาสาซ่อมกิจกรรมแก้ มผ (ใช้ ⚡ เท่านั้น)
         public const int RemedialTutorMoneyCost = 60;                     // จ่ายค่าติวเข้มแทนแรงสมองในรอบซ่อมฉุกเฉิน
+        public const int MaxRepeatPerStage = 2;                           // ซ้ำชั้นเดิมได้สูงสุดกี่ครั้งก่อนครูอนุโลมให้ผ่าน
         public const int ClearanceWindowTurns = 6;                        // รอบซ่อมฉุกเฉินก่อนอนุมัติจบ ม.3 และ ม.6 (2 สัปดาห์)
 
         // ---------- ระบบชุมนุม (90 ชุมนุม · 17 คาบต่อเทอม · เกณฑ์ 80% = 14 คาบ · 8 เหตุการณ์ต่อเทอม) ----------
