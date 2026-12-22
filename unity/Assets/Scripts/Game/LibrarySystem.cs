@@ -727,7 +727,7 @@ namespace ClassAndClan.Game
 
         // ---------- เวลาเดิน ----------
 
-        internal static void OnTurnStart(GameState s)
+        public static void OnTurnStart(GameState s)
         {
             var lib = Get(s);
             if (lib == null) return;
