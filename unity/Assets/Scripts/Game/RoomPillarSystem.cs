@@ -19,6 +19,7 @@ namespace ClassAndClan.Game
     public static class RoomPillarSystem
     {
         public const int BuffAt = 75, WarnBelow = 40, CritBelow = 20;
+        public const int CleaningDutyFloor = 50;
 
         static int Clamp(int n, int lo = 0, int hi = 100) => Math.Max(lo, Math.Min(hi, n));
 
@@ -55,7 +56,10 @@ namespace ClassAndClan.Game
                 total += d.Weight * Clamp(c);
                 weights += d.Weight;
             }
-            return weights == 0 ? 60 : Clamp((int)Math.Round((double)total / weights));
+            int score = weights == 0 ? 60 : Clamp((int)Math.Round((double)total / weights));
+            // เวรประจำห้องดูแลความสะอาดขั้นต่ำเมื่อยังไม่มีระบบซ่อมผ่านสภา
+            if (zone == RoomSubZone.Cleaning && !RoomItemSystem.CouncilEnabled) score = Math.Max(score, CleaningDutyFloor);
+            return score;
         }
 
         /// <summary>ระดับของโซน: +1 = ดีเยี่ยม (ได้บัฟ) · 0 = ปกติ · -1 = โทรม · -2 = วิกฤต</summary>

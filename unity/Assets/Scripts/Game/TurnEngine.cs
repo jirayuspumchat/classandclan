@@ -210,6 +210,32 @@ namespace ClassAndClan.Game
             return 2;
         }
 
+        /// <summary>
+        /// ม.6 เทอม 2: สอบปลายภาคเร็วขึ้นเป็นสัปดาห์ที่ 12 (เหมือนโรงเรียนจริงที่สอบก่อนเด็กม.6 จะจบ) แล้วที่เหลือเป็นช่วงปลอดภาระ
+        /// ไม่มีการบ้านใหม่ ครูไม่กักตัว ไม่มีเพื่อนมาขอติว เหลือแต่ TCAS ปาร์ตี้ และวันสุดท้าย
+        /// </summary>
+        public const int SeniorFinalWeek = 12;
+
+        public static bool IsSeniorFinalTerm(int week) =>
+            week > GameCatalog.TermWeeks * 11 && week <= GameCatalog.TermWeeks * 12;
+
+        public static int FinalWeekInTerm(int week) => IsSeniorFinalTerm(week) ? SeniorFinalWeek : GameCatalog.TermWeeks;
+
+        /// <summary>ม.6 หลังยื่นพอร์ตรอบแรก (เทอม 1 สัปดาห์ 9 เป็นต้นไป และทั้งเทอม 2): การบ้าน เหตุการณ์ในห้อง และเพื่อนมาติวเบาลง</summary>
+        public static bool SeniorEase(GameState state)
+        {
+            int week = state?.clock?.week ?? 1;
+            if (week <= GameCatalog.TermWeeks * 10) return false;
+            if (week <= GameCatalog.TermWeeks * 11) return ((week - 1) % GameCatalog.TermWeeks) + 1 >= 9;
+            return true;
+        }
+
+        public static bool SeniorBreak(GameState state)
+        {
+            int week = state?.clock?.week ?? 1;
+            return IsSeniorFinalTerm(week) && ((week - 1) % GameCatalog.TermWeeks) + 1 > SeniorFinalWeek;
+        }
+
         public static void Advance(GameState state)
         {
             if (state?.player == null || state.clock == null) return;
@@ -230,6 +256,9 @@ namespace ClassAndClan.Game
             GradePromotionSystem.AutoApplyPendingPromotion(state);
             GradePromotionSystem.ResolveClearanceDeadline(state);
             ClassroomEventSystem.AutoResolvePending(state);
+            SchoolEventSystem.AutoResolvePending(state);
+            FutureSystem.AutoResolvePending(state);
+            StudentCouncilSystem.AutoResolvePending(state);
             ClubSystem.OnBeforeTurnAdvance(state, prevWeek, prevDay);
 
             GrowthSystem.EndTurn(state);
@@ -256,8 +285,12 @@ namespace ClassAndClan.Game
             }
             if (weekInTerm == GameCatalog.MidtermWeekInTerm && day == 0)
                 StudyPlan.QueueExamSession(state, StudyPlan.ExamMidterm, currentTerm);
-            else if (weekInTerm == GameCatalog.TermWeeks && day == 2)
+            else if (weekInTerm == FinalWeekInTerm(week) && day == 2)
                 StudyPlan.QueueExamSession(state, StudyPlan.ExamFinal, currentTerm);
+
+            SchoolEventSystem.QueueIfDue(state);
+            FutureSystem.QueueIfDue(state);
+            StudentCouncilSystem.OnTurn(state);
 
             StudyPlan.SyncStudy(state);
             ReportStatTransitions(state, oldStudy, p.study, oldHap, p.happiness, oldPop, Popularity(state), oldHealth, p.health);
@@ -296,9 +329,12 @@ namespace ClassAndClan.Game
             foreach (var entry in GameCatalog.Calendar)
             {
                 bool exam = entry.Id == "midterm" || entry.Id == "final_exam";
-                if (entry.Day == day && entry.Week == (exam ? wInTerm : wInYear))
+                if (entry.Day == day && entry.Week == (exam ? (entry.Id == "final_exam" ? wInTerm + GameCatalog.TermWeeks - FinalWeekInTerm(week) : wInTerm) : wInYear))
                     NpcLifeSystem.OnSchoolEvent(state, entry.Id);
             }
+
+            if (SeniorBreak(state) && day == 0)
+                AddFeed(state, "Flag", "game.feed.senior." + (week % 6));
 
             PeopleSystem.FadeRelations(state);
             // NPC ยังไม่มีระบบเข้าพรรคอัตโนมัติในตอนนี้ ปล่อยกรอบพรรคว่างไว้ก่อน
@@ -350,8 +386,9 @@ namespace ClassAndClan.Game
         public static bool IsExamCrunchWeek(int week)
         {
             int w = ((Math.Max(1, week) - 1) % GameCatalog.TermWeeks) + 1;
+            int fw = FinalWeekInTerm(week);
             return w == GameCatalog.MidtermWeekInTerm - 1 || w == GameCatalog.MidtermWeekInTerm
-                || w == GameCatalog.TermWeeks - 1 || w == GameCatalog.TermWeeks;
+                || w == fw - 1 || w == fw;
         }
 
         /// <summary>ลดค่าสถานะหลัก 4 ค่าและความเหนื่อยล้าเมื่อจบเทิร์น พร้อมผลพวงเชื่อมโยงทั้ง การเรียน ↔ ความสุข ↔ ความนิยม</summary>
@@ -487,6 +524,8 @@ namespace ClassAndClan.Game
 
             // 5. สุขภาพ (รวมผลจากความสะอาดห้องเรียน Cleaning)
             int healthDelta = -GameCatalog.HealthDecayPerTurn + RoomPillarSystem.HealthDelta(state);
+            // ทางฟื้นตัว: สุขภาพต่ำกว่า 20 ฟื้นเองช้า ๆ เพื่อไม่ให้ติดวงจรเหนื่อยล้า
+            if (p.health < 20 && healthDelta <= 0) healthDelta = 1;
             if (healthDelta != 0)
                 p.health = Clamp(p.health + healthDelta, 0, 100);
         }

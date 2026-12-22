@@ -100,6 +100,23 @@ namespace ClassAndClan.Game
             return list;
         }
 
+        /// <summary>ลบเซฟที่เลือกถาวร (ทั้งไฟล์ข้อมูลและไฟล์ข้อมูลย่อ)</summary>
+        public static bool Delete(SaveHeader head)
+        {
+            if (head == null) return false;
+            try
+            {
+                FlushPendingWrites();
+                if (head.auto) { GameSave.Delete(); return true; }
+                string path = Path.Combine(Dir, Path.GetFileName(head.file));
+                string headPath = HeadPathOf(path);
+                if (File.Exists(path)) File.Delete(path);
+                if (File.Exists(headPath)) File.Delete(headPath);
+                return true;
+            }
+            catch (Exception e) { Debug.LogException(e); return false; }
+        }
+
         /// <summary>โหลดเกมจากเซฟที่เลือก · เซฟเสียหรือรุ่นเก่าเกินคืน null</summary>
         public static GameState Load(SaveHeader head)
         {

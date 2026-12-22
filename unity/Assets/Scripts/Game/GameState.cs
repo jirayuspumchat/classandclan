@@ -32,7 +32,10 @@ namespace ClassAndClan.Game
         public ClubState clubs = new ClubState();
         public FashionState fashion = new FashionState();
         public RomanceState romance = new RomanceState();   // ความรักในวัยเรียน (docs/Romances.md)
+        public CouncilState council = new CouncilState();
+        public SchoolEventState schoolEvents = new SchoolEventState();   // งานโรงเรียนประจำปี + คะแนนคณะสี
         public PlaceState places = new PlaceState();        // ระบบสถานที่ (โรงเรียน & นอกโรงเรียน)
+        public FutureState future = new FutureState();      // อาชีพในฝัน · TCAS · ฉากจบ
 
         public Student Me => world.students[player.studentId];
         public Room MyRoom => world.rooms[world.playerRoom];
@@ -223,8 +226,74 @@ namespace ClassAndClan.Game
     public class Party
     {
         public string id;                      // GameCatalog.Parties
-        public int leader = -1;
+        public int leader = -1;                // ประธานพรรค (ซิงก์กับตำแหน่ง president)
         public int lastYearSeats;
+        // ระบบสภานักเรียน: พรรคตั้งเองได้ ชื่อ/คติพจน์/สีกำหนดเอง (ว่าง = ใช้ค่าเดิมจาก GameCatalog.Parties)
+        public string name = "", motto = "", colorHex = "";
+        public int founderId = -1;
+        public int advisorId = -1;             // ครูที่ปรึกษาพรรค (teacher id)
+        public bool custom;                    // ผู้เล่นตั้งเอง
+        public bool disbanded;                 // ยุบพรรค (ช่องว่างให้ตั้งพรรคใหม่)
+        public bool registered;                // สมัครลงเลือกตั้งปีนี้แล้ว
+        public int campaign;                   // คะแนนหาเสียงปีนี้
+        public List<PartyRoleSlot> roles = new List<PartyRoleSlot>();
+        public List<string> policies = new List<string>();
+    }
+
+    [Serializable]
+    public class PartyRoleSlot
+    {
+        public string role = "";               // president · vice · secretary · treasurer · pr
+        public int studentId = -1;
+    }
+
+    [Serializable]
+    public class ElectionResult
+    {
+        public int year;                       // ปีการศึกษา 0-5
+        public List<int> partyIdx = new List<int>();
+        public List<string> names = new List<string>();
+        public List<string> colors = new List<string>();
+        public List<int> votes = new List<int>();
+        public List<int> seats = new List<int>();
+        public int voters, eligible;
+        public int winner = -1;                // ตำแหน่งใน list ข้างบน
+        public int playerVote = -2;            // index ใน list · -1 งดออกเสียง · -2 ไม่มีข้อมูล
+        public bool majority;
+        public string presidentName = "";
+    }
+
+    [Serializable]
+    public class CouncilState
+    {
+        public int year = -1;                  // ปีที่ประมวลผลรอบปีใหม่แล้ว
+        public bool pendingVote;
+        public int playerVote = -2;
+        public int[] actionTurn = new int[4];  // เทิร์นล่าสุด + 1 ที่ใช้การหาเสียงแต่ละแบบ (0 = ยังไม่เคย)
+        public List<ElectionResult> results = new List<ElectionResult>();
+        public int govParty = -1;
+        public int presidentId = -1;
+        public int speakerId = -1;
+        public int govYear = -1;
+        public int approval = 60;
+        public int[] seats = new int[5];
+        public int driveTurn;                  // เทิร์นล่าสุด + 1 ที่เปิดรับสมัครสมาชิก
+        public string pendingSession = "";    // budget · review (รอผู้เล่นลงมติ)
+        public List<string> sessionsDone = new List<string>();   // "y{ปี}:{รหัส}"
+        public int roleActYear = -1;           // ปีที่ผู้เล่นใช้สิทธิตำแหน่งแล้ว
+        public string pendingDrama = "";       // rumor · poster · endorse (รอผู้เล่นตัดสินใจ)
+        public List<string> dramaDone = new List<string>();      // "y{ปี}:{รหัส}"
+        public List<HallEntry> hall = new List<HallEntry>();     // ห้องเกียรติยศ ประธานนักเรียนทุกปี
+    }
+
+    [Serializable]
+    public class HallEntry
+    {
+        public int year;
+        public string presidentName = "";
+        public string partyName = "";
+        public string color = "#3B82F6";
+        public bool isPlayer;
     }
 
     [Serializable]

@@ -1302,7 +1302,7 @@ namespace ClassAndClan.Game
                     d.Items.Add(new ActivityItem
                     {
                         Icon = "Flag",
-                        Text = Loc.Format("game.people.daily.party", GameText.Party(s.party)),
+                        Text = Loc.Format("game.people.daily.party", GameText.Party(state, s.party)),
                     });
                 }
 
@@ -1381,9 +1381,11 @@ namespace ClassAndClan.Game
             return state.world.rooms[s.room];
         }
 
-        public static string PartyRingHex(Student s, bool isMe)
+        public static string PartyRingHex(Student s, bool isMe, GameState state = null)
         {
             if (isMe) return "#00DB66";
+            if (s != null && state?.world?.parties != null && s.party >= GameCatalog.Parties.Length && s.party < state.world.parties.Count)
+                return StudentCouncilSystem.PartyColor(state, s.party);
             if (s != null && s.party >= 0 && s.party < GameCatalog.Parties.Length)
                 return GameCatalog.Parties[s.party].Color;
             return null;
@@ -1399,17 +1401,17 @@ namespace ClassAndClan.Game
             if (s.id == w.actingPresidentId)
                 return Loc.Get("game.people.role.acting_president");
             if (s.party >= 0 && s.party < w.parties.Count && w.parties[s.party].leader == s.id)
-                return Loc.Format("game.people.sub.party_leader", GameText.Party(s.party));
+                return Loc.Format("game.people.sub.party_leader", GameText.Party(state, s.party));
             if (room != null && room.head == s.id)
                 return Loc.Format("game.people.sub.class_head", roomText);
             if (s.id == w.mentorId)
                 return Loc.Format("game.people.sub.mentor", roomText);
             if (s.room == w.playerRoom)
                 return s.party >= 0
-                    ? Loc.Format("game.people.sub.classmate_party", GameText.Party(s.party))
+                    ? Loc.Format("game.people.sub.classmate_party", GameText.Party(state, s.party))
                     : Loc.Get("game.people.sub.classmate");
             if (s.party >= 0)
-                return Loc.Format("game.people.sub.room_party", roomText, GameText.Party(s.party));
+                return Loc.Format("game.people.sub.room_party", roomText, GameText.Party(state, s.party));
             string grp = s.group >= 0 && s.group < CreationCatalog.Groups.Length
                 ? Loc.Get("cc.group." + CreationCatalog.Groups[s.group])
                 : "";
@@ -1442,7 +1444,7 @@ namespace ClassAndClan.Game
                 return true;
             var room = RoomOf(state, s);
             if (room != null && Contains(GameText.RoomLabel(room), q)) return true;
-            if (s.party >= 0 && Contains(GameText.Party(s.party), q)) return true;
+            if (s.party >= 0 && Contains(GameText.Party(state, s.party), q)) return true;
             if (s.group >= 0 && s.group < CreationCatalog.Groups.Length
                 && Contains(Loc.Get("cc.group." + CreationCatalog.Groups[s.group]), q))
                 return true;

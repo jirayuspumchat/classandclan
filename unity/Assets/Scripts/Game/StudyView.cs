@@ -88,6 +88,7 @@ namespace ClassAndClan.Game
             var scroll = VerticalScroll("st-scroll");
             _page.Add(scroll);
 
+            scroll.Add(BuildCalendarCard());
             scroll.Add(BuildHeroCard());
             scroll.Add(BuildTasksSection());
             scroll.Add(_clubView.BuildStudyClubSection());
@@ -162,6 +163,70 @@ namespace ClassAndClan.Game
         static string DifficultyStars(int diff) => diff >= 3 ? "⭐⭐⭐" : diff == 2 ? "⭐⭐" : "⭐";
 
         // ================= 1. การ์ดหัวหน้า: พลังงาน + ที่นั่ง + แผนการเรียนเทอมนี้ + GPAX + แบนเนอร์ =================
+
+        bool _calExpanded;
+
+        /// <summary>ปฏิทินการเรียนบนสุดของแท็บ: แถบความคืบหน้าของเทอม + รายการสำคัญที่จะถึง (กดดูทั้งเทอมได้)</summary>
+        VisualElement BuildCalendarCard()
+        {
+            int week = _state.clock.week;
+            int wk = SchoolCalendar.WeekInTerm(week);
+            var items = SchoolCalendar.TermItems(_state);
+            var card = Box("cal-card");
+            card.name = "st-calendar";
+
+            var head = Box("cal-head");
+            head.Add(Text(Loc.Get("game.cal.title"), "cal-title", "bold"));
+            head.Add(Text(Loc.Format("game.cal.term_week", SchoolCalendar.TermOf(week), wk, GameCatalog.TermWeeks), "cal-sub", "medium"));
+            card.Add(head);
+
+            // แถบความคืบหน้า 20 สัปดาห์ พร้อมจุดของกิจกรรมสำคัญ
+            var bar = Box("cal-bar");
+            var fill = Box("cal-bar-fill");
+            fill.style.width = Length.Percent(Mathf.Clamp01((wk - 1 + _state.clock.day / 3f) / GameCatalog.TermWeeks) * 100f);
+            bar.Add(fill);
+            foreach (var it in items)
+            {
+                if (it.NextTerm) continue;
+                var dot = Box("cal-dot");
+                dot.EnableInClassList("past", it.DaysLeft < 0);
+                dot.style.left = Length.Percent((it.Week - 1) * 100f / GameCatalog.TermWeeks);
+                bar.Add(dot);
+            }
+            card.Add(bar);
+
+            var upcoming = items.Where(i => i.DaysLeft >= 0).ToList();
+            var shown = _calExpanded ? items : upcoming.Take(4).ToList();
+            if (shown.Count == 0) card.Add(Text(Loc.Get("game.cal.none"), "cal-sub"));
+            foreach (var it in shown) card.Add(BuildCalendarRow(it));
+
+            if (items.Count > shown.Count || _calExpanded)
+            {
+                var more = Box("cal-more");
+                more.Add(Text(Loc.Get(_calExpanded ? "game.cal.less" : "game.cal.more"), "cal-more-txt", "bold"));
+                Tap(more, () => { _calExpanded = !_calExpanded; Refresh(); });
+                card.Add(more);
+            }
+            return card;
+        }
+
+        VisualElement BuildCalendarRow(SchoolCalendar.Item it)
+        {
+            var row = Box("cal-row");
+            row.EnableInClassList("past", it.DaysLeft < 0);
+            row.EnableInClassList("today", it.DaysLeft == 0);
+            row.Add(EmojiLabel(it.Emoji, "cal-emoji"));
+            var mid = Box("cal-mid");
+            mid.Add(Text(Loc.Get(it.LabelKey), "cal-name", "bold"));
+            mid.Add(Text(Loc.Format("game.week_label", it.Week) + "  " + Loc.Get("game.day." + it.Day), "cal-when"));
+            row.Add(mid);
+            string chip = it.DaysLeft < 0 ? Loc.Get("game.cal.done")
+                : it.DaysLeft == 0 ? Loc.Get("game.cal.today")
+                : it.DaysLeft >= 14 ? Loc.Format("game.cal.in_weeks", it.DaysLeft / 7)
+                : Loc.Format("game.cal.in_days", it.DaysLeft);
+            row.Add(Text(chip, "cal-chip", "bold"));
+            return row;
+        }
 
         VisualElement BuildHeroCard()
         {
@@ -790,29 +855,21 @@ namespace ClassAndClan.Game
         {
             if (_state?.study == null || !_state.study.graduated) return;
             CloseOverlay();
-            var (_, card) = CreateCenterModal(allowScrimClose: false);
+            // สมุดรุ่นเต็มจอบนโต๊ะไม้ ไม่ใช่การ์ดด้านล่าง
+            var desk = Box("gb-desk");
+            var card = Box("gb-book");
+            card.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
+            desk.Add(card);
+            _overlayHost.Add(desk);
+            _overlay = desk;
+            desk.style.opacity = 0;
+            Tween.Run(desk, 0.35f, Easing.OutCubic, t => desk.style.opacity = t);
             SfxPlayer.Play(SfxId.Victory);
-            var reports = _state.study.reports;
-            var last = reports != null && reports.Count > 0 ? reports[reports.Count - 1] : null;
-
-            var head = Box("st-sheet-head");
-            var bigBadge = Box("st-sheet-subj-badge");
-            bigBadge.Add(EmojiLabel("🎓", "st-sheet-subj-emoji"));
-            head.Add(bigBadge);
-            var titles = Box("st-sheet-titles");
-            titles.Add(Text(Loc.Format("game.feed.graduated", StudyPlan.FormatGpa(last?.gpaxX100 ?? 0)), "st-sheet-title", "bold"));
-            head.Add(titles);
-            card.Add(head);
-            card.Add(YearbookView.Entry(_overlayHost, _state, _state.Me));
-
-            var go = Box("st-modal-cta");
-            go.Add(Text(Loc.Get("game.menu.exit"), "st-modal-cta-label", "bold"));
-            Tap(go, () =>
+            new GraduationBook(_state, card, _overlayHost, () =>
             {
                 CloseOverlay();
                 onExit?.Invoke();
-            });
-            card.Add(go);
+            }).Start();
         }
 
         public void OpenClearanceModal()
@@ -917,7 +974,7 @@ namespace ClassAndClan.Game
                 return;
             }
             CloseOverlay();
-            var (_, card) = CreateCenterModal(allowScrimClose: false);
+            var (_, card) = CreateCenterModal(allowScrimClose: false, mid: true);
             string subj = ClassroomEventSystem.SubjectName(_state, ev);
             string teacher = ClassroomEventSystem.TeacherName(_state, ev);
             string mate = ClassroomEventSystem.MateName(_state, ev);
@@ -1856,165 +1913,47 @@ namespace ClassAndClan.Game
                 return;
             }
 
-            var (_, card) = CreateCenterModal(allowScrimClose: false);
-            int qIndex = 0;
-            int focusLeft = session.FocusTokens;
-            bool finished = false;
-            int examAvg = 0;
-            var correctMap = new Dictionary<int, int>();
-            var totalMap = new Dictionary<int, int>();
-            var focusUsedOnQ = new HashSet<int>();
-            string[] letters = { "A", "B", "C", "D" };
+            var (_, card) = CreateCenterModal(allowScrimClose: false, mid: true);
+            var arena = new ExamArena(_state, card, session,
+                (correct, total) => StudyPlan.SubmitExamSession(_state, correct, total),
+                () =>
+                {
+                    SaveQuiet();
+                    CloseOverlay();
+                    _onStateChanged?.Invoke();
+                    Refresh();
+                });
+            arena.Start();
+        }
 
-            void Render()
+        public void OpenSchoolEventModal()
+        {
+            if (SchoolEventSystem.Pending(_state) == null) return;
+            CloseOverlay();
+            var (_, card) = CreateCenterModal(allowScrimClose: false, mid: true);
+            var arena = new SchoolEventArena(_state, card, () =>
             {
-                card.Clear();
-                bool isFinal = session.ExamKind == StudyPlan.ExamFinal;
-                var head = Box("st-sheet-head");
-                var bigBadge = Box("st-sheet-subj-badge");
-                bigBadge.Add(EmojiLabel("📝", "st-sheet-subj-emoji"));
-                head.Add(bigBadge);
+                SaveQuiet();
+                CloseOverlay();
+                _onStateChanged?.Invoke();
+                Refresh();
+            });
+            arena.Start();
+        }
 
-                var titles = Box("st-sheet-titles");
-                titles.Add(Text(Loc.Format(isFinal ? "game.study.exam.title_final" : "game.study.exam.title_midterm", session.Term),
-                    "st-sheet-title", "bold"));
-                titles.Add(Text(finished ? Loc.Get("game.study.exam.result_sub") : Loc.Format("game.study.exam.sub_v4", session.Challenges.Count), "st-sheet-sub"));
-                head.Add(titles);
-                card.Add(head);
-
-                if (finished)
-                {
-                    var hero = Box("st-rep-hero");
-                    var col = Box();
-                    col.Add(Text(Loc.Format("game.study.exam.result_title", examAvg), "st-sheet-title", "bold"));
-                    hero.Add(col);
-                    card.Add(hero);
-
-                    var scroll = VerticalScroll("st-modal-scroll");
-                    for (int i = 0; i < GameCatalog.Subjects.Length; i++)
-                    {
-                        string subj = GameCatalog.Subjects[i];
-                        int sc = isFinal ? StudyPlan.FinalScoreInt(st, i) : StudyPlan.MidtermScoreInt(st, i);
-                        var r = Box("st-rep-row");
-                        var sCol = Box("st-rep-subj");
-                        sCol.Add(EmojiLabel(StudyPlan.SubjectEmoji(subj), "st-task-subj-emoji"));
-                        sCol.Add(Text(StudyPlan.SubjectName(_state, i), "st-rep-subj-txt", "medium"));
-                        r.Add(sCol);
-                        var gPill = Box("st-rep-grade");
-                        if (sc >= 15) gPill.AddToClassList("good");
-                        else if (sc < 10) gPill.AddToClassList("bad");
-                        gPill.Add(Text(sc + "/20", "st-rep-grade-txt", "bold"));
-                        r.Add(gPill);
-                        scroll.Add(r);
-                    }
-                    card.Add(scroll);
-
-                    var okBtn = Box("st-modal-cta");
-                    okBtn.Add(Text(Loc.Get("game.placement.ok"), "st-modal-cta-label", "bold"));
-                    Tap(okBtn, () =>
-                    {
-                        SaveQuiet();
-                        CloseOverlay();
-                        _onStateChanged?.Invoke();
-                        Refresh();
-                    });
-                    card.Add(okBtn);
-                    return;
-                }
-
-                if (_state.player.fatigue >= 65)
-                {
-                    var fog = Box("st-exam-fog");
-                    fog.Add(Text(Loc.Format("game.study.exam.fog_warn", _state.player.fatigue), "st-exam-fog-txt", "medium"));
-                    card.Add(fog);
-                }
-
-                var ch = session.Challenges[qIndex];
-                card.Add(Text(Loc.Format("game.study.exam.progress", StudyPlan.SubjectName(_state, ch.SubjectIndex), qIndex + 1, session.Challenges.Count),
-                    "st-exam-prog", "bold"));
-
-                // แถบแต้มสมาธิในห้องสอบ 🧠 (กดใช้ 1 แต้มเพื่อตัดชอยส์หลอก 1 ข้อในข้อสอบ 4 ตัวเลือก!)
-                var fBar = Box("st-focus-bar");
-                fBar.Add(Text(Loc.Format("game.study.exam.focus_left", focusLeft), "st-quiz-hint-text", "bold"));
-                bool canUseFocus = focusLeft > 0 && !focusUsedOnQ.Contains(qIndex) &&
-                                   ch.Kind == CurriculumQuestionBank.KindMcq && ch.EliminatedCount < 2;
-                var fBtn = Box("st-focus-btn");
-                if (!canUseFocus) fBtn.AddToClassList("disabled");
-                fBtn.Add(Text(Loc.Get("game.study.exam.use_focus"), "st-focus-btn-txt", "bold"));
-                if (canUseFocus)
-                {
-                    Tap(fBtn, () =>
-                    {
-                        var availWrong = Enumerable.Range(0, ch.Choices.Length)
-                            .Where(k => k != ch.AnswerIndex && !ch.Eliminated[k]).ToList();
-                        if (availWrong.Count > 0)
-                        {
-                            ch.Eliminated[availWrong[0]] = true;
-                            ch.EliminatedCount++;
-                            focusLeft--;
-                            focusUsedOnQ.Add(qIndex);
-                            Render();
-                        }
-                    });
-                }
-                fBar.Add(fBtn);
-                card.Add(fBar);
-
-                if (ch.FromTeacherHint)
-                {
-                    var hint = Box("st-quiz-hint");
-                    hint.Add(Text(Loc.Get("game.study.exam.teacher_hint_hit"), "st-quiz-hint-text", "bold"));
-                    card.Add(hint);
-                }
-                else if (ch.FromClassGuide)
-                {
-                    var guide = Box("st-quiz-hint", "guide");
-                    guide.Add(Text(Loc.Get("game.study.quiz.guide_hint"), "st-quiz-hint-text", "bold"));
-                    card.Add(guide);
-                }
-
-                var qBox = Box("st-quiz-box");
-                if (!string.IsNullOrEmpty(ch.UnitTitle))
-                    qBox.Add(Text(ch.UnitTitle, "st-sheet-sub"));
-                qBox.Add(Text(ch.Prompt, "st-quiz-q", "bold"));
-                card.Add(qBox);
-
-                string[] lset = ch.Kind == CurriculumQuestionBank.KindTrueFalse ? new[] { "✅", "❌" } : letters;
-                for (int i = 0; i < ch.Choices.Length; i++)
-                {
-                    int idx = i;
-                    bool elim = ch.Eliminated != null && i < ch.Eliminated.Length && ch.Eliminated[i];
-                    var row = Box("st-quiz-choice");
-                    if (elim) row.AddToClassList("eliminated");
-
-                    var letBox = Box("st-quiz-letter");
-                    letBox.Add(Text(lset[i % lset.Length], "st-quiz-letter-txt", "bold"));
-                    row.Add(letBox);
-                    row.Add(Text(ch.Choices[i], "st-quiz-choice-txt", "medium"));
-                    if (elim) row.Add(Text(Loc.Get("game.study.quiz.eliminated"), "st-quiz-elim-tag", "bold"));
-
-                    if (!elim)
-                    {
-                        Tap(row, () =>
-                        {
-                            totalMap[ch.SubjectIndex] = (totalMap.TryGetValue(ch.SubjectIndex, out int t0) ? t0 : 0) + 1;
-                            if (idx == ch.AnswerIndex)
-                                correctMap[ch.SubjectIndex] = (correctMap.TryGetValue(ch.SubjectIndex, out int c0) ? c0 : 0) + 1;
-                            qIndex++;
-                            if (qIndex >= session.Challenges.Count)
-                            {
-                                examAvg = StudyPlan.SubmitExamSession(_state, correctMap, totalMap);
-                                finished = true;
-                                SfxPlayer.Play(SfxId.Positive);
-                            }
-                            Render();
-                        });
-                    }
-                    card.Add(row);
-                }
-            }
-
-            Render();
+        public void OpenFutureModal()
+        {
+            if (FutureSystem.Pending(_state) == null) return;
+            CloseOverlay();
+            var (_, card) = CreateCenterModal(allowScrimClose: false, mid: true);
+            var arena = new FutureArena(_state, card, () =>
+            {
+                SaveQuiet();
+                CloseOverlay();
+                _onStateChanged?.Invoke();
+                Refresh();
+            });
+            arena.Start();
         }
 
         public void OpenReportCardModal(TermReport report)
@@ -2818,12 +2757,14 @@ namespace ClassAndClan.Game
             return (scrim, sheet);
         }
 
-        (VisualElement scrim, VisualElement card) CreateCenterModal(bool allowScrimClose)
+        (VisualElement scrim, VisualElement card) CreateCenterModal(bool allowScrimClose, bool mid = false)
         {
             var scrim = Box("st-modal-scrim");
+            if (mid) scrim.AddToClassList("mid");
             if (allowScrimClose) Tap(scrim, () => { SfxPlayer.Play(SfxId.SheetClose); CloseOverlay(); }, SfxId.None);
 
             var card = Box("st-modal-card");
+            if (mid) card.AddToClassList("mid");
             card.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
             scrim.Add(card);
             _overlayHost.Add(scrim);
@@ -2831,11 +2772,13 @@ namespace ClassAndClan.Game
             SfxPlayer.Play(SfxId.SheetOpen);
 
             // หน้าต่างลอยขึ้นจากขอบล่างแบบเดียวกับหน้าตัดสินใจและหน้าคุย (ผู้ออกแบบสั่ง 2026-12-09)
+            // หน้าต่างเหตุการณ์ (mid) อยู่กลางจอ เลื่อนขึ้นมาเล็กน้อยพอให้รู้สึกว่าเด้งเข้ามา
+            float rise = mid ? 40f : 160f;
             scrim.style.opacity = 0;
             Tween.Run(card, 0.3f, Easing.OutCubic, t =>
             {
                 scrim.style.opacity = Mathf.Clamp01(t * 1.6f);
-                card.style.translate = new Translate(0, 160f * (1f - t));
+                card.style.translate = new Translate(0, rise * (1f - t));
             });
             return (scrim, card);
         }

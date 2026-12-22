@@ -94,6 +94,8 @@ namespace ClassAndClan.Game
             if (state?.clock == null || state.player == null || state.world?.students == null) return false;
             var st = StudyPlan.Ensure(state);
             if (st.classEvent.active) return true;
+            if (TurnEngine.SeniorBreak(state)) return false;
+            if (TurnEngine.SeniorEase(state) && new Random(unchecked(state.seed * 311 + state.clock.Turn * 7919)).Next(100) < 60) return false;   // ม.6 หลังยื่นพอร์ต เหตุการณ์ในห้องห่างลง
             if (st.pendingExamKind != StudyPlan.ExamNone || (st.pendingPromotion != null && st.pendingPromotion.active)) return false;
 
             int turnKey = state.clock.Turn + 1;

@@ -88,7 +88,7 @@ namespace ClassAndClan.Game
             int week = state.clock.week, day = state.clock.day;
             int weekInTerm = ((week - 1) % GameCatalog.TermWeeks) + 1;
             bool crunch = TurnEngine.IsExamCrunchWeek(week);
-            bool examResultDay = day == 2 && (weekInTerm == GameCatalog.MidtermWeekInTerm || weekInTerm == GameCatalog.TermWeeks);
+            bool examResultDay = day == 2 && (weekInTerm == GameCatalog.MidtermWeekInTerm || weekInTerm == TurnEngine.FinalWeekInTerm(week));
             int myId = state.player.studentId;
             int gossipBudget = 6;
 

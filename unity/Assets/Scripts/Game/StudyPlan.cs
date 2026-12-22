@@ -450,10 +450,11 @@ namespace ClassAndClan.Game
         public static bool IsExamReviewWeek(GameState state)
         {
             int w = WeekInTerm(state);
+            int fw = TurnEngine.FinalWeekInTerm(state?.clock?.week ?? 1);
             return w == GameCatalog.MidtermWeekInTerm - 1 ||
                    w == GameCatalog.MidtermWeekInTerm ||
-                   w == GameCatalog.TermWeeks - 1 ||
-                   w == GameCatalog.TermWeeks;
+                   w == fw - 1 ||
+                   w == fw;
         }
 
         // ---------- เตรียมข้อมูลและแปลงเซฟเก่าอัตโนมัติ ----------
@@ -1182,6 +1183,7 @@ namespace ClassAndClan.Game
             var st = Ensure(state);
             var p = state.player;
             if (p == null || state.world?.teachers == null) return;
+            if (TurnEngine.SeniorBreak(state)) return;   // ช่วงปลอดภาระของ ม.6 ครูไม่สั่งงานหรือกักตัวแล้ว
             int week = state.clock.week;
 
             // 1) เกราะกันหมดไฟ: เมื่อผู้เล่นเครียดหนัก (ความสุข < 35 หรือ ล้า >= 70) ครูที่สนิทระดับ 4 หรือครูแนะแนวจะเรียกมาปลอบใจ!
@@ -2024,6 +2026,7 @@ namespace ClassAndClan.Game
         {
             var st = Ensure(state);
             RefillRemedialQueue(state, st.clearance != null && st.clearance.active ? 99 : GameCatalog.RemedialQueueSize);
+            if (TurnEngine.SeniorBreak(state)) return;   // ม.6 หลังสอบปลายภาค ไม่มีการบ้านหรือโครงงานใหม่
             if (NormalRowCount(st) >= MaxTotalTaskRows || ActiveNormalTaskCount(st) >= MaxActiveTasks) return;
 
             int week = state.clock.week;
@@ -2031,13 +2034,14 @@ namespace ClassAndClan.Game
             int turn = state.clock.Turn;
             int weekInTerm = WeekInTerm(state);
             // สัปดาห์สอบกลางภาค/ปลายภาค (W10, W20) และสัปดาห์ทบทวน (W9, W19) ไม่ออกการบ้านใหม่เพิ่ม
-            if (weekInTerm == 9 || weekInTerm == 10 || weekInTerm == 19 || weekInTerm == 20) return;
+            int fwk = TurnEngine.FinalWeekInTerm(week);
+            if (weekInTerm == 9 || weekInTerm == 10 || weekInTerm == fwk - 1 || weekInTerm == fwk) return;
 
             var rng = new Random(unchecked(state.seed * 43 + turn * 6151));
             int halfCap = weekInTerm <= 8 ? 3 : GameCatalog.HomeworkPerSubjectPerTerm; // ครึ่งแรก 3 ชิ้น, ครึ่งหลังอีก 2 ชิ้น = 5 ชิ้น/วิชา!
 
             // จ่ายการบ้านตามตารางคาบเรียนของวันนั้น (เน้นวิชาที่ยังตามหลังเป้าหมาย 5 ชิ้น และให้ความสำคัญวิชารองวันที่มีคาบเพราะมีแค่สัปดาห์ละ 1 คาบ!)
-            int maxSpawnToday = day == 2 ? 1 : 2;
+            int maxSpawnToday = TurnEngine.SeniorEase(state) ? (day == 0 ? 1 : 0) : (day == 2 ? 1 : 2);   // ม.6 หลังยื่นพอร์ต สั่งงานสัปดาห์ละชิ้น
             for (int k = 0; k < maxSpawnToday; k++)
             {
                 if (ActiveNormalTaskCount(st) >= MaxActiveTasks || NormalRowCount(st) >= MaxTotalTaskRows) break;
@@ -2050,7 +2054,9 @@ namespace ClassAndClan.Game
 
             // จ่ายโครงงาน / ชิ้นงานประจำเทอม (วิชาละ 1 ชิ้น เต็ม 10 คะแนน ไม่เกิน 2 ชิ้นค้างพร้อมกัน)
             int activeProjects = st.tasks.Count(t => t.kind == KindProject && !t.waitingGrade);
-            bool projectWindow = day == 0 && (weekInTerm == 2 || weekInTerm == 4 || weekInTerm == 6 || weekInTerm == 11 || weekInTerm == 13 || weekInTerm == 15 || weekInTerm == 17);
+            bool projectWindow = day == 0 && (TurnEngine.SeniorEase(state)
+                ? (weekInTerm == 11 || weekInTerm == 15)
+                : (weekInTerm == 2 || weekInTerm == 4 || weekInTerm == 6 || weekInTerm == 11 || weekInTerm == 13 || weekInTerm == 15 || weekInTerm == 17));
             if (projectWindow && activeProjects < 1 && NormalRowCount(st) < MaxTotalTaskRows)
             {
                 int projSubj = PickTermProjectSubject(state, st, weekInTerm, rng);

@@ -11,14 +11,12 @@
   "settings.music": "Music",
   "settings.sfx": "Sound Effects",
   "menu.version": "Version {0}",
-
   "role.student": "Student",
   "load.empty": "No saved games yet",
   "load.auto": "Autosave",
   "role.room_head": "Class Leader",
   "role.party_leader": "Party Leader",
   "role.acting_president": "Acting Student Council President",
-
   "slogan.01": "One voice can change the whole class.",
   "slogan.02": "A great class starts with someone brave enough to speak up.",
   "slogan.03": "Good leaders listen before they speak.",
@@ -29,17 +27,23 @@
   "slogan.08": "Get some rest. You'll need the energy tomorrow.",
   "slogan.09": "Every Monday is a fresh start. Plan your classes well.",
   "slogan.10": "Grades matter, but friends matter more.",
-
   "lang.title": "Language",
   "lang.search.placeholder": "Type your language, e.g. English",
   "lang.note.soon": "More languages are coming soon",
   "lang.note.help": "Help translate into your language",
   "lang.note.link": "here",
   "lang.empty": "No matching language",
-
   "lang.th": "Thai",
   "lang.en": "English",
   "lang.id": "Indonesian",
   "lang.zh-TW": "Chinese (Traditional)",
-  "lang.fil": "Filipino"
+  "lang.fil": "Filipino",
+  "menu.credits.title": "Developed by",
+  "menu.credits.dev1": "Nithis Boonrit",
+  "menu.credits.dev2": "Jirayus Pumchat",
+  "load.delete_hint": "Delete mode: tap a save to delete it",
+  "load.delete_title": "Delete this save?",
+  "load.delete_warn": "This cannot be undone",
+  "load.delete_cancel": "Cancel",
+  "load.delete_do": "Delete"
 }
