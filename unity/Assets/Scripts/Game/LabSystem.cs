@@ -72,8 +72,6 @@ namespace ClassAndClan.Game
         public static string Blocker(GameState s, ExperimentDef e)
         {
             if (e == null || s?.player == null || Get(s) == null || Room(s) == null) return "game.room.why.none";
-            int grade = PlaceSystem.SafeMyRoom(s)?.grade ?? 1;
-            if (grade < e.Level) return "game.lab.why.grade" + e.Level;
             if (DoneToday(s)) return "game.lab.why.today";
             if (e.Gear.Any(NeedsPower) && PowerOut(s)) return "game.lab.why.power";
             if (Array.IndexOf(e.Gear, "lab_hood") >= 0 && Urgent(s, "lab_hood")) return "game.lab.why.hood";
@@ -81,7 +79,7 @@ namespace ClassAndClan.Game
         }
 
         public static int EnergyCost(GameState s, ExperimentDef e, LabMethod method)
-            => Energy(e.Level) + MethodEnergy(method) + (e.IsCode && Urgent(s, "lab_network") ? 1 : 0);
+            => BaseEnergy + MethodEnergy(method) + (e.IsCode && Urgent(s, "lab_network") ? 1 : 0);
 
         public static string MethodBlocker(GameState s, ExperimentDef e, LabMethod method)
         {
@@ -90,7 +88,7 @@ namespace ClassAndClan.Game
             if (s.player.energy < EnergyCost(s, e, method)) return "game.room.why.energy";
             StudyPlan.Ensure(s);
             StudyPlan.RefreshStudyEnergy(s);
-            return s.study.studyEnergy < StudyEnergy(e.Level) ? "game.place.err.study_energy" : null;
+            return s.study.studyEnergy < StudyCost ? "game.place.err.study_energy" : null;
         }
 
         /// <summary>คนที่ชวนมาเป็นคู่ทดลองได้ตอนนี้ คนที่ถนัดวิชานี้มาก่อน</summary>
@@ -103,7 +101,7 @@ namespace ClassAndClan.Game
         public static int Chance(GameState s, ExperimentDef e, LabMethod method, Student mate = null, bool teacher = false)
         {
             int mastery = StudyPlan.Ensure(s).understanding[e.Subject];
-            double c = BaseChance(e.Level) + (mastery - 50) * 0.4 + (Average(s, e.Gear) - 60) * 0.3 + MethodChance(method);
+            double c = BaseChance + (mastery - 50) * 0.4 + (Average(s, e.Gear) - 60) * 0.3 + MethodChance(method);
             c += 5 * Zone(s, RoomSubZone.LabBench);
             if (Zone(s, RoomSubZone.LabTools) < 0) c -= 5;
             if (IsStrong(s, mate, e)) c += MateBonus;
@@ -138,7 +136,7 @@ namespace ClassAndClan.Game
             int accidentAt = AccidentChance(s);
 
             p.energy -= EnergyCost(s, e, method);
-            s.study.studyEnergySpent = Math.Min(s.study.studyEnergyMax, s.study.studyEnergySpent + StudyEnergy(e.Level));
+            s.study.studyEnergySpent = Math.Min(s.study.studyEnergyMax, s.study.studyEnergySpent + StudyCost);
             int air = Zone(s, RoomSubZone.LabSystems);
             p.fatigue = Clamp(p.fatigue + 3 + (air > 0 ? -1 : air < 0 ? 2 : 0) + (Urgent(s, "lab_stools") ? 1 : 0));
             lab.lastTurn = s.clock.Turn;
@@ -153,7 +151,7 @@ namespace ClassAndClan.Game
             int gain = MissMastery;
             if (o.Good)
             {
-                gain = Mastery(e.Level) + (o.Result == LabResult.Great ? GreatMastery : 0) + (InProgram(s, e.Subject) ? ProgramMastery : 0);
+                gain = SuccessMastery + (o.Result == LabResult.Great ? GreatMastery : 0) + (InProgram(s, e.Subject) ? ProgramMastery : 0);
                 if (o.Result == LabResult.Great) p.recognition = Clamp(p.recognition + 1);
                 if (method == LabMethod.Tweak)
                 {
@@ -196,13 +194,15 @@ namespace ClassAndClan.Game
             lab.done.Add(e.Id);
             o.First = true;
             TurnEngine.AddFeed(s, "PlaceLab", "game.lab.feed.first", "k:game.lab.exp." + e.Id + ".name");
-            if (e.Level != MaxLevel || !HardDone(s)) return;
+            if (!AllDone(s)) return;
             o.BookDone = AddPortfolio(s, BookToken);
             if (o.BookDone) TurnEngine.AddFeed(s, "Star", "game.lab.feed.book");
         }
 
-        /// <summary>ทำแบบยากสำเร็จครบทุกแบบแล้ว</summary>
-        public static bool HardDone(GameState s) => All.Where(e => e.Level == MaxLevel).All(e => Succeeded(s, e.Id));
+        /// <summary>ทำสำเร็จครบทุกแบบในสมุดบันทึกแล้ว</summary>
+        public static bool AllDone(GameState s) => All.All(e => Succeeded(s, e.Id));
+        /// <summary>ผลงานจากสมุดบันทึกอยู่ในแฟ้มแล้ว (เซฟเก่าอาจได้ไปก่อนทำครบ)</summary>
+        public static bool BookFiled(GameState s) => StudyPlan.Ensure(s).portfolio.Contains(BookToken);
 
         static bool AddPortfolio(GameState s, string token)
         {

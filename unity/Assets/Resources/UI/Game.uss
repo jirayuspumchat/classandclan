@@ -4043,6 +4043,11 @@
 .lib-check { color: var(--mint-deep); }
 .ri-opt.lib-armed { background-color: var(--warn-soft); }
 
+/* ตัวเลือกที่เป็นคน: มีรูปหัวหน้าแถว · แถวที่เลือกไม่ได้จางเฉพาะตัวอักษร ไม่จางรูปหัว */
+.ri-opt-av { background-color: var(--surface); }
+.ri-opt.off.face { opacity: 1; }
+.ri-opt.off.face .ri-opt-txt, .ri-opt.off.face .ri-opt-chev { opacity: 0.6; }
+
 /* ศูนย์แล็บ: อุปกรณ์กับสภาพเป็นคำ */
 .lab-gear { flex-direction: row; justify-content: space-between; align-items: center; min-height: 28px; padding: 2px 8px; flex-shrink: 0; }
 .lab-gear-name { font-size: 14px; color: var(--ink); white-space: normal; flex-shrink: 1; }

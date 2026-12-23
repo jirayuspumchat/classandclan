@@ -909,6 +909,25 @@ namespace ClassAndClan.Game
             return chibi;
         }
 
+        /// <summary>ใส่รูปหัวไว้หน้าแถวตัวเลือกที่เป็นคน (เพื่อนหรือครู)</summary>
+        void WithFace(VisualElement row, Student student, Teacher teacher = null)
+        {
+            if (student == null && teacher == null) return;
+            var frame = Box("pl-occ-av", "ri-opt-av");
+            if (teacher != null) frame.AddToClassList("teacher");
+            var chibi = new ChibiView
+            {
+                HeadOnly = true,
+                Animate = false,
+                Data = teacher != null ? PeopleSystem.AppearanceOf(_state, teacher) : PeopleSystem.AppearanceOf(_state, student),
+            };
+            chibi.pickingMode = PickingMode.Ignore;
+            chibi.AddToClassList("pl-occ-chibi");
+            frame.Add(chibi);
+            row.Insert(0, frame);
+            row.AddToClassList("face");
+        }
+
         static string OccupantDisplayName(PlaceOccupant occ)
         {
             if (occ == null) return "";

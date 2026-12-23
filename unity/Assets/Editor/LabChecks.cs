@@ -91,7 +91,6 @@ namespace ClassAndClan.EditorTools
             Check(items.All(d => RoomDamageCatalog.Interactions.Count(a => a.Item == d.Id) >= 3), "each lab item has three uses");
             var all = LabCatalog.All;
             Check(all.Count == 12 && all.Select(e => e.Id).Distinct().Count() == 12, "12 experiments");
-            for (int level = 1; level <= 3; level++) Check(all.Count(e => e.Level == level) == 4, "4 experiments at level " + level);
             Check(all.All(e => e.Subject >= 0 && e.Gear.Length >= 2 && e.Gear.All(id => items.Any(d => d.Id == id))), "experiments use real lab items");
             Check(LabCatalog.Gears.All(g => g.Items.All(id => items.Any(d => d.Id == id)) && g.Subjects.All(x => Array.IndexOf(GameCatalog.Subjects, x) >= 0)), "project tools are real lab items");
             foreach (string subject in new[] { "science", "math", "english", "career" }) Check(LabCatalog.IsLabSubject(Array.IndexOf(GameCatalog.Subjects, subject)), subject + " projects can use the lab");
@@ -112,18 +111,18 @@ namespace ClassAndClan.EditorTools
             foreach (var e in all) foreach (string part in new[] { "name", "found", "miss" }) need.Add($"game.lab.exp.{e.Id}.{part}");
             foreach (LabMethod m in Enum.GetValues(typeof(LabMethod))) need.Add("game.lab.method." + m);
             foreach (var g in LabCatalog.Gears) need.Add("game.lab.gear." + g.Id);
-            for (int i = 0; i < 3; i++) { need.Add("game.lab.gear_state." + i); need.Add("game.lab.level." + (i + 1)); }
+            for (int i = 0; i < 3; i++) need.Add("game.lab.gear_state." + i);
             for (int c = 0; c <= 100; c += 5) need.Add(LabSystem.ChanceKey(c));
-            foreach (string k in new[] { "perk.ep", "perk.stem", "why.grade2", "why.grade3" }) need.Add("game.lab." + k);
+            foreach (string k in new[] { "perk.ep", "perk.stem" }) need.Add("game.lab." + k);
             string scripts = Path.GetFullPath(Path.Combine(locDir, "../../Scripts/Game"));
             if (Directory.Exists(scripts))
                 foreach (string file in Directory.GetFiles(scripts, "*.cs"))
                 {
                     string code = File.ReadAllText(file);
-                    foreach (Match m in Regex.Matches(code, "\"(game\\.lab\\.[A-Za-z0-9_.]*[A-Za-z0-9_])\"")) if (!m.Groups[1].Value.EndsWith("grade")) need.Add(m.Groups[1].Value);
+                    foreach (Match m in Regex.Matches(code, "\"(game\\.lab\\.[A-Za-z0-9_.]*[A-Za-z0-9_])\"")) need.Add(m.Groups[1].Value);
                     foreach (Match m in Regex.Matches(code, "LabText\\(\"([A-Za-z0-9_.]*[A-Za-z0-9_])\"[,)]")) need.Add("game.lab." + m.Groups[1].Value);
                 }
-            Check(need.Count > 400, "lab text keys were collected, got " + need.Count);
+            Check(need.Count > 390, "lab text keys were collected, got " + need.Count);
             Dictionary<string, string> thai = null;
             foreach (string lang in Languages)
             {
@@ -164,19 +163,20 @@ namespace ClassAndClan.EditorTools
             // ===== โอกาสสำเร็จ =====
             s = NewGame(91);
             SetAll(s, 60);
-            var easy = all.First(e => e.Id == "ink");
-            StudyPlan.Ensure(s).understanding[easy.Subject] = 60;
-            Check(LabSystem.Chance(s, easy, LabMethod.Steps) == 74, "easy chance is 74, got " + LabSystem.Chance(s, easy, LabMethod.Steps));
-            var mid = all.First(e => e.Id == "ph");
-            var hard = all.First(e => e.Id == "titrate");
-            Check(LabSystem.Chance(s, mid, LabMethod.Steps) == 54 && LabSystem.Chance(s, hard, LabMethod.Steps) == 34, "medium and hard chances");
-            Check(LabSystem.Chance(s, easy, LabMethod.Tweak) == 59 && LabSystem.Chance(s, easy, LabMethod.Rush) == 64, "method changes the chance");
-            Check(LabSystem.Chance(s, easy, LabMethod.Steps, null, true) == 84, "the teacher makes it safer");
-            Check(LabSystem.EnergyCost(s, easy, LabMethod.Steps) == 5 && LabSystem.EnergyCost(s, easy, LabMethod.Rush) == 3, "rushing saves energy");
+            var ink = all.First(e => e.Id == "ink");
+            var titrate = all.First(e => e.Id == "titrate");
+            foreach (var e in all)
+            {
+                StudyPlan.Ensure(s).understanding[e.Subject] = 60;
+                Check(LabSystem.Chance(s, e, LabMethod.Steps) == 64, $"every experiment has the same chance, {e.Id} got " + LabSystem.Chance(s, e, LabMethod.Steps));
+                Check(LabSystem.EnergyCost(s, e, LabMethod.Steps) == 6 && LabSystem.EnergyCost(s, e, LabMethod.Rush) == 4, "every experiment costs the same, rushing saves energy");
+            }
+            Check(LabSystem.Chance(s, ink, LabMethod.Tweak) == 49 && LabSystem.Chance(s, ink, LabMethod.Rush) == 54, "method changes the chance");
+            Check(LabSystem.Chance(s, ink, LabMethod.Steps, null, true) == 74, "the teacher makes it safer");
             SetZone(s, RoomSubZone.LabBench, 95);
-            Check(LabSystem.Chance(s, easy, LabMethod.Steps) == 79, "good benches help");
+            Check(LabSystem.Chance(s, ink, LabMethod.Steps) == 69, "good benches help");
             SetZone(s, RoomSubZone.LabBench, 20);
-            Check(LabSystem.Chance(s, easy, LabMethod.Steps) == 69, "poor benches hurt");
+            Check(LabSystem.Chance(s, ink, LabMethod.Steps) == 59, "poor benches hurt");
             SetAll(s, 60);
             Check(LabSystem.AccidentChance(s) == LabCatalog.AccidentBase, "normal accident chance");
             SetZone(s, RoomSubZone.LabSafety, 95);
@@ -190,12 +190,10 @@ namespace ClassAndClan.EditorTools
 
             // ===== เงื่อนไข =====
             SetAll(s, 60);
-            Check(LabSystem.Blocker(s, easy) == null && LabSystem.Blocker(s, mid) == "game.lab.why.grade2" && LabSystem.Blocker(s, hard) == "game.lab.why.grade3", "harder experiments open in later years");
-            s.MyRoom.grade = 3;
-            Check(LabSystem.Blocker(s, hard) == null, "a third year can do the hard ones");
+            Check(s.MyRoom.grade == 1 && all.All(e => LabSystem.Blocker(s, e) == null), "a first year can do every experiment");
             var hood = RoomItemSystem.EnsureOwn(s, Lab).items.Find(x => x.id == "lab_hood");
             RoomItemSystem.SetCondition(hood, 30);
-            Check(LabSystem.Blocker(s, hard) == "game.lab.why.hood", "titration needs the hood");
+            Check(LabSystem.Blocker(s, titrate) == "game.lab.why.hood", "titration needs the hood");
             var breaker = RoomItemSystem.EnsureOwn(s, Lab).items.Find(x => x.id == "lab_breaker");
             RoomItemSystem.SetCondition(breaker, 2);
             Check(LabSystem.PowerOut(s) && LabSystem.Blocker(s, all.First(e => e.Id == "blink")) == "game.lab.why.power", "no power, no computers");
@@ -205,11 +203,10 @@ namespace ClassAndClan.EditorTools
             SchoolRoomsSystem.Leave(s);
             s.player.energy = 1;
             SetAll(s, 60);
-            Check(LabSystem.MethodBlocker(s, easy, LabMethod.Steps) == "game.room.why.energy", "experiments need energy");
+            Check(LabSystem.MethodBlocker(s, ink, LabMethod.Steps) == "game.room.why.energy", "experiments need energy");
 
             // ===== ทำการทดลองหลายวัน =====
             s = NewGame(92);
-            s.MyRoom.grade = 3;
             var seen = new Dictionary<LabResult, int>();
             int tries = 0, expected = 0, good = 0;
             for (int i = 0; i < 160; i++)
@@ -228,28 +225,37 @@ namespace ClassAndClan.EditorTools
                 int health = s.player.health, conduct = s.player.conduct, studyLeft = s.study.studyEnergy;
                 var o = LabSystem.Run(s, e, method, mate, asks);
                 Check(o.Ok && LabSystem.Blocker(s, e) == "game.lab.why.today", "one experiment a day");
-                Check(energy - s.player.energy == cost && studyLeft - s.study.studyEnergy == LabCatalog.StudyEnergy(e.Level), "the listed cost is what it takes");
+                Check(energy - s.player.energy == cost && studyLeft - s.study.studyEnergy == LabCatalog.StudyCost, "the listed cost is what it takes");
                 Check(asks ? !LabSystem.TeacherFree(s) : true, "the teacher helps once a week");
                 tries++;
                 expected += chance;
                 if (o.Good) good++;
                 seen[o.Result] = seen.TryGetValue(o.Result, out int n) ? n + 1 : 1;
                 int bonus = s.MyRoom.kind == "regular" ? 0 : 2;
-                if (o.Result == LabResult.Success) Check(o.Mastery >= LabCatalog.Mastery(e.Level) && o.Mastery <= LabCatalog.Mastery(e.Level) + bonus, "success teaches " + o.Mastery);
+                if (o.Result == LabResult.Success) Check(o.Mastery >= LabCatalog.SuccessMastery && o.Mastery <= LabCatalog.SuccessMastery + bonus, "success teaches " + o.Mastery);
                 if (o.Result == LabResult.Miss) Check(o.Mastery == LabCatalog.MissMastery && s.player.health == health, "a miss still teaches a little");
                 if (o.Result == LabResult.Accident)
                     Check(s.player.health < health && o.BrokenItem.Length > 0 && s.player.conduct == (method == LabMethod.Steps ? conduct : conduct - 2), "an accident hurts and only careless ones cost conduct");
                 if (o.Good) Check(LabSystem.Succeeded(s, e.Id), "a success goes in the notebook");
                 if (PlaceEventSystem.HasPendingAt(s, Lab)) PlaceEventSystem.ResolveChoice(s, 0);
                 TurnEngine.Advance(s);
-                s.MyRoom.grade = 3;
             }
             Check(Math.Abs(good * 100 - expected) <= tries * 13, $"successes follow the odds, {good} of {tries} against {expected / tries}%");
             Check(seen.Count == 4, "all four results happen, got " + string.Join(" ", seen.Select(kv => kv.Key + "=" + kv.Value)));
-            Check(LabSystem.HardDone(s) == StudyPlan.Ensure(s).portfolio.Contains(LabCatalog.BookToken), "four hard ones fill the portfolio");
+            Check(LabSystem.AllDone(s) == LabSystem.BookFiled(s), "the full notebook goes in the portfolio");
             s = NewGame(93);
-            foreach (var e in all.Where(e => e.Level == 3)) LabSystem.Get(s).done.Add(e.Id);
-            Check(LabSystem.HardDone(s) && s.places.lab.done.Count == 4, "hard experiments complete");
+            foreach (var e in all.Skip(1)) LabSystem.Get(s).done.Add(e.Id);
+            Check(!LabSystem.AllDone(s) && !LabSystem.BookFiled(s), "eleven are not enough");
+            for (int i = 0; i < 40 && !LabSystem.Succeeded(s, all[0].Id); i++)
+            {
+                Refill(s);
+                SetAll(s, 90);
+                var o = LabSystem.Run(s, all[0], LabMethod.Steps);
+                Check(o.Ok && o.BookDone == o.Good, "the last success finishes the notebook");
+                if (PlaceEventSystem.HasPendingAt(s, Lab)) PlaceEventSystem.ResolveChoice(s, 0);
+                TurnEngine.Advance(s);
+            }
+            Check(LabSystem.AllDone(s) && LabSystem.BookFiled(s), "all twelve fill the portfolio");
 
             // ===== โครงงานจริงที่แล็บ =====
             int Step(int condition, string gearId, string approach, out int spent)

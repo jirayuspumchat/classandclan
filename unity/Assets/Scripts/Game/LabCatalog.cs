@@ -15,8 +15,6 @@ namespace ClassAndClan.Game
         public string Id = "";
         /// <summary>index ใน GameCatalog.Subjects</summary>
         public int Subject;
-        /// <summary>ระดับ 1–3 · ระดับ 2 ทำได้ตั้งแต่ ม.2 ระดับ 3 ตั้งแต่ ม.3</summary>
-        public int Level;
         /// <summary>รหัสสิ่งของในแล็บที่การทดลองนี้ใช้</summary>
         public string[] Gear = Array.Empty<string>();
         public bool IsCode;
@@ -34,7 +32,7 @@ namespace ClassAndClan.Game
     /// <summary>การทดลองและค่าคงที่ของศูนย์แล็บวิทย์-คอม (docs/zone1-rooms.md ส่วนที่ 4) ข้อมูลการทดลอง: Resources/Data/Lab/experiments.txt</summary>
     public static class LabCatalog
     {
-        public const int MaxLevel = 3, GreatMargin = 25, MateBonus = 8, TeacherBonus = 10;
+        public const int GreatMargin = 25, MateBonus = 8, TeacherBonus = 10;
         public const int MissMastery = 3, GreatMastery = 4, ProgramMastery = 2;
         public const int AccidentBase = 25, AccidentGood = 10, AccidentBad = 45, AccidentHealth = 3;
         public const int ChanceHigh = 70, ChanceMid = 45;
@@ -42,11 +40,8 @@ namespace ClassAndClan.Game
         public const int ShowScore = 8, ProjectExtraEnergy = 2, JamPercent = 20, JamEnergy = 2;
         public const string BookToken = "lab_book", ShowToken = "labshow:";
 
-        static readonly int[] BaseChances = { 70, 50, 30 }, Energies = { 5, 6, 8 }, StudyEnergies = { 2, 3, 3 }, Masteries = { 6, 9, 16 };
-        public static int BaseChance(int level) => BaseChances[level - 1];
-        public static int Energy(int level) => Energies[level - 1];
-        public static int StudyEnergy(int level) => StudyEnergies[level - 1];
-        public static int Mastery(int level) => Masteries[level - 1];
+        /// <summary>การทดลองทุกแบบใช้ค่าชุดเดียวกัน ไม่แบ่งง่าย กลาง ยาก และทำได้ทุกชั้น</summary>
+        public const int BaseChance = 60, BaseEnergy = 6, StudyCost = 3, SuccessMastery = 8;
         public static int MethodChance(LabMethod m) => m == LabMethod.Tweak ? -15 : m == LabMethod.Rush ? -10 : 0;
         public static int MethodEnergy(LabMethod m) => m == LabMethod.Rush ? -2 : 0;
 
@@ -82,14 +77,13 @@ namespace ClassAndClan.Game
                 string line = raw.Trim();
                 if (line.Length == 0 || line.StartsWith("//")) continue;
                 var p = line.Split('|');
-                if (p.Length < 5) continue;
+                if (p.Length < 4) continue;
                 _all.Add(new ExperimentDef
                 {
                     Id = p[0],
                     Subject = Array.IndexOf(GameCatalog.Subjects, p[1]),
-                    Level = int.Parse(p[2]),
-                    Gear = p[3].Split(','),
-                    IsCode = p[4] == "code",
+                    Gear = p[2].Split(','),
+                    IsCode = p[3] == "code",
                 });
             }
         }

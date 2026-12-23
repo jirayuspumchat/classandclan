@@ -300,7 +300,7 @@ namespace ClassAndClan.Game
                 foreach (var t in here)
                 {
                     var teacher = t;
-                    Option(menu, GameText.TeacherName(t), PeopleSystem.TeacherRoleText(t), null, () => ChooseTopic(topic, TopicChoice.Ask, teacher));
+                    WithFace(Option(menu, GameText.TeacherName(t), PeopleSystem.TeacherRoleText(t), null, () => ChooseTopic(topic, TopicChoice.Ask, teacher)), null, teacher);
                 }
                 body.Add(menu);
             }

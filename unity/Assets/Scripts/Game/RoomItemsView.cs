@@ -624,9 +624,9 @@ namespace ClassAndClan.Game
                             : RoomText("repair.co_none");
                         int eff = Math.Max(RoomRepairSystem.Skills(_state)[r.Skill], helperSkill);
                         string coSub = Join(SelfCost(r, esc, eff), RoomText("repair.co_favor"));
-                        Option(group, coLabel, coSub,
+                        WithFace(Option(group, coLabel, coSub,
                             WhyText(RoomRepairSystem.Blocker(_state, x.id, unit, causeId, RepairMode.CoRepair), r),
-                            () => RunRepair(inv, x, unit, causeId, RepairMode.CoRepair, name, rerender));
+                            () => RunRepair(inv, x, unit, causeId, RepairMode.CoRepair, name, rerender)), helper);
                     }
 
                     // 4. จ้างภารโรง (ใช้เงินห้อง) + ตัวเลือกควักเงินตัวเองจ่ายเพื่อได้ชื่อเสียง/ความประพฤติ

@@ -60,11 +60,7 @@ namespace ClassAndClan.Game
         {
             string kind = _state.MyRoom?.kind;
             if (kind == "ep" || kind == "stem") body.Add(Text(LabText("perk." + kind), "lib-note"));
-            for (int level = 1; level <= LabCatalog.MaxLevel; level++)
-            {
-                body.Add(Text(LabText("level." + level), "ri-sec-head", "bold"));
-                foreach (var e in LabCatalog.All.Where(x => x.Level == level)) body.Add(ExperimentRow(e));
-            }
+            foreach (var e in LabCatalog.All) body.Add(ExperimentRow(e));
         }
 
         VisualElement ExperimentRow(ExperimentDef e)
@@ -106,6 +102,7 @@ namespace ClassAndClan.Game
                     _labMate = _labMate == who.id ? -1 : who.id;
                     _renderLib?.Invoke();
                 });
+                WithFace(opt, who);
                 if (mate == who) MarkChosen(opt);
             }
             var teacher = LabSystem.HeadTeacher(_state);
@@ -115,6 +112,7 @@ namespace ClassAndClan.Game
                 if (!free) _labTeacher = false;
                 var help = Option(menu, LabText("teacher_help", GameText.TeacherName(teacher)), LabText("teacher_help_sub"),
                     free ? null : LabText("why.teacher_used"), () => { _labTeacher = !_labTeacher; _renderLib?.Invoke(); });
+                WithFace(help, null, teacher);
                 if (_labTeacher) MarkChosen(help);
             }
 
@@ -144,7 +142,7 @@ namespace ClassAndClan.Game
         VisualElement MethodBadges(ExperimentDef e, LabMethod m, Student mate)
         {
             var row = EnergyBadge(LabSystem.EnergyCost(_state, e, m));
-            row.Add(CostBadge(LineIconKind.Book, "-" + LabCatalog.StudyEnergy(e.Level), "energy"));
+            row.Add(CostBadge(LineIconKind.Book, "-" + LabCatalog.StudyCost, "energy"));
             int chance = LabSystem.Chance(_state, e, m, mate, _labTeacher);
             row.Add(CostBadge(LineIconKind.Dice, Loc.Get(LabSystem.ChanceKey(chance)),
                 chance >= LabCatalog.ChanceHigh ? "free" : chance >= LabCatalog.ChanceMid ? "energy" : "money"));
@@ -178,19 +176,14 @@ namespace ClassAndClan.Game
 
         void FillLabBook(VisualElement body)
         {
-            int done = LabSystem.Get(_state).done.Count, hard = LabCatalog.All.Count(e => e.Level == LabCatalog.MaxLevel);
-            body.Add(Text(LabSystem.HardDone(_state) ? LabText("book_prize_done") : LabText("book_prize", hard), "lib-note"));
-            for (int level = 1; level <= LabCatalog.MaxLevel; level++)
+            body.Add(Text(LabSystem.BookFiled(_state) ? LabText("book_prize_done") : LabText("book_prize", LabCatalog.All.Count), "lib-note"));
+            foreach (var e in LabCatalog.All)
             {
-                body.Add(Text(LabText("level." + level), "ri-sec-head", "bold"));
-                foreach (var e in LabCatalog.All.Where(x => x.Level == level))
-                {
-                    bool ok = LabSystem.Succeeded(_state, e.Id);
-                    var box = Box("ri-cause");
-                    box.Add(Text(ExpName(e), "ri-cause-name", "bold"));
-                    box.Add(Text(ok ? LabText("exp." + e.Id + ".found") : LabText("not_yet"), "ri-opt-sub", "lib-gap"));
-                    body.Add(box);
-                }
+                bool ok = LabSystem.Succeeded(_state, e.Id);
+                var box = Box("ri-cause");
+                box.Add(Text(ExpName(e), "ri-cause-name", "bold"));
+                box.Add(Text(ok ? LabText("exp." + e.Id + ".found") : LabText("not_yet"), "ri-opt-sub", "lib-gap"));
+                body.Add(box);
             }
             int prep = _state.places.labPrepPoints % 3;
             if (prep > 0) body.Add(Text(LabText("prep", prep, 3), "lib-note"));
