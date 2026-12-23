@@ -221,8 +221,8 @@ namespace ClassAndClan.Game
                 Option(box, LabText("gear." + g.Id), sub, why, () => RunLabProject(t, g, useMain), badges));
         }
 
-        /// <summary>ชุดเครื่องมือที่ใช้ทำโครงงานชิ้นนี้ได้ พร้อมค่าใช้จ่ายและเหตุผลที่ยังใช้ไม่ได้ · แท็บการเรียนใช้ชุดเดียวกัน</summary>
-        internal static void LabGearOptions(GameState s, StudyTask t, Action<LabGearDef, bool, VisualElement, string, string> add)
+        /// <summary>ชุดเครื่องมือที่ใช้ทำโครงงานชิ้นนี้ได้ พร้อมค่าใช้จ่ายและเหตุผลที่ยังใช้ไม่ได้</summary>
+        static void LabGearOptions(GameState s, StudyTask t, Action<LabGearDef, bool, VisualElement, string, string> add)
         {
             StudyPlan.RefreshStudyEnergy(s);
             var info = StudyPlan.GetProjectScenario(s, t);

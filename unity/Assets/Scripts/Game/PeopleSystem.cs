@@ -964,7 +964,7 @@ namespace ClassAndClan.Game
             if (actionId == "talk" || actionId == "greet_teacher")
                 return (rel == null || !rel.known) ? (HasFreeGreet(state) ? 0 : 4) : 5;
             if (actionId == "observe" || actionId == "observe_teacher") return 4;
-            if (actionId == "politics" || actionId == "ask_advice") return 8;
+            if (actionId == "politics") return 8;
             if (actionId == "hangout") return 12;
             return 6;
         }
@@ -996,6 +996,49 @@ namespace ClassAndClan.Game
                 if (rel.close > rel.peakClose) rel.peakClose = rel.close;
                 rel.close = Math.Max(FadeFloor, rel.close - loss);
             }
+        }
+
+        /// <summary>ผลพิเศษตามนิสัยครูเมื่อไปถามที่ห้องพักครู คืนข้อความต่อท้ายผล (ว่าง = ไม่มี)</summary>
+        internal static string AdvicePerk(GameState state, Teacher t, Relation rel, int subjIdx)
+        {
+            var st = StudyPlan.Ensure(state);
+            string note = "";
+            if (t.temper == "kind")
+            {
+                TurnEngine.AddHappiness(state.player, 3);
+                note = "game.teacher.perk.kind_cheer";
+            }
+            else if (t.temper == "fresh" && subjIdx >= 0)
+            {
+                st.teacherDiscountWeek[subjIdx] = state.clock.week;
+                note = "game.teacher.perk.fresh_discount";
+            }
+            else if (t.temper == "idealist" && state.player.skills != null && state.player.skills.Length > 0)
+            {
+                state.player.skills[0] = Clamp(state.player.skills[0] + 1, 0, 100); // วาทศิลป์ +1
+                note = "game.teacher.perk.idealist_speech";
+            }
+            else if (t.temper == "lazy" && subjIdx >= 0 && StudyPlan.IsExamReviewWeek(state))
+            {
+                int term = StudyPlan.CurrentTermNumber(state);
+                st.teacherExamHintTerm[subjIdx] = term;
+                rel.examHintTerm = term;
+                note = "game.teacher.perk.lazy_hint";
+            }
+            string text = note.Length > 0 ? "\n" + Loc.Get(note) : "";
+            return HostilitySystem.TryGuidanceCounselingHeal(state, t) ? text + "\n" + Loc.Get("game.hos.teacher.guidance_heal") : text;
+        }
+
+        /// <summary>คุยกันแล้วรู้เรื่องครูเพิ่มหนึ่งอย่าง คืนชื่อเรื่องที่รู้ (ว่าง = รู้หมดแล้ว)</summary>
+        internal static string LearnAboutTeacher(Relation rel)
+        {
+            foreach (int bit in new[] { BitPros, BitMotive, BitClub, BitCons, BitSecret, BitTraits })
+            {
+                if ((rel.unlockedMask & bit) != 0) continue;
+                rel.unlockedMask |= bit;
+                return Loc.Get("game.people.unlock_bit." + BitIndex(bit));
+            }
+            return "";
         }
 
         public static InteractResult TryInteractTeacher(GameState state, Teacher t, string actionId)
@@ -1047,65 +1090,7 @@ namespace ClassAndClan.Game
             string replyKey;
             string extraPerkNote = "";
             int subjIdx = t.role == "subject" ? Array.IndexOf(GameCatalog.Subjects, t.subject) : -1;
-            if (actionId == "ask_advice")
-            {
-                state.player.studyActTurn = turn + 1;
-                rel.close = Clamp(rel.close + ScaleT(8), 0, 100);
-                rel.trust = Clamp(rel.trust + ScaleT(6), 0, 100);
-                rel.respect = Clamp(rel.respect + ScaleT(5), 0, 100);
-                if (pct >= 50)
-                {
-                    int baseStudy = (impact.HappinessTier >= 2 || impact.HealthTier >= 2) ? 2 : 4;
-                    int gain = Math.Max(1, baseStudy * pct / 100);
-                    if (t.temper == "lazy") gain = Math.Max(1, gain - 1);
-                    else if (t.temper == "strict" && StudyPlan.TeacherBondLevel(rel) >= 2) gain += 1;
-
-                    if (subjIdx >= 0)
-                    {
-                        StudyPlan.AddSubjectScore(state, subjIdx, gain);
-                    }
-                    else
-                    {
-                        var st = StudyPlan.Ensure(state);
-                        int weakest = 0;
-                        for (int i = 1; i < st.understanding.Length; i++)
-                            if (st.understanding[i] < st.understanding[weakest]) weakest = i;
-                        StudyPlan.AddSubjectScore(state, weakest, Math.Max(1, gain - 1));
-                    }
-                    if (state.player.reputation != null && GameCatalog.TeacherGroup < state.player.reputation.Length)
-                        state.player.reputation[GameCatalog.TeacherGroup] = Clamp(state.player.reputation[GameCatalog.TeacherGroup] + 1, 0, 100);
-
-                    // ผลพิเศษตามบุคลิกครู 6 แบบเมื่อมาปรึกษา
-                    if (t.temper == "kind")
-                    {
-                        TurnEngine.AddHappiness(state.player, 3);
-                        StudyPlan.RefreshStudyEnergy(state);
-                        extraPerkNote = "\n" + Loc.Get("game.teacher.perk.kind_cheer");
-                    }
-                    else if (t.temper == "fresh" && subjIdx >= 0)
-                    {
-                        var st = StudyPlan.Ensure(state);
-                        st.teacherDiscountWeek[subjIdx] = state.clock.week;
-                        extraPerkNote = "\n" + Loc.Get("game.teacher.perk.fresh_discount");
-                    }
-                    else if (t.temper == "idealist" && state.player.skills != null && state.player.skills.Length > 0)
-                    {
-                        state.player.skills[0] = Clamp(state.player.skills[0] + 1, 0, 100); // วาทศิลป์ +1
-                        extraPerkNote = "\n" + Loc.Get("game.teacher.perk.idealist_speech");
-                    }
-                    else if (t.temper == "lazy" && subjIdx >= 0 && StudyPlan.IsExamReviewWeek(state))
-                    {
-                        var st = StudyPlan.Ensure(state);
-                        int curTerm = ((state.clock.week - 1) / GameCatalog.TermWeeks) + 1;
-                        st.teacherExamHintTerm[subjIdx] = curTerm;
-                        rel.examHintTerm = curTerm;
-                        extraPerkNote = "\n" + Loc.Get("game.teacher.perk.lazy_hint");
-                    }
-                }
-                prefBits = new[] { BitPros, BitMotive, BitClub, BitCons, BitSecret, BitTraits };
-                replyKey = "game.people.treply.advice";
-            }
-            else if (actionId == "observe_teacher")
+            if (actionId == "observe_teacher")
             {
                 rel.close = Clamp(rel.close + ScaleT(3), 0, 100);
                 prefBits = new[] { BitCons, BitSecret, BitMotive, BitPros, BitTraits, BitClub };

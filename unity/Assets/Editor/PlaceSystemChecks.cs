@@ -226,6 +226,22 @@ namespace ClassAndClan.EditorTools
             Check(meenOcc != null, "smart student Meen should appear in library");
             var rLibTutor = PlaceSystem.Run(sCoop, PlaceCatalog.ActLibraryPeerTutor, meenOcc);
             Check(rLibTutor.Ok, "library_peer_tutor should succeed with Meen");
+            // ติวในห้องกับติวส่วนตัวใช้กติกาเดียวกัน ต่างกันที่ค่าใช้จ่าย
+            int tutored = Enumerable.Range(0, GameCatalog.Subjects.Length).First(i => sCoop.study.tutorBuffWeek[i] == sCoop.clock.week);
+            Check(StudyPlan.TutorCooldownLeft(sCoop, 1, tutored) == GameCatalog.TutorCooldownTurns && StudyPlan.RoomTutorSubject(sCoop, meenOcc.Student) != tutored,
+                "tutoring in a room starts the same rest period and moves on to another subject");
+            foreach (string id in new[] { PlaceCatalog.ActClassroomTutor, PlaceCatalog.ActLibraryPeerTutor })
+            {
+                var def = PlaceCatalog.FindAction(id);
+                Check(def.MainEnergyCost * 2 == GameCatalog.TutorMainEnergyCost && def.StudyEnergyCost * 2 == GameCatalog.TutorStudyEnergyCost && def.MoneyCost == 0, id + " costs about half of private tutoring");
+            }
+            var sSame = MakeTestState("regular");
+            sSame.study.understanding[2] = 40;
+            int expect = StudyPlan.FriendTutorGain(sSame, sSame.world.students[1], 2), had = sSame.study.understanding[2];
+            Check(StudyPlan.ApplyFriendTutor(sSame, sSame.world.students[1], 2) == expect && sSame.study.understanding[2] - had == expect, "one gain formula for every place");
+            for (int i = 0; i < GameCatalog.Subjects.Length; i++)
+                StudyPlan.MarkFriendTutored(sSame, PeopleSystem.FindOrCreateStudentRelation(sSame, sSame.world.students[1]), i);
+            Check(StudyPlan.RoomTutorSubject(sSame, sSame.world.students[1]) == -1, "no subject left while every one is resting");
             Check(sCoop.player.socialActTurn == sCoop.clock.Turn + 1, "co-op tutoring must mark socialActTurn to prevent isolation");
             Check(sCoop.study.tutorBuffWeek.Any(w => w == sCoop.clock.week), "library_peer_tutor with high-study partner must unlock tutorBuffWeek");
 
@@ -301,7 +317,7 @@ namespace ClassAndClan.EditorTools
             Check(eBeforeHint - sTeacher.player.energy == 4, "teachers_exam_hint must deduct 4 energy exactly once");
             Check(sTeacher.study.teacherExamHintTerm[1] == 1, "teachers_exam_hint must record math hint for term 1");
 
-            // ติดตามงาน/ผ่อนผัน: ลด teacherDoubt และขยายเวลาส่งโครงงาน
+            // ให้ครูดูงาน: ลด teacherDoubt แต่ไม่แตะวันส่งโครงงาน (เลื่อนส่งขอที่ฝ่ายวิชาการทางเดียว)
             sTeacher.study.teacherDoubt[1] = 2;
             sTeacher.study.tasks.Add(new StudyTask
             {
@@ -310,7 +326,22 @@ namespace ClassAndClan.EditorTools
             var rFollow = PlaceSystem.Run(sTeacher, PlaceCatalog.ActTeachersFollowup, mathTeacherOcc);
             Check(rFollow.Ok, "teachers_followup should succeed");
             Check(sTeacher.study.teacherDoubt[1] == 1, "teachers_followup must reduce teacherDoubt");
-            Check(sTeacher.study.tasks.First(tk => tk.id == 99).graceExtended, "teachers_followup must extend project deadline when bonded");
+            Check(!sTeacher.study.tasks.First(tk => tk.id == 99).graceExtended, "teachers_followup must leave the project deadline alone");
+
+            // ปรึกษาครู: ผลตามนิสัยครูที่เคยอยู่ในการ์ดครูย้ายมาอยู่ที่นี่
+            sTeacher.player.energy = 60;
+            StudyPlan.RefreshStudyEnergy(sTeacher);
+            mathTeacherOcc.Teacher.temper = "fresh";
+            sTeacher.study.teacherDiscountWeek[1] = -1;
+            var consultRel = PeopleSystem.FindOrCreateTeacherRelation(sTeacher, mathTeacherOcc.Teacher);
+            consultRel.unlockedMask = 0;
+            var consult = PlaceCatalog.FindAction(PlaceCatalog.ActTeachersConsult);
+            if (PlaceSystem.CanRun(sTeacher, consult, mathTeacherOcc, out string consultWhy))
+            {
+                Check(PlaceSystem.Run(sTeacher, consult.Id, mathTeacherOcc).Ok && sTeacher.study.teacherDiscountWeek[1] == sTeacher.clock.week && consultRel.unlockedMask != 0,
+                    "teachers_consult gives the temper perk and teaches one thing about the teacher");
+            }
+            else Check(false, "teachers_consult should be open, got " + consultWhy);
 
             // 9. ตรวจสอบอีเวนต์เฉพาะจุด คีย์ 5 ภาษา คูลดาวน์ และการล้างอีเวนต์ค้างข้ามวัน
             Check(PlaceEventSystem.Events.Length == 11, "Expected 11 Zone 1 events");

@@ -7,7 +7,8 @@ namespace ClassAndClan.Game
 {
     public enum StaffMood { Good, Normal, Busy, Cross }
     /// <summary>ใบรับรองผลการศึกษา · คำร้องแก้ผลการเรียน · คำร้องเลื่อนส่งโครงงาน · คำร้องขอดูคะแนนสอบ</summary>
-    public enum PaperKind { Cert, Fix, Extend, Recheck }
+    /// <summary>1 เคยเป็นคำร้องแก้ผลการเรียน เลิกใช้แล้ว ห้ามใช้เลขซ้ำ</summary>
+    public enum PaperKind { Cert = 0, Extend = 2, Recheck = 3 }
     public enum TopicChoice { Listen, Ask, Support, Tell }
 
     public sealed class StaffTopic
@@ -30,7 +31,7 @@ namespace ClassAndClan.Game
         // ---------- เอกสาร ----------
         public const int PaperLimit = 2, PaperKeep = 9, CertPrice = 20;
         public const int ScholarMoney = 1000, ScholarGpaX100 = 300, ScholarConduct = 80, CertUniBonus = 10;
-        public const int ExtendConduct = 60, ExtendBase = 40, RecheckWindow = 6, RecheckChance = 12, RecheckPoints = 2, FixExtra = 1;
+        public const int ExtendConduct = 60, ExtendBase = 40, RecheckWindow = 6, RecheckChance = 12, RecheckPoints = 2;
 
         // ---------- กลุ่มครู ----------
         public const int StandingAt = 40, StandingUp = 5, StandingDown = 4, StandingFade = 2, LeanStep = 3, GroupPetition = 20;
@@ -92,7 +93,6 @@ namespace ClassAndClan.Game
 
         public List<StaffPaper> papers = new List<StaffPaper>();
         public int certTerm = -1, certHeldTerm = -1, certGrade, scholarTerm = -1, recheckTerm = -1;
-        public int fixTerm = -1, fixReportTerm = -1, fixSubject = -1;
         public int examTurn = -1, examKind, examTerm = -1;
 
         public string topicId = "";

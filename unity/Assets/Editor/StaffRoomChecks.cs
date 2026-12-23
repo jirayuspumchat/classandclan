@@ -370,7 +370,7 @@ namespace ClassAndClan.EditorTools
             Check(Wait(PaperKind.Cert) == 2, "no stamp, slower papers");
             SetItem(s, "tr_stamp", 60);
             SetItem(s, "tr_form_rack", 0);
-            Check(StaffRoomSystem.PaperEnergy(s, PaperKind.Fix) == 3 && StaffRoomSystem.PaperEnergy(s, PaperKind.Cert) == 1, "no forms, more effort");
+            Check(StaffRoomSystem.PaperEnergy(s, PaperKind.Extend) == 3 && StaffRoomSystem.PaperEnergy(s, PaperKind.Cert) == 1, "no forms, more effort");
             SetZone(s, RoomSubZone.TrCounter, 95);
             Check(Wait(PaperKind.Cert) == 1 && Wait(PaperKind.Recheck) == 1, "a good counter is quicker but never same day");
             SetAll(s, 60);
@@ -410,14 +410,15 @@ namespace ClassAndClan.EditorTools
             StudyPlan.RefillRemedialQueue(s, StudyPlan.RemedialLimit(s));
             int Queue() => s.study.tasks.Count(t => t.isRemedial);
             Check(StudyPlan.RemedialLimit(s) == GameCatalog.RemedialQueueSize && Queue() == 3 && !s.study.tasks.Exists(t => t.isRemedial && t.subject == 7), "three at a time to begin with");
-            int energy = s.player.energy;
-            var fix = StaffRoomSystem.File(s, PaperKind.Fix, 7, 1);
-            Check(fix != null && s.player.energy == energy - 2, "the request takes 2 energy");
-            s.clock.day = 1;
-            Check(StaffRoomSystem.PickUp(s, fix).Approved && StudyPlan.RemedialLimit(s) == 4 && Queue() == 4 && s.study.tasks.Exists(t => t.isRemedial && t.subject == 7), "the picked subject comes up and four fit");
-            Check(StaffRoomSystem.PaperBlocker(s, PaperKind.Fix) == "game.staff.why.fix_once", "once a term");
-            s.clock.week = 41;
-            Check(StudyPlan.RemedialLimit(s) == 3, "back to three next term");
+            var last = StudyPlan.OutstandingRemedials(s).Find(i => i.Subject == 7);
+            var fix = StudyPlan.RemedialTask(s, last);
+            Check(fix != null && fix.isRemedial && fix.subject == 7 && fix.remedialTerm == last.Term && Queue() == 4, "the office opens any grade, even one past the queue");
+            Check(StudyPlan.RemedialTask(s, last) == fix && Queue() == 4, "opening it again doesn't add another task");
+            s.player.energy = 60;
+            Check(StudyPlan.SubmitRemedialQuiz(s, fix.id, 2, 2, true).Ok && StudyPlan.OutstandingRemedials(s).TrueForAll(i => i.Subject != 7), "fixed on the spot, no waiting for papers");
+            Check(StudyPlan.RemedialTask(s, last) == null && Queue() == 3, "a fixed grade can't be opened again");
+            s.places.staff.papers.Add(new StaffPaper { kind = 1, readyTurn = 0 });
+            Check(StaffRoomSystem.Get(s).papers.Count == 0, "old grade-fix requests in a save are dropped");
 
             // คำร้องเลื่อนส่งโครงงาน
             int approved = 0, filed = 0, chances = 0;
@@ -458,7 +459,12 @@ namespace ClassAndClan.EditorTools
             known.known = true;
             known.close = known.trust = known.respect = 80;
             known.talkDays = 9;
-            Check(StaffRoomSystem.PaperBlocker(s, PaperKind.Extend, due) == "game.staff.why.ask_teacher", "ask a close teacher directly");
+            Check(StaffRoomSystem.SignsNow(s, due) && StaffRoomSystem.File(s, PaperKind.Extend, 2, due.id) == null, "a close teacher needs no petition");
+            s.player.conduct = 40;
+            int energy = s.player.energy;
+            Check(StaffRoomSystem.PaperBlocker(s, PaperKind.Extend) == null && StaffRoomSystem.ExtendNow(s, due), "a close teacher signs whatever your conduct");
+            Check(due.graceExtended && due.dueWeek == 5 && due.dueDay == 1 && s.player.energy == energy - StaffRoomSystem.PaperEnergy(s, PaperKind.Extend) && s.places.staff.papers.Count == 0, "signed at once, one day later, for the paperwork energy");
+            Check(!StaffRoomSystem.ExtendNow(s, due) && !StudyPlan.CanRemedialTeacherHelp(s, new StudyTask { isRemedial = true, subject = 2 }), "one favour a term per teacher");
 
             // คำร้องขอดูคะแนนสอบ
             int back = 0, looked = 0;

@@ -3052,16 +3052,16 @@ namespace ClassAndClan.Game
             t.isRemedial && t.remedialTerm == it.Term &&
             (it.Kind == RemActivity ? t.isActivityRemedial : !t.isActivityRemedial && t.subject == it.Subject);
 
-        /// <summary>งานแก้ที่ทำพร้อมกันได้: ปกติ 3 เรื่อง · ยื่นคำร้องแก้ผลการเรียนแล้วเป็น 4 ตลอดเทอมนั้น · ช่วงซ่อมก่อนจบไม่จำกัด</summary>
+        /// <summary>งานแก้ที่ขึ้นเตือนในแท็บการเรียน: ปกติ 3 เรื่อง · ช่วงซ่อมก่อนจบขึ้นทั้งหมด · ที่ฝ่ายวิชาการเลือกแก้เรื่องไหนก่อนก็ได้</summary>
         public static int RemedialLimit(GameState state)
-            => state?.study?.clearance is { active: true } ? 99 : GameCatalog.RemedialQueueSize + (StaffRoomSystem.FixActive(state) ? StaffRoomCatalog.FixExtra : 0);
+            => state?.study?.clearance is { active: true } ? 99 : GameCatalog.RemedialQueueSize;
 
         /// <summary>ปล่อยงานแก้เข้าหมวด "งานของคุณ" ครั้งละไม่เกิน limit งาน แก้เสร็จหนึ่งงาน ระบบดึงวิชาถัดไปที่ยังค้างขึ้นมาทันที</summary>
         public static void RefillRemedialQueue(GameState state, int limit = GameCatalog.RemedialQueueSize)
         {
             var st = state?.study;
             if (st?.tasks == null) return;
-            var items = OutstandingRemedials(state).OrderBy(it => StaffRoomSystem.FixFirst(state, it.Term, it.Subject) ? 0 : 1).ToList();
+            var items = OutstandingRemedials(state);
             st.tasks.RemoveAll(t => t.isRemedial && !items.Any(it => TaskMatches(t, it)));
             foreach (var t in st.tasks.Where(t => t.isRemedial))
             {
@@ -3075,9 +3075,30 @@ namespace ClassAndClan.Game
             {
                 if (active >= limit) break;
                 if (st.tasks.Any(t => TaskMatches(t, it))) continue;
-                bool act = it.Kind == RemActivity;
-                st.tasks.Add(new StudyTask
-                {
+                AddRemedialTask(state, it);
+                active++;
+            }
+            SortTasks(st);
+        }
+
+        /// <summary>งานแก้ของผลการเรียนเรื่องนี้ ยังไม่ขึ้นเป็นงานก็สร้างให้เลย (ใช้ที่ฝ่ายวิชาการ)</summary>
+        public static StudyTask RemedialTask(GameState state, RemedialItem it)
+        {
+            var st = Ensure(state);
+            if (it == null || !OutstandingRemedials(state).Any(x => x.Term == it.Term && x.Subject == it.Subject && x.Kind == it.Kind)) return null;
+            var task = st.tasks.FirstOrDefault(t => TaskMatches(t, it));
+            if (task != null) return task;
+            task = AddRemedialTask(state, it);
+            SortTasks(st);
+            return task;
+        }
+
+        static StudyTask AddRemedialTask(GameState state, RemedialItem it)
+        {
+            var st = state.study;
+            bool act = it.Kind == RemActivity;
+            var task = new StudyTask
+            {
                     id = st.nextTaskId++,
                     kind = KindRedo,
                     subject = act ? 0 : it.Subject,
@@ -3096,10 +3117,9 @@ namespace ClassAndClan.Game
                     remedialTerm = it.Term,
                     remedialKind = it.Kind,
                     isActivityRemedial = act,
-                });
-                active++;
-            }
-            SortTasks(st);
+            };
+            st.tasks.Add(task);
+            return task;
         }
 
         public static string RemedialKindOf(GameState state, StudyTask t)
@@ -3547,10 +3567,7 @@ namespace ClassAndClan.Game
                 return false;
             }
 
-            int myMastery = st.understanding[subjectIndex];
-            int fScore = NpcSubjectScore(state, friend, subjectIndex);
-            bool friendApt = NpcHasAptitude(state, friend, subjectIndex);
-            if (!friendApt && fScore < myMastery + GameCatalog.TutorMinGap && fScore < GameCatalog.TutorFriendStrongAt)
+            if (!SocialSystem.FriendCanTutor(state, friend, subjectIndex))
             {
                 reasonKey = "game.study.tutor.friend_low";
                 return false;
@@ -3587,13 +3604,41 @@ namespace ClassAndClan.Game
             st.studyEnergySpent += studyCost;
             RefreshStudyEnergy(state);
 
+            int masteryGain = ApplyFriendTutor(state, friend, subjectIndex);
+            string subjId = GameCatalog.Subjects[subjectIndex];
+            TurnEngine.AddFeed(state, "Book", "game.feed.task.tutored", "s:" + friend.id, "k:game.subject." + subjId, "n:" + masteryGain);
+            return new TaskResult(true, "game.study.tutor.ok", subjId, masteryGain, friend.id);
+        }
+
+        /// <summary>ความเข้าใจที่ได้จากการติวกับเพื่อนคนนี้ ใช้สูตรเดียวกันทุกที่ (ในห้อง แท็บการเรียน การ์ดเพื่อน)</summary>
+        public static int FriendTutorGain(GameState state, Student friend, int subjectIndex)
+        {
+            int gap = NpcSubjectScore(state, friend, subjectIndex) - Ensure(state).understanding[subjectIndex];
+            return (gap >= 22 ? 8 : gap >= 12 ? 7 : 5) + (NpcHasAptitude(state, friend, subjectIndex) ? 2 : 0);
+        }
+
+        /// <summary>วิชาที่ติวกับคนในห้องได้ตอนนี้: วิชาที่เพื่อนถนัดก่อน แล้ววิชาที่คุณอ่อนที่สุด ข้ามวิชาที่เพิ่งติวกับคนนี้ · -1 = ไม่มี</summary>
+        public static int RoomTutorSubject(GameState state, Student friend)
+        {
+            if (state?.study == null || friend == null) return -1;
+            var st = Ensure(state);
+            return Enumerable.Range(0, GameCatalog.Subjects.Length)
+                .Where(i => TutorCooldownLeft(state, friend.id, i) == 0 && SocialSystem.FriendCanTutor(state, friend, i))
+                .OrderBy(i => NpcHasAptitude(state, friend, i) && st.understanding[i] < 95 ? 0 : 1)
+                .ThenBy(i => st.understanding[i])
+                .DefaultIfEmpty(-1).First();
+        }
+
+        /// <summary>ผลของการติวกับเพื่อนหลังจ่ายพลังงานแล้ว · mult = ผลของสภาพห้อง</summary>
+        public static int ApplyFriendTutor(GameState state, Student friend, int subjectIndex, float mult = 1f)
+        {
+            var st = Ensure(state);
+            var p = state.player;
             int turn = state.clock.Turn;
+            int masteryGain = Math.Max(1, (int)Math.Round(FriendTutorGain(state, friend, subjectIndex) * mult));
             p.studyActTurn = turn + 1;
             st.tutorBuffWeek[subjectIndex] = state.clock.week;
             st.aptTutorCount[subjectIndex]++;
-
-            int gap = NpcSubjectScore(state, friend, subjectIndex) - st.understanding[subjectIndex];
-            int masteryGain = (gap >= 22 ? 8 : gap >= 12 ? 7 : 5) + (friendApt ? 2 : 0);
             AddSubjectScore(state, subjectIndex, masteryGain);
             CheckClearTeacherDoubt(state, subjectIndex);
             CheckAptitudeProgress(state, subjectIndex);
@@ -3615,10 +3660,7 @@ namespace ClassAndClan.Game
                 if (p.reputation != null && friend.group < p.reputation.Length)
                     p.reputation[friend.group] = Clamp(p.reputation[friend.group] + 1, 0, 100);
             }
-
-            string subjId = GameCatalog.Subjects[subjectIndex];
-            TurnEngine.AddFeed(state, "Book", "game.feed.task.tutored", "s:" + friend.id, "k:game.subject." + subjId, "n:" + masteryGain);
-            return new TaskResult(true, "game.study.tutor.ok", subjId, masteryGain, friend.id);
+            return masteryGain;
         }
 
         // ---------- สอบกลางภาค (W10: 20 คะแนน) & สอบปลายภาค (W20: 20 คะแนน) ครบ 8 วิชา วิชาละ 1–3 ข้อ ----------

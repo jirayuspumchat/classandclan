@@ -246,6 +246,8 @@ namespace ClassAndClan.Game
                 if (PlaceSystem.DoneThisTurn(_state, act, occ) || (occ?.Teacher != null && HideStaffAct(act, occ))) continue;
                 var captured = act;
                 string why = PlaceSystem.CanRun(_state, act, occ, out string reason) ? null : Loc.Get(reason);
+                if (why == null && (act.Id == PlaceCatalog.ActClassroomTutor || act.Id == PlaceCatalog.ActLibraryPeerTutor))
+                    menu.Add(Text(Loc.Format("game.place.tutor_subject", SubjectText(StudyPlan.RoomTutorSubject(_state, occ.Student))), "pl-mate-note"));
                 Option(menu, PlaceActTitle(act, occ), null, why,
                     () => RunPlaceAct(place, captured, occ), PlaceActBadges(captured, occ));
             }

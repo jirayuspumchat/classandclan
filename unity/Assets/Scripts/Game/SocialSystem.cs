@@ -1859,6 +1859,7 @@ namespace ClassAndClan.Game
                 return Loc.Format("game.hos.block.too_hostile", GameText.Nick(s));
             if (!act.IsOutOfSchool && rel != null && rel.lastActivityAskTurn == turn)
                 return Loc.Format("game.soc.act.already_today", GameText.Nick(s));
+            if (act.Id == "library_chill" && LibrarySystem.Banned(state)) return Loc.Get("game.lib.why.banned");
             string avoid = ActivityMemorySystem.AvoidReason(state, s, rel, act);
             if (avoid != null) return avoid;
             int costE = ActivityEnergyCostFor(state, s, EvaluateTalkEnergy(state, s, rel), act);
@@ -2018,6 +2019,7 @@ namespace ClassAndClan.Game
         {
             var rel = PeopleSystem.FindOrCreateStudentRelation(state, s);
             EnsureNpcMind(state, s, rel);
+            if (act.Id == "library_chill") PlaceSystem.NoteVisit(state, PlaceCatalog.PlaceLibrary);
             var traits = new HashSet<string>(PeopleSystem.EffectiveTraitsOf(state, s));
             string grp = s.group >= 0 && s.group < CreationCatalog.Groups.Length ? CreationCatalog.Groups[s.group] : "ordinary";
 
@@ -2122,7 +2124,7 @@ namespace ClassAndClan.Game
         {
             var st = StudyPlan.Ensure(state);
             int fScore = StudyPlan.NpcSubjectScore(state, s, subjectIndex);
-            return StudyPlan.NpcHasAptitude(state, s, subjectIndex) || fScore >= st.understanding[subjectIndex] + 4 || fScore >= 55;
+            return StudyPlan.NpcHasAptitude(state, s, subjectIndex) || fScore >= st.understanding[subjectIndex] + GameCatalog.TutorMinGap || fScore >= GameCatalog.TutorFriendStrongAt;
         }
 
         /// <summary>เหตุผลที่ขอให้คนนี้ติวไม่ได้เลย (null = ขอได้) เช่น ยังไม่รู้จัก หรือศิษย์เก่าที่ยังสนิทไม่พอ</summary>
@@ -2164,8 +2166,6 @@ namespace ClassAndClan.Game
             if (st.studyEnergy < studyCost)
                 return new PeopleSystem.InteractResult(false, Loc.Format("game.study.task.no_study_energy", studyCost), "");
 
-            int fScore = StudyPlan.NpcSubjectScore(state, s, subjectIndex);
-            int myScore = st.understanding[subjectIndex];
             if (!FriendCanTutor(state, s, subjectIndex))
                 return new PeopleSystem.InteractResult(false, Loc.Get("game.study.tutor.friend_low"), "");
 
@@ -2194,8 +2194,7 @@ namespace ClassAndClan.Game
             p.studyActTurn = turn + 1;
             st.tutorBuffWeek[subjectIndex] = state.clock.week;
             st.aptTutorCount[subjectIndex]++;
-            int gap = Math.Max(0, fScore - myScore);
-            int masteryGain = (gap >= 22 ? 8 : gap >= 12 ? 7 : 5) + (friendApt ? 2 : 0) + offer.MasteryBonus;
+            int masteryGain = StudyPlan.FriendTutorGain(state, s, subjectIndex) + offer.MasteryBonus;
             StudyPlan.AddSubjectScore(state, subjectIndex, masteryGain);
             StudyPlan.CheckClearTeacherDoubt(state, subjectIndex);
             StudyPlan.CheckAptitudeProgress(state, subjectIndex);

@@ -38,8 +38,10 @@ namespace ClassAndClan.Game
             Action<Teacher> inspectTeacher,
             Action<Student> inspectStudent,
             Action<string> toast,
-            Action onStateChanged)
+            Action onStateChanged,
+            Action afterClearance = null)
         {
+            _afterClearance = afterClearance;
             _state = state;
             _overlayHost = overlayHost;
             _inspectTeacher = inspectTeacher;
@@ -98,6 +100,7 @@ namespace ClassAndClan.Game
         /// <summary>ปุ่มย้อนกลับ: ปิดทีละชั้น หน้าห้องคนอื่น แล้วผังตึก แล้วหน้าต่างสถานที่</summary>
         public bool BackOverlay()
         {
+            if (_fixQuiz != null) { CloseFixQuiz(false); return true; }
             if (_libSheet != null) { CloseLibSheet(); return true; }
             if (_overlay == null && _visitOverlay != null) { CloseVisit(); return true; }
             if (_overlay == null && _campusOverlay != null) { CloseCampus(); return true; }
@@ -107,6 +110,7 @@ namespace ClassAndClan.Game
         public bool CloseOverlay()
         {
             CloseAllRoomItems();
+            CloseFixQuiz(true);
             bool campus = _campusOverlay != null || _visitOverlay != null;
             CloseCampus();
             if (_overlay == null) return campus;

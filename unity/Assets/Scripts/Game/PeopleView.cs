@@ -1982,7 +1982,6 @@ namespace ClassAndClan.Game
                 // ===== การกระทำของครู (ฟีเจอร์เดิม): ปุ่มใหญ่ทักทาย + ช่องไอคอน =====
                 int energyNow = _state.player.energy;
                 int greetCost = PeopleSystem.ActionCost(_state, rel, "greet_teacher");
-                int adviceCost = PeopleSystem.ActionCost(_state, rel, "ask_advice");
                 int observeCost = PeopleSystem.ActionCost(_state, rel, "observe_teacher");
 
                 bool committed = false;
@@ -2037,7 +2036,6 @@ namespace ClassAndClan.Game
                 body.Add(greet);
 
                 var grid = Box("gm-modal-act-grid");
-                grid.Add(ActionTile(LineIconKind.Book, "tutor", Loc.Get("game.people.act.ask_advice_short"), 0, energyNow >= adviceCost, () => RunT("ask_advice")));
                 grid.Add(ActionTile(LineIconKind.Search, "activity", Loc.Get("game.people.act.observe_teacher_short"), 0, energyNow >= observeCost, () => RunT("observe_teacher")));
                 body.Add(grid);
 

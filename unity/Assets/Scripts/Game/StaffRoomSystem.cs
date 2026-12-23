@@ -49,6 +49,7 @@ namespace ClassAndClan.Game
             var st = s.places.staff ??= new StaffRoomState();
             if (st.groupStanding == null || st.groupStanding.Length != 2) st.groupStanding = new int[2];
             if (st.axisLean == null || st.axisLean.Length != 3) st.axisLean = new int[3];
+            if (st.papers.Count > 0) st.papers.RemoveAll(p => p == null || p.kind == 1);
             return st;
         }
 
@@ -332,13 +333,17 @@ namespace ClassAndClan.Game
 
         static int DueTurn(StudyTask t) => (t.dueWeek - 1) * School.SchoolProfile.TurnsPerWeek + t.dueDay;
 
-        /// <summary>โครงงานที่ยังขอเลื่อนส่งได้</summary>
+        /// <summary>ครูประจำวิชานี้สนิทกับคุณพอที่จะเซ็นเลื่อนส่งให้ทันที</summary>
+        public static bool SignsNow(GameState s, StudyTask t)
+        {
+            var teacher = t == null ? null : StudyPlan.TeacherOf(s, GameCatalog.Subjects[t.subject]);
+            return teacher != null && StudyPlan.TeacherBondLevel(PeopleSystem.FindTeacherRelation(s, teacher.id)) >= 3;
+        }
+
+        /// <summary>โครงงานที่ยังขอเลื่อนส่งได้ · เลยกำหนดแล้วขอได้เฉพาะครูที่สนิท</summary>
         public static List<StudyTask> Extendable(GameState s)
             => s?.study?.tasks == null ? new List<StudyTask>() : s.study.tasks.Where(t => t != null && t.kind == StudyPlan.KindProject && !t.waitingGrade
-                && !t.graceExtended && !t.overdue && !Get(s).papers.Exists(p => p.kind == (int)PaperKind.Extend && p.target == t.id)).ToList();
-
-        /// <summary>ผลการเรียนที่เลือกให้ขึ้นก่อนได้ (ยังไม่อยู่ในรายการงาน)</summary>
-        public static List<StudyPlan.RemedialItem> Fixable(GameState s) => StudyPlan.OutstandingRemedials(s);
+                && !t.graceExtended && (!t.overdue || SignsNow(s, t)) && !Get(s).papers.Exists(p => p.kind == (int)PaperKind.Extend && p.target == t.id)).ToList();
 
         /// <summary>วิชาที่ขอดูคะแนนสอบได้: ภายใน 2 สัปดาห์หลังรู้ผล</summary>
         public static bool CanRecheck(GameState s)
@@ -364,19 +369,16 @@ namespace ClassAndClan.Game
                     if (st.certTerm == term) return "game.staff.why.cert_once";
                     if ((s.study.reports?.Count ?? 0) == 0) return "game.staff.why.no_report";
                     break;
-                case PaperKind.Fix:
-                    if (Fixable(s).Count == 0) return "game.staff.why.no_fix";
-                    if (st.fixTerm == term || st.papers.Exists(p => p.kind == (int)PaperKind.Fix)) return "game.staff.why.fix_once";
-                    break;
                 case PaperKind.Extend:
-                    if (s.player.conduct < ExtendConduct) return "game.staff.why.conduct60";
-                    if (Extendable(s).Count == 0) return "game.staff.why.no_project";
+                    var open = Extendable(s);
+                    if (open.Count == 0) return "game.staff.why.no_project";
+                    if (s.player.conduct < ExtendConduct && !(target != null ? SignsNow(s, target) : open.Exists(t => SignsNow(s, t)))) return "game.staff.why.conduct60";
                     if (target != null)
                     {
                         var teacher = StudyPlan.TeacherOf(s, GameCatalog.Subjects[target.subject]);
                         var rel = teacher == null ? null : PeopleSystem.FindTeacherRelation(s, teacher.id);
                         if (rel != null && rel.graceUsedTerm == term) return "game.staff.why.extended";
-                        if (StudyPlan.TeacherBondLevel(rel) >= 3) return "game.staff.why.ask_teacher";
+                        if (SignsNow(s, target)) return s.player.energy < PaperEnergy(s, kind) ? "game.room.why.energy" : null;
                         if (DueTurn(target) < s.clock.Turn + Wait(s, kind)) return "game.staff.why.too_late";
                     }
                     break;
@@ -385,16 +387,29 @@ namespace ClassAndClan.Game
                     if (st.recheckTerm == term) return "game.staff.why.recheck_once";
                     break;
             }
-            if (st.papers.Count >= PaperLimit) return "game.staff.why.two";
+            if (st.papers.Count >= PaperLimit && !(kind == PaperKind.Extend && target == null && Extendable(s).Exists(t => SignsNow(s, t)))) return "game.staff.why.two";
             if (s.player.energy < PaperEnergy(s, kind)) return "game.room.why.energy";
             return s.player.money < PaperMoney(kind) ? "game.room.why.money" : null;
         }
 
-        /// <summary>ยื่นเรื่อง · subject = วิชา · target = รหัสงาน (เลื่อนส่ง) เทอมของผลการเรียน (แก้ผล)</summary>
+        /// <summary>ครูที่สนิทเซ็นเลื่อนส่งให้ทันที ไม่ต้องรอและผ่านแน่นอน</summary>
+        public static bool ExtendNow(GameState s, StudyTask task)
+        {
+            if (task == null || !SignsNow(s, task) || !Extendable(s).Contains(task) || PaperBlocker(s, PaperKind.Extend, task) != null) return false;
+            int cost = PaperEnergy(s, PaperKind.Extend);
+            if (!StudyPlan.TryAskTeacherGrace(s, task.id).Ok) return false;
+            s.player.energy -= cost;
+            Wear(s, "tr_form_rack", 2);
+            Wear(s, "tr_stamp", 1);
+            AfterAct(s);
+            return true;
+        }
+
+        /// <summary>ยื่นเรื่อง · subject = วิชา · target = รหัสงาน (เลื่อนส่ง)</summary>
         public static StaffPaper File(GameState s, PaperKind kind, int subject = -1, int target = -1)
         {
             var task = kind == PaperKind.Extend ? Extendable(s).Find(t => t.id == target) : null;
-            if ((kind == PaperKind.Extend && task == null) || PaperBlocker(s, kind, task) != null) return null;
+            if ((kind == PaperKind.Extend && (task == null || SignsNow(s, task))) || PaperBlocker(s, kind, task) != null) return null;
             var st = Get(s);
             int term = Term(s), turn = s.clock.Turn;
             s.player.energy -= PaperEnergy(s, kind);
@@ -438,12 +453,6 @@ namespace ClassAndClan.Game
                     st.certHeldTerm = Term(s);
                     st.certGrade = StudyPlan.CurrentGrade(s);
                     break;
-                case PaperKind.Fix:
-                    st.fixTerm = Term(s);
-                    st.fixReportTerm = paper.target;
-                    st.fixSubject = paper.subject;
-                    StudyPlan.RefillRemedialQueue(s, StudyPlan.RemedialLimit(s));
-                    break;
                 case PaperKind.Extend:
                     var teacher = StudyPlan.TeacherOf(s, GameCatalog.Subjects[paper.subject]);
                     o.Approved = roll < ExtendChance(s, teacher) && StudyPlan.ExtendProject(s, paper.target, teacher);
@@ -466,11 +475,6 @@ namespace ClassAndClan.Game
             st.examKind = kind;
             st.examTerm = Term(s);
         }
-
-        /// <summary>งานแก้ที่ยื่นคำร้องไว้ขึ้นก่อนในเทอมนี้</summary>
-        internal static bool FixFirst(GameState s, int reportTerm, int subject)
-            => s?.places?.staff is { } st && st.fixTerm == Term(s) && st.fixReportTerm == reportTerm && st.fixSubject == subject;
-        internal static bool FixActive(GameState s) => s?.places?.staff is { } st && st.fixTerm == Term(s);
 
         /// <summary>ใบรับรองผลการศึกษาของ ม.6 ที่ใช้ยื่นทุนมหาวิทยาลัยได้</summary>
         public static bool HasUniCert(GameState s) => s?.places?.staff is { } st && st.certHeldTerm > 0 && st.certGrade == GameCatalog.Grades;
@@ -522,7 +526,7 @@ namespace ClassAndClan.Game
         }
 
         /// <summary>ทำอะไรในห้องพักครูแล้ว อาจได้ยินเรื่องประจำสัปดาห์ (วันละครั้ง)</summary>
-        static void AfterAct(GameState s)
+        internal static void AfterAct(GameState s)
         {
             var st = Get(s);
             EnsureTopic(s, st);

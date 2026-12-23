@@ -24,9 +24,9 @@ namespace ClassAndClan.Game
             var st = StaffRoomSystem.Get(_state);
             var wrap = Box("lib-cards");
             var row = Box("lib-card-row");
-            int ready = st.papers.Count(p => StaffRoomSystem.Ready(_state, p));
+            int ready = st.papers.Count(p => StaffRoomSystem.Ready(_state, p)), fixes = StudyPlan.OutstandingRemedials(_state).Count;
             row.Add(RoomCard("pl-staff-office", LineIconKind.ItemTrStamp, StaffText("card.office"),
-                ready > 0 ? StaffText("office_ready", ready) : st.papers.Count > 0 ? StaffText("office_wait", st.papers.Count) : null, false, () =>
+                ready > 0 ? StaffText("office_ready", ready) : fixes > 0 ? StaffText("office_fix", fixes) : st.papers.Count > 0 ? StaffText("office_wait", st.papers.Count) : null, false, () =>
                 {
                     _paperOpen = null;
                     OpenRoomSheet(StaffText("card.office"), FillOffice);
@@ -166,6 +166,7 @@ namespace ClassAndClan.Game
                 var paper = p;
                 Option(body, PaperTitle(p), StaffText("pick_sub"), null, () => PickPaper(paper));
             }
+            FillFixes(body);
             if (waiting.Count > 0) body.Add(Text(StaffText("sec.wait"), "ri-sec-head", "bold"));
             foreach (var p in waiting)
             {
@@ -190,43 +191,51 @@ namespace ClassAndClan.Game
             foreach (PaperKind kind in Enum.GetValues(typeof(PaperKind))) body.Add(PaperRow(kind));
         }
 
-        VisualElement PaperRow(PaperKind kind)
+        /// <summary>แถวที่กดแล้วกางเมนูใต้แถว เปิดได้ทีละแถว</summary>
+        VisualElement PaperCard(string key, string title, string sub, Action<VisualElement> fill)
         {
-            bool open = _paperOpen == kind.ToString();
-            string why = StaffRoomSystem.PaperBlocker(_state, kind);
+            bool open = _paperOpen == key;
             var card = Box("pl-mate");
             card.EnableInClassList("open", open);
             var row = Box("lib-book");
             var txt = Box("ri-opt-txt");
-            txt.Add(Text(PaperName(kind), "ri-opt-label", "bold"));
-            txt.Add(Text(StaffText("paper." + kind + ".sub"), "ri-opt-sub"));
+            txt.Add(Text(title, "ri-opt-label", "bold"));
+            txt.Add(Text(sub, "ri-opt-sub"));
             row.Add(txt);
             var chev = Icon(LineIconKind.ChevronDown, "ri-opt-chev");
             if (open) chev.style.rotate = new Rotate(180f);
             row.Add(chev);
-            Tap(row, () => { _paperOpen = open ? null : kind.ToString(); _renderLib?.Invoke(); }, SfxId.Select);
+            Tap(row, () => { _paperOpen = open ? null : key; _renderLib?.Invoke(); }, SfxId.Select);
             card.Add(row);
             if (!open) return card;
             var menu = Box("pl-mate-menu");
             card.Add(menu);
+            fill(menu);
+            return card;
+        }
+
+        VisualElement PaperRow(PaperKind kind)
+            => PaperCard(kind.ToString(), PaperName(kind), StaffText("paper." + kind + ".sub"), menu => FillPaper(menu, kind));
+
+        void FillPaper(VisualElement menu, PaperKind kind)
+        {
+            string why = StaffRoomSystem.PaperBlocker(_state, kind);
             if (why != null)
             {
                 menu.Add(Text(Loc.Get(why), "lib-note", "warn", "medium"));
-                return card;
+                return;
             }
-            menu.Add(Text(StaffText("ready_when", When(_state.clock.Turn + StaffRoomSystem.Wait(_state, kind))), "lib-note"));
+            if (kind != PaperKind.Extend || StaffRoomSystem.Extendable(_state).Any(t => !StaffRoomSystem.SignsNow(_state, t)))
+                menu.Add(Text(StaffText("ready_when", When(_state.clock.Turn + StaffRoomSystem.Wait(_state, kind))), "lib-note"));
             switch (kind)
             {
                 case PaperKind.Cert:
                     PaperOption(menu, kind, StaffText("file"), -1, -1, null);
                     break;
-                case PaperKind.Fix:
-                    foreach (var it in StaffRoomSystem.Fixable(_state))
-                        PaperOption(menu, kind, StaffText("fix." + it.Kind, it.Subject >= 0 ? SubjectText(it.Subject) : "", it.Term), it.Subject, it.Term, null);
-                    break;
                 case PaperKind.Extend:
                     foreach (var t in StaffRoomSystem.Extendable(_state))
-                        PaperOption(menu, kind, LabText("project", SubjectText(t.subject)), t.subject, t.id, StaffRoomSystem.PaperBlocker(_state, kind, t));
+                        if (StaffRoomSystem.SignsNow(_state, t)) SignOption(menu, t);
+                        else PaperOption(menu, kind, LabText("project", SubjectText(t.subject)), t.subject, t.id, StaffRoomSystem.PaperBlocker(_state, kind, t));
                     break;
                 default:
                     for (int i = 0; i < GameCatalog.Subjects.Length; i++)
@@ -236,7 +245,23 @@ namespace ClassAndClan.Game
                     }
                     break;
             }
-            return card;
+        }
+
+        /// <summary>ครูที่สนิทเซ็นเลื่อนส่งให้ทันที</summary>
+        void SignOption(VisualElement menu, StudyTask t)
+        {
+            var badges = EnergyBadge(StaffRoomSystem.PaperEnergy(_state, PaperKind.Extend));
+            badges.Add(CostBadge(LineIconKind.Check, StaffText("sign_now"), "free"));
+            string title = LabText("project", SubjectText(t.subject));
+            Option(menu, title, null, WhyLib(StaffRoomSystem.PaperBlocker(_state, PaperKind.Extend, t)), () =>
+            {
+                var before = LibSnap();
+                if (!StaffRoomSystem.ExtendNow(_state, t)) return;
+                _paperOpen = null;
+                AfterLibrary();
+                SfxPlayer.Play(SfxId.Positive);
+                ShowResult(title, StaffText("res.Extend"), LibDeltas(before), ShowLibraryNotice);
+            }, badges);
         }
 
         void PaperOption(VisualElement menu, PaperKind kind, string label, int subject, int target, string why)

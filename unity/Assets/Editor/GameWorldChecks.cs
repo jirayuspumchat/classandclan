@@ -241,7 +241,7 @@ namespace ClassAndClan.EditorTools
                     "game.study.task.group_project", "game.study.task.remedial_done",
                     "game.study.exam.sub_v4", "game.study.exam.focus_left", "game.study.exam.use_focus", "game.study.exam.teacher_hint_hit",
                     "game.report.grade_bumped_tag",
-                    "game.teacher.clinic.btn", "game.teacher.clinic.ok", "game.teacher.hint.btn", "game.teacher.hint.ok", "game.teacher.grace.btn", "game.teacher.grace.ok",
+                    "game.study.go_teachers", "game.study.go_teacher_clinic", "game.study.go_teacher_hint", "game.teacher.clinic.ok", "game.teacher.hint.ok", "game.teacher.grace.btn", "game.teacher.grace.ok",
                     "game.promo.banner", "game.promo.title", "game.promo.m4_title", "game.promo.stay_special", "game.promo.opt_down",
                     "game.promo.offer_ep", "game.promo.offer_stem", "game.promo.confirm",
                     "game.track.gifted", "game.track.ep_hs", "game.track.sci_math", "game.track.arts_math",
@@ -445,8 +445,8 @@ namespace ClassAndClan.EditorTools
                 "game.study.src.mastery", "game.study.src.mbti", "game.study.src.peer",
                 "game.study.filter.all", "game.study.filter.remedial", "game.study.filter.homework", "game.study.filter.project",
                 "game.study.tasks.filter_empty", "game.feed.class.learned", "game.study.quiz.guide_hint", "game.study.note.qa", "game.study.note.qa_why",
-                "game.study.remedial.btn", "game.study.remedial.teacher", "game.study.remedial.teacher.desc", "game.study.remedial.teacher.locked",
-                "game.study.remedial.tutor", "game.study.remedial.tutor.desc", "game.study.remedial.need_quiz", "game.study.remedial.ms_wait",
+                "game.study.remedial.teacher", "game.study.remedial.teacher.locked",
+                "game.study.remedial.tutor", "game.study.remedial.need_quiz", "game.study.remedial.ms_wait",
                 "game.study.remedial.quiz_wait", "game.study.remedial.ms_step", "game.study.remedial.quiz_fail", "game.study.remedial.activity_done",
                 "game.study.remedial.teacher_no", "game.study.remedial.no_money", "game.study.remedial.quiz_title",
                 "game.study.remedial.quiz_next", "game.study.remedial.quiz_submit",
@@ -489,7 +489,7 @@ namespace ClassAndClan.EditorTools
                 keys.Add("game.study.task.remedial_reward." + kind);
                 keys.Add("game.study.remedial.how." + kind);
                 keys.Add("game.study.remedial.self." + kind);
-                keys.Add("game.study.remedial.self." + kind + ".desc");
+                if (kind == "ms") keys.Add("game.study.remedial.self." + kind + ".desc");
                 if (kind != StudyPlan.RemActivity) keys.Add("game.clearance.item." + kind);
             }
             var events = new[] { ClassroomEventSystem.ColdCall, ClassroomEventSystem.PopQuiz, ClassroomEventSystem.GroupCrisis,

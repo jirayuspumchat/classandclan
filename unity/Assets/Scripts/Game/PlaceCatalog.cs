@@ -169,7 +169,7 @@ namespace ClassAndClan.Game
                 new PlaceActionDef(ActClassroomReview, PlaceClassroom, LineIconKind.Book, 4, 2, 0, 1),
                 new PlaceActionDef(ActClassroomNap, PlaceClassroom, LineIconKind.Moon, 0, 0, 0, 1),
                 new PlaceActionDef(ActClassroomTidy, PlaceClassroom, LineIconKind.Check, 3, 0, 0, 1),
-                new PlaceActionDef(ActClassroomTutor, PlaceClassroom, LineIconKind.Users, 5, 2, 0, 1, 0, PlaceActionTarget.Student),
+                new PlaceActionDef(ActClassroomTutor, PlaceClassroom, LineIconKind.Users, GameCatalog.RoomTutorMainEnergyCost, GameCatalog.RoomTutorStudyEnergyCost, 0, 1, 0, PlaceActionTarget.Student),
                 new PlaceActionDef(ActClassroomNoteSweet, PlaceClassroom, LineIconKind.Heart, 3, 0, 0, 1, 0, PlaceActionTarget.Student),
                 new PlaceActionDef(ActClassroomNoteTease, PlaceClassroom, LineIconKind.Chat, 3, 0, 0, 1, 0, PlaceActionTarget.Student)
             ),
@@ -181,7 +181,7 @@ namespace ClassAndClan.Game
                 "library",
                 "pl-accent-library",
                 // อ่านหนังสือ ยืมคืน ที่นั่ง และอาสา อยู่ใน LibrarySystem
-                new PlaceActionDef(ActLibraryPeerTutor, PlaceLibrary, LineIconKind.Users, 5, 2, 0, 1, 0, PlaceActionTarget.Student)
+                new PlaceActionDef(ActLibraryPeerTutor, PlaceLibrary, LineIconKind.Users, GameCatalog.RoomTutorMainEnergyCost, GameCatalog.RoomTutorStudyEnergyCost, 0, 1, 0, PlaceActionTarget.Student)
             ),
             new PlaceDef(
                 PlaceLab,

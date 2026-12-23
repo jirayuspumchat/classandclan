@@ -13,6 +13,7 @@ namespace ClassAndClan.Game
         public string Summary = "";
         public readonly List<string> Chips = new List<string>();
         public bool NegativeNote;
+        internal int TeacherClose, TeacherRespect;
     }
 
     /// <summary>
@@ -422,6 +423,13 @@ namespace ClassAndClan.Game
                 return false;
             }
 
+            if ((action.Id == PlaceCatalog.ActClassroomTutor || action.Id == PlaceCatalog.ActLibraryPeerTutor)
+                && StudyPlan.RoomTutorSubject(state, target?.Student) < 0)
+            {
+                reasonKey = "game.place.err.tutor_none";
+                return false;
+            }
+
             int mainCost = EffectiveMainCost(state, action);
             if (mainCost > 0 && state.player.energy < mainCost)
             {
@@ -513,16 +521,14 @@ namespace ClassAndClan.Game
 
                 // --- Phase 1.2: กิจกรรมร่วมกับ NPC & เชื่อมระบบครู ---
                 case PlaceCatalog.ActClassroomTutor:
-                    ExecuteClassroomTutor(state, target.Student, mult, tier, turnKey, result);
+                case PlaceCatalog.ActLibraryPeerTutor:
+                    ExecuteRoomTutor(state, action, target.Student, mult, tier, result);
                     break;
                 case PlaceCatalog.ActClassroomNoteSweet:
                     ExecuteClassroomNoteSweet(state, target.Student, turnKey, result);
                     break;
                 case PlaceCatalog.ActClassroomNoteTease:
                     ExecuteClassroomNoteTease(state, target.Student, result);
-                    break;
-                case PlaceCatalog.ActLibraryPeerTutor:
-                    ExecuteLibraryPeerTutor(state, target.Student, mult, tier, turnKey, result);
                     break;
                 case PlaceCatalog.ActLabPairTrain:
                     ExecuteLabPairTrain(state, target, turnKey, result);
@@ -541,6 +547,8 @@ namespace ClassAndClan.Game
             if (action.PlaceId == PlaceCatalog.PlaceTeachersRoom && target?.Teacher != null)
             {
                 var (moodClose, moodRespect) = StaffRoomSystem.AfterTeacherAct(state, action.Id, target.Teacher);
+                moodClose += result.TeacherClose;
+                moodRespect += result.TeacherRespect;
                 if (moodClose > 0) result.Chips.Add(Loc.Format("game.staff.delta.close", GameText.TeacherName(target.Teacher), moodClose));
                 if (moodRespect > 0) result.Chips.Add(Loc.Format("game.place.delta.teacher_respect", GameText.TeacherName(target.Teacher), moodRespect));
             }
@@ -704,51 +712,46 @@ namespace ClassAndClan.Game
             var rel = PeopleSystem.FindOrCreateTeacherRelation(state, target.Teacher);
             TouchTeacherTalkDay(state, rel);
             rel.known = true;
-            rel.respect = Clamp(rel.respect + 2, 0, 100);
-            rel.trust = Clamp(rel.trust + 1, 0, 100);
+            int close = rel.close;
+            SocialSystem.AddClose(rel, 4);
+            res.TeacherClose = rel.close - close;
+            rel.respect = Clamp(rel.respect + 3, 0, 100);
+            res.TeacherRespect = 3;
+            rel.trust = Clamp(rel.trust + 3, 0, 100);
             string name = GameText.TeacherName(target.Teacher);
             TurnEngine.AddFeed(state, "PlaceTeachersRoom", "game.place.feed.teachers_consult_hr", "t:" + IndexOfTeacher(state, target.Teacher.id), "k:game.subject." + GameCatalog.Subjects[subj]);
-            res.Summary = Loc.Format("game.place.feed.teachers_consult_hr", name, SubjectLabel(subj));
+            res.Summary = Loc.Format("game.place.feed.teachers_consult_hr", name, SubjectLabel(subj)) + PeopleSystem.AdvicePerk(state, target.Teacher, rel, taught);
+            string learned = PeopleSystem.LearnAboutTeacher(rel);
+            if (learned.Length > 0) res.Chips.Add(Loc.Format("game.place.delta.learned", name, learned));
         }
 
         // ================= กิจกรรมร่วมกับ NPC & เชื่อมระบบ Phase 1.2 =================
 
-        static void ExecuteClassroomTutor(GameState state, Student partner, float mult, PlaceConditionTier tier, int turnKey, PlaceActionResult res)
+        /// <summary>ติวกับเพื่อนที่อยู่ในห้อง (ห้องเรียนหรือห้องสมุด): สูตรผลและช่วงพักชุดเดียวกับติวส่วนตัว วิชาเลือกให้เอง</summary>
+        static void ExecuteRoomTutor(GameState state, PlaceActionDef action, Student partner, float mult, PlaceConditionTier tier, PlaceActionResult res)
         {
             var p = state.player;
-            var st = state.study;
-            int subj = PickPartnerTutorSubject(st, partner);
-            int peerBonus = partner.study >= 74 ? 2 : (partner.study >= 60 ? 1 : 0);
-            int gain = Math.Max(3, (int)Math.Round((5.5f + peerBonus) * mult));
-
-            int before = st.understanding[subj];
-            st.understanding[subj] = Clamp(before + gain, 0, 100);
-            int delta = st.understanding[subj] - before;
-            if (st.aptTutorCount != null && subj < st.aptTutorCount.Length) st.aptTutorCount[subj]++;
-            StudyPlan.SyncStudy(state);
-            p.studyActTurn = turnKey;
-            p.fatigue = Clamp(p.fatigue + 2, 0, 100);
-
-            MarkSocialInteraction(state, partner, turnKey);
+            int subj = StudyPlan.RoomTutorSubject(state, partner);
+            bool newBuff = !StudyPlan.HasTutorBuff(state, subj);
             var rel = PeopleSystem.FindOrCreateStudentRelation(state, partner);
             rel.known = true;
-            rel.lastTalkTurn = state.clock.Turn;
-            SocialSystem.AddClose(rel, 4);
-            rel.trust = Clamp(rel.trust + 2, 0, 100);
+            int close = rel.close;
+            int gain = StudyPlan.ApplyFriendTutor(state, partner, subj, mult);
+            StudyPlan.SyncStudy(state);
+            p.fatigue = Clamp(p.fatigue + 2, 0, 100);
             TouchSharedRomance(state, partner, playerChoseHeart: false);
-
             int hapDelta = TurnEngine.AddHappiness(p, tier == PlaceConditionTier.Critical ? 1 : 2);
+
             string nick = GameText.Nick(partner);
             string subjName = SubjectLabel(subj);
+            res.Chips.Add(Loc.Format("game.place.delta.subj_up", subjName, gain));
+            if (newBuff) res.Chips.Add(Loc.Format("game.place.delta.tutor_buff", subjName));
+            if (rel.close > close) res.Chips.Add(Loc.Format("game.place.delta.close_up", nick, rel.close - close));
+            if (hapDelta > 0) res.Chips.Add(Loc.Format("game.place.delta.hap_up", hapDelta));
 
-            if (delta > 0)
-                res.Chips.Add(Loc.Format("game.place.delta.subj_up", subjName, delta));
-            res.Chips.Add(Loc.Format("game.place.delta.close_up", nick, 4));
-            if (hapDelta > 0)
-                res.Chips.Add(Loc.Format("game.place.delta.hap_up", hapDelta));
-
-            TurnEngine.AddFeed(state, "PlaceClassroom", "game.place.feed.classroom_tutor", "s:" + partner.id, "k:game.subject." + GameCatalog.Subjects[subj]);
-            res.Summary = Loc.Format("game.place.feed.classroom_tutor", nick, subjName);
+            string feed = "game.place.feed." + action.Id;
+            TurnEngine.AddFeed(state, action.PlaceId == PlaceCatalog.PlaceLibrary ? "PlaceLibrary" : "PlaceClassroom", feed, "s:" + partner.id, "k:game.subject." + GameCatalog.Subjects[subj]);
+            res.Summary = Loc.Format(feed, nick, subjName);
         }
 
         static void ExecuteClassroomNoteSweet(GameState state, Student partner, int turnKey, PlaceActionResult res)
@@ -798,56 +801,6 @@ namespace ClassAndClan.Game
 
             TurnEngine.AddFeed(state, "Chat", "game.place.feed.classroom_note_tease", "s:" + partner.id);
             res.Summary = Loc.Format("game.place.feed.classroom_note_tease", nick);
-        }
-
-        static void ExecuteLibraryPeerTutor(GameState state, Student partner, float mult, PlaceConditionTier tier, int turnKey, PlaceActionResult res)
-        {
-            var p = state.player;
-            var st = state.study;
-            int subj = PickPartnerTutorSubject(st, partner);
-            int peerBonus = partner.study >= 76 ? 3 : (partner.study >= 65 ? 2 : 1);
-            int gain = Math.Max(4, (int)Math.Round((7.0f + peerBonus) * mult));
-
-            int before = st.understanding[subj];
-            st.understanding[subj] = Clamp(before + gain, 0, 100);
-            int delta = st.understanding[subj] - before;
-            if (st.aptTutorCount != null && subj < st.aptTutorCount.Length) st.aptTutorCount[subj]++;
-
-            bool unlockedBuff = false;
-            if (partner.study >= 68 && st.tutorBuffWeek != null && subj < st.tutorBuffWeek.Length &&
-                st.tutorBuffWeek[subj] != state.clock.week)
-            {
-                st.tutorBuffWeek[subj] = state.clock.week;
-                unlockedBuff = true;
-            }
-
-            StudyPlan.SyncStudy(state);
-            p.studyActTurn = turnKey;
-            p.fatigue = Clamp(p.fatigue + 2, 0, 100);
-
-            MarkSocialInteraction(state, partner, turnKey);
-            var rel = PeopleSystem.FindOrCreateStudentRelation(state, partner);
-            rel.known = true;
-            rel.lastTalkTurn = state.clock.Turn;
-            SocialSystem.AddClose(rel, 5);
-            rel.trust = Clamp(rel.trust + 3, 0, 100);
-            rel.respect = Clamp(rel.respect + 2, 0, 100);
-            TouchSharedRomance(state, partner, playerChoseHeart: false);
-
-            int hapDelta = TurnEngine.AddHappiness(p, tier == PlaceConditionTier.Excellent ? 3 : 2);
-            string nick = GameText.Nick(partner);
-            string subjName = SubjectLabel(subj);
-
-            if (delta > 0)
-                res.Chips.Add(Loc.Format("game.place.delta.subj_up", subjName, delta));
-            if (unlockedBuff)
-                res.Chips.Add(Loc.Format("game.place.delta.tutor_buff", subjName));
-            res.Chips.Add(Loc.Format("game.place.delta.close_up", nick, 5));
-            if (hapDelta > 0)
-                res.Chips.Add(Loc.Format("game.place.delta.hap_up", hapDelta));
-
-            TurnEngine.AddFeed(state, "PlaceLibrary", "game.place.feed.library_peer_tutor", "s:" + partner.id, "k:game.subject." + GameCatalog.Subjects[subj]);
-            res.Summary = Loc.Format("game.place.feed.library_peer_tutor", nick, subjName);
         }
 
         static void ExecuteLabPairTrain(GameState state, PlaceOccupant target, int turnKey, PlaceActionResult res)
@@ -985,17 +938,7 @@ namespace ClassAndClan.Game
 
             if (taughtSubj >= 0)
             {
-                // 1) หากมีโครงงานวิชานี้ที่ยังไม่ได้ขอผ่อนผันและครูสนิทระดับ 3+ ให้ใช้สิทธิ์ผ่อนผันวันส่งอัตโนมัติ
-                var graceTask = st.tasks?.FirstOrDefault(tk =>
-                    tk != null && tk.subject == taughtSubj && tk.kind == "project" && !tk.waitingGrade && !tk.graceExtended);
-                if (graceTask != null && StudyPlan.TeacherBondLevel(rel) >= 3)
-                {
-                    var gr = StudyPlan.TryAskTeacherGrace(state, graceTask.id);
-                    if (gr.Ok)
-                        res.Chips.Add(Loc.Format("game.place.delta.grace_ok", subjName));
-                }
-
-                // 2) ลดความสงสัยของครูในวิชานี้ (ถ้ามี)
+                // ลดความสงสัยของครูในวิชานี้ (ถ้ามี)
                 if (st.teacherDoubt != null && taughtSubj < st.teacherDoubt.Length && st.teacherDoubt[taughtSubj] > 0)
                 {
                     st.teacherDoubt[taughtSubj] = Math.Max(0, st.teacherDoubt[taughtSubj] - 1);
@@ -1046,27 +989,6 @@ namespace ClassAndClan.Game
         {
             int week = state?.clock != null ? Math.Max(1, state.clock.week) : 1;
             return (week - 1) / GameCatalog.TermWeeks + 1;
-        }
-
-        static int PickPartnerTutorSubject(StudyState st, Student partner)
-        {
-            if (st?.understanding == null || st.understanding.Length == 0) return 0;
-            // เลือกวิชาที่ผู้เล่นยังอ่อนและเพื่อนคนนี้มีจุดแข็ง (aptitudes > 0) ก่อน ถ้าไม่มีให้เอาวิชาที่ผู้เล่นอ่อนสุด
-            int best = -1;
-            int minVal = int.MaxValue;
-            int limit = Math.Min(st.understanding.Length, GameCatalog.Subjects.Length);
-            if (partner?.aptitudes != null)
-            {
-                for (int i = 0; i < limit; i++)
-                {
-                    if (i < partner.aptitudes.Length && partner.aptitudes[i] > 0 && st.understanding[i] < 95 && st.understanding[i] < minVal)
-                    {
-                        minVal = st.understanding[i];
-                        best = i;
-                    }
-                }
-            }
-            return best >= 0 ? best : PickWeakestSubject(st, null);
         }
 
         public static void MarkSocialInteraction(GameState state, Student partner, int turnKey)

@@ -38,6 +38,8 @@ namespace ClassAndClan.Game
         readonly Action _onStateChanged;
         readonly VisualElement _page;
         readonly ClubView _clubView;
+        /// <summary>พาไปห้องที่ทำเรื่องนั้นได้ (สถานที่, เรื่องที่ให้เปิดรอไว้)</summary>
+        readonly Action<string, string> _goToRoom;
         VisualElement _overlay;
         string _taskFilter = FilterAll;
         string _taskSort = SortDue;
@@ -56,8 +58,10 @@ namespace ClassAndClan.Game
             Action<Teacher> inspectTeacher,
             Action<Student> inspectStudent,
             Action<string> toast,
-            Action onStateChanged)
+            Action onStateChanged,
+            Action<string, string> goToRoom = null)
         {
+            _goToRoom = goToRoom;
             _state = state;
             _overlayHost = overlayHost;
             _inspectTeacher = inspectTeacher;
@@ -552,7 +556,7 @@ namespace ClassAndClan.Game
 
             if (t.isRemedial)
             {
-                row.Add(BuildRemedialAction(t, remKind));
+                row.Add(BuildRemedialAction(t));
                 return row;
             }
 
@@ -623,229 +627,23 @@ namespace ClassAndClan.Game
             return row;
         }
 
-        VisualElement BuildRemedialAction(StudyTask t, string kind)
+        /// <summary>งานแก้ทำที่ฝ่ายวิชาการ แท็บการเรียนบอกว่าติดอะไรแล้วพาไป</summary>
+        VisualElement BuildRemedialAction(StudyTask t)
         {
-            var st = _state.study;
-            var p = _state.player;
-            int sCost = StudyPlan.EffectiveTaskStudyCost(_state, t);
-            int mCost = StudyPlan.EffectiveTaskMainCost(_state, t);
-            bool mainOnly = StudyPlan.RemedialMainOnly(kind);
-            bool useMain = mainOnly || st.studyEnergy < sCost;
-            bool canAfford = useMain ? p.energy >= mCost : true;
-
             var wrapAct = Box("st-task-actions");
             var actBtn = Box("st-task-btn");
             actBtn.name = "st-task-do-" + t.id;
-            if (useMain && !mainOnly) actBtn.AddToClassList("overtime");
-            if (!canAfford && !StudyPlan.CanRemedialTeacherHelp(_state, t)) actBtn.AddToClassList("disabled");
-            actBtn.Add(Icon(useMain ? LineIconKind.Bolt : LineIconKind.Book, "st-task-btn-icon"));
-            actBtn.Add(Text(Loc.Format("game.study.remedial.btn", useMain ? mCost : sCost), "st-task-btn-label", "bold"));
-            Tap(actBtn, () => OpenRemedialSheet(t));
+            actBtn.Add(Icon(LineIconKind.PlaceTeachersRoom, "st-task-btn-icon"));
+            actBtn.Add(Text(Loc.Get("game.study.go_teachers"), "st-task-btn-label", "bold"));
+            Tap(actBtn, () => GoToRoom(PlaceCatalog.PlaceTeachersRoom, PlaceView.FixKey(t.remedialTerm, t.isActivityRemedial ? -1 : t.subject)));
             wrapAct.Add(actBtn);
             return wrapAct;
         }
 
-        string RemedialTitle(StudyTask t)
-        {
-            string kind = StudyPlan.RemedialKindOf(_state, t);
-            return t.isActivityRemedial
-                ? Loc.Format("game.study.task.remedial.activity", t.remedialTerm)
-                : Loc.Format("game.study.task.remedial." + kind, StudyPlan.SubjectName(_state, t.subject), t.remedialTerm);
-        }
-
-        void OpenRemedialSheet(StudyTask t)
+        void GoToRoom(string placeId, string open)
         {
             CloseOverlay();
-            var st = _state.study;
-            var p = _state.player;
-            string kind = StudyPlan.RemedialKindOf(_state, t);
-            var (_, sheet) = CreateBottomSheet();
-
-            var head = Box("st-sheet-head");
-            var titles = Box("st-sheet-titles");
-            titles.Add(Text(RemedialTitle(t), "st-sheet-title", "bold"));
-            titles.Add(Text(Loc.Get("game.study.remedial.how." + kind), "st-sheet-sub"));
-            head.Add(titles);
-            var close = Box("gm-stat-popup-close");
-            close.Add(Icon(LineIconKind.Close, "gm-stat-popup-close-icon"));
-            Tap(close, () => CloseOverlay());
-            head.Add(close);
-            sheet.Add(head);
-
-            void Done(StudyPlan.TaskResult res)
-            {
-                string msg = StudyPlan.FormatTaskResult(_state, res);
-                if (res.Ok)
-                {
-                    SaveQuiet();
-                    CloseOverlay();
-                    _onStateChanged?.Invoke();
-                    Refresh();
-                }
-                if (!string.IsNullOrEmpty(msg)) _toast?.Invoke(msg);
-            }
-
-            // 1) ลงมือแก้เอง
-            int sCost = StudyPlan.EffectiveTaskStudyCost(_state, t);
-            int mCost = StudyPlan.EffectiveTaskMainCost(_state, t);
-            bool mainOnly = StudyPlan.RemedialMainOnly(kind);
-            bool useMain = mainOnly || st.studyEnergy < sCost;
-            bool waitMs = kind == StudyPlan.RemMs && t.lastStepTurn == _state.clock.Turn;
-            bool waitQuiz = kind == StudyPlan.RemZero && t.lastAttemptTurn == _state.clock.Turn;
-            bool selfOk = (useMain ? p.energy >= mCost : true) && !waitMs && !waitQuiz;
-            string selfDesc = waitMs ? Loc.Format("game.study.remedial.ms_wait", StudyPlan.SubjectName(_state, t.subject))
-                : waitQuiz ? Loc.Format("game.study.remedial.quiz_wait", StudyPlan.SubjectName(_state, t.subject))
-                : kind == StudyPlan.RemMs ? Loc.Format("game.study.remedial.self.ms.desc", t.step, t.maxSteps)
-                : Loc.Get("game.study.remedial.self." + kind + ".desc");
-            AddRemedialOption(sheet, Loc.Get("game.study.remedial.self." + kind), selfDesc,
-                useMain ? "⚡" + mCost : "📘" + sCost, selfOk, () =>
-                {
-                    if (kind == StudyPlan.RemZero) OpenRemedialQuizModal(t, useMain);
-                    else Done(StudyPlan.TryDoTask(_state, t.id, useMain));
-                });
-
-            // 2) ขอครูที่สนิทช่วย (เทอมละครั้ง)
-            var helper = StudyPlan.RemedialHelperTeacher(_state, t);
-            if (helper != null)
-            {
-                bool canHelp = StudyPlan.CanRemedialTeacherHelp(_state, t) && p.energy >= StudyPlan.RemedialTeacherHelpMainCost;
-                AddRemedialOption(sheet, Loc.Format("game.study.remedial.teacher", GameText.TeacherName(helper)),
-                    Loc.Get(StudyPlan.CanRemedialTeacherHelp(_state, t) ? "game.study.remedial.teacher.desc" : "game.study.remedial.teacher.locked"),
-                    "⚡" + StudyPlan.RemedialTeacherHelpMainCost, canHelp, () => Done(StudyPlan.TryRemedialTeacherHelp(_state, t.id)));
-            }
-
-            // 3) จ่ายค่าติวเข้ม (เฉพาะ 0 และ ร)
-            if (StudyPlan.RemedialTutorAllowed(kind))
-            {
-                bool canPay = p.money >= GameCatalog.RemedialTutorMoneyCost && p.energy >= StudyPlan.RemedialTutorMainCost;
-                AddRemedialOption(sheet, Loc.Get("game.study.remedial.tutor"), Loc.Get("game.study.remedial.tutor.desc"),
-                    "⚡" + StudyPlan.RemedialTutorMainCost + " + " + GameCatalog.RemedialTutorMoneyCost + Loc.Get("game.baht"),
-                    canPay, () => Done(StudyPlan.TryRemedialPaidTutor(_state, t.id)));
-            }
-        }
-
-        void AddRemedialOption(VisualElement host, string title, string desc, string cost, bool enabled, Action onTap)
-        {
-            var opt = Box("st-proj-approach");
-            if (!enabled) opt.AddToClassList("disabled");
-            var top = Box("st-proj-app-top");
-            top.Add(Text(title, "st-proj-app-title", "bold"));
-            top.Add(Text(cost, "st-proj-app-cost", "bold"));
-            opt.Add(top);
-            opt.Add(Text(desc, "st-proj-app-desc"));
-            if (enabled) Tap(opt, onTap);
-            host.Add(opt);
-        }
-
-        /// <summary>สอบซ่อมแก้ 0: 2 ข้อ ตอบถูกอย่างน้อย 1 ข้อผ่าน ปรับเกรดเป็น 1 ทันที</summary>
-        void OpenRemedialQuizModal(StudyTask task, bool useMainEnergy)
-        {
-            CloseOverlay();
-            var qs = StudyPlan.DrawRemedialQuiz(_state, task);
-            if (qs.Count == 0)
-            {
-                var res0 = StudyPlan.SubmitRemedialQuiz(_state, task.id, 0, 0, useMainEnergy);
-                string m0 = StudyPlan.FormatTaskResult(_state, res0);
-                if (res0.Ok) { SaveQuiet(); _onStateChanged?.Invoke(); Refresh(); }
-                if (!string.IsNullOrEmpty(m0)) _toast?.Invoke(m0);
-                return;
-            }
-
-            var (scrim, card) = CreateCenterModal(allowScrimClose: false);
-            int qIndex = 0, correct = 0;
-            bool answered = false;
-            string subjName = StudyPlan.SubjectName(_state, task.subject);
-
-            void Render()
-            {
-                card.Clear();
-                var ch = qs[qIndex];
-                var head = Box("st-sheet-head");
-                var bigBadge = Box("st-sheet-subj-badge", "subj-" + ch.SubjectId);
-                bigBadge.Add(EmojiLabel("🩹", "st-sheet-subj-emoji"));
-                head.Add(bigBadge);
-                var titles = Box("st-sheet-titles");
-                titles.Add(Text(Loc.Format("game.study.remedial.quiz_title", subjName, qIndex + 1, qs.Count), "st-sheet-title", "bold"));
-                titles.Add(Text(ch.UnitTitle ?? "", "st-sheet-sub"));
-                head.Add(titles);
-                if (qIndex == 0 && !answered)
-                {
-                    var close = Box("gm-stat-popup-close");
-                    close.Add(Icon(LineIconKind.Close, "gm-stat-popup-close-icon"));
-                    Tap(close, () => CloseOverlay());
-                    head.Add(close);
-                }
-                card.Add(head);
-
-                if (ch.EliminatedCount > 0)
-                {
-                    var hint = Box("st-quiz-hint");
-                    hint.Add(Text(Loc.Format("game.study.quiz.elim_hint", ch.EliminatedCount), "st-quiz-hint-text", "medium"));
-                    card.Add(hint);
-                }
-
-                var qBox = Box("st-quiz-box");
-                qBox.Add(Text(ch.Prompt, "st-quiz-q", "bold"));
-                card.Add(qBox);
-
-                var rows = new List<VisualElement>();
-                string[] letters = ch.Kind == CurriculumQuestionBank.KindTrueFalse ? new[] { "✅", "❌" } : new[] { "A", "B", "C", "D" };
-                var resultHost = Box();
-                for (int i = 0; i < ch.Choices.Length; i++)
-                {
-                    int idx = i;
-                    bool elim = ch.Eliminated != null && i < ch.Eliminated.Length && ch.Eliminated[i];
-                    var row = Box("st-quiz-choice");
-                    if (elim) row.AddToClassList("eliminated");
-                    var letBox = Box("st-quiz-letter");
-                    letBox.Add(Text(letters[i % letters.Length], "st-quiz-letter-txt", "bold"));
-                    row.Add(letBox);
-                    var cText = Box("st-row-text");
-                    cText.Add(Text(ch.Choices[i], "st-quiz-choice-txt", "medium"));
-                    row.Add(cText);
-                    if (!elim)
-                    {
-                        Tap(row, () =>
-                        {
-                            if (answered) return;
-                            answered = true;
-                            bool right = idx == ch.AnswerIndex;
-                            if (right) SfxPlayer.Play(SfxId.Positive);
-                            if (right) correct++;
-                            for (int k = 0; k < rows.Count; k++)
-                            {
-                                if (k == ch.AnswerIndex) rows[k].AddToClassList("correct");
-                                else if (k == idx && !right) rows[k].AddToClassList("wrong");
-                            }
-                            bool last = qIndex >= qs.Count - 1;
-                            var next = Box("st-modal-cta");
-                            next.Add(Text(Loc.Get(last ? "game.study.remedial.quiz_submit" : "game.study.remedial.quiz_next"), "st-modal-cta-label", "bold"));
-                            Tap(next, () =>
-                            {
-                                if (!last)
-                                {
-                                    qIndex++;
-                                    answered = false;
-                                    Render();
-                                    return;
-                                }
-                                var res = StudyPlan.SubmitRemedialQuiz(_state, task.id, correct, qs.Count, useMainEnergy);
-                                string msg = StudyPlan.FormatTaskResult(_state, res);
-                                SaveQuiet();
-                                CloseOverlay();
-                                _onStateChanged?.Invoke();
-                                Refresh();
-                                if (!string.IsNullOrEmpty(msg)) _toast?.Invoke(msg);
-                            });
-                            resultHost.Add(next);
-                        }, SfxId.None);
-                    }
-                    rows.Add(row);
-                    card.Add(row);
-                }
-                card.Add(resultHost);
-            }
-            Render();
+            _goToRoom?.Invoke(placeId, open);
         }
 
         // ================= รอบซ่อมฉุกเฉินก่อนอนุมัติจบ ม.3 / ม.6 =================
@@ -911,23 +709,14 @@ namespace ClassAndClan.Game
                     top.Add(Text(label, "st-proj-app-title", "bold"));
                     if (task != null) top.Add(Text(Loc.Get("game.clearance.fix"), "st-proj-app-cost", "bold"));
                     row.Add(top);
-                    if (task != null)
-                    {
-                        var tk = task;
-                        Tap(row, () => OpenRemedialSheet(tk));
-                    }
+                    if (task != null) Tap(row, () => GoToRoom(PlaceCatalog.PlaceTeachersRoom, PlaceView.FixKey(it.Term, it.Subject)));
                     scroll.Add(row);
                 }
                 card.Add(scroll);
 
                 var go = Box("st-modal-cta");
                 go.Add(Text(Loc.Get("game.clearance.go"), "st-modal-cta-label", "bold"));
-                Tap(go, () =>
-                {
-                    CloseOverlay();
-                    _taskFilter = FilterRemedial;
-                    Refresh();
-                });
+                Tap(go, () => GoToRoom(PlaceCatalog.PlaceTeachersRoom, PlaceView.SheetOffice));
                 card.Add(go);
 
                 var giveUp = Box("st-modal-cta", "secondary");
@@ -1424,13 +1213,8 @@ namespace ClassAndClan.Game
             }
             card.Add(stepPills);
 
-            // ปุ่มเลือกเพื่อนร่วมกลุ่ม (เฉพาะหน่วยงานกลุ่ม) และปุ่มขอครูผ่อนผันวันส่ง (แสดงเฉพาะเมื่อสนิทถึงเกณฑ์)
-            var projTeacher = StudyPlan.TeacherOf(_state, info.SubjectId);
-            var projTRel = projTeacher != null ? PeopleSystem.FindTeacherRelation(_state, projTeacher.id) : null;
-            int termNow = StudyPlan.CurrentTermNumber(_state);
-            bool canGrace = !task.graceExtended && projTRel != null &&
-                            StudyPlan.TeacherBondLevel(projTRel) >= 3 &&
-                            projTRel.graceUsedTerm != termNow;
+            // ปุ่มเลือกเพื่อนร่วมกลุ่ม (เฉพาะหน่วยงานกลุ่ม) และปุ่มไปขอเลื่อนส่งที่ห้องพักครู (แสดงเฉพาะเมื่อขอได้)
+            bool canGrace = StaffRoomSystem.PaperBlocker(_state, PaperKind.Extend, task) == null && StaffRoomSystem.Extendable(_state).Contains(task);
             var utilRow = Box("st-teacher-actions");
             if (task.isGroupWork)
             {
@@ -1445,13 +1229,7 @@ namespace ClassAndClan.Game
             {
                 var graceBtn = Box("st-teacher-act-btn", "last");
                 graceBtn.Add(Text(Loc.Get("game.teacher.grace.btn"), "st-teacher-act-txt", "medium"));
-                Tap(graceBtn, () =>
-                {
-                    var gr = StudyPlan.TryAskTeacherGrace(_state, task.id);
-                    string gMsg = StudyPlan.FormatTaskResult(_state, gr);
-                    if (gr.Ok) { SaveQuiet(); CloseOverlay(); Refresh(); }
-                    if (!string.IsNullOrEmpty(gMsg)) _toast?.Invoke(gMsg);
-                });
+                Tap(graceBtn, () => GoToRoom(PlaceCatalog.PlaceTeachersRoom, PaperKind.Extend.ToString()));
                 utilRow.Add(graceBtn);
             }
             if (utilRow.childCount > 0) card.Add(utilRow);
@@ -1479,55 +1257,10 @@ namespace ClassAndClan.Game
                 info.RushStudyCost, info.RushMainCost, 0, st, p);
             if (LabSystem.FitsProject(task))
             {
-                var lab = SocialModals.ChoiceButton(Loc.Get("game.lab.study_opt"), tone, new List<(LineIconKind, string)>
-                {
-                    (LineIconKind.Bolt, "+" + LabSystem.ProjectEnergy(_state)),
-                });
-                Tap(lab, () => OpenLabGearModal(task));
+                var lab = SocialModals.ChoiceButton(Loc.Get("game.lab.study_opt"), tone, new List<(LineIconKind, string)>());
+                Tap(lab, () => GoToRoom(PlaceCatalog.PlaceLab, PlaceView.SheetProject));
                 card.Add(lab);
             }
-        }
-
-        /// <summary>ทำขั้นลงมือที่ศูนย์แล็บ: เลือกเครื่องมือ 1 ชุด</summary>
-        void OpenLabGearModal(StudyTask task)
-        {
-            CloseOverlay();
-            var (_, card) = CreateCenterModal(allowScrimClose: true);
-            var head = Box("st-sheet-head");
-            var titles = Box("st-sheet-titles");
-            titles.Add(Text(Loc.Get("game.lab.study_opt"), "st-sheet-title", "bold"));
-            titles.Add(Text(Loc.Get("game.lab.gear_pick"), "st-sheet-sub"));
-            head.Add(titles);
-            var close = Box("gm-stat-popup-close");
-            close.Add(Icon(LineIconKind.Close, "gm-stat-popup-close-icon"));
-            Tap(close, () => OpenProjectStepModal(task));
-            head.Add(close);
-            card.Add(head);
-            PlaceView.LabGearOptions(_state, task, (g, useMain, badges, why, _) =>
-            {
-                var row = Box("ri-opt");
-                row.EnableInClassList("off", why != null);
-                var txt = Box("ri-opt-txt");
-                txt.Add(Text(Loc.Get("game.lab.gear." + g.Id), "ri-opt-label", "bold"));
-                txt.Add(why != null ? Text(why, "ri-opt-sub", "warn") : badges);
-                row.Add(txt);
-                Tap(row, () =>
-                {
-                    if (why != null) { _toast?.Invoke(why); return; }
-                    var res = StudyPlan.SubmitProjectStep(_state, task.id, StudyPlan.ApproachLab, useMain, g.Id);
-                    string msg = StudyPlan.FormatTaskResult(_state, res);
-                    if (res.Ok)
-                    {
-                        PlaceSystem.NoteVisit(_state, PlaceCatalog.PlaceLab);
-                        SaveQuiet();
-                        CloseOverlay();
-                        _onStateChanged?.Invoke();
-                        Refresh();
-                    }
-                    if (!string.IsNullOrEmpty(msg)) _toast?.Invoke(msg);
-                });
-                card.Add(row);
-            });
         }
 
         void OpenGroupTeamSheet(StudyTask task)
@@ -1740,7 +1473,8 @@ namespace ClassAndClan.Game
             var head = Box("st-sheet-head");
             var titles = Box("st-sheet-titles");
             titles.Add(Text(Loc.Format("game.study.tutor.sheet_title", subjName), "st-sheet-title", "bold"));
-            titles.Add(Text(Loc.Format("game.study.tutor.sheet_sub", GameCatalog.TutorMainEnergyCost, GameCatalog.TutorStudyEnergyCost), "st-sheet-sub"));
+            titles.Add(Text(Loc.Format("game.study.tutor.sheet_sub", GameCatalog.TutorMainEnergyCost, GameCatalog.TutorStudyEnergyCost,
+                GameCatalog.RoomTutorMainEnergyCost, GameCatalog.RoomTutorStudyEnergyCost), "st-sheet-sub"));
             head.Add(titles);
             var close = Box("gm-stat-popup-close");
             close.Add(Icon(LineIconKind.Close, "gm-stat-popup-close-icon"));
@@ -2472,7 +2206,7 @@ namespace ClassAndClan.Game
                 });
                 body.Add(teacherCard);
 
-                // แสดงปุ่มช่วยของครูเฉพาะเมื่อปลดล็อกเงื่อนไขจริงแล้ว (คลินิก Lv.2+ / ขอแนวข้อสอบ W9,W19 ที่ Lv.3+)
+                // ปุ่มพาไปหาครูที่ห้องพักครู ขึ้นเฉพาะเมื่อปลดล็อกเงื่อนไขจริงแล้ว (คลินิก Lv.2+ / ขอแนวข้อสอบ W9,W19 ที่ Lv.3+)
                 bool clinicOk = StudyPlan.CanUseTeacherClinic(_state, subjectIndex, out _);
                 bool canShowHint = StudyPlan.IsExamReviewWeek(_state) &&
                                    bondLv >= 3 &&
@@ -2480,33 +2214,10 @@ namespace ClassAndClan.Game
                 if (clinicOk || canShowHint)
                 {
                     var tActRow = Box("st-teacher-actions");
-                    if (clinicOk)
-                    {
-                        var clinicBtn = Box("st-teacher-act-btn");
-                        if (!canShowHint) clinicBtn.AddToClassList("last");
-                        clinicBtn.Add(Text(Loc.Get("game.teacher.clinic.btn"), "st-teacher-act-txt", "bold"));
-                        Tap(clinicBtn, () =>
-                        {
-                            var res = StudyPlan.TryTeacherClinic(_state, subjectIndex);
-                            string msg = StudyPlan.FormatTaskResult(_state, res);
-                            if (res.Ok) { SaveQuiet(); CloseOverlay(); _onStateChanged?.Invoke(); Refresh(); }
-                            if (!string.IsNullOrEmpty(msg)) _toast?.Invoke(msg);
-                        });
-                        tActRow.Add(clinicBtn);
-                    }
-                    if (canShowHint)
-                    {
-                        var hintBtn = Box("st-teacher-act-btn", "last");
-                        hintBtn.Add(Text(Loc.Get("game.teacher.hint.btn"), "st-teacher-act-txt", "bold"));
-                        Tap(hintBtn, () =>
-                        {
-                            var res = StudyPlan.TryAskTeacherExamHint(_state, subjectIndex);
-                            string msg = StudyPlan.FormatTaskResult(_state, res);
-                            if (res.Ok) { SaveQuiet(); CloseOverlay(); _onStateChanged?.Invoke(); Refresh(); }
-                            if (!string.IsNullOrEmpty(msg)) _toast?.Invoke(msg);
-                        });
-                        tActRow.Add(hintBtn);
-                    }
+                    var visitBtn = Box("st-teacher-act-btn", "last");
+                    visitBtn.Add(Text(Loc.Get(canShowHint ? "game.study.go_teacher_hint" : "game.study.go_teacher_clinic"), "st-teacher-act-txt", "bold"));
+                    Tap(visitBtn, () => GoToRoom(PlaceCatalog.PlaceTeachersRoom, "t:" + teacher.id));
+                    tActRow.Add(visitBtn);
                     body.Add(tActRow);
                 }
             }

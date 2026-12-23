@@ -124,9 +124,9 @@ namespace ClassAndClan.Game
         public const int CopyHomeworkEnergyCost = 3;    // ขอลอกการบ้านเพื่อนใช้ 3⚡ (0📘) แลกเสียความนับถือและความเข้าใจลด
         public const int CopyMinClose = 18, CopyStrictMinClose = 34, CopyMinRespect = 15, CopyFriendMinStudy = 26;
         public const int CopyCatchPct = 75;             // โอกาสโดนจับได้เหลือ 75% ของสูตรเดิม
-        public const int TutorMainEnergyCost = 6, TutorStudyEnergyCost = 2; // ให้เพื่อนช่วยติวใช้ 6⚡ + 2📘
+        public const int TutorMainEnergyCost = 6, TutorStudyEnergyCost = 2, RoomTutorMainEnergyCost = 3, RoomTutorStudyEnergyCost = 1; // ติวส่วนตัวใช้ 6 กับ 2 และค่าขนม · ติวกับคนที่อยู่ในห้องใช้ 3 กับ 1 แต่เลือกวิชาไม่ได้
         public const int TutorCooldownTurns = 2;        // ให้เพื่อนคนเดิมติววิชาเดิมซ้ำต้องรอ 2 รอบ (ติวจันทร์ ติวอีกได้ศุกร์) ผู้ออกแบบเลือก 2026-12-02
-        public const int TutorMinClose = 18, TutorFreeMinClose = 42, TutorSnackMoneyCost = 25, TutorMinGap = 7, TutorFriendStrongAt = 60;
+        public const int TutorMinClose = 18, TutorFreeMinClose = 42, TutorSnackMoneyCost = 25, TutorMinGap = 4, TutorFriendStrongAt = 55;
         public const int ExamReviewStudyCost = 4, ExamReviewMainCost = 8;   // ทบทวนบทเรียนช่วงสัปดาห์ก่อนสอบ (W9, W19)
         public const int ProjectResourceMoneyCost = 40, ProjectResourceStudyCost = 4, ProjectRushStudyCost = 3;
 
