@@ -24,6 +24,7 @@ namespace ClassAndClan.Game
         public static readonly string[] Roles = { "president", "vice", "secretary", "treasurer", "pr" };
         public static readonly string[] Policies = { "canteen", "wifi", "sports", "uniform", "library", "club" };
         public static readonly string[] CampaignActions = { "speech", "poster", "door", "debate" };
+        public const int SpeechAction = 0, PosterAction = 1, DoorAction = 2, DebateAction = 3;
         static readonly string[] CampaignSkill = { "speech", "arts", "leadership", "cunning" };
         static readonly int[] CampaignCost = { 2, 2, 2, 3 };
         static readonly string[] Palette = { "#3B82F6", "#EC4899", "#8B5CF6", "#F59E0B", "#10B981" };
@@ -638,6 +639,7 @@ namespace ClassAndClan.Game
             int sk = Array.IndexOf(GameCatalog.Skills, CampaignSkill[action]);
             int skill = sk >= 0 && sk < state.player.skills.Length ? state.player.skills[sk] : 10;
             int gain = 3 + skill / 12 + (int)(Hash(state.seed, state.clock.Turn, action, 5) % 3u);
+            if (action == PosterAction) gain += ClubZoneSystem.TakePoster(state, ClubZoneSystem.Campaign);   // ป้ายที่ทำเองที่อาคารชมรม
             p.campaign += gain;
             state.player.recognition = Clamp(state.player.recognition + 1, 0, 100);
             TurnEngine.AddFeed(state, "Megaphone", "game.council.feed.campaign", "k:game.council.act." + CampaignActions[action], "n:" + gain);
@@ -737,6 +739,8 @@ namespace ClassAndClan.Game
             public int SupportSeats, ApprovalDelta;
             public bool Fell;           // รัฐบาลถูกอภิปรายไม่ไว้วางใจ ประธานนักเรียนเปลี่ยนตัว
             public string NewPresident = "";
+            /// <summary>ห้องที่รัฐบาลสัญญาไว้ดีขึ้นหรือแย่ลงเท่าไรตั้งแต่วันที่ได้เป็นรัฐบาล</summary>
+            public readonly List<(string placeId, int change)> Promises = new List<(string, int)>();
         }
 
         /// <summary>ผู้เล่นลงมติ: support (สนับสนุน) · debate (อภิปรายคัดค้านรัฐบาลหรือผลักดันอย่างแข็งขัน) · abstain</summary>
@@ -811,6 +815,7 @@ namespace ClassAndClan.Game
                 p.recognition = Clamp(p.recognition + 1, 0, 100);
             }
             else if (choice == "support" && o.InGov) delta += 1;
+            if (id == "review") delta += ReviewPromises(state, o);
             c.approval = Clamp(c.approval + delta, 0, 100);
             o.ApprovalDelta = delta;
             TurnEngine.AddFeed(state, "Flag", o.Passed ? "game.council.feed.sess_pass" : "game.council.feed.sess_fail", "k:game.council.sess." + id + ".title", "n:" + support);
@@ -946,6 +951,7 @@ namespace ClassAndClan.Game
             var spk = opp >= 0 ? RoleHolder(state, ballot[opp], "president") : RoleHolder(state, govIdx, "vice");
             c.speakerId = spk != null ? spk.id : -1;
             c.approval = Clamp(50 + votes[win] * 40 / Math.Max(1, total) + (res.majority ? 8 : -4), 20, 90);
+            TakePromises(state, PartyAt(state, govIdx));
 
             c.hall.Add(new HallEntry { year = year, presidentName = res.presidentName, partyName = PartyName(state, govIdx), color = PartyColor(state, govIdx), isPlayer = pres0 != null && pres0.id == state.player.studentId });
             c.results.Add(res);

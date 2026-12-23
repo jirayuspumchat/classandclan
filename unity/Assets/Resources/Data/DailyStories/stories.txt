@@ -1,0 +1,144 @@
+// เรื่องประจำวันหลังข้ามเทิร์น (docs/daily-stories.md) ข้อความ: Localization/{ภาษา}/stories.json คีย์ game.story.{id}.*
+// S|id|ชนิด|ที่มา|ตัวละคร|พักกี่เทิร์น|น้ำหนัก|หัวข้อ (- = ใช้ id)|เงื่อนไข (เว้นวรรค = ต้องครบทุกข้อ · / = ข้อใดข้อหนึ่ง)|ฉาก|สีหน้า|อิโมจิ
+// C|พลังงาน|เงิน|เช็ก (ทักษะ หรือ p50 = โอกาสคงที่ 50%)|ผลเมื่อผ่านหรือไม่มีเช็ก|ผลเมื่อไม่ผ่าน
+// A|อีกกี่เทิร์น|ผลที่ตามมาภายหลัง (ของ C ตัวบน เกิดเมื่อผ่านเช็ก และขึ้นในเรื่องราวของวัน)
+// ชนิด: daily ทั่วไป · life กระทบชีวิตตัวละคร · rare นาน ๆ เกิดที · chain เรื่องหลายเทิร์น · part ตอนต่อของ chain
+// ตัวละคร: student · hidden (มีเจ้าของเรื่องแต่ยังไม่เปิดตัว) · homeroom ครูประจำชั้น · today ครูที่สอนวันนี้ · strict ครูดุที่สอนห้องคุณ
+// ผลของคุณ: hap study fat money con health pop teach susp skill.{ทักษะ} · ความสัมพันธ์: close trust resp
+// ผลของเพื่อน: mood stress nstudy dil heal (ปัญหาที่เจออยู่จบลง) · ต่อเรื่อง: next.{id}:อีกกี่เทิร์น
+
+// ==================== ทั่วไป 8 เรื่อง ====================
+S|borrow_pen|daily|friend|student|24|10|-|class mate close.15 trait.careless,forgetful,impulsive,short_focus|Friend|Neutral|🖊️
+C|0|0|speech|hap:3,close:3,resp:3|hap:-1,close:-2
+C|0|15|-|close:4,trust:2|-
+C|0|0|-|trust:-1,close:-1,study:1|-
+
+S|snack_last|daily|friend|student|24|10|-|mate close.30|Joy|Smug|🍡
+C|0|0|p50|hap:4,close:2|hap:1,close:3
+C|0|0|-|close:3,trust:1|-
+C|0|0|-|hap:3,close:-2|-
+
+S|photo_post|daily|friend|student|24|10|-|fatigue.25 grade close.35 trait.social_media,funny,show_off,expressive,talkative|Joy|Smug|📸
+C|0|0|speech|trust:2,resp:3,hap:1|close:-3,hap:-2
+C|0|0|-|pop:3,hap:2,close:2|-
+C|0|0|cunning|pop:2,hap:3,close:2|close:-4,trust:-2
+
+S|late_gate|daily|teacher|homeroom|24|10|-|fatigue.45 class|Conflict|Annoyed|⏰
+C|0|0|-|trust:3,con:-1,fat:-6|-
+C|0|0|cunning|hap:2|trust:-4,con:-4
+C|1|0|-|health:2,resp:2,fat:4|-
+
+S|carry_books|daily|teacher|today|24|8|-|class|Talk|Nervous|📚
+C|1|0|-|close:3,trust:2,teach:1|-
+C|1|0|-|study:2,resp:2|-
+C|0|0|-|close:1|-
+
+S|lib_seat|daily|room|student|24|14|-|seen.library visits.library.2 closemax.35|Talk|Neutral|🪑
+C|0|0|-|close:4,study:1|-
+C|0|0|speech|hap:2,resp:2|close:-3
+C|0|0|-|study:2,health:-1|-
+
+S|lab_beaker|daily|room|student|24|12|-|seen.lab mate trait.careless,jumpy,timid,anxious,shy,hyper|Mystery|Nervous|🧪
+C|0|0|-|trust:5,con:1,mood:4|-
+C|1|0|p70|close:3,trust:3|trust:3,health:-3
+C|0|0|-|con:2,trust:-6,close:-3|-
+
+S|staff_printer|daily|room|today|24|14|-|seen.teachers_room|Talk|Annoyed|🖨️
+C|1|0|p60|resp:4,trust:2,teach:1|hap:-1,close:1
+C|0|0|-|close:2|-
+C|0|0|-|hap:1,close:-1|-
+
+// ==================== กระทบชีวิตตัวละคร 6 เรื่อง ====================
+S|life_shop|life|friend|student|45|7|friend_down|week.3-18 close.40 wealthmax.2|Sad|Sad|🍜
+C|1|0|-|trust:5,stress:-10|-
+A|6|nstudy:6,mood:8
+C|2|0|-|close:5,trust:4,study:2,fat:5|-
+A|6|nstudy:2,trust:3
+C|0|0|-|close:2,stress:-4|-
+A|6|nstudy:-12,dil:-10
+
+S|life_drawing|life|friend|student|45|7|-|class mate close.25 trait.artsy,shy,quiet,timid|Friend|Shy|🎨
+C|0|0|speech|trust:3,mood:6|close:1,mood:-2
+A|6|mood:12,dil:10,resp:6
+C|0|0|-|pop:2,trust:-8|-
+A|4|mood:-6,stress:8
+C|0|0|-|trust:6|-
+A|6|close:4,hap:3
+
+S|life_job|life|friend|student|60|7|-|moneymax.200 close.30 wealthmax.3|Friend|Happy|🥤
+C|1|0|-|close:3,fat:8|-
+A|6|money:360,skill.speech:3,study:-4
+C|0|0|-|close:2,fat:4|-
+A|3|money:120
+C|0|0|-|study:2,close:-1|-
+
+S|life_scout|life|teacher|homeroom|120|7|-|week.2-18 skill.speech.30/skill.leadership.30|Talk|Confident|🎤
+C|1|0|-|trust:3,resp:3,fat:3|-
+A|6|skill.speech:5,pop:4
+C|0|0|-|resp:2|-
+A|6|skill.leadership:4,study:2
+C|0|0|-|hap:2,resp:-2|-
+
+S|life_gamer|life|friend|student|45|7|-|class mate close.30 nstudymax.55 trait.gamer,lazy,procrastinator,series_addict,sleepyhead|Friend|Tired|🎮
+C|1|0|speech|trust:3|close:-2
+A|6|nstudy:8,dil:15
+C|0|0|-|trust:-6,resp:2|-
+A|6|nstudy:6,close:3
+C|0|0|-|hap:4,close:4,fat:5|-
+A|6|nstudy:-8,study:-2
+
+S|life_exam|life|friend|student|45|9|friend_down|class mate close.15 prob.failed_exam|Sad|Nervous|📄
+C|1|0|-|trust:4,close:3,study:1,heal:1|-
+A|6|nstudy:8,mood:6
+C|0|0|-|close:3,stress:-12,mood:6|-
+A|4|nstudy:3
+C|0|0|-|stress:4|-
+A|6|nstudy:-5,stress:6
+
+// ==================== บังเอิญ นาน ๆ เกิดที 4 เรื่อง ====================
+S|rare_wallet|rare|room|hidden|120|10|-|class mate|Mystery|Neutral|👛
+C|0|0|-|trust:8,close:4,hap:3|-
+C|0|0|-|con:3,trust:3|-
+C|0|0|cunning|money:300,hap:-3,susp:6|trust:-12,con:-6,susp:10
+
+S|rare_blackout|rare|room|student|120|10|-|class mate close.15|Mystery|Surprised|🕯️
+C|0|0|speech|pop:4,hap:4,close:2|hap:2,pop:-1
+C|0|0|-|hap:4,pop:2,fat:1|-
+C|0|0|-|fat:-10|-
+
+S|rare_teacher_out|rare|teacher|strict|120|10|-|day.mon class|Joy|Shy|🧸
+C|0|0|-|trust:6,resp:3|-
+C|0|0|speech|close:8,hap:4|resp:-3,con:-1
+C|0|0|-|pop:4,trust:-8,teach:-2|-
+
+S|rare_monitor|rare|room|student|120|10|-|class mate|Joy|Surprised|🦎
+C|0|0|leadership|resp:5,pop:3,con:2|hap:1,pop:-1
+C|1|0|p60|pop:5,hap:3|health:-3,pop:3
+C|0|0|-|pop:3,con:-2|-
+
+// ==================== เรื่องที่ไม่จบในเทิร์นเดียว 2 เรื่อง เรื่องละ 3 ตอน ====================
+S|chain_note|chain|room|hidden|120|9|-|seen.library closemax.45 trait.shy,quiet,loner,bookworm,listener,timid|Mystery|Neutral|📖
+C|0|0|-|hap:2,mood:3,next.note_2:3|-
+C|1|0|-|study:1,mood:4,next.note_2:3|-
+C|0|0|-|study:1|-
+S|note_2|part|room|hidden|0|0|-|-|Mystery|Neutral|💌
+C|0|0|-|mood:4,next.note_3:3|-
+C|0|0|-|mood:6,next.note_3:2|-
+C|0|0|-|hap:2,mood:-3|-
+S|note_3|part|room|student|0|0|-|-|Friend|Shy|🔖
+C|0|0|-|close:12,trust:8,mood:12,hap:4,heal:1|-
+C|0|0|arts|close:10,trust:10,mood:10,hap:5|close:6,hap:2
+C|0|0|-|mood:-10,trust:-4,hap:-2|-
+
+S|chain_band|chain|friend|student|120|7|-|week.2-17 mate close.30 trait.music_lover,show_off,confident,expressive,talkative|Joy|Excited|🎸
+C|1|0|-|close:4,fat:3,next.band_2:3|-
+C|0|0|-|close:3,next.band_2:3|-
+C|0|0|-|hap:1,close:-1|-
+S|band_2|part|friend|student|0|0|-|-|Sad|Nervous|🎼
+C|1|0|-|trust:4,stress:-6,fat:4,next.band_3:3|-
+C|0|0|leadership|trust:3,stress:-6,next.band_3:3|close:-1,next.band_3:3
+C|0|0|-|stress:-10,mood:-6,close:1|-
+S|band_3|part|friend|student|0|0|-|-|Joy|Nervous|🎶
+C|0|0|arts|pop:6,hap:6,close:5,mood:10,skill.arts:2|hap:2,close:5,pop:1
+C|0|0|speech|pop:5,close:4,mood:8,skill.speech:2|hap:-2,close:3
+C|0|0|-|trust:7,mood:6,hap:2|-

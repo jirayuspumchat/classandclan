@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 
 namespace ClassAndClan.Game
 {
@@ -14,39 +13,17 @@ namespace ClassAndClan.Game
             RoomSubZone.Front, RoomSubZone.Seating, RoomSubZone.Wall, RoomSubZone.Utilities,
             RoomSubZone.Entrance, RoomSubZone.Cleaning, RoomSubZone.Shared,
         };
-        static readonly Dictionary<string, RoomSubZone[]> Common = new Dictionary<string, RoomSubZone[]>
-        {
-            [PlaceCatalog.PlaceLibrary] = new[]
-            {
-                RoomSubZone.LibCounter, RoomSubZone.LibShelves, RoomSubZone.LibSeats,
-                RoomSubZone.LibMedia, RoomSubZone.LibAir, RoomSubZone.LibEntrance,
-            },
-            [PlaceCatalog.PlaceLab] = new[]
-            {
-                RoomSubZone.LabBench, RoomSubZone.LabChem, RoomSubZone.LabTools,
-                RoomSubZone.LabMake, RoomSubZone.LabSafety, RoomSubZone.LabSystems,
-            },
-            [PlaceCatalog.PlaceTeachersRoom] = new[]
-            {
-                RoomSubZone.TrDesks, RoomSubZone.TrCounter, RoomSubZone.TrOffice,
-                RoomSubZone.TrLounge, RoomSubZone.TrWaiting, RoomSubZone.TrSystems,
-            },
-        };
-
         public static RoomSubZone[] Of(string placeId)
-            => placeId != null && Common.TryGetValue(placeId, out var zones) ? zones : Classroom;
+            => CommonRoomProfiles.Of(placeId)?.Zones ?? Classroom;
 
         public static string PlaceOf(RoomSubZone zone)
         {
-            foreach (var kv in Common)
-                if (Array.IndexOf(kv.Value, zone) >= 0) return kv.Key;
+            foreach (var p in CommonRoomProfiles.All)
+                if (Array.IndexOf(p.Zones, zone) >= 0) return p.PlaceId;
             return PlaceCatalog.PlaceClassroom;
         }
 
-        /// <summary>โซนที่บอกว่าของพังจากการแกล้งง่ายขึ้นไหม: ทางเข้าของห้อง · แล็บใช้โซนความปลอดภัย ห้องพักครูใช้พื้นที่รอพบครู</summary>
-        public static RoomSubZone EntranceOf(string placeId)
-            => placeId == PlaceCatalog.PlaceLibrary ? RoomSubZone.LibEntrance
-            : placeId == PlaceCatalog.PlaceLab ? RoomSubZone.LabSafety
-            : placeId == PlaceCatalog.PlaceTeachersRoom ? RoomSubZone.TrWaiting : RoomSubZone.Entrance;
+        /// <summary>โซนที่บอกว่าของพังจากการแกล้งง่ายขึ้นไหม: ทางเข้าของห้อง หรือโซนที่กำหนดไว้ใน CommonRoomProfiles</summary>
+        public static RoomSubZone EntranceOf(string placeId) => CommonRoomProfiles.Of(placeId)?.Entrance ?? RoomSubZone.Entrance;
     }
 }

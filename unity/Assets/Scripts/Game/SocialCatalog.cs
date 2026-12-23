@@ -128,7 +128,27 @@ namespace ClassAndClan.Game
             }
         }
 
-        public static readonly ItemDef[] Items = Array.Empty<ItemDef>();
+        /// <summary>ของในสหกรณ์ (docs/zone2-3-rooms.md ส่วนที่ 4.2) use = ใช้เองหรือใช้ในห้องอื่น · card กับ gift = ให้คน</summary>
+        public static ItemDef[] Items => CommonRoomSystem.NewRoomsOpen ? CoopGoods : Array.Empty<ItemDef>();
+        static readonly ItemDef[] CoopGoods =
+        {
+            new ItemDef("inhaler", "use", 15),
+            new ItemDef("water", "use", 10),
+            new ItemDef("towel", "use", 15),
+            new ItemDef("electrolyte", "use", 12),
+            new ItemDef("plaster", "use", 15),
+            new ItemDef("uniform", "use", 30),
+            new ItemDef("materials", "use", 45),
+            new ItemDef("posterkit", "use", 35),
+            new ItemDef("supplies", "use", 30),
+            new ItemDef("card", "card", 10),
+            new ItemDef("snack_box", "gift", 30, "foodie", "sociable", "easygoing", "cheerful"),
+            new ItemDef("planner", "gift", 40, "planner", "diligent", "nerd", "bookworm", "meticulous"),
+            new ItemDef("keychain", "gift", 50, "fashionista", "animal_lover", "clingy", "sensitive_feelings"),
+            new ItemDef("wristband", "gift", 60, "sporty", "health_nut", "competitive", "hyper"),
+            new ItemDef("color_pens", "gift", 80, "artsy", "music_lover", "perfectionist", "hands_on"),
+            new ItemDef("puzzle_cube", "gift", 120, "gamer", "techie", "quick_witted", "curious"),
+        };
 
         // ================= หัวข้อสนทนาทั่วไป 180 เรื่อง (11 หมวด) =================
         public static readonly string[] TopicCategories =
@@ -961,7 +981,7 @@ namespace ClassAndClan.Game
         {
             for (int i = 0; i < RandomEvents.Length; i++)
                 if (RandomEvents[i].Id == id) return RandomEvents[i];
-            return null;
+            return DailyStoryCatalog.Find(id)?.Event; // เรื่องประจำวันจากไฟล์ข้อมูล
         }
 
         public static SocialEventDef FindArcStage(string arcId, int stage)

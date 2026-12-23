@@ -284,6 +284,15 @@ namespace ClassAndClan.Game
         public string pendingDrama = "";       // rumor · poster · endorse (รอผู้เล่นตัดสินใจ)
         public List<string> dramaDone = new List<string>();      // "y{ปี}:{รหัส}"
         public List<HallEntry> hall = new List<HallEntry>();     // ห้องเกียรติยศ ประธานนักเรียนทุกปี
+        public List<PromiseSnapshot> promises = new List<PromiseSnapshot>();   // ห้องที่รัฐบาลปีนี้สัญญาว่าจะทำให้ดีขึ้น
+    }
+
+    /// <summary>สภาพห้องที่นโยบายพูดถึงในวันที่ได้เป็นรัฐบาล ใช้เทียบตอนทบทวนผลงาน</summary>
+    [Serializable]
+    public class PromiseSnapshot
+    {
+        public string policy = "", placeId = "";
+        public int conditionAtStart;
     }
 
     [Serializable]

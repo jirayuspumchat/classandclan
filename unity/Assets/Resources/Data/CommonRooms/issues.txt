@@ -1,0 +1,16 @@
+# ประเด็นในโรงเรียน (docs/zone2-3-rooms.md ส่วนที่ 6.2)
+# รหัส | ใครตัดสิน C = สภานักเรียนทำเองได้ · T = ต้องให้ครูอนุมัติ · D = ยื่นข้อเรียกร้องได้อย่างเดียว | นโยบายที่เกี่ยว | โซนย่อยที่ดู (อันไหนโทรมก็นับ) | ห้องที่ไปลงมือ
+caf_wash|T|canteen|CafWash|cafeteria
+caf_price|D|canteen|CafCounter|cafeteria
+coop_stock|T||CoopStock|coop
+coop_uniform|T|uniform|CoopUniform|coop
+inf_beds|T||InfBeds|infirmary
+inf_meds|T||InfMeds|infirmary
+toi_water|T||ToiPlumbing,ToiAir|toilets
+toi_safe|T||@wall|toilets
+spo_field|T|sports|SpoField,SpoGym|sports
+spo_gear|C|sports|SpoGear|sports
+clb_hall|C|club|ClbHall|club_zone
+clb_rooms|C|club|ClbMusic,ClbArt|club_zone
+aud_sound|C||AudBooth|auditorium
+aud_air|T||AudAir|auditorium

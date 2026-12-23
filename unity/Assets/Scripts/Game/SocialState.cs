@@ -45,6 +45,8 @@ namespace ClassAndClan.Game
         public List<PromiseRecord> promises = new List<PromiseRecord>();
         public List<IntelHint> intelHints = new List<IntelHint>();
         public SocialMiniArc activeArc = new SocialMiniArc();
+        public List<StoryMark> storyLog = new List<StoryMark>();                // เรื่องประจำวันที่เคยเกิดกับใครเมื่อไร
+        public List<StoryFollowUp> storyFollowUps = new List<StoryFollowUp>();  // ตอนต่อและผลระยะยาวที่ยังไม่ถึงเวลา
 
         // ---------- NPC Clique Ecosystem, Persistent Peer Graph & Player Multi-Clique Standing ----------
         public int nextCliqueId = 1;
@@ -329,6 +331,7 @@ namespace ClassAndClan.Game
         public int turnKey;                      // turn + 1
         public int arcStage;                     // 0 = ทั่วไป · 1..3 = ตอนที่ของ Mini-Arc
         public string contextTag = "";           // แท็กบริบทเพิ่มเติม (เช่น วิชา หรือประเภทสัญญา)
+        public int teacherId = -1;               // ครูในเรื่อง (เรื่องประจำวันจาก DailyStorySystem)
     }
 
     /// <summary>สมาชิกในผังครอบครัวของ NPC (สังเคราะห์เชิงกำหนดตามเมล็ดโลกและฐานะ)</summary>

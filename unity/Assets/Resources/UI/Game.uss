@@ -2877,7 +2877,9 @@
 .vn-card .soc-page-av { display: none; }
 .vn-stage { flex-shrink: 0; margin: 0 16px; border-radius: 22px; overflow: hidden; justify-content: flex-end; transition-property: background-color; transition-duration: 0.32s; }
 .vn-row { flex-direction: row; flex-grow: 1; flex-basis: 0; min-height: 0; justify-content: center; align-items: flex-end; }
-.vn-speaker { color: white; background-color: var(--ink); align-self: center; max-width: 90%; padding: 4px 16px; border-radius: 16px; font-size: 14px; -unity-text-align: middle-center; margin: 6px 12px; flex-shrink: 0; white-space: normal; }
+.vn-speaker { color: white; background-color: var(--ink); align-self: center; max-width: 90%; padding: 5px 14px; border-radius: 9px; font-size: 14px; -unity-text-align: middle-center; margin: 10px 12px 8px 12px; flex-shrink: 0; white-space: normal; }
+/* คนนี้เป็นใคร มารู้จักคุณได้ยังไง: อยู่ระหว่างป้ายชื่อกับกล่องคำพูด */
+.vn-context { font-size: 14px; color: var(--ink-2); white-space: normal; -unity-text-align: middle-center; margin: 0 4px 14px 4px; flex-shrink: 0; }
 .vn-scroll { flex-shrink: 1; flex-grow: 1; min-height: 0; }
 .vn-card .soc-out-reply, .vn-card .soc-fx-headline { white-space: normal; -unity-text-align: middle-center; }
 .vn-card .st-modal-cta { min-height: 46px; }
@@ -3696,6 +3698,8 @@
 .lf-name { font-size: 17px; color: var(--ink); }
 .lf-sub { font-size: 13px; color: var(--ink-2); white-space: normal; }
 .lf-chip { font-size: 12px; color: var(--sea-deep); background-color: var(--sea-soft); border-radius: 10px; padding: 2px 10px; margin-top: 4px; align-self: flex-start; }
+.lf-chip.warn { color: var(--warn-text); background-color: var(--warn-soft); }
+.lf-book { font-size: 14px; color: var(--ink); white-space: normal; margin-top: 2px; }
 .lf-chev { width: 18px; height: 18px; }
 
 /* ===== สภานักเรียน ===== */
@@ -3829,6 +3833,7 @@
 
 /* ---------- เส้นทางอนาคต / TCAS (fu-) ---------- */
 .lf-tile.future { background-color: #EDE9FE; }
+.lf-tile.reading { background-color: var(--mint-soft); }
 .st-modal-cta.disabled { opacity: 0.45; }
 .fu-mid { flex-grow: 1; flex-shrink: 1; }
 .fu-career { flex-direction: row; align-items: center; padding: 10px 12px; margin-top: 8px; border-radius: 16px; background-color: var(--surface); border-width: 2px; border-color: rgba(0,0,0,0); }

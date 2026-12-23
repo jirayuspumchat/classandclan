@@ -19,6 +19,13 @@ namespace ClassAndClan.Game
                 && PartyAt(state, c.govParty) != null;
         }
 
+        /// <summary>
+        /// พรรครัฐบาลกำลังทำนโยบายนี้อยู่ไหม · canteen sports uniform club ได้ผลตอนใช้ห้องที่เกี่ยวข้อง ไม่ใช่ได้เปล่าทุกวันจันทร์
+        /// (docs/zone2-3-rooms.md ส่วนที่ 6.5)
+        /// </summary>
+        public static bool PolicyActive(GameState state, string policy)
+            => GovernmentRunning(state) && PartyAt(state, state.council.govParty).policies.Contains(policy);
+
         static void ApplyPolicies(GameState state)
         {
             if (!GovernmentRunning(state)) return;
@@ -28,14 +35,67 @@ namespace ClassAndClan.Game
             {
                 switch (pol)
                 {
-                    case "canteen": p.health = Clamp(p.health + 1, 0, 100); break;
+                    // ห้องที่เกี่ยวข้องยังไม่เปิด นโยบายจึงให้ผลรายสัปดาห์แบบเดิมไปก่อน
+                    case "canteen" when !CommonRoomSystem.NewRoomsOpen: p.health = Clamp(p.health + 1, 0, 100); break;
+                    case "sports" when !CommonRoomSystem.NewRoomsOpen: TurnEngine.AddHappiness(p, 1); break;
+                    case "uniform" when !CommonRoomSystem.NewRoomsOpen: p.conduct = Clamp(p.conduct + 1, 0, 100); break;
+                    case "club" when !CommonRoomSystem.NewRoomsOpen: p.money += 40; break;
                     case "wifi": p.energy = Math.Min(p.energyMax, p.energy + 1); break;
-                    case "sports": TurnEngine.AddHappiness(p, 1); break;
-                    case "uniform": p.conduct = Clamp(p.conduct + 1, 0, 100); break;
                     case "library": p.study = Clamp(p.study + 1, 0, 100); break;
-                    case "club": p.money += 40; break;
                 }
             }
+        }
+
+        // ---------- คำสัญญาที่ผูกกับห้องจริง ----------
+
+        /// <summary>ห้องที่นโยบายนี้สัญญาว่าจะทำให้ดีขึ้น ("" = ไม่ได้พูดถึงห้องไหน)</summary>
+        public static string PolicyPlace(string policy)
+        {
+            switch (policy)
+            {
+                case "canteen": return PlaceCatalog.PlaceCafeteria;
+                case "sports": return PlaceCatalog.PlaceSports;
+                case "club": return PlaceCatalog.PlaceClubZone;
+                case "library": return PlaceCatalog.PlaceLibrary;
+                default: return "";
+            }
+        }
+
+        public const int PromiseStep = 5, PromiseKept = 3, PromiseBroken = -5;
+
+        static void TakePromises(GameState state, Party gov)
+        {
+            var list = Ensure(state).promises = new List<PromiseSnapshot>();
+            if (!CommonRoomSystem.NewRoomsOpen || gov?.policies == null || state.places == null) return;
+            foreach (var policy in gov.policies)
+            {
+                string place = PolicyPlace(policy);
+                if (place.Length > 0)
+                    list.Add(new PromiseSnapshot { policy = policy, placeId = place, conditionAtStart = RoomItemSystem.ComputeRoomCondition(state, place) });
+            }
+        }
+
+        /// <summary>ห้องที่รัฐบาลปีนี้สัญญาไว้เปลี่ยนไปเท่าไรแล้ว</summary>
+        public static List<(string placeId, int change)> PromiseChanges(GameState state)
+        {
+            var list = new List<(string, int)>();
+            if (state.council?.promises == null || state.places == null || state.council.govYear != YearOf(state)) return list;
+            foreach (var x in state.council.promises)
+                if (x != null && CommonRoomSystem.IsCommon(x.placeId))
+                    list.Add((x.placeId, RoomItemSystem.ComputeRoomCondition(state, x.placeId) - x.conditionAtStart));
+            return list;
+        }
+
+        /// <summary>ทบทวนผลงาน: ห้องที่สัญญาไว้ดีขึ้นจริงคนนิยมเพิ่ม แย่ลงคนนิยมลด</summary>
+        static int ReviewPromises(GameState state, SessionOutcome o)
+        {
+            int delta = 0;
+            foreach (var x in PromiseChanges(state))
+            {
+                o.Promises.Add(x);
+                delta += x.change >= PromiseStep ? PromiseKept : x.change <= -PromiseStep ? PromiseBroken : 0;
+            }
+            return delta;
         }
 
         // ---------- สิทธิพิเศษตามตำแหน่ง (ปีละครั้ง เฉพาะพรรครัฐบาล) ----------
@@ -123,8 +183,13 @@ namespace ClassAndClan.Game
             return Fail.None;
         }
 
-        public static string RallyAsk(GameState state, int action, int round) =>
-            Policies[(int)(Hash(state.seed, state.clock.Turn, action * 10 + round, 71) % (uint)Policies.Length)];
+        /// <summary>ครึ่งหนึ่งถามเรื่องที่คนกำลังพูดถึงในโรงเรียน คนที่เดินดูห้องต่าง ๆ มาก่อนจึงเดาคำถามได้</summary>
+        public static string RallyAsk(GameState state, int action, int round)
+        {
+            var hot = SchoolIssueSystem.HotPolicies(state);
+            if (hot.Count > 0 && Hash(state.seed, state.clock.Turn, action * 10 + round, 70) % 2 == 0) return hot[round % hot.Count];
+            return Policies[(int)(Hash(state.seed, state.clock.Turn, action * 10 + round, 71) % (uint)Policies.Length)];
+        }
 
         public static List<string> RallyOptions(GameState state, int action, int round)
         {
@@ -150,23 +215,28 @@ namespace ClassAndClan.Game
             return sk >= 0 && sk < state.player.skills.Length ? state.player.skills[sk] : 10;
         }
 
-        /// <summary>ตอบคำถามผู้ฟัง: ตรงประเด็น 2 · พรรคเราทำจริงมี 1 · เสน่ห์ตามทักษะ 1 (รวม 0-4)</summary>
+        /// <summary>ผู้เล่นเคยเก็บหลักฐานเรื่องที่ตอบ และตอบตรงคำถาม คนฟังจึงเชื่อมากขึ้น</summary>
+        public static bool RallyProof(GameState state, int action, int round, string picked)
+            => picked == RallyAsk(state, action, round) && SchoolIssueSystem.HasProofFor(state, picked);
+
+        /// <summary>ตอบคำถามผู้ฟัง: ตรงประเด็น 2 · มีหลักฐานเรื่องนั้น 1 · พรรคเราทำจริงมี 1 · เสน่ห์ตามทักษะและความนิ่งบนเวที 1 (รวม 0-4)</summary>
         public static int RallyPick(GameState state, int action, int round, string picked)
         {
             var party = PartyAt(state, PlayerParty(state));
             int pts = 0;
             if (picked == RallyAsk(state, action, round)) pts += 2;
+            if (RallyProof(state, action, round, picked)) pts += 1;
             if (party != null && party.policies.Contains(picked)) pts += 1;
-            int skill = SkillOfPlayer(state, action);
+            int skill = SkillOfPlayer(state, action) + AuditoriumSystem.CharmBonus(state);
             if (Hash(state.seed, state.clock.Turn, action * 10 + round, 75 + Array.IndexOf(Policies, picked)) % 100 < 25 + skill) pts += 1;
-            return pts;
+            return Math.Min(RallyMaxPerRound, pts);
         }
 
         public static int RallyFinish(GameState state, int action, int total)
         {
             var p = PartyAt(state, PlayerParty(state));
             if (p == null) return 0;
-            int gain = 3 + total / 2 + SkillOfPlayer(state, action) / 15;
+            int gain = Math.Max(1, 3 + total / 2 + SkillOfPlayer(state, action) / 15 + AuditoriumSystem.EndRally(state));
             p.campaign += gain;
             int max = RallyRounds(action) * RallyMaxPerRound;
             state.player.recognition = Clamp(state.player.recognition + (total * 10 >= max * 7 ? 2 : 1), 0, 100);

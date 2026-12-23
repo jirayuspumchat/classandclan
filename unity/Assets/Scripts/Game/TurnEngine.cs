@@ -157,6 +157,8 @@ namespace ClassAndClan.Game
             }
             int detentionPen = (state?.social != null && state.clock != null && state.clock.Turn <= state.social.detentionUntilTurn)
                 ? -GameCatalog.DetentionMainEnergyPenalty : 0;
+            // ข้อเท้าพลิกหรือเป็นหวัด (AilmentSystem)
+            health -= AilmentSystem.EnergyPenalty(state);
             int depressedPen = (p != null && p.depressed) ? -HostilitySystem.DepressedEnergyPenalty : 0;
             int classBonus = StudyPlan.ClassMainBonus(state, day);
             int core = Math.Max(GameCatalog.MinEnergyMax, baseVal + trait + health + fat + detentionPen + depressedPen);
@@ -273,6 +275,7 @@ namespace ClassAndClan.Game
 
             // 2. การลดลงของสถานะและความเหนื่อยล้าสะสม
             ApplyTurnStatDecay(state, prevTurn, spentEnergy, prevEnergyMax, day == 0);
+            AilmentSystem.OnTurn(state);
 
             // 3. สอบกลางภาค (สัปดาห์ 10 จันทร์), สอบปลายภาค (สัปดาห์ 20 ศุกร์) และออกสมุดพกพร้อมรีเซ็ตคะแนน/เลื่อนชั้นสิ้นเทอม 2
             int currentTerm = ((week - 1) / GameCatalog.TermWeeks) + 1;
@@ -318,6 +321,7 @@ namespace ClassAndClan.Game
                     if (b.id != "classroom" && !CommonRoomSystem.IsCommon(b.id))
                         b.condition = Math.Max(0, b.condition - GameCatalog.BuildingDecayPerWeek);
                 RoomItemSystem.OnMonday(state);
+                CommonRoomSystem.AfterMonday(state);
             }
 
             foreach (var entry in GameCatalog.Calendar)
@@ -525,7 +529,8 @@ namespace ClassAndClan.Game
                 p.happiness = Math.Min(GameCatalog.PassiveHapDrainFloor, p.happiness + GameCatalog.LowHappinessRebound);
 
             // 5. สุขภาพ (รวมผลจากความสะอาดห้องเรียน Cleaning)
-            int healthDelta = -GameCatalog.HealthDecayPerTurn + RoomPillarSystem.HealthDelta(state);
+            // ลดวันละนิดเฉพาะส่วนที่เกินพื้น กินข้าว ออกกำลัง และพักที่ห้องพยาบาลช่วยดึงกลับ
+            int healthDelta = (p.health > GameCatalog.NaturalStatFloor ? -GameCatalog.HealthDecayPerTurn : 0) + RoomPillarSystem.HealthDelta(state);
             // ทางฟื้นตัว: สุขภาพต่ำกว่า 20 ฟื้นเองช้า ๆ เพื่อไม่ให้ติดวงจรเหนื่อยล้า
             if (p.health < 20 && healthDelta <= 0) healthDelta = 1;
             if (healthDelta != 0)
@@ -635,7 +640,7 @@ namespace ClassAndClan.Game
         public static void AddFeed(GameState state, string icon, string key, params string[] args)
         {
             // A shared activity is the player's own news, even when the other student is a distant acquaintance.
-            int tier = key is "game.soc.feed.act_good" or "game.soc.feed.act_great" or "game.soc.feed.act_rough"
+            int tier = (key ?? "").StartsWith("game.story.", StringComparison.Ordinal) || key is "game.soc.feed.act_good" or "game.soc.feed.act_great" or "game.soc.feed.act_rough"
                 ? FeedTierPlayer : FeedTier(state, args);
             // เรื่องของคนไกลตัวไม่ขึ้นฟีด ผู้เล่นรู้ได้จากเพื่อนสนิทเล่าเท่านั้น (ผู้ออกแบบสั่ง 2026-12-02)
             if (tier == FeedTierDistant && key != "game.feed.met_student" && !(key ?? "").StartsWith("game.soc.invite.")) return;

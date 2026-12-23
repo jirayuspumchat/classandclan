@@ -1247,6 +1247,10 @@ namespace ClassAndClan.Game
             bool build = info.Stage == StudyPlan.StageBuild;
             int mastery = st.understanding[info.SubjectIndex];
 
+            // วัสดุโครงงานจากสหกรณ์ลดพลังงานการเรียนของขั้นนี้แล้ว บอกว่าของจะหมดไปเมื่อใช้
+            if (StudyPlan.HasProjectMaterials(_state, info.Stage))
+                card.Add(Text(Loc.Get("game.coop.note.materials"), "st-sheet-sub"));
+
             // ปุ่มทึบสีประจำวิชา ชื่อใหญ่กึ่งกลาง ค่าใช้จ่ายเป็นไอคอนใต้ชื่อ ไม่มีคำอธิบายย่อย (ผู้ออกแบบสั่ง 2026-12-11)
             string tone = "subj-" + info.SubjectId;
             AddApproachOption(card, task.id, StudyPlan.ApproachThorough, Loc.Get(optBase + ".thorough"), tone,

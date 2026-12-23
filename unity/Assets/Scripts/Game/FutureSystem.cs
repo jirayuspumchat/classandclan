@@ -311,7 +311,8 @@ namespace ClassAndClan.Game
             if (StudentCouncilSystem.PlayerParty(state) >= 0) council += 2;
             int club = Mathf.Min(6, (int)((state.clubs?.playerClubYears ?? 0) * 1.5f));
             int librarian = st?.portfolio != null && st.portfolio.Contains(LibrarySystem.PortfolioTag) ? 3 : 0;   // หัวหน้าบรรณารักษ์อาสา
-            int lead = Mathf.Min(16, council + club + librarian);
+            int starter = st?.portfolio != null && st.portfolio.Contains(SchoolIssueSystem.PortfolioTag) ? 3 : 0;   // ผู้ริเริ่ม: ยื่นเรื่องของโรงเรียนจนได้แก้จริง
+            int lead = Mathf.Min(16, council + club + librarian + starter);
             int house = 0;
             var se = state.schoolEvents;
             if (se != null && se.titles != null)

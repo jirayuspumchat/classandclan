@@ -145,3 +145,20 @@ trduty_name|tr_duty_board|hap:2,pop:1|40|trduty_wear|60|1
 trsugg_prank|tr_suggestion|hap:2,pop:1|50|trsugg_stuffed|45|1
 trdoor_knock|tr_door|hap:2,pop:1|15|trdoor_wear|55|1
 trtrash_shoot|tr_trash|hap:2|35|trtrash_mix|60|1
+
+// ==================== โซน 2 และโซน 3 (docs/zone2-3-rooms.md ภาคผนวก ก) ====================
+caf_cut_line|caf_coupon_booth|hap:2,fat:-1|15|caf_coupon_booth_x|65|1
+caf_table_song|caf_table_long|hap:3,pop:2|40|caf_table_long_x|80|2
+caf_spoon_flick|caf_cutlery_pot|hap:2,pop:1|45|caf_cutlery_pot_x|60|1
+cop_taste_first|cop_snack_shelf|hap:2,fat:-1|50|cop_snack_shelf_x|60|2
+cop_hand_copy|cop_copier|hap:2,pop:1|40|cop_copier_x|55|1
+inf_bed_bounce|inf_beds_boy|hap:2,pop:1|45|inf_beds_boy_x|70|2
+inf_pillow_war|inf_bedding|hap:3,pop:1|50|inf_bedding_x|65|1
+toi_splash|toi_sinks|hap:3,pop:1|40|toi_sinks_x|55|1
+toi_swing_door|toi_stall_doors|hap:2|50|toi_stall_doors_x|45|1
+spo_hang_rim|spo_hoops|hap:3,pop:2|45|spo_hoops_x|75|2
+spo_ball_fan|spo_gym_fans|hap:2,pop:1|45|spo_gym_fans_x|60|2
+clb_drum_solo|clb_drum_amp|hap:3,pop:1|35|clb_drum_amp_x|70|1
+clb_wall_paint|clb_paints|hap:2,pop:2|50|clb_paints_x|65|2
+aud_knee_slide|aud_stage_floor|hap:3,pop:1|30|aud_stage_floor_x|60|1
+aud_disco|aud_hall_lights|hap:2,pop:2|45|aud_hall_lights_x|75|2

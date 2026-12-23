@@ -21,8 +21,8 @@ namespace ClassAndClan.Game
         BookKind _libKind = BookKind.Text;
         string _libOpenBook;
 
-        static string LibText(string key, params object[] args) => Loc.Format("game.lib." + key, args);
-        static string WhyLib(string key) => key == null ? null : Loc.Get(key);
+        internal static string LibText(string key, params object[] args) => Loc.Format("game.lib." + key, args);
+        internal static string WhyLib(string key) => key == null ? null : Loc.Get(key);
 
         // ================= ห้องส่วนกลาง: สภาพห้อง =================
 
@@ -85,7 +85,7 @@ namespace ClassAndClan.Game
                 if (r == null) continue;
                 string causeId = k.id;
                 var group = Box("ri-cause");
-                group.Add(Text(RoomText("cause." + causeId), "ri-cause-name", "bold"));
+                group.Add(Text(Loc.Get(RoomDamageCatalog.CauseKey(causeId)), "ri-cause-name", "bold"));
                 int fail = RoomRepairSystem.FailChance(_state, r);
                 string sub = Join(RoomText("cost.energy", r.EnergyPerTurn),
                     r.Parts > 0 ? RoomText("common.parts", r.Parts) : "", fail > 0 ? RoomText("cost.fail_pct", fail) : "");
@@ -267,24 +267,30 @@ namespace ClassAndClan.Game
         // ---------- วันเวลา ----------
 
         /// <summary>"วันศุกร์" · "วันศุกร์หน้า" · "วันศุกร์ อีก 2 สัปดาห์"</summary>
-        string When(int turn)
+        string When(int turn) => When(_state, turn);
+
+        internal static string When(GameState s, int turn)
         {
-            int weeks = turn / SchoolProfile.TurnsPerWeek - _state.clock.Turn / SchoolProfile.TurnsPerWeek;
+            int weeks = turn / SchoolProfile.TurnsPerWeek - s.clock.Turn / SchoolProfile.TurnsPerWeek;
             return LibText("when." + Math.Max(0, Math.Min(2, weeks)), Loc.Get("game.day." + turn % SchoolProfile.TurnsPerWeek), weeks);
         }
 
-        string DueText(int dueTurn)
+        string DueText(int dueTurn) => DueText(_state, dueTurn);
+
+        internal static string DueText(GameState s, int dueTurn)
         {
-            int left = dueTurn - _state.clock.Turn;
-            return left < 0 ? LibText("due_late") : left == 0 ? LibText("due_today") : LibText("due", When(dueTurn));
+            int left = dueTurn - s.clock.Turn;
+            return left < 0 ? LibText("due_late") : left == 0 ? LibText("due_today") : LibText("due", When(s, dueTurn));
         }
 
         // ---------- หนังสือของฉัน ----------
 
-        string BookProgress(BookDef b)
-            => LibrarySystem.Finished(_state, b.Id) ? LibText("finished") : LibText("page", LibrarySystem.PagesRead(_state, b.Id), b.Pages);
+        string BookProgress(BookDef b) => BookProgress(_state, b);
 
-        VisualElement ReadBadges(ReadPlan plan)
+        internal static string BookProgress(GameState s, BookDef b)
+            => LibrarySystem.Finished(s, b.Id) ? LibText("finished") : LibText("page", LibrarySystem.PagesRead(s, b.Id), b.Pages);
+
+        internal static VisualElement ReadBadges(ReadPlan plan)
         {
             var row = Box("ri-chip-row");
             row.Add(CostBadge(LineIconKind.Bolt, "-" + plan.Energy, "energy"));
@@ -562,15 +568,20 @@ namespace ClassAndClan.Game
 
         // ================= ทำแล้วขึ้นการ์ดผล =================
 
-        (int energy, int study, int money, int conduct, int happy, int fatigue, int health, int known) LibSnap()
+        (int energy, int study, int money, int conduct, int happy, int fatigue, int health, int known) LibSnap() => LibSnap(_state);
+
+        static (int energy, int study, int money, int conduct, int happy, int fatigue, int health, int known) LibSnap(GameState s)
         {
-            var p = _state.player;
-            return (p.energy, _state.study?.studyEnergy ?? 0, p.money, p.conduct, p.happiness, p.fatigue, p.health, p.recognition);
+            var p = s.player;
+            return (p.energy, s.study?.studyEnergy ?? 0, p.money, p.conduct, p.happiness, p.fatigue, p.health, p.recognition);
         }
 
         List<VisualElement> LibDeltas((int energy, int study, int money, int conduct, int happy, int fatigue, int health, int known) b)
+            => LibDeltas(_state, b);
+
+        static List<VisualElement> LibDeltas(GameState s, (int energy, int study, int money, int conduct, int happy, int fatigue, int health, int known) b)
         {
-            var n = LibSnap();
+            var n = LibSnap(s);
             var tiles = new List<VisualElement>();
             AddDelta(tiles, LineIconKind.Star, Loc.Get("game.stat.popularity"), n.known - b.known);
             AddDelta(tiles, LineIconKind.Smile, Loc.Get("game.stat.happiness"), n.happy - b.happy);
@@ -583,13 +594,16 @@ namespace ClassAndClan.Game
             return tiles;
         }
 
-        void RunRead(BookDef b, bool here)
+        void RunRead(BookDef b, bool here) => RunRead(_overlayHost, _state, b, here, AfterLibrary, ShowLibraryEvent);
+
+        /// <summary>อ่าน 1 ครั้งแล้วขึ้นการ์ดผล ใช้ร่วมกับหน้าอ่านหนังสือในแท็บชีวิต (ReadingView)</summary>
+        internal static void RunRead(VisualElement host, GameState s, BookDef b, bool here, Action changed, Action onContinue)
         {
-            var before = LibSnap();
-            var o = LibrarySystem.Read(_state, b, here);
+            var before = LibSnap(s);
+            var o = LibrarySystem.Read(s, b, here);
             if (!o.Ok) return;
-            AfterLibrary();
-            var tiles = LibDeltas(before);
+            changed?.Invoke();
+            var tiles = LibDeltas(s, before);
             if (o.FocusBuff) tiles.Insert(0, SocialModals.StatTile(LineIconKind.Star, LibText("fx.focus"), LibText("fx.focus_val"), true));
             if (o.Teacher != null && o.TeacherRespect != 0)
                 tiles.Insert(0, SocialModals.StatTile(LineIconKind.Star, RoomText("fx.mate_resp", GameText.TeacherName(o.Teacher)), "+" + o.TeacherRespect, true));
@@ -599,8 +613,12 @@ namespace ClassAndClan.Game
             SfxPlayer.Play(o.Finished ? SfxId.Sparkle : SfxId.Positive);
             string headline = o.Finished
                 ? LibText("res.finished." + b.Kind)
-                : LibText("res.read", o.Pages, LibrarySystem.PagesRead(_state, b.Id), b.Pages);
-            ShowResult(b.Title, headline, tiles, ShowLibraryEvent);
+                : LibText("res.read", o.Pages, LibrarySystem.PagesRead(s, b.Id), b.Pages);
+            SocialModals.OpenResultCard(host, s, b.Title, null, null, body =>
+            {
+                body.Add(Text(headline, "soc-fx-headline", "bold"));
+                if (tiles.Count > 0) body.Add(SocialModals.StatGrid(tiles));
+            }, onContinue);
         }
 
         void RunBorrow(BookDef b)

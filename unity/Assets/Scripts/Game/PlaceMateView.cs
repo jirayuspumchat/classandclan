@@ -301,7 +301,7 @@ namespace ClassAndClan.Game
                 var opt = o;
                 var item = inv.items.Find(x => x.id == opt.ItemId);
                 string why = RoomInteractSystem.Blocker(_state, opt.ItemId, opt.Unit, opt.Def.Id, occ.Student);
-                Option(menu, RoomText("int." + opt.Def.Id), null, why != null ? Loc.Get(why) : null,
+                Option(menu, Loc.Get(RoomDamageCatalog.InteractKey(opt.Def)), null, why != null ? Loc.Get(why) : null,
                     () => RunInteract(inv, item, opt.Unit, opt.Def, ItemName(item), null, occ.Student), InteractBadges(opt.Def));
             }
         }

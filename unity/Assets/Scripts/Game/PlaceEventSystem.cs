@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ClassAndClan.Localization;
 using ClassAndClan.UI;
 
@@ -120,8 +121,25 @@ namespace ClassAndClan.Game
             return m;
         }
 
+        // ---------- เรื่องของห้องโซน 2 กับ 3 (ตาราง RoomSceneCatalog ชนิด event) ----------
+
+        static Dictionary<string, PlaceEventSpec> s_scenes;
+        static Dictionary<string, PlaceEventSpec> Scenes => s_scenes ??= RoomSceneCatalog.Of(RoomSceneCatalog.Event).ToDictionary(d => d.Id,
+            d => new PlaceEventSpec(d.Id, d.Place, PlaceCatalog.FindPlace(d.Place)?.Icon ?? LineIconKind.Info,
+                d.Choices.Select(c => new PlaceEventChoiceSpec(c.Index, d.Key + "c" + c.Index, "", c.Energy)).ToArray()), StringComparer.Ordinal);
+
+        /// <summary>เรื่องนี้มาจากตารางของห้องโซน 2 กับ 3 (มีคนในเรื่องและคิดผลจากตาราง)</summary>
+        public static bool IsScene(string eventId) => !string.IsNullOrEmpty(eventId) && Scenes.ContainsKey(eventId);
+
+        public static string TitleKey(string eventId)
+            => IsScene(eventId) ? "game.scene." + eventId + ".title" : "game.place.ev." + eventId + ".title";
+
+        /// <summary>คนในห้องที่เข้าเรื่องได้ คนที่รู้จักมาก่อน</summary>
+        static List<Student> ScenePool(GameState state, string placeId)
+            => PlaceNpcPresence.Everyone(state, placeId).OrderByDescending(z => PlaceNpcPresence.RankHere(state, z)).ThenBy(z => z.id).ToList();
+
         public static PlaceEventSpec Find(string eventId) =>
-            !string.IsNullOrEmpty(eventId) && SpecMap.TryGetValue(eventId, out var spec) ? spec : null;
+            string.IsNullOrEmpty(eventId) ? null : SpecMap.TryGetValue(eventId, out var spec) || Scenes.TryGetValue(eventId, out spec) ? spec : null;
 
         public static bool HasPendingAt(GameState state, string placeId)
         {
@@ -154,6 +172,8 @@ namespace ClassAndClan.Game
         public static string EventBodyText(GameState state, PendingPlaceEvent ev)
         {
             if (ev == null || !ev.Active) return "";
+            if (IsScene(ev.eventId))
+                return RoomSceneSystem.Line(RoomSceneCatalog.Find(ev.eventId), "body", RoomSceneSystem.EventCast(state, ev));
             string key = "game.place.ev." + ev.eventId + ".body";
             if (ev.eventId == EvLibSameBook)
             {
@@ -195,6 +215,12 @@ namespace ClassAndClan.Game
                 if (spec.Id == EvLibSameBook && FirstStudent(occupants) == null) continue;
                 pool.Add(spec);
             }
+            if (Scenes.Values.Any(x => x.PlaceId == place.Id))
+            {
+                var people = ScenePool(state, place.Id);
+                pool.AddRange(Scenes.Values.Where(x => x.PlaceId == place.Id && !ps.recentEvents.Contains(x.Id)
+                    && RoomSceneSystem.Cast(state, RoomSceneCatalog.Find(x.Id), people) != null));
+            }
             if (pool.Count == 0) return false;
 
             PlaceEventSpec chosen = acUrgent ? Find(EvClassAcBroken) : pool[Roll(state.seed, turn, actionId, 997) % pool.Count];
@@ -218,6 +244,18 @@ namespace ClassAndClan.Game
         static void SetPending(GameState state, PlaceEventSpec spec, List<PlaceOccupant> occupants)
         {
             var ps = PlaceSystem.Ensure(state);
+            if (IsScene(spec.Id))
+            {
+                var people = ScenePool(state, spec.PlaceId);
+                var cast = RoomSceneSystem.Cast(state, RoomSceneCatalog.Find(spec.Id), people)
+                    ?? new RoomSceneCast { A = people.FirstOrDefault(), B = people.Skip(1).FirstOrDefault() };
+                ps.pendingEvent = new PendingPlaceEvent
+                {
+                    eventId = spec.Id, placeId = spec.PlaceId, studentId = cast.A?.id ?? -1, otherId = cast.B?.id ?? -1,
+                    teacherId = cast.Teacher?.id ?? -1, detail = cast.Detail, turn = state.clock?.Turn ?? 0,
+                };
+                return;
+            }
             var st = FirstStudent(occupants);
             var tc = FirstTeacher(occupants);
             ps.pendingEvent = new PendingPlaceEvent
@@ -249,6 +287,11 @@ namespace ClassAndClan.Game
                 return false;
             }
             var ch = spec.Choices[choiceIndex];
+            if (IsScene(spec.Id))
+            {
+                reasonKey = RoomSceneSystem.Blocker(state, RoomSceneCatalog.Find(spec.Id).Choices[choiceIndex]) ?? "";
+                return reasonKey.Length == 0;
+            }
             if (ch.MainEnergyCost > 0 && state.player.energy < ch.MainEnergyCost)
             {
                 reasonKey = "game.place.err.energy";
@@ -274,10 +317,16 @@ namespace ClassAndClan.Game
             bool byBook = choiceIndex == spec.Choices.Length;
             var p = state.player;
             int turn = state.clock != null ? state.clock.Turn : 0;
-            int energy = byBook ? 0 : spec.Choices[choiceIndex].MainEnergyCost;
+            bool scene = !byBook && IsScene(ev.eventId);
+            int energy = byBook || scene ? 0 : spec.Choices[choiceIndex].MainEnergyCost;
             if (energy > 0) p.energy = Math.Max(0, p.energy - energy);
 
-            if (byBook) ResolveByBook(state, ev, res);
+            if (scene)
+            {
+                res.Room = RoomSceneSystem.Choose(state, RoomSceneCatalog.Find(ev.eventId), RoomSceneSystem.EventCast(state, ev), choiceIndex);
+                res.Summary = res.Room.Text;
+            }
+            else if (byBook) ResolveByBook(state, ev, res);
             else switch (ev.eventId)
             {
                 case "ev_chalk_markers":

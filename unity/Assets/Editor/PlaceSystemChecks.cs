@@ -437,8 +437,10 @@ namespace ClassAndClan.EditorTools
             {
                 string path = Path.Combine(locDir, lang, "game.json");
                 var table = File.Exists(path) ? FlatJson.Parse(File.ReadAllText(path)) : new Dictionary<string, string>();
+                string roomsPath = Path.Combine(locDir, lang, "rooms.json");   // ข้อความของห้องโซน 2 กับ 3
+                if (File.Exists(roomsPath)) foreach (var kv in FlatJson.Parse(File.ReadAllText(roomsPath))) table[kv.Key] = kv.Value;
                 bool has(string k) => table.ContainsKey(k);
-                Check(RoomDamageCatalog.Causes.All(k => has("game.room.cause." + k.Id)) && RoomDamageCatalog.Repairs.All(r => has("game.room.repair." + r.Id))
+                Check(RoomDamageCatalog.Causes.All(k => has(RoomDamageCatalog.CauseKey(k.Id))) && RoomDamageCatalog.Repairs.All(r => has("game.room.repair." + r.Id))
                     && RoomDamageCatalog.Risky.All(r => has("game.room.risky." + r.Id)), "room damage texts " + lang);
             }
 

@@ -51,6 +51,48 @@ namespace ClassAndClan.Game
                 case RoomSubZone.TrLounge: return LineIconKind.ItemTrKettle;
                 case RoomSubZone.TrWaiting: return LineIconKind.Seat;
                 case RoomSubZone.TrSystems: return LineIconKind.ItemAc;
+                case RoomSubZone.CafStalls: return LineIconKind.ItemFoodStall;
+                case RoomSubZone.CafDrinks: return LineIconKind.ItemDrink;
+                case RoomSubZone.CafCounter: return LineIconKind.ItemPlate;
+                case RoomSubZone.CafTables: return LineIconKind.ItemDiningTable;
+                case RoomSubZone.CafWash: return LineIconKind.ItemTray;
+                case RoomSubZone.CafAir: return LineIconKind.ItemFan;
+                case RoomSubZone.CoopCounter: return LineIconKind.ItemCashier;
+                case RoomSubZone.CoopStationery: return LineIconKind.Pencil;
+                case RoomSubZone.CoopUniform: return LineIconKind.ItemUniform;
+                case RoomSubZone.CoopSnacks: return LineIconKind.ItemTrSnacks;
+                case RoomSubZone.CoopGifts: return LineIconKind.Gift;
+                case RoomSubZone.CoopStock: return LineIconKind.ItemCrate;
+                case RoomSubZone.InfDesk: return LineIconKind.ItemHeightScale;
+                case RoomSubZone.InfBeds: return LineIconKind.ItemBed;
+                case RoomSubZone.InfMeds: return LineIconKind.ItemFirstAid;
+                case RoomSubZone.InfCare: return LineIconKind.ItemPlaster;
+                case RoomSubZone.InfCalm: return LineIconKind.ItemLibSofa;
+                case RoomSubZone.InfAir: return LineIconKind.ItemPurifier;
+                case RoomSubZone.ToiSinks: return LineIconKind.ItemMirror;
+                case RoomSubZone.ToiStalls: return LineIconKind.ItemToilet;
+                case RoomSubZone.ToiWalls: return LineIconKind.ItemNoticeBoard;
+                case RoomSubZone.ToiPlumbing: return LineIconKind.ItemPipe;
+                case RoomSubZone.ToiAir: return LineIconKind.ItemWindow;
+                case RoomSubZone.ToiEntry: return LineIconKind.ItemDoor;
+                case RoomSubZone.SpoField: return LineIconKind.ItemPitch;
+                case RoomSubZone.SpoGym: return LineIconKind.ItemHoop;
+                case RoomSubZone.SpoGear: return LineIconKind.ItemBall;
+                case RoomSubZone.SpoFit: return LineIconKind.ItemDumbbell;
+                case RoomSubZone.SpoStands: return LineIconKind.Seat;
+                case RoomSubZone.SpoLocker: return LineIconKind.ItemShower;
+                case RoomSubZone.ClbHall: return LineIconKind.PlaceClubZone;
+                case RoomSubZone.ClbMusic: return LineIconKind.ItemDrum;
+                case RoomSubZone.ClbArt: return LineIconKind.Palette;
+                case RoomSubZone.ClbMind: return LineIconKind.Dice;
+                case RoomSubZone.ClbStorage: return LineIconKind.ItemCrate;
+                case RoomSubZone.ClbLounge: return LineIconKind.Seat;
+                case RoomSubZone.AudStage: return LineIconKind.ItemStage;
+                case RoomSubZone.AudBooth: return LineIconKind.ItemMixer;
+                case RoomSubZone.AudSeats: return LineIconKind.ItemTheaterSeat;
+                case RoomSubZone.AudBackstage: return LineIconKind.ItemUniform;
+                case RoomSubZone.AudFoyer: return LineIconKind.ItemPhotoArch;
+                case RoomSubZone.AudAir: return LineIconKind.ItemSpotlight;
                 default: return LineIconKind.ItemFirstAid;
             }
         }
@@ -79,6 +121,26 @@ namespace ClassAndClan.Game
             // เวรประจำห้องดูแลความสะอาดขั้นต่ำเมื่อยังไม่มีระบบซ่อมผ่านสภา
             if (zone == RoomSubZone.Cleaning && !RoomItemSystem.CouncilEnabled) score = Math.Max(score, CleaningDutyFloor);
             return score;
+        }
+
+        /// <summary>สิ่งที่ผู้เล่นทำในห้องขยับสภาพโซนย่อย: บวก = ของทุกชิ้นในโซนดีขึ้น · ลบ = ชิ้นที่สำคัญที่สุดสึกเพิ่ม</summary>
+        internal static void Nudge(GameState s, RoomSubZone zone, int delta)
+        {
+            var inv = RoomItemSystem.EnsureOwn(s, CommonRoomZones.PlaceOf(zone));
+            if (inv == null || delta == 0) return;
+            var items = inv.items.Where(x => RoomItemSystem.DefOf(x).SubZone == zone && !RoomItemSystem.HasUnits(x)).ToList();
+            if (delta > 0)
+            {
+                foreach (var x in items)
+                    if (x.causes != null && x.causes.Count > 0) RoomItemSystem.Restore(x, x.causes.OrderByDescending(k => k.damage).First().id, delta);
+            }
+            else
+            {
+                var x = items.OrderByDescending(i => RoomItemSystem.DefOf(i).Weight).FirstOrDefault(i => i.condition > 10);
+                var wear = x != null ? RoomDamageCatalog.WearOf(x.id) : null;
+                if (wear != null) RoomItemSystem.AddDamage(x, wear.Id, -delta, byPlayer: true, turn: s.clock.Turn);
+            }
+            RoomItemSystem.ComputeRoomCondition(s, inv.placeId);
         }
 
         /// <summary>ระดับของโซน: +1 = ดีเยี่ยม (ได้บัฟ) · 0 = ปกติ · -1 = โทรม · -2 = วิกฤต</summary>
