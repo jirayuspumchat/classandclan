@@ -114,11 +114,10 @@ namespace ClassAndClan.Game
                 if (turnKey < seq.nextTurn) return RollStandard(state, st, subjects, turnKey, rng);
                 if (!ValidMate(state, seq.mateId)) { seq.active = false; return false; }
                 SetPending(st, SeqRival, seq.subject, seq.mateId, seq.stage, turnKey);
-                SocialSystem.Ensure(state).lastMajorEventTurn = turnKey;
                 return true;
             }
 
-            if (turnKey >= st.classEventCooldownUntil && !SocialSystem.HasUrgentReactiveReady(state) && rng.Next(100) < GameCatalog.ClassRareChance)
+            if (turnKey >= st.classEventCooldownUntil && rng.Next(100) < GameCatalog.ClassRareChance)
             {
                 var mate = PickRival(state, rng);
                 if (mate != null)
@@ -126,7 +125,6 @@ namespace ClassAndClan.Game
                     int subj = PickRivalSubject(state, mate, subjects);
                     st.classSequence = new ClassSequence { active = true, seqId = SeqRival, mateId = mate.id, subject = subj, stage = 1, nextTurn = turnKey };
                     SetPending(st, SeqRival, subj, mate.id, 1, turnKey);
-                    SocialSystem.Ensure(state).lastMajorEventTurn = turnKey;
                     return true;
                 }
             }
@@ -136,9 +134,6 @@ namespace ClassAndClan.Game
         static bool RollStandard(GameState state, StudyState st, List<int> subjects, int turnKey, Random rng)
         {
             if (turnKey < st.classEventCooldownUntil) return false;
-            var soc = SocialSystem.Ensure(state);
-            // ถ้านักเรียนมีเหตุการณ์ Reactive ด่วนรออยู่ (หนี้ค้าง/ครูเรียกคุย/พ่อแม่กดดัน/หมดไฟ) ให้หลีกทางให้เหตุการณ์สำคัญก่อน
-            if (SocialSystem.HasUrgentReactiveReady(state)) return false;
             if (rng.Next(100) >= GameCatalog.ClassEventChance) return false;
 
             int subj = subjects[rng.Next(subjects.Count)];
@@ -151,9 +146,9 @@ namespace ClassAndClan.Game
                 (DrowsyNote, state.clock.day >= 1 || state.player.fatigue >= 50 || st.stances[subj] == StudyPlan.Nap ? 26 : 12),
                 (Debate, subj == 0 || subj == 3 || subj == 4 ? 24 : 8),
             };
-            // ใช้ Shuffle Bag กันออกซ้ำกับเหตุการณ์ห้องเรียนล่าสุด
-            var filtered = weights.Where(w => !SocialSystem.IsEventRecentlyShown(state, "cev_" + w.id)).ToList();
-            if (filtered.Count == 0) filtered = weights;
+            // เรื่องที่เพิ่งเกิดไม่กี่เทิร์นก่อนไม่ออกซ้ำ
+            var filtered = weights.Where(w => !SocialSystem.IsEventOnCooldown(state, "cev_" + w.id, state.clock.Turn)).ToList();
+            if (filtered.Count == 0) return false;
             int total = filtered.Sum(w => w.w), roll = rng.Next(total), acc = 0;
             string id = filtered[0].id;
             foreach (var w in filtered)
@@ -163,8 +158,7 @@ namespace ClassAndClan.Game
             }
             var mateRel = StudyPlan.SeatmateRelation(state);
             SetPending(st, id, subj, mateRel?.student ?? -1, 0, turnKey);
-            soc.lastMajorEventTurn = turnKey;
-            SocialSystem.RecordEventShown(state, "cev_" + id, 4);
+            SocialSystem.RecordEventShown(state, "cev_" + id, GameCatalog.ClassEventRepeatTurns);
             return true;
         }
 

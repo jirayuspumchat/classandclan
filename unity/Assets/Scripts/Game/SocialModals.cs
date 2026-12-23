@@ -229,15 +229,20 @@ namespace ClassAndClan.Game
         /// <summary>เปิดการ์ดผลลัพธ์ fill ใส่เนื้อหา แล้วต่อท้ายด้วยปุ่มไปต่อ (หรือ ctaText)</summary>
         /// ปุ่มย้อนกลับของเครื่องเทียบเท่ากดไปต่อ (GameScreen.Back อ่าน userData ของกรอบที่มีคลาส soc-result-scrim) ขั้นถัดไปจึงไม่หลุด
         internal static VisualElement OpenResultCard(VisualElement host, GameState state, string title, string emoji, Student who,
-            Action<ScrollView> fill, Action onContinue, string ctaText = null, Teacher teacher = null, int tone = 0)
+            Action<ScrollView> fill, Action onContinue, string ctaText = null, Teacher teacher = null, int tone = 0,
+            ChibiEmotion? face = null)
         {
             if (host == null) { onContinue?.Invoke(); return null; }
             var (scrim, _, body) = OpenCenterDialog(host, title, "", who != null || teacher != null ? null : emoji,
                 allowScrimClose: false, forceStandalone: true, avatarState: state, avatar: who);
             var scene = InteractionDialog.Mount(body.parent, state, who, teacher: teacher);
-            scene?.React(tone);
+            scene?.React(tone, scripted: face);
             if (scene != null)
-                body.parent.Q(className: "soc-page-head").Add(MoodTagOf(who != null ? PeopleSystem.MoodOf(state, who) : PeopleSystem.MoodOf(state, teacher)));
+            {
+                var mood = who != null ? PeopleSystem.MoodOf(state, who) : PeopleSystem.MoodOf(state, teacher);
+                if (tone < 0) mood = PeopleSystem.MoodAfterBad(mood, scene.Resting);
+                body.parent.Q(className: "soc-page-head").Add(MoodTagOf(mood));
+            }
             return FinishCard(scrim, body, fill, onContinue, ctaText);
         }
 

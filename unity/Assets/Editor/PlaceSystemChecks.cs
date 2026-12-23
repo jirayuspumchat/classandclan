@@ -571,6 +571,9 @@ namespace ClassAndClan.EditorTools
             int lineBefore = craft[line];
             roomState.clock.week++;
             roomState.clock.day = 0;
+            // ของสภาพดีไม่อยู่ในคิวเวรห้อง และเงินห้องยังไม่พอให้หัวหน้าห้องซ่อม จึงเห็นค่าสึกกับเงินที่เพิ่มล้วน ๆ
+            RoomItemSystem.SetCondition(Item("chalk_markers"), 90);
+            inv.classFund = 20;
             int chalkBefore = Item("chalk_markers").condition;
             int fundBefore = inv.classFund;
             RoomItemSystem.OnMonday(roomState);

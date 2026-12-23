@@ -16,7 +16,6 @@ namespace ClassAndClan.Game
         public int nextMemoryId = 1;
         public int nextLoanId = 1;
         public int nextConsequenceId = 1;
-        public int eventCooldownUntil;           // เทิร์นแรกที่สุ่ม Social Random Event หลังจบเทิร์นได้อีก (turn + 1)
         public int totalRepaidLoans;             // จำนวนครั้งที่ผู้เล่นคืนเงินเพื่อนตรงเวลา
         public int totalDefaultedLoans;          // จำนวนครั้งที่ผู้เล่นเบี้ยวหนี้หรือคืนช้าจนเสียเครดิต
         public int totalMemoriesCreated;
@@ -26,7 +25,8 @@ namespace ClassAndClan.Game
         public List<LoanRecord> loans = new List<LoanRecord>();
         public List<ScheduledActivity> scheduledActivities = new List<ScheduledActivity>();
         public List<DelayedConsequence> delayedQueue = new List<DelayedConsequence>();
-        public PendingSocialEvent pendingEvent = new PendingSocialEvent();
+        public PendingSocialEvent pendingEvent = new PendingSocialEvent();          // ใบที่ผู้เล่นกำลังตอบ
+        public List<PendingSocialEvent> eventQueue = new List<PendingSocialEvent>(); // ใบถัดไปของเทิร์นนี้ (SocialSystem.TryQueueEvent)
 
         // ---------- Suite A + B: แรงกดดัน การเรียน ↔ เพื่อน, คำสัญญาเจรจา, ข่าวกรอง, Shuffle Bag & Mini-Arc ----------
         public int socialIsolationStreak;        // จำนวนเทิร์นติดกันที่ไม่ได้คุย/ทำกิจกรรมกับเพื่อน
@@ -35,7 +35,6 @@ namespace ClassAndClan.Game
         public int groundingUntilTurn = -1;      // เทิร์นสิ้นสุดการถูกที่บ้านสั่งงดเที่ยวนอกโรงเรียน
         public int allowancePenaltyPct;          // เปอร์เซ็นต์หักค่าขนมรายสัปดาห์ (0..50)
         public int allowancePenaltyUntilTurn = -1;
-        public int lastMajorEventTurn = -1;      // กันเหตุการณ์ห้องเรียนกับเหตุการณ์สังคมเด้งชนกันในเทิร์นเดียว
         public int heavyStudyStreak;             // โหมเรียนติดกันกี่เทิร์น (Cross-Fatigue)
         public int heavyPlayStreak;              // โหมเที่ยว/คุยหนักติดกันกี่เทิร์น (Cross-Fatigue)
         public int missedHomeworkStreak;         // จำนวนงานที่พลาดส่งสะสม (กระตุ้นครู/พ่อแม่เรียกคุย)

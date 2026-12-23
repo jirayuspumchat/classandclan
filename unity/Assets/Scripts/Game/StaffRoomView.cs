@@ -85,9 +85,29 @@ namespace ClassAndClan.Game
             => act.Id == PlaceCatalog.ActTeachersHelp && occ?.Teacher != null
                 ? StaffText("errand." + StaffRoomSystem.Errand(_state, occ.Teacher)) : Loc.Get("game.place.act." + act.Id + ".title");
 
-        void AddAwayDesks(VisualElement list, Action<string> toggle, bool animate)
+        /// <summary>กลุ่มครูคนอื่นในระดับชั้นกางอยู่ · เปิดห้องใหม่ทุกครั้งเริ่มแบบพับ</summary>
+        bool _othersOpen;
+
+        /// <summary>หัวกลุ่มครูคนอื่นในระดับชั้น แตะเพื่อกางหรือพับ บอกจำนวนคนที่อยู่และไม่อยู่</summary>
+        VisualElement OthersHead(List<StaffDesk> others, bool unfolded, Action toggle)
         {
-            var away = StaffRoomSystem.Desks(_state).Where(d => !d.Present).ToList();
+            var head = Box("pl-fold");
+            head.name = "pl-fold-others";
+            var info = Box("pl-occ-info");
+            info.Add(Text(StaffText("others"), "pl-occ-name", "bold"));
+            int here = others.Count(d => d.Present);
+            info.Add(Text(StaffText("others_count", here, others.Count - here), "pl-occ-doing"));
+            head.Add(info);
+            var chev = Icon(LineIconKind.ChevronDown, "pl-fold-chev");
+            if (unfolded) chev.style.rotate = new Rotate(180f);
+            head.Add(chev);
+            Tap(head, toggle, SfxId.Select);
+            return head;
+        }
+
+        void AddAwayDesks(VisualElement list, bool others, Action<string> toggle, bool animate)
+        {
+            var away = StaffRoomSystem.Desks(_state).Where(d => !d.Present && d.Other == others).ToList();
             if (away.Count == 0) return;
             list.Add(Text(StaffText("away"), "ri-sec-head", "bold"));
             foreach (var desk in away)

@@ -3427,6 +3427,11 @@
 .pl-mate-btn.act .pl-mate-btn-icon { color: #FFFFFF; }
 .pl-mate-btn-chev { width: 12px; height: 12px; margin-left: 3px; color: #FFFFFF; flex-shrink: 0; }
 .pl-mate-menu { padding: 0 10px 10px 10px; }
+.pl-fold {
+    flex-direction: row; align-items: center; min-height: 60px; padding: 8px 14px;
+    margin-top: 8px; margin-bottom: 8px; background-color: var(--surface); border-radius: 16px;
+}
+.pl-fold-chev { width: 18px; height: 18px; margin-left: 8px; color: var(--ink); flex-shrink: 0; }
 .pl-mate-note { margin: 10px 4px 2px 4px; font-size: 13px; color: var(--ink-2); white-space: normal; }
 
 /* ค่าที่เปลี่ยนในการ์ดผลลัพธ์ของกิจกรรมในห้องเรียน */
@@ -4051,3 +4056,25 @@
 .lab-gear-name { font-size: 14px; color: var(--ink); white-space: normal; flex-shrink: 1; }
 .lab-gear-word { font-size: 13px; color: var(--mint-deep); margin-left: 12px; flex-shrink: 0; }
 .lab-gear-word.warn { color: var(--warn-text); }
+
+/* เวรห้องเรียน: การ์ดเลือกวันภายใน 5 วินาที และเพื่อนร่วมเวร */
+.duty-card { padding: 20px 16px 16px 16px; }
+.duty-title { font-size: var(--fs-card-title); color: var(--ink); -unity-text-align: middle-center; }
+.duty-card .cl-timer-track { margin-bottom: 14px; }
+.duty-day {
+    flex-direction: row; align-items: center; justify-content: space-between; min-height: 60px; padding: 10px 14px; margin-bottom: 8px;
+    border-radius: var(--r-choice); background-color: var(--surface);
+}
+.duty-day:active { scale: 0.98 0.98; }
+.duty-day-name { font-size: 16px; color: var(--ink); flex-shrink: 1; white-space: normal; }
+.duty-day.selected { background-color: var(--mint-deep); }
+.duty-day.selected .duty-day-name { color: #FFFFFF; }
+.duty-faces { flex-direction: row; flex-shrink: 0; }
+.duty-face { width: 38px; height: 38px; border-radius: 19px; margin-left: 5px; overflow: hidden; background-color: var(--bg); flex-shrink: 0; }
+.duty-confirm { margin-top: 6px; min-height: 52px; }
+.duty-confirm.disabled { opacity: 0.45; }
+.duty-crew { flex-direction: row; justify-content: center; margin: 10px 0 12px 0; flex-shrink: 0; }
+.duty-crew-cell { flex-grow: 1; flex-basis: 0; min-width: 0; align-items: center; }
+.duty-crew .duty-face { width: 52px; height: 52px; border-radius: 26px; margin-left: 0; background-color: var(--surface); }
+.duty-crew-name { margin-top: 4px; font-size: 13px; color: var(--ink); white-space: normal; -unity-text-align: upper-center; }
+.duty-ev-story { font-size: 15px; color: var(--ink); white-space: normal; margin: 2px 2px 10px 2px; -unity-text-align: upper-center; }

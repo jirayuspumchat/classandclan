@@ -696,7 +696,7 @@ namespace ClassAndClan.Game
                     SfxPlayer.Play(SfxId.Positive);
                     var tiles = LibDeltas(before);
                     AddDelta(tiles, LineIconKind.Heart, RoomText("fx.mate_close", GameText.Nick(who)), gain);
-                    ShowResult(GameText.Nick(who), LibText("res.talk_novel", GameText.Nick(who), novel.Title), tiles, ShowLibraryNotice, who);
+                    ShowResult(GameText.Nick(who), LibText("res.talk_novel", GameText.Nick(who), novel.Title), tiles, ShowLibraryNotice, who, tone: 1);
                 }, EnergyBadge(LibrarySystem.NovelTalkEnergy));
             if (library && LibrarySystem.CanWaive(_state, who))
                 Option(menu, LibText("act.waive"), LibText("waive_sub"), null, () =>
@@ -708,7 +708,7 @@ namespace ClassAndClan.Game
                     SfxPlayer.Play(caught ? SfxId.None : SfxId.Positive);
                     var tiles = LibDeltas(before);
                     AddDelta(tiles, LineIconKind.Heart, RoomText("fx.mate_close", GameText.Nick(who)), gain);
-                    ShowResult(GameText.Nick(who), LibText(caught ? "res.waive_caught" : "res.waived", GameText.Nick(who)), tiles, null, who);
+                    ShowResult(GameText.Nick(who), LibText(caught ? "res.waive_caught" : "res.waived", GameText.Nick(who)), tiles, null, who, tone: 1);
                 });
         }
     }

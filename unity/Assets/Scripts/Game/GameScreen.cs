@@ -298,6 +298,16 @@ namespace ClassAndClan.Game
             {
                 EnsureStudyView().OpenExamSessionModal();
             }
+            else if (DutyEventSystem.Pending(_state) != null)
+            {
+                // ปิดเกมไปก่อนตอบเหตุการณ์ตอนทำเวร
+                EnsurePlaceView().ResumeDutyEvent(() => Build());
+            }
+            else if (ClassDutySystem.NeedsPick(_state))
+            {
+                // วันจันทร์แรกของปีการศึกษา: เลือกวันเวรภายใน 5 วินาที
+                DutyPickModal.Open(Root, _state, () => Build());
+            }
             else if (StudentCouncilSystem.PendingVote(_state))
             {
                 EnsureLifeView().OpenElectionModal(() => Build());

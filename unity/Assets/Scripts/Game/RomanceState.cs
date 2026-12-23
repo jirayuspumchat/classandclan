@@ -13,7 +13,6 @@ namespace ClassAndClan.Game
         public int nextSceneId = 1;
         public List<RomanceLink> links = new List<RomanceLink>();     // ความสัมพันธ์เชิงหัวใจระหว่างผู้เล่นกับ NPC แต่ละคน
         public List<RomanceScene> pending = new List<RomanceScene>(); // ฉากหัวใจที่รอผู้เล่นตอบ (เกิดตอนเดินเทิร์น ตอบทีละฉาก)
-        public int lastEventTurn = -99;          // เทิร์นล่าสุดที่มีฉากหัวใจเด้ง (เว้นระยะไม่ให้ถี่)
         public int lastNpcLoveWeek;              // สัปดาห์ล่าสุดที่ประมวลผลความรักของ NPC ด้วยกันเอง
         public int seatSplitUntilTurn = -1;      // ครูจับแยกที่นั่ง: ห้ามย้ายกลับไปโซนเดิมจนถึงเทิร์นนี้
         public string seatSplitZone = "";        // โซนที่ห้ามย้ายกลับ

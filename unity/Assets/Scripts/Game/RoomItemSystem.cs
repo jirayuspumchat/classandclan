@@ -431,6 +431,8 @@ namespace ClassAndClan.Game
             {
                 if (k.IsWear)
                 {
+                    // ของถาวรไม่ได้สึกทุกสัปดาห์
+                    if (k.WeeklyChance < 100 && rng.Next(100) >= k.WeeklyChance) continue;
                     int wear = WearAmount(k, budget, rng);
                     if (wearCut != 0 && wear > 0) wear = Math.Max(0, (wear * (100 - wearCut) + rng.Next(100)) / 100);
                     // ของที่ต้องคอยดูแลบางสัปดาห์มีคนช่วยเก็บให้

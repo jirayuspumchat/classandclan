@@ -22,7 +22,7 @@ namespace ClassAndClan.Game
         public const int ConfessCooldownTurns = 18;    // ถูกปฏิเสธแล้วสารภาพคนเดิมได้อีกหลัง 6 สัปดาห์
         public const int NpcConfessFeel = 70;          // NPC รู้สึกถึงเกณฑ์นี้และสนิทพอจะสารภาพเอง
         public const int HeartTopicClose = 30;         // หัวข้อลึกและชวนเดตสองต่อสองปลดที่เกณฑ์นี้ (หรือเริ่มมีใจกันแล้ว) ส่วนหัวข้อหยอดเบา ๆ 5 หัวข้อขึ้นตั้งแต่รู้จักกัน
-        public const int EventGapTurns = 4;            // ฉากหัวใจจากการเดินเทิร์นเว้นกันอย่างน้อย 4 เทิร์น
+        public const int EventGapTurns = 4;            // ฉากหัวใจที่ไม่ด่วนของคนเดิมเว้นกันอย่างน้อย 4 เทิร์น
         public const int NoContactSulkTurns = 6;       // ไม่ได้คุยกับแฟน 2 สัปดาห์ เริ่มงอน
         public const int RitualDates = 3;              // ไปที่เดิมครบ 3 ครั้ง = ที่ประจำของคู่เรา
         public const int RitualDiscount = 2;           // ที่ประจำใช้พลังงานหลักน้อยลง (สัปดาห์ละครั้ง)

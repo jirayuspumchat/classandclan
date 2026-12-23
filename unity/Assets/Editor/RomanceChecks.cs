@@ -561,7 +561,7 @@ namespace ClassAndClan.EditorTools
             var rng = new System.Random(5);
             for (int i = 0; i < 40 && !queued; i++)
             {
-                ro.pending.Clear(); ro.lastEventTurn = -99; st.social.lastMajorEventTurn = -99;
+                ro.pending.Clear(); st.social.eventCooldowns.Clear();
                 RomanceSystem.OnTurnAdvance(st, rng);
                 queued = ro.pending.Any(p => p.sceneId == "self_wonder" && p.studentId == g.id);
             }
@@ -577,7 +577,7 @@ namespace ClassAndClan.EditorTools
             // ความสับสนต้องคลายก่อน (คุยกับคนที่ใช่และระบายกับเพื่อนสนิท) ฉากยอมรับกับตัวเองถึงจะมา
             idn.doubt = 80;
             idn.nextSceneTurn = 0;
-            ro.pending.Clear(); ro.lastEventTurn = -99;
+            ro.pending.Clear(); st.social.eventCooldowns.Clear();
             for (int i = 0; i < 20 && idn.pull < RomanceSystem.DiscoverPull; i++) Talk(g, i % 2 == 0 ? "hrt_worry" : "hrt_compliment");
             Check(idn.pull >= RomanceSystem.DiscoverPull, "more heart talks deepen the pull (pull " + idn.pull + ")");
             Check(idn.doubt < 80, "talking it through eases confusion (doubt " + idn.doubt + ")");
@@ -585,7 +585,7 @@ namespace ClassAndClan.EditorTools
             bool early = false;
             for (int i = 0; i < 20; i++)
             {
-                ro.pending.Clear(); ro.lastEventTurn = -99; st.social.lastMajorEventTurn = -99;
+                ro.pending.Clear(); st.social.eventCooldowns.Clear();
                 RomanceSystem.OnTurnAdvance(st, rng);
                 if (ro.pending.Any(p => p.sceneId == "self_discover")) early = true;
                 idn.doubt = RomanceSystem.DiscoverDoubtMax + 10;
@@ -666,7 +666,7 @@ namespace ClassAndClan.EditorTools
                 bool fq = false;
                 for (int i = 0; i < 40 && !fq; i++)
                 {
-                    ro.pending.Clear(); ro.lastEventTurn = -99; st.social.lastMajorEventTurn = -99;
+                    ro.pending.Clear(); st.social.eventCooldowns.Clear();
                     RomanceSystem.OnTurnAdvance(st, rng);
                     fq = ro.pending.Any(p => p.sceneId == "npc_discover");
                 }

@@ -169,7 +169,8 @@ namespace ClassAndClan.Game
                 : o.Result == LabResult.Great ? LabText("res.great") : o.First ? LabText("res.first") : o.Good ? null
                 : o.Result == LabResult.Miss ? LabText("res.miss") : null;
             SfxPlayer.Play(o.Result == LabResult.Great || o.BookDone ? SfxId.Sparkle : o.Good ? SfxId.Positive : SfxId.None);
-            ShowResult(ExpName(e), headline, tiles, ShowLibraryEvent, mate, note);
+            ShowResult(ExpName(e), headline, tiles, ShowLibraryEvent, mate, note,
+                tone: o.Result == LabResult.Accident ? -1 : o.Good ? 1 : 0);
         }
 
         // ---------- สมุดบันทึก ----------

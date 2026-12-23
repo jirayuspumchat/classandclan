@@ -65,9 +65,11 @@ namespace ClassAndClan.Game
             {
                 id = ro.nextSceneId++, sceneId = sceneId, studentId = studentId, otherId = otherId, arg = arg, turn = state.clock.Turn,
             });
-            ro.lastEventTurn = state.clock.Turn;
-            SocialSystem.Ensure(state).lastMajorEventTurn = state.clock.Turn; // กันเหตุการณ์สังคมหลังกดเทิร์นเด้งชนในเทิร์นเดียว
+            if (studentId >= 0)
+                SocialSystem.StartCooldown(SocialSystem.Ensure(state), SceneRestKey(studentId), state.clock.Turn, RomanceCatalog.EventGapTurns);
         }
+
+        static string SceneRestKey(int studentId) => "rom@" + studentId;
 
         static bool Fired(GameState state, string key) => Ensure(state).firedOnce.Contains(key);
         static void MarkFired(GameState state, string key) { var ro = Ensure(state); if (!ro.firedOnce.Contains(key)) ro.firedOnce.Add(key); }
@@ -1252,35 +1254,30 @@ namespace ClassAndClan.Game
             rep[s.group] = Clamp(rep[s.group] + delta, 0, 100);
         }
 
-        // ================= สุ่มฉากตอนเดินเทิร์น (ทีละฉาก ไม่ชนเหตุการณ์ใหญ่ของห้องเรียน) =================
+        // ================= สุ่มฉากตอนเดินเทิร์น (ไม่จำกัดจำนวนฉาก แต่ละคนอยู่ได้ฉากเดียวต่อเทิร์น) =================
 
         static void RollEvent(GameState state, Random rng, int turn)
         {
             var ro = state.romance;
             var soc = state.social;
-            if (ro.pending.Count > 0 || soc.lastMajorEventTurn == turn) return;
-            if (ClassroomEventSystem.Pending(state) != null) return;
-            bool gapOk = turn - ro.lastEventTurn >= RomanceCatalog.EventGapTurns;
             var p = state.player;
             var me = state.Me;
             int myId = MeId(state);
             var partners = Partners(state);
 
-            string bestId = null;
-            int bestPrio = -1, bestS = -1, bestO = -1, bestArg = 0;
-            string bestFire = null;
+            var cands = new List<(string id, int prio, int sid, int oid, int arg, string fireKey)>();
+            // ฉากไม่ด่วนของคนเดิมเว้นกันอย่างน้อย EventGapTurns เทิร์น ฉากด่วน (เลิกกัน หึง จับได้) มาได้ทันที
             void Cand(string id, int prio, bool urgent, int sid, int oid, int arg, string fireKey)
             {
-                if (!urgent && !gapOk) return;
+                if (!urgent && SocialSystem.IsEventOnCooldown(state, SceneRestKey(sid), turn)) return;
                 if (fireKey != null && Fired(state, fireKey)) return;
-                if (prio <= bestPrio) return;
-                bestId = id; bestPrio = prio; bestS = sid; bestO = oid; bestArg = arg; bestFire = fireKey;
+                cands.Add((id, prio, sid, oid, arg, fireKey));
             }
 
             // ---- คบซ้อน: รถไฟชนกัน ----
             if (partners.Count >= 2)
             {
-                for (int i = 0; i < partners.Count && bestPrio < 100; i++)
+                for (int i = 0; i < partners.Count; i++)
                     for (int j = i + 1; j < partners.Count; j++)
                     {
                         var a = S(state, partners[i].studentId);
@@ -1448,10 +1445,16 @@ namespace ClassAndClan.Game
                 }
             }
 
-            if (bestId == null) return;
-            if (bestFire != null) MarkFired(state, bestFire);
-            int qArg = bestArg;
-            Queue(state, bestId, bestS, bestO, qArg);
+            // เรื่องสำคัญก่อน แต่ละฉากมีได้ใบเดียว และคนที่อยู่ในฉากของเทิร์นนี้แล้วรอเทิร์นถัดไป
+            var busy = SocialSystem.PeopleWithCards(state);
+            foreach (var cd in cands.OrderByDescending(x => x.prio))
+            {
+                if (busy.Contains(cd.sid) || (cd.oid >= 0 && busy.Contains(cd.oid)) || ro.pending.Any(q => q.sceneId == cd.id)) continue;
+                if (cd.fireKey != null) MarkFired(state, cd.fireKey);
+                Queue(state, cd.id, cd.sid, cd.oid, cd.arg);
+                busy.Add(cd.sid);
+                if (cd.oid >= 0) busy.Add(cd.oid);
+            }
         }
 
         /// <summary>ชอยส์จุดเปลี่ยนนิสัยที่ผู้เล่นมีนิสัยต้นทางอยู่และนิสัยปลายทางไม่ขัดกับนิสัยอื่น (-1 = ไม่มี)</summary>

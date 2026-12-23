@@ -840,7 +840,7 @@ namespace ClassAndClan.Game
             // 3. NPC สายบูลลี่เดินเกมในห้อง (แกล้ง NPC อื่น -> เกิดซึมเศร้า/โดนห้องเกลียด หรือหาเรื่องผู้เล่นผ่านอีเวนต์)
             SimulateToxicNpcActions(state, turn, rng, classmates);
 
-            // 4. เหตุการณ์ความขัดแย้ง (ไม่ทับคิวเหตุการณ์หลัก ไม่เกิดตอนห้องสอบสวนรอเปิด)
+            // 4. เหตุการณ์ความขัดแย้ง (ต่อคิวกับเหตุการณ์อื่น ไม่เกิดตอนห้องสอบสวนรอเปิด)
             TryQueueHostilitySpecialEvent(state, turn, rng, classmates);
 
             // 5. ค่อย ๆ ลด classHostility และ cliqueHostility ทีละนิดเมื่อผู้เล่นไม่ก่อเรื่องใหม่
@@ -1001,8 +1001,7 @@ namespace ClassAndClan.Game
         static void TryQueueHostilitySpecialEvent(GameState state, int turn, Random rng, List<Student> classmates)
         {
             var soc = state.social;
-            if (soc == null || InvestigationSystem.HasPending(state) || SocialSystem.HasPendingEvent(state)) return;
-            if (turn - soc.lastBullyEventTurn < 3) return;
+            if (soc == null || InvestigationSystem.HasPending(state)) return;
             if (state.clock.week < 2 && turn < 3) return;
 
             // 1. ครูแนะแนวหรือเพื่อนสนิทเข้ามาช่วยตอนผู้เล่นซึมเศร้า
@@ -1014,12 +1013,7 @@ namespace ClassAndClan.Game
                         && r.close >= 45 && r.hate < 15 && !SocialSystem.IsGraduatedOrInactive(state.world.students[r.student]))
                     .OrderByDescending(r => r.close).FirstOrDefault();
                 int sid = helper != null ? helper.student : -1;
-                if (QueueAdHocSocialEvent(state, "hos_depression_support", sid, -1, turn))
-                {
-                    soc.lastBullyEventTurn = turn;
-                    soc.lastGuidanceHealTurn = turn;
-                    return;
-                }
+                if (SocialSystem.TryQueueEvent(state, "hos_depression_support", sid, -1)) soc.lastGuidanceHealTurn = turn;
             }
 
             // 2. แก๊งหรือทั้งห้องรวมตัวแบนผู้เล่นเมื่อ classHostility >= 65 หรือ cliqueHostility >= 75
@@ -1029,11 +1023,7 @@ namespace ClassAndClan.Game
                     .Where(r => r != null && r.known && r.student >= 0 && r.student < state.world.students.Count
                         && r.hate >= 45 && !SocialSystem.IsGraduatedOrInactive(state.world.students[r.student]))
                     .OrderByDescending(r => r.hate).FirstOrDefault();
-                if (hater != null && QueueAdHocSocialEvent(state, "hos_class_boycott", hater.student, -1, turn))
-                {
-                    soc.lastBullyEventTurn = turn;
-                    return;
-                }
+                if (hater != null) SocialSystem.TryQueueEvent(state, "hos_class_boycott", hater.student, -1);
             }
 
             // 3. กรรมตามสนอง (ระดับเป็นที่สงสัยถึง SuspicionKarma): ศัตรูเก่ามาเอาคืนหรือแฉกลางห้อง
@@ -1043,12 +1033,11 @@ namespace ClassAndClan.Game
                     .Where(r => r != null && r.known && r.student >= 0 && r.student < state.world.students.Count
                         && r.hate >= 50 && !SocialSystem.IsGraduatedOrInactive(state.world.students[r.student]))
                     .OrderByDescending(r => r.hate).FirstOrDefault();
-                if (enemy != null && QueueAdHocSocialEvent(state, "hos_karma_revenge", enemy.student, -1, turn))
-                {
-                    soc.lastBullyEventTurn = turn;
-                    return;
-                }
+                if (enemy != null) SocialSystem.TryQueueEvent(state, "hos_karma_revenge", enemy.student, -1);
             }
+
+            // สองเรื่องถัดไปเป็นการสุ่ม ไม่ได้มาจากสิ่งที่ผู้เล่นทำ จึงเว้น 3 เทิร์นไม่ให้โดนรังแกทุกวัน
+            if (turn - soc.lastBullyEventTurn < 3) return;
 
             // 4. เห็น NPC สายแสบกำลังรังแกเหยื่อในห้อง (เลือกช่วยปกป้อง -> ปลดล็อก protector_healer / ฟ้องครู / เพิกเฉย / ร่วมวง)
             if (rng.Next(100) < 28)
@@ -1073,11 +1062,8 @@ namespace ClassAndClan.Game
                     else if (victim == null && IsVulnerableTarget(state, st)) victim = st;
                 }
                 if (bully != null && victim != null && bully.id != victim.id
-                    && QueueAdHocSocialEvent(state, "hos_witness_bully", victim.id, bully.id, turn))
-                {
+                    && SocialSystem.TryQueueEvent(state, "hos_witness_bully", victim.id, bully.id))
                     soc.lastBullyEventTurn = turn;
-                    return;
-                }
             }
 
             // 5. NPC สายแสบเดินมาด่า/หาเรื่องผู้เล่นโดยตรง (โอกาสสูงขึ้นเมื่อความนิยมต่ำหรือไม่มีแก๊ง)
@@ -1096,44 +1082,10 @@ namespace ClassAndClan.Game
                 if (bullies.Count > 0)
                 {
                     var b = bullies[rng.Next(bullies.Count)];
-                    if (QueueAdHocSocialEvent(state, "hos_toxic_provoke", b.id, -1, turn))
+                    if (SocialSystem.TryQueueEvent(state, "hos_toxic_provoke", b.id, -1))
                         soc.lastBullyEventTurn = turn;
                 }
             }
-        }
-
-        static bool QueueAdHocSocialEvent(GameState state, string eventId, int s1, int s2, int turn)
-        {
-            var def = SocialCatalog.FindEvent(eventId);
-            if (def == null) return false;
-            var soc = state.social;
-            if (soc.eventCooldowns != null)
-            {
-                for (int i = 0; i < soc.eventCooldowns.Count; i++)
-                    if (soc.eventCooldowns[i].eventId == eventId && turn < soc.eventCooldowns[i].untilTurn)
-                        return false;
-            }
-            if (s1 < 0 && eventId != "hos_depression_support") return false;
-            if (state.player != null && s1 == state.player.studentId)
-            {
-                if (eventId != "hos_depression_support") return false;
-                s1 = -1;
-            }
-            soc.pendingEvent = new PendingSocialEvent
-            {
-                active = true,
-                eventId = eventId,
-                primaryStudentId = s1,
-                secondaryStudentId = s2,
-                turnKey = turn + 1,
-                arcStage = 0,
-                contextTag = ""
-            };
-            if (soc.eventCooldowns == null) soc.eventCooldowns = new List<EventCooldown>();
-            var cd = soc.eventCooldowns.FirstOrDefault(x => x.eventId == eventId);
-            if (cd == null) soc.eventCooldowns.Add(new EventCooldown { eventId = eventId, untilTurn = turn + def.CooldownTurns });
-            else cd.untilTurn = turn + def.CooldownTurns;
-            return true;
         }
 
         // ================= การประมวลผล Choice ของอีเวนต์เฉพาะกิจด้านความเกลียดชัง/บูลลี่ =================

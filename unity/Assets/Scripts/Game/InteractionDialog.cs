@@ -173,6 +173,9 @@ namespace ClassAndClan.Game
             if (index < cast.Count) cast[index].view.SetEmotion(expression, instant: true);
         }
 
+        /// <summary>สีหน้าของคนพูดหลังปฏิกิริยาจบ ป้ายอารมณ์บนการ์ดต้องบอกตรงกัน</summary>
+        public Face Resting { get; private set; }
+
         public void React(int tone, List<(int who, string dim, int delta)> effects = null,
             Face? scripted = null, bool declined = false, Student speaker = null)
         {
@@ -201,6 +204,7 @@ namespace ClassAndClan.Game
                 a.view.PlayReaction(impulse, 1.35f);
                 if (a == lead)
                 {
+                    Resting = resting;
                     var target = InteractionSceneTheme.For(resting, theme);
                     style.backgroundColor = InteractionSceneTheme.ColorFor(InteractionSceneTheme.For(impulse, target), variant);
                     settle?.Pause();

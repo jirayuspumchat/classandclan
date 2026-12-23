@@ -340,6 +340,55 @@ namespace ClassAndClan.EditorTools
             w.playerRoom = oldRoom;
             RoomItemSystem.EnsureOwn(state);
 
+            // ===== ป้ายอารมณ์บนการ์ดผลต้องตรงกับสีหน้าเมื่อเรื่องจบไม่ดี =====
+            foreach (var m in PeopleSystem.Moods)
+            {
+                bool wasFine = Array.IndexOf(new[] { "happy", "excited", "focused", "fired_up", "calm", "neutral", "sleepy" }, m.Id) >= 0;
+                Check(PeopleSystem.MoodAfterBad(m, ChibiEmotion.Annoyed).Id == (wasFine ? "annoyed" : m.Id), "Bad result label from " + m.Id);
+                Check(PeopleSystem.MoodAfterBad(m, ChibiEmotion.Angry).Id == (wasFine ? "angry" : m.Id), "Angry result label from " + m.Id);
+            }
+
+            // ===== ของในห้องผู้เล่นเสื่อมสมเหตุสมผล (ข้อตัดสินใจ 325) · ไม่ซ่อมอะไรเลยหนึ่งเทอม =====
+            var idle = NewWorld(4242);
+            RoomItemSystem.Ensure(idle);
+            var ownInv = RoomItemSystem.EnsureOwn(idle);
+            var board = ownInv.items.Find(x => x.id == "board");
+            RoomItemSystem.SetCondition(board, 100);
+            RoomItemSystem.AddDamage(board, "board_wear", 40, turn: 0);
+            board.causes[0].createdTurn = 0;
+            int turnBefore = idle.clock.Turn;
+            idle.clock.week += 5;
+            RoomRepairSystem.AdvanceEscalation(idle, ownInv);
+            Check(!board.causes[0].escalated && board.condition == 60, "Wear over time never spreads");
+            board.causes[0].escalated = true;
+            RoomRepairSystem.AdvanceEscalation(idle, ownInv);
+            Check(!board.causes[0].escalated && board.condition == 66, "Old saves get back what the spread took");
+            RoomItemSystem.SetCondition(board, 100);
+            RoomItemSystem.AddDamage(board, "board_stain", 14, turn: 0);
+            board.causes[0].createdTurn = 0;
+            RoomRepairSystem.AdvanceEscalation(idle, ownInv);
+            Check(!board.causes[0].escalated, "Light damage doesn't spread");
+            RoomItemSystem.AddDamage(board, "board_stain", 4);
+            RoomRepairSystem.AdvanceEscalation(idle, ownInv);
+            Check(board.causes[0].escalated && board.causes[0].damage == 24, "Heavy damage left for two weeks spreads");
+            idle.clock.week -= 5;
+            Check(idle.clock.Turn == turnBefore, "Clock restored");
+
+            idle = NewWorld(4243);
+            RoomItemSystem.Ensure(idle);
+            int startScore = RoomItemSystem.ComputeRoomCondition(idle), drop = 0, last = startScore;
+            for (int t = 0; t < 57; t++)
+            {
+                TurnEngine.Advance(idle);
+                int now = RoomItemSystem.ComputeRoomCondition(idle);
+                drop = Math.Max(drop, last - now);
+                last = now;
+            }
+            int urgent = RoomItemSystem.EnsureOwn(idle).items.Count(x => RoomItemSystem.NeedsCare(RoomItemSystem.DefOf(x), x.condition));
+            Check(startScore - last is >= 4 and <= 25, $"An untouched room wears down gently over a term ({startScore} to {last})");
+            Check(drop <= 6, $"No sudden drop across the whole room ({drop})");
+            Check(urgent <= 14, $"Only some items need care after a term ({urgent})");
+
             passed = count - failures.Count;
             return failures;
         }

@@ -384,6 +384,7 @@ namespace ClassAndClan.Game
             _openPlaceId = place.Id;
             _lastResult = null;
             _openMateKey = null;
+            _othersOpen = false;
 
             var occupants = PlaceNpcPresence.GetOccupants(_state, place.Id);
             _selectedOccupantKey = occupants.Count > 0 ? occupants[0].Key : null;
@@ -505,6 +506,7 @@ namespace ClassAndClan.Game
                 condBox.Add(Text(TierEffectText(tier), "pl-cond-box-eff"));
                 if (place.Id == PlaceCatalog.PlaceClassroom) AddRoomOverview(condBox);
                 body.Add(condBox);
+                if (place.Id == PlaceCatalog.PlaceClassroom && ClassDutySystem.Picked(_state)) body.Add(BuildDutyCard());
             }
 
             // แบนเนอร์สรุปผลลัพธ์หลังกดทำกิจกรรม

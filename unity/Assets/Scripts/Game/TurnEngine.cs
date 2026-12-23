@@ -259,6 +259,7 @@ namespace ClassAndClan.Game
             SchoolEventSystem.AutoResolvePending(state);
             FutureSystem.AutoResolvePending(state);
             StudentCouncilSystem.AutoResolvePending(state);
+            ClassDutySystem.OnBeforeTurnAdvance(state);
             ClubSystem.OnBeforeTurnAdvance(state, prevWeek, prevDay);
 
             GrowthSystem.EndTurn(state);
@@ -341,6 +342,7 @@ namespace ClassAndClan.Game
             SocialSystem.OnTurnAdvance(state, rng);
             PeopleSystem.SimulateTurnEncounters(state, rng);
             PlaceSystem.OnTurnStart(state);
+            ClassDutySystem.OnTurnStart(state);
         }
 
         static bool HasTrait(CharacterData c, string traitId) =>

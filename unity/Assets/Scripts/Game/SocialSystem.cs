@@ -107,6 +107,7 @@ namespace ClassAndClan.Game
             if (soc.scheduledActivities == null) soc.scheduledActivities = new List<ScheduledActivity>();
             if (soc.delayedQueue == null) soc.delayedQueue = new List<DelayedConsequence>();
             if (soc.pendingEvent == null) soc.pendingEvent = new PendingSocialEvent();
+            if (soc.eventQueue == null) soc.eventQueue = new List<PendingSocialEvent>();
             if (soc.recentEventIds == null) soc.recentEventIds = new List<string>();
             if (soc.eventCooldowns == null) soc.eventCooldowns = new List<EventCooldown>();
             if (soc.promises == null) soc.promises = new List<PromiseRecord>();
@@ -2340,6 +2341,10 @@ namespace ClassAndClan.Game
             if (state?.clock == null || state.world?.students == null) return;
             int turn = state.clock.Turn;
 
+            // 0. การ์ดของเทิร์นก่อนที่ยังไม่ได้ตอบถือว่าผ่านไปแล้ว เรื่องที่เหตุยังอยู่จะกลับมาเอง
+            soc.pendingEvent.active = false;
+            soc.eventQueue.Clear();
+
             // 1. สรุปผลกิจกรรมในโรงเรียนและนอกโรงเรียนที่นัดไว้เมื่อวาน
             ResolveScheduledActivities(state, rng);
 
@@ -2380,17 +2385,17 @@ namespace ClassAndClan.Game
             // 4. ปล่อยผลสะท้อนระยะยาวที่ถึงเวลาทำงาน (ทั้งแบบเงียบและแบบเปิดเผย)
             ProcessDelayedConsequences(state, turn);
 
-            // 4b. ความรักในวัยเรียน: คลื่นอารมณ์ระหว่างคบ อกหัก ความรักของ NPC และฉากหัวใจ (กันชนเหตุการณ์ข้อ 5 ในเทิร์นเดียว)
+            // 4b. ความรักในวัยเรียน: คลื่นอารมณ์ระหว่างคบ อกหัก ความรักของ NPC และฉากหัวใจ
             RomanceSystem.OnTurnAdvance(state, rng);
 
             // 4c. ระบบความเกลียดชัง ซึมเศร้า NPC สายบูลลี่ และ Bad Endings
             npcRooms.TryGetValue(state.world.playerRoom, out var classmates);
             HostilitySystem.OnTurnAdvance(state, rng, classmates ?? new List<Student>());
 
-            // 5. สุ่มเหตุการณ์หลังกดเทิร์นต่อไปผ่าน Unified 3-Tier Engine + Shuffle Bag
-            TryRollPostTurnEvent(state, rng);
+            // 5. รวบรวมเหตุการณ์หลังกดเทิร์นต่อไปเข้าคิวทุกเรื่องที่มีเหตุ (ไม่จำกัดจำนวน ห้ามซ้ำโดยไม่มีเหตุผล)
+            RollPostTurnEvents(state, rng);
 
-            // 6. คำชวนจาก NPC ตอนเริ่มเทิร์น (รวมกับเหตุการณ์ข้อ 5 ไม่เกิน 2 การ์ด)
+            // 6. คำชวนจาก NPC ตอนเริ่มเทิร์น (ไม่จำกัดจำนวน คนที่มีการ์ดเหตุการณ์แล้วไม่มาชวนซ้ำ)
             NpcInviteSystem.Generate(state, rng);
         }
 
@@ -2991,55 +2996,169 @@ namespace ClassAndClan.Game
             soc.recentEventIds.Add(eventId);
             while (soc.recentEventIds.Count > GameCatalog.ShuffleBagHistorySize)
                 soc.recentEventIds.RemoveAt(0);
+            StartCooldown(soc, eventId, turn, cooldownTurns);
+        }
 
-            if (cooldownTurns > 0)
-            {
-                var existing = soc.eventCooldowns.FirstOrDefault(c => c.eventId == eventId);
-                if (existing != null) existing.untilTurn = turn + cooldownTurns;
-                else soc.eventCooldowns.Add(new EventCooldown { eventId = eventId, untilTurn = turn + cooldownTurns });
-            }
+        /// <summary>เริ่มระยะห้ามซ้ำของเรื่องหนึ่ง key เป็นรหัสเหตุการณ์ หรือรหัสเหตุการณ์@คน (รายการที่พ้นแล้วลบทิ้งไปด้วย)</summary>
+        internal static void StartCooldown(SocialState soc, string key, int turn, int cooldownTurns)
+        {
+            if (cooldownTurns <= 0) return;
+            soc.eventCooldowns.RemoveAll(c => c == null || c.eventId == key || turn >= c.untilTurn);
+            soc.eventCooldowns.Add(new EventCooldown { eventId = key, untilTurn = turn + cooldownTurns });
         }
 
         static bool HasActivePromise(SocialState soc, string kind) =>
             soc.promises != null && soc.promises.Any(p => p != null && !p.resolved && p.kind == kind);
 
-        /// <summary>เช็คว่ามีเหตุการณ์ Reactive ด่วนพร้อมเกิดในเทิร์นนี้หรือไม่ (เพื่อให้ ClassroomEvent หลีกทาง ไม่ชนกัน)</summary>
-        public static bool HasUrgentReactiveReady(GameState state)
+        // ================= คิวเหตุการณ์หลังข้ามเทิร์น (ผู้ออกแบบสั่ง 2026-12-23: ไม่จำกัดจำนวนการ์ด แต่ห้ามซ้ำโดยไม่มีเหตุผล) =================
+        // 1. ทุกเรื่องที่มีเหตุจริงเข้าคิวได้พร้อมกัน ไม่มีเพดานต่อเทิร์น
+        // 2. เทิร์นเดียวกัน: เรื่องหัวข้อเดียวกันมีใบเดียว และ NPC คนหนึ่งอยู่ในการ์ดได้ใบเดียว เรื่องที่เหลือรอเทิร์นถัดไป
+        // 3. ซ้ำได้เมื่อมีเหตุ: ทวงหนี้และเคลียร์เรื่องนินทานับแยกคน เพราะแต่ละคนมีเรื่องของตัวเองกับผู้เล่น
+
+        /// <summary>มีเหตุการณ์รอผู้เล่นตอบหรือไม่ ใบปัจจุบันจบแล้วเลื่อนใบถัดไปในคิวขึ้นมา (ข้ามใบที่เหตุหมดไปแล้ว)</summary>
+        public static bool HasPendingEvent(GameState state)
         {
-            if (state?.clock == null || state.player == null) return false;
-            var soc = Ensure(state);
-            int turn = state.clock.Turn;
-            if (soc.activeArc.active && turn >= soc.activeArc.nextTurn) return true;
-            if (soc.loans.Any(l => !l.repaid && turn >= l.dueTurn) && !IsEventOnCooldown(state, "react_debt_confront", turn)) return true;
-            if ((soc.missedHomeworkStreak >= 2 || (state.clock.week >= 3 && state.player.study < 38)) && !TurnEngine.SeniorBreak(state)
-                && !HasActivePromise(soc, "teacher_grade") && !IsEventOnCooldown(state, "react_teacher_warning", turn)) return true;
-            if (state.clock.week >= 4 && !TurnEngine.SeniorBreak(state) && (state.player.study < 36 || state.player.conduct < 78)
-                && !HasActivePromise(soc, "parent_grade") && !IsEventOnCooldown(state, "react_parent_pressure", turn)) return true;
-            if ((soc.burnoutActive || state.player.happiness < 28) && !IsEventOnCooldown(state, "react_burnout_checkin", turn)) return true;
-            return false;
+            var soc = state?.social;
+            if (soc?.pendingEvent == null) return false;
+            while (!soc.pendingEvent.active || SocialCatalog.FindEvent(soc.pendingEvent.eventId) == null)
+            {
+                if (soc.eventQueue == null || soc.eventQueue.Count == 0) return false;
+                var next = soc.eventQueue[0];
+                soc.eventQueue.RemoveAt(0);
+                if (EventStillMakesSense(state, next)) soc.pendingEvent = next;
+            }
+            return true;
         }
 
-        // ================= Unified 3-Tier Dynamic Event Engine (35 แม่แบบ + Shuffle Bag) =================
+        /// <summary>เหตุการณ์นี้มี NPC จริงอยู่ในเรื่อง (ครูเรียกคุยและที่บ้านเรียกคุยเก็บรหัสนักเรียนไว้เป็นตัวแทนเฉย ๆ)</summary>
+        static bool HasRealPerson(SocialCatalog.SocialEventDef def) => def.NeedsFriend || def.Id == "hos_depression_support";
 
-        public static bool HasPendingEvent(GameState state) =>
-            state?.social?.pendingEvent != null && state.social.pendingEvent.active
-            && SocialCatalog.FindEvent(state.social.pendingEvent.eventId) != null;
+        /// <summary>NPC ที่อยู่ในการ์ดของเทิร์นนี้แล้ว ทั้งเหตุการณ์สังคมและฉากหัวใจ</summary>
+        public static HashSet<int> PeopleWithCards(GameState state)
+        {
+            var ids = new HashSet<int>();
+            var soc = state.social;
+            void AddEvent(PendingSocialEvent ev)
+            {
+                var def = ev != null && ev.active ? SocialCatalog.FindEvent(ev.eventId) : null;
+                if (def == null || !HasRealPerson(def)) return;
+                if (ev.primaryStudentId >= 0) ids.Add(ev.primaryStudentId);
+                if (ev.secondaryStudentId >= 0) ids.Add(ev.secondaryStudentId);
+            }
+            AddEvent(soc?.pendingEvent);
+            if (soc?.eventQueue != null) foreach (var ev in soc.eventQueue) AddEvent(ev);
+            if (state.romance?.pending != null)
+                foreach (var sc in state.romance.pending)
+                {
+                    if (sc == null) continue;
+                    if (sc.studentId >= 0) ids.Add(sc.studentId);
+                    if (sc.otherId >= 0) ids.Add(sc.otherId);
+                }
+            return ids;
+        }
 
-        public static void TryRollPostTurnEvent(GameState state, Random rng)
+        /// <summary>เรื่องที่แต่ละคนมีเหตุของตัวเองกับผู้เล่น จึงเกิดซ้ำในเทิร์นเดียวกันได้ถ้าเป็นคนละคน</summary>
+        static bool RepeatsPerPerson(string eventId) => eventId == "react_debt_confront" || eventId == "react_gossip_confront";
+
+        static string PersonKey(string eventId, int studentId) => eventId + "@" + studentId;
+
+        /// <summary>หัวข้อของเรื่อง เหตุการณ์ที่เล่าเรื่องทำนองเดียวกันใช้หัวข้อเดียวกัน จะได้ไม่เจอสองใบติดกันในเทิร์นเดียว</summary>
+        static string EventTopic(string eventId, int primaryId)
+        {
+            if (RepeatsPerPerson(eventId)) return PersonKey(eventId, primaryId);
+            switch (eventId)
+            {
+                case "react_teacher_warning": case "react_parent_pressure": case "react_strict_family_warn": return "grades";
+                case "react_burnout_checkin": case "hos_depression_support": return "player_down";
+                case "npc_crisis_reachout": case "secret_overheard": case "dilemma_night_before_due": return "friend_down";
+                case "clique_war_flashpoint": case "arc_clique_split_1": case "arc_clique_split_2": case "arc_clique_split_3": return "room_quarrel";
+                case "hos_class_boycott": case "hos_karma_revenge": return "backlash";
+                default: return eventId;
+            }
+        }
+
+        /// <summary>เพื่อนคนเดิมไม่มาพูดเรื่องเดิมซ้ำเร็ว ๆ นี้ (คนอื่นมาด้วยเรื่องนี้ได้ก่อน)</summary>
+        static bool RemembersPerson(SocialCatalog.SocialEventDef def) => def.Layer == "daily"
+            || def.Id == "react_friend_drifting" || def.Id == "react_gratitude_return"
+            || def.Id == "react_strict_family_warn" || def.Id == "npc_crisis_reachout";
+
+        /// <summary>ระยะห้ามซ้ำของเรื่อง: เรื่องประจำวันวนกลับมาได้เร็วกว่าเพราะเปลี่ยนคน ยกเว้นย้ายที่นั่งที่ครูไม่ประกาศบ่อย</summary>
+        static int EventRestTurns(SocialCatalog.SocialEventDef def) =>
+            def.Layer != "daily" ? def.CooldownTurns
+            : def.Id == "sol_seat_swap_drama" ? def.CooldownTurns * 2 : GameCatalog.DailyEventRestTurns;
+
+        /// <summary>ต่อคิวเหตุการณ์ คืน false เมื่อจะซ้ำโดยไม่มีเหตุ (เรื่องเดิมเพิ่งเกิด หัวข้อซ้ำ หรือคนนี้มีการ์ดแล้วในเทิร์นนี้)</summary>
+        internal static bool TryQueueEvent(GameState state, string eventId, int p1Id, int p2Id, int arcStage = 0, string ctx = "")
+        {
+            var def = SocialCatalog.FindEvent(eventId);
+            if (def == null) return false;
+            var soc = Ensure(state);
+            int turn = state.clock.Turn;
+            string restKey = RepeatsPerPerson(eventId) ? PersonKey(eventId, p1Id) : eventId;
+            // ตอนที่ 2 และ 3 ของเรื่องต่อเนื่องเป็นคนละตอนกัน ไม่นับว่าซ้ำ
+            if (arcStage <= 1 && IsEventOnCooldown(state, restKey, turn)) return false;
+            string topic = EventTopic(eventId, p1Id);
+            if (soc.eventQueue.Any(e => EventTopic(e.eventId, e.primaryStudentId) == topic)) return false;
+            if (HasRealPerson(def))
+            {
+                if (RemembersPerson(def) && IsEventOnCooldown(state, PersonKey(eventId, p1Id), turn)) return false;
+                var busy = PeopleWithCards(state);
+                if (busy.Contains(p1Id) || busy.Contains(p2Id)) return false;
+            }
+
+            RecordEventShown(state, eventId, 0);
+            StartCooldown(soc, restKey, turn, EventRestTurns(def));
+            if (RemembersPerson(def)) StartCooldown(soc, PersonKey(eventId, p1Id), turn, def.CooldownTurns * 2);
+            soc.eventQueue.Add(new PendingSocialEvent
+            {
+                active = true,
+                eventId = eventId,
+                primaryStudentId = p1Id,
+                secondaryStudentId = p2Id,
+                turnKey = turn + 1,
+                arcStage = arcStage,
+                contextTag = ctx ?? "",
+            });
+            return true;
+        }
+
+        /// <summary>เหตุของการ์ดในคิวยังอยู่ไหมตอนจะเปิด การ์ดใบก่อนหน้าอาจทำให้เรื่องนี้จบไปแล้ว</summary>
+        static bool EventStillMakesSense(GameState state, PendingSocialEvent ev)
+        {
+            var def = ev != null && ev.active ? SocialCatalog.FindEvent(ev.eventId) : null;
+            if (def == null) return false;
+            var soc = state.social;
+            bool InSchool(int id) => id >= 0 && id < state.world.students.Count && id != state.player.studentId
+                && !IsGraduatedOrInactive(state.world.students[id]);
+            if (def.NeedsFriend && !InSchool(ev.primaryStudentId)) return false;
+            if (def.NeedsTwoFriends && !InSchool(ev.secondaryStudentId)) return false;
+            switch (ev.eventId)
+            {
+                case "react_debt_confront": return ActiveLoanWith(state, ev.primaryStudentId) != null;
+                case "react_burnout_checkin": return soc.burnoutActive || state.player.happiness < 28;
+                case "hos_depression_support": return state.player.depressed;
+                case "clique_loyalty_test": return soc.doubleAgentSuspicion >= 65;
+                case "clique_leader_coup":
+                    return int.TryParse(ev.contextTag, out int cid) && CliqueSystem.FindClique(state, cid)?.leaderId == ev.primaryStudentId;
+                default:
+                    return ev.arcStage <= 0 || (soc.activeArc.active && soc.activeArc.stage == ev.arcStage);
+            }
+        }
+
+        // ================= Unified 3-Tier Dynamic Event Engine (Reactive + Mini-Arc + Daily) =================
+
+        /// <summary>รวบรวมทุกเรื่องที่ควรเกิดในเทิร์นนี้เข้าคิว ไม่จำกัดจำนวน</summary>
+        public static void RollPostTurnEvents(GameState state, Random rng)
         {
             var soc = Ensure(state);
-            if (soc.pendingEvent.active) return;
             var st = state.study;
+            // วันสอบ วันเลื่อนชั้น และวันแจกสมุดพก เป็นวันของเรื่องนั้น เรื่องอื่นรอวันถัดไป
             if (st != null && (st.pendingExamKind != StudyPlan.ExamNone
                 || (st.pendingPromotion != null && st.pendingPromotion.active)
                 || st.unseenReportTerm > 0))
                 return;
 
             int turn = state.clock.Turn;
-            int turnKey = turn + 1;
-            // คุมจังหวะสูงสุด 1 เหตุการณ์ใหญ่ต่อเทิร์น (ถ้า ClassroomEvent เพิ่งออกในคลิกนี้ จะไม่เด้งซ้ำ)
-            if (soc.lastMajorEventTurn == turn || soc.lastMajorEventTurn == turnKey) return;
-
             int myId = state.player.studentId;
             var knownStudents = state.relations
                 .Where(r => r != null && r.student >= 0 && r.student != myId && r.known && r.student < state.world.students.Count)
@@ -3047,306 +3166,268 @@ namespace ClassAndClan.Game
                 .Where(s => !IsGraduatedOrInactive(s)) // รุ่นพี่ที่จบแล้ว/นักเรียนสำรองไม่อยู่ในโรงเรียน ห้ามโผล่ในเหตุการณ์
                 .ToList();
             var classmates = state.world.students
-                .Where(s => s != null && s.room == state.world.playerRoom && s.id != myId)
+                .Where(s => s != null && s.room == state.world.playerRoom && s.id != myId && !IsGraduatedOrInactive(s))
                 .ToList();
             var pool = knownStudents.Count >= 2 ? knownStudents : classmates;
             if (pool.Count == 0) return;
 
-            int wInTerm = ((Math.Max(1, state.clock.week) - 1) % GameCatalog.TermWeeks) + 1;
-            int phase = TurnEngine.TermPressurePhase(state.clock.week);
+            // 1. เรื่องที่เกิดจากสิ่งที่ผู้เล่นทำหรือสภาพจริงตอนนี้ เข้าคิวทุกเรื่องที่เงื่อนไขครบ
+            QueueReactiveEvents(state, soc, turn, pool, rng);
+            // 2. เรื่องต่อเนื่องหลายตอน
+            QueueArcEvent(state, soc, turn, pool, rng);
+            // 3. เรื่องประจำวัน
+            QueueDailyEvents(state, turn, pool, rng);
+        }
 
-            // ---------- PRIORITY 1: 8 Reactive & Promise Negotiation Events (เกิดจากสิ่งที่ผู้เล่นทำจริง) ----------
-            if (TryPickReactiveEvent(state, soc, turn, turnKey, pool, rng))
-                return;
-
-            // ---------- PRIORITY 2: 3 Multi-Turn Mini-Arcs (ตอนที่ 2–3 ต่อเนื่อง หรือเริ่ม Arc ใหม่) ----------
-            if (soc.activeArc.active && turn >= soc.activeArc.nextTurn)
+        static void QueueArcEvent(GameState state, SocialState soc, int turn, List<Student> pool, Random rng)
+        {
+            if (soc.activeArc.active)
             {
+                if (turn < soc.activeArc.nextTurn) return;
+                // ตอนแรกที่ผู้เล่นยังไม่ได้ตอบแล้วข้ามเทิร์นไป ถือว่าเรื่องไม่ได้เริ่ม
+                if (soc.activeArc.stage <= 1) { soc.activeArc.active = false; return; }
                 var nextDef = SocialCatalog.FindArcStage(soc.activeArc.arcId, soc.activeArc.stage);
-                if (nextDef != null)
-                {
-                    int p1Id = soc.activeArc.primaryStudentId >= 0 && soc.activeArc.primaryStudentId < state.world.students.Count
-                        ? soc.activeArc.primaryStudentId : pool[0].id;
-                    int p2Id = soc.activeArc.secondaryStudentId;
-                    if (nextDef.NeedsTwoFriends && (p2Id < 0 || p2Id == p1Id || p2Id >= state.world.students.Count))
-                        p2Id = pool.FirstOrDefault(x => x.id != p1Id)?.id ?? -1;
-
-                    TriggerSocialEvent(state, soc, nextDef, p1Id, p2Id, turnKey, nextDef.ArcStage, "");
-                    return;
-                }
-                soc.activeArc.active = false;
+                if (nextDef == null) { soc.activeArc.active = false; return; }
+                bool Usable(int id) => id >= 0 && id < state.world.students.Count && id != state.player.studentId
+                    && !IsGraduatedOrInactive(state.world.students[id]);
+                int a = soc.activeArc.primaryStudentId, b = soc.activeArc.secondaryStudentId;
+                // คู่กรณีไม่อยู่ในโรงเรียนแล้ว เรื่องจบไปเอง ไม่สลับเป็นคนอื่นกลางเรื่อง
+                if (!Usable(a) || (nextDef.NeedsTwoFriends && (!Usable(b) || a == b))) { soc.activeArc.active = false; return; }
+                TryQueueEvent(state, nextDef.Id, a, b, nextDef.ArcStage); // คนใดคนหนึ่งมีการ์ดอยู่แล้ว ตอนนี้รอเทิร์นถัดไป
+                return;
             }
 
-            if (turnKey < soc.eventCooldownUntil) return;
-
-            // Escalating Term Curve: สัปดาห์ 1–3 ~38%, สัปดาห์ 4–10 ~48%, สัปดาห์ 11–20 ~58%
-            int chance = turn <= 2 ? 70 : phase == 0 ? 38 : phase == 1 ? 48 : 58;
-            if (rng.Next(100) >= chance) return;
-
-            // โอกาสเริ่ม Mini-Arc ใหม่ในช่วงสัปดาห์ 4–15 (ถ้ายังไม่มี Arc ค้าง)
-            if (!soc.activeArc.active && wInTerm >= 4 && wInTerm <= 15 && pool.Count >= 2 && rng.Next(100) < 22)
+            int wInTerm = StudyPlan.WeekInTerm(state);
+            const string ArcId = "arc_clique_split";
+            if (wInTerm < 4 || wInTerm > 15 || rng.Next(100) >= GameCatalog.ArcStartChancePct) return;
+            var def = SocialCatalog.FindArcStage(ArcId, 1);
+            var busy = PeopleWithCards(state);
+            // เรื่องเกิดในห้องเรียนของผู้เล่น คู่กรณีจึงต้องเป็นเพื่อนร่วมห้องทั้งคู่
+            var free = pool.Where(s => s.room == state.world.playerRoom && !busy.Contains(s.id)).ToList();
+            if (def == null || free.Count < 2) return;
+            var p1 = free[rng.Next(free.Count)];
+            free.Remove(p1);
+            var p2 = free[rng.Next(free.Count)];
+            if (!TryQueueEvent(state, def.Id, p1.id, p2.id, 1)) return;
+            soc.activeArc = new SocialMiniArc
             {
-                string[] arcIds = { "arc_clique_split" };
-                var availArcs = arcIds.Where(aid => !IsEventOnCooldown(state, aid + "_1", turn)).ToList();
-                if (availArcs.Count > 0)
-                {
-                    string chosenArc = availArcs[rng.Next(availArcs.Count)];
-                    var def1 = SocialCatalog.FindArcStage(chosenArc, 1);
-                    if (def1 != null)
-                    {
-                        var p1 = pool[rng.Next(pool.Count)];
-                        int p2Id = def1.NeedsTwoFriends ? (pool.Where(x => x.id != p1.id).OrderBy(_ => rng.Next()).FirstOrDefault()?.id ?? -1) : -1;
-                        soc.activeArc = new SocialMiniArc
-                        {
-                            active = true, arcId = chosenArc, stage = 1,
-                            primaryStudentId = p1.id, secondaryStudentId = p2Id, nextTurn = turn, branchFlag = 0,
-                        };
-                        TriggerSocialEvent(state, soc, def1, p1.id, p2Id, turnKey, 1, "");
-                        return;
-                    }
-                }
-            }
+                active = true, arcId = ArcId, stage = 1,
+                primaryStudentId = p1.id, secondaryStudentId = p2.id, nextTurn = turn, branchFlag = 0,
+            };
+        }
 
-            // ---------- PRIORITY 3: 18 Daily / Dilemma / Thai Slice-of-Life (Shuffle Bag + Cooldown + Term Curve) ----------
-            var dailyCandidates = SocialCatalog.RandomEvents
-                .Where(d => d.Layer == "daily"
-                    && wInTerm >= d.MinWeek && wInTerm <= d.MaxWeek
-                    && (!d.NeedsTwoFriends || pool.Count >= 2)
-                    && !IsEventOnCooldown(state, d.Id, turn)
-                    && !IsEventRecentlyShown(state, d.Id))
-                .ToList();
+        /// <summary>เรื่องประจำวัน: สุ่มต่อไปเรื่อย ๆ จนกว่าจะพลาด โอกาสลดลงทีละใบ เลือกเฉพาะเรื่องที่เข้ากับวันนี้และคนคนนั้นจริง</summary>
+        static void QueueDailyEvents(GameState state, int turn, List<Student> pool, Random rng)
+        {
+            int chance = turn <= 2 ? GameCatalog.DailyEventChanceFirstWeek
+                : GameCatalog.DailyEventChancePct[TurnEngine.TermPressurePhase(state.clock.week)];
+            while (rng.Next(100) < chance && TryQueueDailyEvent(state, turn, pool, rng))
+                chance = chance * GameCatalog.DailyEventChainPct / 100;
+        }
 
-            // หากวนครบกองแล้ว อนุญาตเฉพาะตัวที่พ้น Cooldown (รีเฟรช Shuffle Bag อัตโนมัติ)
-            if (dailyCandidates.Count == 0)
+        static bool TryQueueDailyEvent(GameState state, int turn, List<Student> pool, Random rng)
+        {
+            var soc = state.social;
+            int wInTerm = StudyPlan.WeekInTerm(state);
+            int phase = TurnEngine.TermPressurePhase(state.clock.week);
+            bool hasPendingWork = state.study?.tasks != null && state.study.tasks.Count >= 2;
+            var busy = PeopleWithCards(state);
+            var free = pool.Where(s => !busy.Contains(s.id)).ToList();
+
+            var options = new List<(SocialCatalog.SocialEventDef def, List<Student> people, int w)>();
+            foreach (var d in SocialCatalog.RandomEvents)
             {
-                dailyCandidates = SocialCatalog.RandomEvents
-                    .Where(d => d.Layer == "daily"
-                        && wInTerm >= d.MinWeek && wInTerm <= d.MaxWeek
-                        && (!d.NeedsTwoFriends || pool.Count >= 2)
-                        && !IsEventOnCooldown(state, d.Id, turn))
-                    .ToList();
-            }
-            if (dailyCandidates.Count == 0)
-                dailyCandidates = SocialCatalog.RandomEvents.Where(d => d.Layer == "daily" && (!d.NeedsTwoFriends || pool.Count >= 2)).ToList();
-
-            // ถ่วงน้ำหนักตามช่วงเทอม: ต้นเทอมเน้นชีวิตประจำวัน / กลาง–ปลายเทอมเน้น Dilemma เรียน vs เพื่อน
-            bool hasPendingWork = st != null && st.tasks != null && st.tasks.Count >= 2;
-            var weighted = new List<(SocialCatalog.SocialEventDef def, int w)>();
-            foreach (var d in dailyCandidates)
-            {
+                if (d.Layer != "daily" || wInTerm < d.MinWeek || wInTerm > d.MaxWeek || IsEventOnCooldown(state, d.Id, turn)) continue;
+                string topic = EventTopic(d.Id, -1);
+                if (soc.eventQueue.Any(e => EventTopic(e.eventId, e.primaryStudentId) == topic)) continue;
+                if (!DailyFitsToday(state, d.Id, wInTerm)) continue;
+                var people = free.Where(s => !IsEventOnCooldown(state, PersonKey(d.Id, s.id), turn) && DailyFitsPerson(state, d.Id, s)).ToList();
+                if (people.Count == 0) continue;
+                // ถ่วงน้ำหนักตามช่วงเทอม: ต้นเทอมเน้นชีวิตประจำวัน / กลางเทอมถึงปลายเทอมเน้นเลือกระหว่างเรียนกับเพื่อน
                 int w = 10;
                 if (d.Id.StartsWith("dilemma_")) w = phase == 2 ? 22 : phase == 1 ? 16 : 8;
                 if (d.Id.StartsWith("dilemma_") && hasPendingWork) w += 8;
                 if (d.Id.StartsWith("sol_") && phase == 0) w += 8;
                 if (d.Id == "npc_ask_study_help") w = phase >= 1 ? 18 : 12;
-                weighted.Add((d, w));
+                // เรื่องที่เพิ่งเห็นไม่นานมีโอกาสน้อยลง ให้เรื่องที่ไม่ได้เจอนานขึ้นมาก่อน
+                if (IsEventRecentlyShown(state, d.Id)) w = Math.Max(1, w / 4);
+                options.Add((d, people, w));
             }
-            int totalW = weighted.Sum(x => x.w);
-            int pickRoll = rng.Next(Math.Max(1, totalW));
-            int acc = 0;
-            var chosenDef = weighted[0].def;
-            foreach (var item in weighted)
-            {
-                acc += item.w;
-                if (pickRoll < acc) { chosenDef = item.def; break; }
-            }
+            if (options.Count == 0) return false;
 
-            var s1 = pool[rng.Next(pool.Count)];
-            int s2Id = -1;
-            if (chosenDef.NeedsTwoFriends && pool.Count >= 2)
+            int roll = rng.Next(options.Sum(o => o.w));
+            var pick = options[options.Count - 1];
+            foreach (var o in options)
             {
-                var others = pool.Where(x => x.id != s1.id).ToList();
-                s2Id = others[rng.Next(others.Count)].id;
+                if (roll < o.w) { pick = o; break; }
+                roll -= o.w;
             }
-            TriggerSocialEvent(state, soc, chosenDef, s1.id, s2Id, turnKey, 0, "");
+            return TryQueueEvent(state, pick.def.Id, pick.people[rng.Next(pick.people.Count)].id, -1);
         }
 
-        static bool TryPickReactiveEvent(GameState state, SocialState soc, int turn, int turnKey, List<Student> pool, Random rng)
+        /// <summary>วันนี้เรื่องนี้เกิดขึ้นได้จริงไหม เช่น ลืมชุดพละเฉพาะวันที่มีคาบพละ</summary>
+        static bool DailyFitsToday(GameState state, string eventId, int wInTerm)
         {
-            // 1. ค้างหนี้เพื่อนเกินกำหนด -> เจ้าหนี้มาทวงต่อหน้ากลุ่ม
-            var overdueLoan = soc.loans.FirstOrDefault(l => !l.repaid && turn >= l.dueTurn && l.lenderId >= 0 && l.lenderId < state.world.students.Count);
-            if (overdueLoan != null && !IsEventOnCooldown(state, "react_debt_confront", turn))
+            var st = state.study;
+            int day = state.clock.day;
+            switch (eventId)
             {
-                TriggerSocialEvent(state, soc, SocialCatalog.FindEvent("react_debt_confront"), overdueLoan.lenderId, -1, turnKey, 0, overdueLoan.amount.ToString());
-                return true;
+                case "dilemma_night_before_due": // ต้องมีงานที่ใกล้ส่งจริง
+                    return st?.tasks != null && st.tasks.Any(t => t != null && !t.waitingGrade && !t.isRemedial
+                        && (t.dueWeek - 1) * 3 + t.dueDay - state.clock.Turn <= 1);
+                case "dilemma_exam_cheat_whisper": // ข้อสอบย่อยมีเฉพาะวันที่มีเรียน
+                    return !TurnEngine.SeniorBreak(state) && StudyPlan.ClassesTodayCount(day) > 0;
+                case "dilemma_cram_vs_sleep": // สองสัปดาห์ก่อนสอบจนถึงสัปดาห์สอบ
+                {
+                    int final = TurnEngine.FinalWeekInTerm(state.clock.week);
+                    return (wInTerm >= GameCatalog.MidtermWeekInTerm - 2 && wInTerm <= GameCatalog.MidtermWeekInTerm)
+                        || (wInTerm >= final - 2 && wInTerm <= final);
+                }
+                case "dilemma_share_summary_notes": // ชีตที่คนอยากยืมมาจากคนที่เรียนไหว
+                    return !TurnEngine.SeniorBreak(state) && state.player.study >= 45;
+                case "sol_forgot_pe_kit":
+                    return StudyPlan.HasClassOnDay(Array.IndexOf(GameCatalog.Subjects, "health"), day);
+                case "sol_classroom_duty": // วันเวรของผู้เล่นมีเหตุการณ์ของตัวเอง (DutyEventSystem)
+                    return !ClassDutySystem.IsToday(state);
+                default:
+                    return true;
             }
+        }
 
-            // 1b. ความระแวงนกสองหัว (แอบอยู่ 2 แก๊งคู่กัดพร้อมกันจนโดนจับได้!)
-            if (soc.doubleAgentSuspicion >= 65 && !IsEventOnCooldown(state, "clique_loyalty_test", turn))
+        /// <summary>คนนี้มีเหตุให้เป็นตัวละครในเรื่องนี้ไหม เช่น คนที่โทรมาร้องไห้ต้องสนิทกันพอและมีเรื่องทุกข์จริง</summary>
+        static bool DailyFitsPerson(GameState state, string eventId, Student s)
+        {
+            var rel = PeopleSystem.FindStudentRelation(state, s.id);
+            int close = rel?.close ?? 0;
+            bool classmate = s.room == state.world.playerRoom;
+            bool sameGrade = state.Me != null && s.grade == state.Me.grade;
+            bool upset = !string.IsNullOrEmpty(s.problem) || (rel?.npcPain ?? 0) >= 20;
+            if (HostilitySystem.IsHostileRefusing(rel)) return false;
+            switch (eventId)
+            {
+                case "secret_overheard": return classmate && upset;
+                case "dilemma_night_before_due": return close >= 40 && upset;
+                case "dilemma_cram_vs_sleep": return sameGrade && close >= 30;
+                case "dilemma_exam_cheat_whisper":
+                case "sol_forgot_pe_kit":
+                case "sol_classroom_duty": return classmate;
+                case "sol_seat_swap_drama": return classmate && close >= 30;
+                case "dilemma_share_summary_notes": return sameGrade;
+                case "npc_ask_study_help": return sameGrade && s.study < state.player.study;
+                default: return true;
+            }
+        }
+
+        static void QueueReactiveEvents(GameState state, SocialState soc, int turn, List<Student> pool, Random rng)
+        {
+            var students = state.world.students;
+            var busy = PeopleWithCards(state);
+            void Queue(string eventId, int p1Id, int p2Id = -1, string ctx = "")
+            {
+                if (TryQueueEvent(state, eventId, p1Id, p2Id, 0, ctx)) busy = PeopleWithCards(state);
+            }
+            // คนที่รู้จักกันแล้ว ยังอยู่ในโรงเรียน ยังไม่มีการ์ดในเทิร์นนี้ และไม่ได้เพิ่งมาด้วยเรื่องเดียวกัน
+            bool CanCome(Relation r, string eventId) => r != null && r.known && r.student >= 0 && r.student < students.Count
+                && r.student != state.player.studentId && !IsGraduatedOrInactive(students[r.student])
+                && !busy.Contains(r.student) && !IsEventOnCooldown(state, PersonKey(eventId, r.student), turn);
+
+            // 1. ค้างหนี้เพื่อนเกินกำหนด -> เจ้าหนี้ทุกคนที่ครบกำหนดมาทวงเอง
+            foreach (var loan in soc.loans.Where(l => !l.repaid && turn >= l.dueTurn && l.lenderId >= 0 && l.lenderId < students.Count
+                         && !IsGraduatedOrInactive(students[l.lenderId])).ToList())
+                Queue("react_debt_confront", loan.lenderId, -1, loan.amount.ToString());
+
+            // 2. เคยแอบนินทาจนข่าวรั่ว -> เจ้าตัวแต่ละคนมาดักเคลียร์ตรง ๆ
+            foreach (var r in state.relations.Where(r => CanCome(r, "react_gossip_confront") && r.memories != null
+                         && r.memories.Any(m => m.kind == "mention" && m.sentiment < -15 && turn - m.turn <= 6)).ToList())
+                Queue("react_gossip_confront", r.student);
+
+            // 3. ความระแวงนกสองหัว (แอบอยู่ 2 แก๊งคู่กัดพร้อมกันจนโดนจับได้)
+            if (soc.doubleAgentSuspicion >= 65)
             {
                 var myC = CliqueSystem.PlayerCliqueIds(state);
+                int FaceOf(CliqueRecord c) => c == null ? -1
+                    : c.leaderId >= 0 && c.leaderId != state.player.studentId ? c.leaderId
+                    : c.memberIds.Where(id => id != state.player.studentId).DefaultIfEmpty(-1).First();
                 for (int i = 0; i < myC.Count; i++)
-                {
                     for (int j = i + 1; j < myC.Count; j++)
                     {
                         if (!CliqueSystem.AreCliquesRivals(state, myC[i], myC[j])) continue;
-                        var ca = CliqueSystem.FindClique(state, myC[i]);
-                        var cb = CliqueSystem.FindClique(state, myC[j]);
-                        int la = ca?.leaderId >= 0 && ca.leaderId != state.player.studentId ? ca.leaderId
-                            : ca?.memberIds.Where(id => id != state.player.studentId).DefaultIfEmpty(-1).First() ?? -1;
-                        int lb = cb?.leaderId >= 0 && cb.leaderId != state.player.studentId ? cb.leaderId
-                            : cb?.memberIds.Where(id => id != state.player.studentId).DefaultIfEmpty(-1).First() ?? -1;
-                        if (la >= 0 && lb >= 0 && la != lb)
-                        {
-                            TriggerSocialEvent(state, soc, SocialCatalog.FindEvent("clique_loyalty_test"), la, lb, turnKey, 0, ca.id + "|" + cb.id);
-                            return true;
-                        }
+                        int la = FaceOf(CliqueSystem.FindClique(state, myC[i])), lb = FaceOf(CliqueSystem.FindClique(state, myC[j]));
+                        if (la >= 0 && lb >= 0 && la != lb) Queue("clique_loyalty_test", la, lb, myC[i] + "|" + myC[j]);
                     }
-                }
             }
 
-            // 1c. (ปิดแล้ว) เดิมแกนนำเดินมาชวนเข้าแก๊ง ตอนนี้ผู้เล่นเข้ากลุ่มเองเมื่อสนิทพอ (CliqueSystem.SyncPlayerMembership)
-
-            // 1d. สงครามเย็นระหว่าง 2 แก๊งคู่กัดในห้องปะทุขึ้น
-            if (!IsEventOnCooldown(state, "clique_war_flashpoint", turn) && rng.Next(100) < 20)
+            // 4. สงครามเย็นระหว่าง 2 แก๊งคู่กัดในห้องปะทุขึ้น
+            if (rng.Next(100) < 20)
             {
-                var roomCliques = CliqueSystem.CliquesInRoom(state, state.world.playerRoom);
-                var warA = roomCliques.FirstOrDefault(c => c.rivalCliqueIds.Count > 0 && c.leaderId >= 0 && c.leaderId != state.player.studentId);
-                if (warA != null)
-                {
-                    var warB = CliqueSystem.FindClique(state, warA.rivalCliqueIds[0]);
-                    if (warB != null && warB.leaderId >= 0 && warB.leaderId != state.player.studentId && warB.leaderId != warA.leaderId)
-                    {
-                        TriggerSocialEvent(state, soc, SocialCatalog.FindEvent("clique_war_flashpoint"), warA.leaderId, warB.leaderId, turnKey, 0, warA.id + "|" + warB.id);
-                        return true;
-                    }
-                }
+                var warA = CliqueSystem.CliquesInRoom(state, state.world.playerRoom)
+                    .FirstOrDefault(c => c.rivalCliqueIds.Count > 0 && c.leaderId >= 0 && c.leaderId != state.player.studentId);
+                var warB = warA != null ? CliqueSystem.FindClique(state, warA.rivalCliqueIds[0]) : null;
+                if (warB != null && warB.leaderId >= 0 && warB.leaderId != state.player.studentId && warB.leaderId != warA.leaderId)
+                    Queue("clique_war_flashpoint", warA.leaderId, warB.leaderId, warA.id + "|" + warB.id);
             }
 
-            // 1e. การชิงอำนาจเปลี่ยนหัวหน้าแก๊ง (Coup) ในแก๊งที่ผู้เล่นสังกัดหรือสนิท
-            if (!IsEventOnCooldown(state, "clique_leader_coup", turn) && rng.Next(100) < 18)
+            // 5. การชิงอำนาจเปลี่ยนหัวหน้าแก๊งในแก๊งที่ผู้เล่นสังกัด
+            if (rng.Next(100) < 18)
             {
-                var myC = CliqueSystem.PlayerCliqueIds(state)
+                var shaky = CliqueSystem.PlayerCliqueIds(state)
                     .Select(id => CliqueSystem.FindClique(state, id))
                     .FirstOrDefault(c => c != null && c.cohesion < 58 && c.leaderId >= 0 && c.leaderId != state.player.studentId && c.memberIds.Count >= 3);
-                if (myC != null)
-                {
-                    // List<int>.FirstOrDefault คืน 0 (นักเรียนคนแรก) เมื่อไม่เจอ ต้องใช้ -1 แทน
-                    int chalId = myC.memberIds.Where(id => id != state.player.studentId && id != myC.leaderId).DefaultIfEmpty(-1).First();
-                    if (chalId >= 0)
-                    {
-                        TriggerSocialEvent(state, soc, SocialCatalog.FindEvent("clique_leader_coup"), myC.leaderId, chalId, turnKey, 0, myC.id.ToString());
-                        return true;
-                    }
-                }
+                // List<int>.FirstOrDefault คืน 0 (นักเรียนคนแรก) เมื่อไม่เจอ ต้องใช้ -1 แทน
+                int chalId = shaky == null ? -1
+                    : shaky.memberIds.Where(id => id != state.player.studentId && id != shaky.leaderId).DefaultIfEmpty(-1).First();
+                if (chalId >= 0) Queue("clique_leader_coup", shaky.leaderId, chalId, shaky.id.ToString());
             }
 
-            // 2. ค้างการบ้านสะสม / คะแนนเรียนตก -> ครูเรียกคุย (ข้ามหากกำลังกักตัวซ่อมหรือมีสัญญาอยู่แล้ว)
+            // 6. ค้างการบ้านสะสม / คะแนนเรียนตก -> ครูเรียกคุย (ข้ามหากกำลังกักตัวซ่อมหรือมีสัญญาอยู่แล้ว)
             if ((soc.missedHomeworkStreak >= 2 || (state.clock.week >= 3 && state.player.study < 38)) && !TurnEngine.SeniorBreak(state)
-                && turn > soc.detentionUntilTurn
-                && !HasActivePromise(soc, "teacher_grade")
-                && !IsEventOnCooldown(state, "react_teacher_warning", turn))
-            {
-                TriggerSocialEvent(state, soc, SocialCatalog.FindEvent("react_teacher_warning"), pool[0].id, -1, turnKey, 0, "");
-                return true;
-            }
+                && turn > soc.detentionUntilTurn && !HasActivePromise(soc, "teacher_grade"))
+                Queue("react_teacher_warning", pool[0].id);
 
-            // 3. เกรดตก / ความประพฤติตก -> ที่บ้านเรียกคุยเรื่องหักค่าขนม/งดเที่ยว (ข้ามหากโดนหัก/งดเที่ยวหรือมีสัญญาอยู่แล้ว)
+            // 7. เกรดตก / ความประพฤติตก -> ที่บ้านเรียกคุยเรื่องหักค่าขนม/งดเที่ยว (ครูเรียกคุยวันนี้แล้ว ที่บ้านรู้เรื่องวันถัดไป)
             if (state.clock.week >= 4 && !TurnEngine.SeniorBreak(state) && (state.player.study < 36 || state.player.conduct < 78)
-                && turn > soc.allowancePenaltyUntilTurn && turn > soc.groundingUntilTurn
-                && !HasActivePromise(soc, "parent_grade")
-                && !IsEventOnCooldown(state, "react_parent_pressure", turn))
+                && turn > soc.allowancePenaltyUntilTurn && turn > soc.groundingUntilTurn && !HasActivePromise(soc, "parent_grade"))
+                Queue("react_parent_pressure", pool[0].id);
+
+            // 8. ภาวะหมดไฟ/ความสุขตกต่ำ -> เพื่อนสนิทหรือเพื่อนในห้องเข้ามาทักเช็คอาการ
+            if (soc.burnoutActive || state.player.happiness < 28)
             {
-                TriggerSocialEvent(state, soc, SocialCatalog.FindEvent("react_parent_pressure"), pool[0].id, -1, turnKey, 0, "");
-                return true;
+                var caring = state.relations.Where(r => CanCome(r, "react_burnout_checkin") && r.close >= 25 && !HostilitySystem.IsHostileRefusing(r))
+                    .OrderByDescending(r => r.close + r.trust).FirstOrDefault();
+                var others = pool.Where(s => !busy.Contains(s.id) && !HostilitySystem.IsHostileRefusing(PeopleSystem.FindStudentRelation(state, s.id))).ToList();
+                int friendId = caring != null ? caring.student : others.Count > 0 ? others[rng.Next(others.Count)].id : -1;
+                if (friendId >= 0) Queue("react_burnout_checkin", friendId);
             }
 
-            // 4. ภาวะหมดไฟ/ความสุขตกต่ำ -> เพื่อนสนิทหรือเพื่อนในห้องเข้ามาทักเช็คอาการ
-            if ((soc.burnoutActive || state.player.happiness < 28) && !IsEventOnCooldown(state, "react_burnout_checkin", turn))
-            {
-                var caring = state.relations
-                    .Where(r => r != null && r.known && r.student >= 0 && r.student < state.world.students.Count && r.close >= 25
-                        && r.student != state.player.studentId && !IsGraduatedOrInactive(state.world.students[r.student]))
-                    .OrderByDescending(r => r.close + r.trust)
-                    .FirstOrDefault();
-                int friendId = caring != null ? caring.student : pool[rng.Next(pool.Count)].id;
-                TriggerSocialEvent(state, soc, SocialCatalog.FindEvent("react_burnout_checkin"), friendId, -1, turnKey, 0, "");
-                return true;
-            }
+            // 9. หายหน้าจากเพื่อนสนิทเกิน 7 เทิร์น -> คนที่ห่างกันนานที่สุดน้อยใจทักมาถาม
+            var drifting = state.relations.Where(r => CanCome(r, "react_friend_drifting") && r.close >= 52 && r.lastTalkTurn >= 0
+                    && turn - Math.Max(r.lastTalkTurn, r.lastHangoutTurn) >= 7)
+                .OrderBy(r => Math.Max(r.lastTalkTurn, r.lastHangoutTurn)).ThenByDescending(r => r.close).FirstOrDefault();
+            if (drifting != null) Queue("react_friend_drifting", drifting.student);
 
-            // 5. เคยแอบนินทาจนข่าวรั่ว -> เจ้าตัวมาดักเคลียร์ตรง ๆ
-            // นักเรียนที่จบหรือไม่อยู่แล้วไม่ถูกดึงเข้าเหตุการณ์ข้อ 5–9
-            bool Active(Relation r) => !IsGraduatedOrInactive(state.world.students[r.student]);
-            var gossipTarget = state.relations.FirstOrDefault(r => r != null && r.known && r.student >= 0 && r.student < state.world.students.Count
-                && Active(r) && r.memories != null && r.memories.Any(m => m.kind == "mention" && m.sentiment < -15 && turn - m.turn <= 6));
-            if (gossipTarget != null && !IsEventOnCooldown(state, "react_gossip_confront", turn))
-            {
-                TriggerSocialEvent(state, soc, SocialCatalog.FindEvent("react_gossip_confront"), gossipTarget.student, -1, turnKey, 0, "");
-                return true;
-            }
-
-            // 6. หายหน้าจากเพื่อนสนิทเกิน 7 เทิร์น -> เพื่อนน้อยใจทักมาถาม
-            var drifting = state.relations.FirstOrDefault(r => r != null && r.known && r.student >= 0 && r.student < state.world.students.Count
-                && Active(r) && r.close >= 52 && r.lastTalkTurn >= 0 && turn - r.lastTalkTurn >= 7);
-            if (drifting != null && !IsEventOnCooldown(state, "react_friend_drifting", turn))
-            {
-                TriggerSocialEvent(state, soc, SocialCatalog.FindEvent("react_friend_drifting"), drifting.student, -1, turnKey, 0, "");
-                return true;
-            }
-
-            // 7. เพื่อนจากบ้านสายวิชาการเข้มงวดกังวลเมื่อเกรดผู้เล่นตก
+            // 10. เพื่อนจากบ้านสายวิชาการเข้มงวดกังวลเมื่อเกรดผู้เล่นตก
             if (state.player.study < 42 && !IsEventOnCooldown(state, "react_strict_family_warn", turn))
             {
-                var strictFriend = state.relations.FirstOrDefault(r =>
-                {
-                    if (r == null || !r.known || r.student < 0 || r.student >= state.world.students.Count || r.close < 45 || !Active(r)) return false;
-                    var fs = state.world.students[r.student];
-                    return BuildFamilyTree(state, fs).AtmosphereKey == "strict_academic";
-                });
-                if (strictFriend != null)
-                {
-                    TriggerSocialEvent(state, soc, SocialCatalog.FindEvent("react_strict_family_warn"), strictFriend.student, -1, turnKey, 0, "");
-                    return true;
-                }
+                var strictFriend = state.relations.FirstOrDefault(r => CanCome(r, "react_strict_family_warn") && r.close >= 45
+                    && BuildFamilyTree(state, students[r.student]).AtmosphereKey == "strict_academic");
+                if (strictFriend != null) Queue("react_strict_family_warn", strictFriend.student);
             }
 
-            // 8. เพื่อนที่สนิทกำลังมีแผลใจหรือเผชิญวิกฤตหนัก เป็นฝ่ายเดินมาขอที่พึ่งจากเราก่อน
-            if (!IsEventOnCooldown(state, "npc_crisis_reachout", turn))
+            // 11. เพื่อนที่สนิทกำลังมีแผลใจหรือเผชิญวิกฤตหนัก เป็นฝ่ายเดินมาขอที่พึ่งจากเราก่อน
+            var inCrisis = state.relations
+                .Where(r => CanCome(r, "npc_crisis_reachout") && r.close >= 45 && !r.hadBrokenTrust
+                    && (r.npcPain >= 46 || r.situationId == "family_pressure" || r.situationId == "feeling_lonely" || r.situationId == "friend_drama"))
+                .OrderByDescending(r => r.npcPain + r.close / 2)
+                .FirstOrDefault();
+            if (inCrisis != null && rng.Next(100) < 48) Queue("npc_crisis_reachout", inCrisis.student);
+
+            // 12. เพื่อนที่เราเคยช่วยตอนวิกฤตหรือคืนเงินตรงเวลา กลับมาตอบแทนน้ำใจ
+            if (rng.Next(100) < 35)
             {
-                var inCrisis = state.relations
-                    .Where(r => r != null && r.known && r.student >= 0 && r.student < state.world.students.Count
-                        && !IsGraduatedOrInactive(state.world.students[r.student])
-                        && r.close >= 45 && !r.hadBrokenTrust
-                        && (r.npcPain >= 46 || r.situationId == "family_pressure" || r.situationId == "feeling_lonely" || r.situationId == "friend_drama"))
-                    .OrderByDescending(r => r.npcPain + r.close / 2)
-                    .FirstOrDefault();
-                if (inCrisis != null && rng.Next(100) < 48)
-                {
-                    TriggerSocialEvent(state, soc, SocialCatalog.FindEvent("npc_crisis_reachout"), inCrisis.student, -1, turnKey, 0, "");
-                    return true;
-                }
+                var grateful = state.relations.FirstOrDefault(r => CanCome(r, "react_gratitude_return")
+                    && (r.helpedInCrisis || r.repaidLoans >= 1) && r.close >= 45 && r.trust >= 50);
+                if (grateful != null) Queue("react_gratitude_return", grateful.student);
             }
-
-            // 9. เพื่อนที่เราเคยช่วยตอนวิกฤตหรือคืนเงินตรงเวลา กลับมาตอบแทนน้ำใจ
-            if (!IsEventOnCooldown(state, "react_gratitude_return", turn) && rng.Next(100) < 35)
-            {
-                var grateful = state.relations.FirstOrDefault(r => r != null && r.known && r.student >= 0 && r.student < state.world.students.Count
-                    && Active(r) && (r.helpedInCrisis || r.repaidLoans >= 1) && r.close >= 45 && r.trust >= 50);
-                if (grateful != null)
-                {
-                    TriggerSocialEvent(state, soc, SocialCatalog.FindEvent("react_gratitude_return"), grateful.student, -1, turnKey, 0, "");
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        static void TriggerSocialEvent(GameState state, SocialState soc, SocialCatalog.SocialEventDef def, int p1Id, int p2Id, int turnKey, int arcStage, string ctx)
-        {
-            if (def == null) return;
-            soc.lastMajorEventTurn = turnKey;
-            RecordEventShown(state, def.Id, def.CooldownTurns);
-            soc.pendingEvent = new PendingSocialEvent
-            {
-                active = true,
-                eventId = def.Id,
-                primaryStudentId = p1Id,
-                secondaryStudentId = p2Id,
-                turnKey = turnKey,
-                arcStage = arcStage,
-                contextTag = ctx ?? "",
-            };
         }
 
         static void AddGroupPopularity(GameState state, int delta, int specificGroup = -1)
@@ -3369,7 +3450,6 @@ namespace ClassAndClan.Game
             if (ev == null || !ev.active) return default;
 
             ev.active = false;
-            soc.eventCooldownUntil = state.clock.Turn + 2; // เว้นอย่างน้อย 1 เทิร์นสำหรับกองทั่วไป (Reactive แซงได้เมื่อเกิดวิกฤต)
             int turn = state.clock.Turn;
             sliderValue = Clamp(sliderValue, 0, 100);
             float intensity = sliderValue / 100f;

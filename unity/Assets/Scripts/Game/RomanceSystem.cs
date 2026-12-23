@@ -1419,7 +1419,7 @@ namespace ClassAndClan.Game
             {
                 TurnEngine.AddHappiness(p, -3);
                 NpcLifeSystem.AddMood(s, -3);
-                if (l.toxicity >= 75 && rng.Next(100) < 35 && !HasPendingScene(state))
+                if (l.toxicity >= 75 && rng.Next(100) < 35 && !SocialSystem.PeopleWithCards(state).Contains(s.id))
                     Queue(state, "toxic_clash", s.id, -1, l.toxicity);
             }
 

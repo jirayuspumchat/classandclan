@@ -136,6 +136,8 @@ namespace ClassAndClan.Game
             int wallScore = RoomPillarSystem.ZoneScore(s, RoomSubZone.Wall);
             int entScore = RoomPillarSystem.ZoneScore(s, RoomSubZone.Entrance);
             var candidates = new List<string> { "ac_debate", "secret_note", "duty_dispute", "fund_mismatch", "rumor_flyer" };
+            // วันเวรของผู้เล่นมีเหตุการณ์ของตัวเอง (DutyEventSystem)
+            if (ClassDutySystem.IsToday(s)) candidates.Remove("duty_dispute");
             if (wallScore < 50 || entScore < 50) candidates.Insert(0, "rumor_flyer");
 
             int guard = 0;

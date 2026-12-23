@@ -656,6 +656,25 @@ namespace ClassAndClan.Game
         }
 
         /// <summary>แปลง moodId ของระบบจำลองโรงเรียนเป็นสีหน้า ChibiEmotion สำหรับผู้เล่นและ NPC</summary>
+        /// <summary>
+        /// อารมณ์ที่ป้ายบนการ์ดผลลัพธ์ควรบอก หลังเรื่องจบไม่ดี: อารมณ์ประจำวันที่ดีหรือเฉย ๆ เปลี่ยนตามสีหน้าที่แสดงจริง
+        /// อารมณ์ที่แย่อยู่แล้วคงเดิม · ไม่เปลี่ยนอารมณ์จริงของคนนั้น
+        /// </summary>
+        public static MoodInfo MoodAfterBad(MoodInfo mood, ChibiEmotion face)
+        {
+            if (mood.Id is not ("happy" or "excited" or "focused" or "fired_up" or "calm" or "neutral" or "sleepy")) return mood;
+            string id = face switch
+            {
+                ChibiEmotion.Angry => "angry",
+                ChibiEmotion.Sad => "down",
+                ChibiEmotion.Crying => "hurt",
+                ChibiEmotion.Nervous => "stressed",
+                ChibiEmotion.Neutral or ChibiEmotion.Thinking => "neutral",
+                _ => "annoyed",
+            };
+            return Array.Find(Moods, m => m.Id == id);
+        }
+
         public static ChibiEmotion EmotionFromMoodId(string moodId)
         {
             switch (moodId)

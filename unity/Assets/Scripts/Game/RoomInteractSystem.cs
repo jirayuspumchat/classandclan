@@ -36,9 +36,13 @@ namespace ClassAndClan.Game
         {
             var inv = RoomItemSystem.EnsureOwn(s);
             if (inv == null || s?.clock == null) return 0;
-            if (inv.interactBudgetTurn != s.clock.Turn) return MaxInteractionsPerTurn;
-            return Math.Max(0, MaxInteractionsPerTurn - inv.interactBudgetUsed);
+            int max = MaxFor(s);
+            if (inv.interactBudgetTurn != s.clock.Turn) return max;
+            return Math.Max(0, max - inv.interactBudgetUsed);
         }
+
+        /// <summary>วันเวรของผู้เล่นดูแลของในห้องตัวเองได้มากขึ้น (ClassDutySystem)</summary>
+        public static int MaxFor(GameState s) => MaxInteractionsPerTurn + ClassDutySystem.BonusInteractions(s);
 
         public static bool HasSkillCheck(RoomDamageCatalog.InteractDef d)
             => d != null && d.Energy > 0 && (d.Study > 0 || d.Mastery > 0 || d.Skills.Any(v => v > 0)
@@ -374,7 +378,7 @@ namespace ClassAndClan.Game
             {
                 var targetCause = t.causes.FirstOrDefault(k => RoomDamageCatalog.Cause(k.id)?.IsWear == true)
                     ?? t.causes.OrderByDescending(k => k.damage).First();
-                RoomItemSystem.Restore(t, targetCause.id, checkGrade > 0 ? def.Care + 2 : def.Care);
+                RoomItemSystem.Restore(t, targetCause.id, (checkGrade > 0 ? def.Care + 2 : def.Care) * ClassDutySystem.CareScale(s));
                 condChanged = true;
             }
             int wearAmt = def.Wear + (def.Energy >= 2 && def.Care == 0 ? 1 : 0) + (checkGrade < 0 && def.Care == 0 ? 2 : 0);

@@ -9,7 +9,7 @@ namespace ClassAndClan.Game
     /// <summary>
     /// คำชวนจาก NPC ที่เด้งเป็นการ์ดตอนเริ่มเทิร์น (ผู้ออกแบบสั่ง 2026-12-02)
     /// 5 แบบ: ชวนคุย (chat) · ชวนทำกิจกรรม (activity) · ขอให้ติว (tutor) · ขอคำปรึกษาเรื่องที่กำลังเจอ (help) · เพื่อนสนิทเล่าเรื่องเมาท์ (gossip)
-    /// รวมกับเหตุการณ์หลังกดเทิร์นไม่เกิน 2 การ์ด · ตอบรับใช้พลังงานเท่าทำเอง แต่ผลดีกว่าและสนิทขึ้นมากกว่า · ปฏิเสธความสนิทลดเล็กน้อยทุกครั้ง
+    /// ไม่จำกัดจำนวนการ์ดต่อเทิร์น (ผู้ออกแบบสั่ง 2026-12-23) แต่คนเดียวกันหรือเรื่องเดียวกันมาได้ใบเดียว · ตอบรับใช้พลังงานเท่าทำเอง แต่ผลดีกว่าและสนิทขึ้นมากกว่า · ปฏิเสธความสนิทลดเล็กน้อยทุกครั้ง
     /// คนที่ยังไม่รู้จักผู้เล่นก็ชวนได้ เมื่อมีเหตุผลเชื่อมโยง (เพื่อนของเพื่อนสนิท อยากให้ติววิชาที่ผู้เล่นเก่ง ได้ยินชื่อเสียง) หรือสุ่มเล็กน้อย
     /// </summary>
     public static class NpcInviteSystem
@@ -23,7 +23,8 @@ namespace ClassAndClan.Game
         // ผู้ออกแบบสั่งปรับ 2026-12-02 หลังจำลองพบว่าคำชวนทำให้ผู้เล่นสายเก็บตัวสุขเกือบเท่าสายเข้าสังคม:
         // ความสุขของผู้เล่นจากการตอบรับคำชวนได้ครึ่งเดียว (ปัดลง แต่ได้ 1 ขึ้นไปถ้าเดิมได้) ส่วนโบนัสความสนิทคงไว้ · คำชวนเด้งน้อยลง
         public const int InviteHappinessPct = 50;
-        public static readonly int[] InviteChancePct = { 35, 12 }; // ใบแรก ใบที่สอง (เดิม 55 และ 22)
+        public const int InviteChancePct = 35;          // โอกาสของคำชวนสุ่มใบแรก (เดิม 55)
+        public const int InviteChainPct = 50;           // คำชวนสุ่มใบถัดไปเหลือกี่ % ของโอกาสใบก่อนหน้า สุ่มต่อจนกว่าจะพลาด
 
         public static bool HasPending(GameState state) => state?.social?.pendingInvites != null && state.social.pendingInvites.Count > 0;
         public static NpcInvite Current(GameState state) => HasPending(state) ? state.social.pendingInvites[0] : null;
@@ -36,44 +37,54 @@ namespace ClassAndClan.Game
             soc.pendingInvites.Clear(); // คำชวนของเทิร์นก่อนที่ค้าง (ปิดเกมกลางคัน) ถือว่าผ่านไปแล้ว
             if (!state.placed || state.study?.graduated == true || state.player.studentId < 0) return;
             int turn = state.clock.Turn;
-            int slots = 2 - (SocialSystem.HasPendingEvent(state) ? 1 : 0) - (ClassroomEventSystem.Pending(state) != null ? 1 : 0)
-                - (RomanceSystem.HasPendingScene(state) ? 1 : 0);
-            int[] chance = InviteChancePct;
-            var used = new HashSet<int>();
-            int start = 0;
-            // คำชวนฝั่งหัวใจ (คนที่แอบชอบแวะมาหาด้วยข้ออ้างเล็ก ๆ · แฟนชวนเดต ปลอบใจ อวยพรวันเกิด) ใช้ช่องแรกถ้าเด้ง
-            if (slots > 0)
+            var used = SocialSystem.PeopleWithCards(state); // คนที่มีการ์ดเหตุการณ์หรือฉากหัวใจแล้วในเทิร์นนี้
+            var topics = new HashSet<string>();
+            void Deliver(NpcInvite inv)
             {
-                var heart = RomanceSystem.PickInvite(state, rng, used, turn);
-                if (heart != null && rng.Next(100) < RomanceSystem.InviteChance(heart))
-                {
-                    used.Add(heart.studentId);
-                    soc.pendingInvites.Add(heart);
-                    soc.lastInviteTurn = turn;
-                    state.world.students[heart.studentId].lastInviteTurn = turn;
-                    start = 1;
-                }
-            }
-            // คำท้าแก้มือ / ชวนไปกิจกรรมประจำคู่ ที่ถึงเวลาในเทิร์นนี้ (ActivityMemorySystem) มาก่อนคำชวนสุ่ม
-            start += DeliverActivityOffers(state, used, turn, slots - start);
-            for (int i = start; i < Math.Min(2, slots); i++)
-            {
-                if (rng.Next(100) >= chance[i]) break;
-                var inv = PickInvite(state, rng, used, turn);
-                if (inv == null) break;
-                used.Add(inv.studentId);
                 soc.pendingInvites.Add(inv);
                 soc.lastInviteTurn = turn;
                 state.world.students[inv.studentId].lastInviteTurn = turn;
             }
+
+            // คำชวนฝั่งหัวใจ (คนที่แอบชอบแวะมาหาด้วยข้ออ้างเล็ก ๆ · แฟนชวนเดต ปลอบใจ อวยพรวันเกิด)
+            while (true)
+            {
+                var heart = RomanceSystem.PickInvite(state, rng, used, turn);
+                if (heart == null || rng.Next(100) >= RomanceSystem.InviteChance(heart)) break;
+                used.Add(heart.studentId);
+                if (topics.Add(InviteTopic(state, heart))) Deliver(heart);
+            }
+            // คำท้าแก้มือ / ชวนไปกิจกรรมประจำคู่ ที่ถึงเวลาในเทิร์นนี้ (ActivityMemorySystem) มาก่อนคำชวนสุ่ม
+            DeliverActivityOffers(state, used, turn);
+            foreach (var offer in soc.pendingInvites) topics.Add(InviteTopic(state, offer));
+            for (int chance = InviteChancePct; rng.Next(100) < chance; chance = chance * InviteChainPct / 100)
+            {
+                var inv = PickInvite(state, rng, used, turn);
+                if (inv == null) break;
+                used.Add(inv.studentId);
+                if (topics.Add(InviteTopic(state, inv))) Deliver(inv);
+            }
         }
 
-        internal static int DeliverActivityOffers(GameState state, HashSet<int> used, int turn, int slots)
+        /// <summary>เรื่องของคำชวน เรื่องเดียวกันมีใบเดียวต่อเทิร์น ยกเว้นมีเหตุของตัวเอง เช่น หลายคนมาอวยพรวันเกิด หรือเพื่อนสองคนเจอปัญหาคนละเรื่อง</summary>
+        internal static string InviteTopic(GameState state, NpcInvite inv)
+        {
+            switch (inv.kind)
+            {
+                case "birthday": return "birthday@" + inv.studentId;
+                case "help": return "help@" + StudentOf(state, inv)?.problem;
+                case "chat": return "chat@" + inv.reason;
+                case "activity": return "activity@" + inv.activityId;
+                case "tutor": case "gossip": return inv.kind + "@" + inv.arg;
+                default: return inv.kind;
+            }
+        }
+
+        internal static void DeliverActivityOffers(GameState state, HashSet<int> used, int turn)
         {
             var soc = state.social;
             var offers = soc.activityInviteOffers;
-            if (offers == null) return 0;
-            int sent = 0;
+            if (offers == null) return;
             for (int i = 0; i < offers.Count;)
             {
                 var offer = offers[i];
@@ -87,14 +98,12 @@ namespace ClassAndClan.Game
                     offers.RemoveAt(i);
                     continue;
                 }
-                if (sent >= slots || rel.situationId == "hurt_by_player" || !used.Add(s.id)) { i++; continue; }
+                if (rel.situationId == "hurt_by_player" || !used.Add(s.id)) { i++; continue; }
                 offers.RemoveAt(i);
                 offer.turn = turn;
                 soc.pendingInvites.Add(offer);
                 s.lastInviteTurn = soc.lastInviteTurn = turn;
-                sent++;
             }
-            return sent;
         }
 
         static NpcInvite PickInvite(GameState state, Random rng, HashSet<int> used, int turn)

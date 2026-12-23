@@ -90,7 +90,8 @@ namespace ClassAndClan.Game
 
         // ---------- เหตุการณ์ในห้องเรียนแบบโต้ตอบ (v4.5) ----------
         public const int ClassEventChance = 30;      // โอกาสเกิดต่อเทิร์น (%) เมื่อพ้นคูลดาวน์
-        public const int ClassEventCooldownTurns = 2; // เว้นอย่างน้อยกี่เทิร์นหลังเกิดเหตุการณ์
+        public const int ClassEventCooldownTurns = 0; // ไม่บังคับเว้นเทิร์น (ผู้ออกแบบสั่ง 2026-12-23) เรื่องเดิมห้ามซ้ำใน ClassEventRepeatTurns
+        public const int ClassEventRepeatTurns = 4;   // เหตุการณ์ในห้องเรียนเรื่องเดิมเกิดซ้ำได้หลังกี่เทิร์น
         public const int ClassRareChance = 6;        // โอกาสเริ่มเหตุการณ์ต่อเนื่องกับเพื่อนคนสำคัญ (%)
 
         // ---------- โครงสร้างเทอม 4 หมวดคะแนนเต็ม 100 (รีเซ็ต 0 ทุกเทอม) ตารางคาบ และค่าลอก/ติว/ทบทวน ----------
@@ -193,6 +194,13 @@ namespace ClassAndClan.Game
         public const int GroupSoloExtraMainCost = 4;     // แบกโครงงานกลุ่มคนเดียวเสีย ⚡ เพิ่ม
         public const int GroupSoloExtraFatigue = 12;     // แบกโครงงานกลุ่มคนเดียวสะสม Fatigue เพิ่ม
         public const int ShuffleBagHistorySize = 8;      // จำประวัติเหตุการณ์ล่าสุดไม่ให้ออกซ้ำ
+
+        // เหตุการณ์ประจำวันหลังข้ามเทิร์น: ไม่มีเพดานจำนวน สุ่มต่อจนกว่าจะพลาด โอกาสลดลงทีละใบ
+        public const int DailyEventChanceFirstWeek = 70;                          // 3 เทิร์นแรกของเกม
+        public static readonly int[] DailyEventChancePct = { 60, 65, 70 };        // ใบแรก: สัปดาห์ 1–3 · 4–10 · 11–20 ของเทอม
+        public const int DailyEventChainPct = 55;                                 // ใบถัดไปเหลือกี่ % ของโอกาสใบก่อนหน้า
+        public const int DailyEventRestTurns = 8;                                 // เรื่องเดิมกลับมาได้หลังกี่เทิร์น และต้องเป็นคนอื่น
+        public const int ArcStartChancePct = 10;                                  // โอกาสเริ่มเรื่องต่อเนื่องหลายตอน ต่อเทิร์น
 
         // ---------- สัดส่วนนักเรียน 💡 (school-settings ส่วนที่ 4 เลื่อนค่าเหล่านี้ทีละจุดร้อยละ) ----------
         /// <summary>ฐานะ 1–5 (จนมาก จน ปานกลาง รวย รวยมาก) รวม 100</summary>

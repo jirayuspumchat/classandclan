@@ -26,7 +26,7 @@ namespace ClassAndClan.Game
     public static class RoomRepairSystem
     {
         public const int HelpEnergy = 3, HelpSkill = 3, SuccessSkill = 2, FailSkill = 1, MaxFailChance = 50;
-        public const int PatchEnergy = 1, PatchRestore = 25, EscalateAfterTurns = 6, EscalateSpread = 6;
+        public const int PatchEnergy = 1, PatchRestore = 25, EscalateAfterTurns = 6, EscalateSpread = 6, EscalateFrom = 15;
         public const int CoRepairMinRel = 20;
         /// <summary>โครงระบบการเมืองเงินห้อง (เปิดเต็มรูปแบบเมื่อระบบหัวหน้าห้อง/สภานักเรียนพร้อม)</summary>
         public const bool StrictFundPoliticsEnabled = false;
@@ -346,8 +346,8 @@ namespace ClassAndClan.Game
             RoomItemEffects.Settle(s, x);
         }
 
-        /// <summary>ต้นเทิร์น: ปล่อยของเสียหายหนักค้างเกิน 2 สัปดาห์ (6 เทิร์น) จะลุกลามและค่าซ่อมแพงขึ้น +50%</summary>
-        internal static void AdvanceEscalation(GameState s, RoomInventory inv)
+        /// <summary>ต้นเทิร์น: ปล่อยของเสียหายหนัก (15 ขึ้นไป) ค้างเกิน 2 สัปดาห์ (6 เทิร์น) จะลุกลามและค่าซ่อมแพงขึ้น +50% · การสึกตามเวลาไม่ลุกลาม (ข้อตัดสินใจ 325)</summary>
+        public static void AdvanceEscalation(GameState s, RoomInventory inv)
         {
             int turn = s.clock.Turn;
             foreach (var x in inv.items)
@@ -359,7 +359,15 @@ namespace ClassAndClan.Game
                     if (t.HasJob || t.causes == null) continue;
                     foreach (var k in t.causes.ToList())
                     {
-                        if (k.escalated || k.damage < 8) continue;
+                        if (RoomDamageCatalog.Cause(k.id)?.IsWear == true)
+                        {
+                            // เซฟเก่าที่การสึกตามเวลาเคยลุกลาม: คืนส่วนที่หักเกินไป
+                            if (!k.escalated) continue;
+                            k.escalated = false;
+                            RoomItemSystem.Restore(t, k.id, EscalateSpread);
+                            continue;
+                        }
+                        if (k.escalated || k.damage < EscalateFrom) continue;
                         if (k.createdTurn < 0) { k.createdTurn = turn; continue; }
                         if (turn - k.createdTurn < EscalateAfterTurns) continue;
                         k.escalated = true;

@@ -410,13 +410,14 @@ namespace ClassAndClan.EditorTools
             Check(NpcInviteSystem.BlockReason(life, NpcInviteSystem.Current(life)) != null, "invite cannot be accepted without energy");
             life.social.pendingInvites.Clear();
 
-            // สร้างคำชวนจริงหลายเทิร์น: ไม่เกิน 2 ใบ และคนชวนไม่ใช่ผู้เล่น
+            // สร้างคำชวนจริงหลายเทิร์น: ไม่จำกัดจำนวน แต่คนชวนไม่ซ้ำกันและไม่ใช่ผู้เล่น
             var rng = new System.Random(5);
             int made = 0;
             for (int i = 0; i < 40; i++)
             {
                 NpcInviteSystem.Generate(life, rng);
-                Check(life.social.pendingInvites.Count <= 2 && life.social.pendingInvites.All(v => v.studentId != myId), "at most 2 invites per turn, never from the player");
+                Check(life.social.pendingInvites.Select(v => v.studentId).Distinct().Count() == life.social.pendingInvites.Count
+                    && life.social.pendingInvites.All(v => v.studentId != myId), "one invite per person per turn, never from the player");
                 made += life.social.pendingInvites.Count;
                 foreach (var v in life.social.pendingInvites) life.world.students[v.studentId].lastInviteTurn = -99;
             }

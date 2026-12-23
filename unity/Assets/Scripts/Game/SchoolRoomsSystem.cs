@@ -348,7 +348,12 @@ namespace ClassAndClan.Game
             if (string.IsNullOrEmpty(inv.vibe) || inv.decor == null) Dress(s, inv, s.world.rooms[s.world.playerRoom], s.world.playerRoom, keepItems: true);
             inv.vibe = VibeOf(s, s.world.playerRoom);
             var vibe = SchoolRoomsCatalog.Vibe(inv.vibe);
-            DecorWeek(inv, vibe.Care + TeacherCare(s, s.world.rooms[s.world.playerRoom]), rng);
+            var room = s.world.rooms[s.world.playerRoom];
+            int care = vibe.Care + TeacherCare(s, room);
+            // เพื่อนในห้องทำเวรและหัวหน้าห้องใช้เงินห้องซ่อมของ เหมือนอีก 89 ห้อง (ข้อตัดสินใจ 325)
+            int me = s.player?.studentId ?? -1;
+            NpcCare(s, inv, room, Students(s, s.world.playerRoom).Where(z => z.id != me).ToList(), care, rng, own: true);
+            DecorWeek(inv, care, rng);
         }
 
         static void DecorWeek(RoomInventory inv, int care, Random rng)
@@ -424,12 +429,16 @@ namespace ClassAndClan.Game
             inv.detailed = false;
         }
 
+        /// <summary>เวรประจำสัปดาห์: ดูแลของที่แย่ที่สุดกี่ชิ้น และดีขึ้นชิ้นละเท่าไร</summary>
+        const int DutyItems = 5, DutyMin = 3, DutyMax = 8;
+
         /// <summary>
         /// คนในห้องดูแลห้องเอง: เวรประจำวันเก็บของใช้สิ้นเปลืองกับของที่ต้องคอยดูแล
         /// หัวหน้าห้อง (หรือคนเรียบร้อยที่สุดในห้อง) ใช้เงินกองกลางซ่อมของที่เสียหนักที่สุด
         /// </summary>
-        static void NpcCare(GameState s, RoomInventory inv, Room room, List<Student> students, int care, Random rng)
+        static void NpcCare(GameState s, RoomInventory inv, Room room, List<Student> students, int care, Random rng, bool own = false)
         {
+            if (own && students.Count == 0) return;
             care = Clamp(care, 0, 60);
             int turn = Turn(s);
             Student Pick(Func<Student, bool> pred)
@@ -440,17 +449,18 @@ namespace ClassAndClan.Game
             }
             // 1. เวรห้อง
             var duty = inv.items.Where(x => !RoomItemSystem.HasUnits(x) && RoomItemSystem.DefOf(x).DecayKind != ItemDecayKind.Structural)
-                .OrderBy(x => x.condition).Take(3).ToList();
+                .Where(x => !x.HasJob).OrderBy(x => x.condition).Take(DutyItems).ToList();
             foreach (var x in duty)
             {
                 var wear = RoomDamageCatalog.WearOf(x.id);
-                if (wear == null || rng.Next(100) >= 35 + care) continue;
-                RoomItemSystem.Restore(x, wear.Id, care / 4 + rng.Next(2, 7));
+                if (wear == null || rng.Next(100) >= 50 + care) continue;
+                RoomItemSystem.Restore(x, wear.Id, care / 4 + rng.Next(DutyMin, DutyMax + 1));
             }
             if (duty.Count > 0 && care >= 25 && rng.Next(100) < 30)
                 Note(inv, s, "duty", Pick(z => z.traits != null && z.traits.Any(t => Array.IndexOf(TidyTraits, t) >= 0))?.id ?? -1, item: duty[0].id);
 
-            // 2. หัวหน้าห้องใช้เงินกองกลาง
+            // 2. หัวหน้าห้องใช้เงินกองกลาง · ผู้เล่นเป็นหัวหน้าห้องเอง ตัดสินใจใช้เงินเอง
+            if (own && room.head >= 0 && room.head == s.player?.studentId) return;
             int fixes = care >= 25 || inv.classFund >= 700 ? 2 : 1;
             var head = room.head >= 0 && room.head < s.world.students.Count && s.world.students[room.head]?.room == s.world.rooms.IndexOf(room)
                 ? s.world.students[room.head] : Pick(z => z.study >= 60);
@@ -466,6 +476,8 @@ namespace ClassAndClan.Game
                     foreach (var c in parts)
                         foreach (var k in c.causes ?? new List<RoomCauseRuntime>())
                         {
+                            // ห้องผู้เล่น: ไม่แตะของที่กำลังซ่อม ของที่ผู้เล่นทำพังเอง และของที่ต้องรอสภานักเรียน
+                            if (own && (c.HasJob || k.byPlayer || RoomDamageCatalog.RepairFor(k.id)?.SelfRepairable != true)) continue;
                             var def = RoomDamageCatalog.Cause(k.id);
                             if (def == null || def.IsWear || RoomDamageCatalog.RepairFor(k.id) == null) continue;
                             if (worst == null || k.damage > worst.damage) { worst = k; target = c; itemId = x.id; }
@@ -477,6 +489,7 @@ namespace ClassAndClan.Game
                 inv.classFund -= cost;
                 RoomItemSystem.Restore(target, worst.id, worst.damage);
                 Note(inv, s, "head_fixed", head?.id ?? -1, item: itemId);
+                if (own && head != null) TurnEngine.AddFeed(s, "Wrench", "game.room.feed.head_fixed", "s:" + head.id, "k:game.room.item." + itemId, cost.ToString());
             }
         }
 

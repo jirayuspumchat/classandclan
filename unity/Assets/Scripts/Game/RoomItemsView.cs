@@ -195,7 +195,7 @@ namespace ClassAndClan.Game
                 titleText.text = inside ? ItemName(open) : mainTitle;
                 back.style.display = inside ? DisplayStyle.Flex : DisplayStyle.None;
                 summary.style.display = filters.style.display = zoneStrip.style.display = inside ? DisplayStyle.None : DisplayStyle.Flex;
-                summary.text = PlaceText(inv, "summary_v2", condition, liveCount, budgetLeft, RoomInteractSystem.MaxInteractionsPerTurn, FundOf(inv));
+                summary.text = PlaceText(inv, "summary_v2", condition, liveCount, budgetLeft, RoomInteractSystem.MaxFor(_state), FundOf(inv));
 
                 // แถบ 7 เสาหลักประจำโซน (แตะเพื่อกรองตรงโซนได้ทันที)
                 zoneStrip.Clear();
@@ -952,14 +952,19 @@ namespace ClassAndClan.Game
             return tiles;
         }
 
-        void ShowResult(string title, string headline, List<VisualElement> tiles, Action onContinue = null, Student who = null, string note = null)
+        void ShowResult(string title, string headline, List<VisualElement> tiles, Action onContinue = null, Student who = null, string note = null,
+            int tone = 0, bool irritated = false)
         {
+            // เรื่องที่ทำให้ไม่พอใจตรง ๆ แสดงหน้าหงุดหงิด (คนใจร้อนโกรธ) ไม่ใช่หน้าเศร้า
+            ClassAndClan.Creation.ChibiEmotion? face = who == null || !irritated ? null
+                : who.traits != null && Array.IndexOf(who.traits, "hot_headed") >= 0 ? ClassAndClan.Creation.ChibiEmotion.Angry
+                : ClassAndClan.Creation.ChibiEmotion.Annoyed;
             SocialModals.OpenResultCard(_overlayHost, _state, title, null, who, body =>
             {
                 if (!string.IsNullOrEmpty(note)) body.Add(Text(note, "soc-fx-note", "medium"));
                 body.Add(Text(headline, "soc-fx-headline", "bold"));
                 if (tiles != null && tiles.Count > 0) body.Add(SocialModals.StatGrid(tiles));
-            }, onContinue);
+            }, onContinue, tone: irritated ? -1 : tone, face: face);
         }
 
         void AfterAction(Action rerender)
@@ -997,7 +1002,7 @@ namespace ClassAndClan.Game
                 if (o.HelperTrustDelta != 0) tiles.Insert(0, SocialModals.StatTile(LineIconKind.Shield, RoomText("fx.mate_trust", hName), "+" + o.HelperTrustDelta, true));
             }
             SfxPlayer.Play(o.Failed ? SfxId.None : SfxId.Positive);
-            ShowResult(name, headline, tiles, null, o.Helper);
+            ShowResult(name, headline, tiles, null, o.Helper, tone: o.Failed ? -1 : 1);
         }
 
         bool RunTrace(RoomInventory inv, RoomItemRuntime x, int unit, RoomLiveTrace trace, int choice, string name, string aNick, string rNick, Action rerender, string autoNote = null)
@@ -1041,7 +1046,8 @@ namespace ClassAndClan.Game
 
             string headline = RoomText(o.HeadlineKey, aNick, rNick, name);
             SfxPlayer.Play(o.ActorHate > 0 || o.Suspicion > 0 ? SfxId.None : SfxId.Positive);
-            ShowResult(name, headline, tiles, null, o.Actor, autoNote);
+            ShowResult(name, headline, tiles, null, o.Actor, autoNote,
+                o.ActorClose + o.ActorTrust + o.ActorRespect - o.ActorHate, o.ActorHate > 0);
             return true;
         }
 
@@ -1079,7 +1085,8 @@ namespace ClassAndClan.Game
             else if (o.UsedCheck && o.CheckGrade < 0) headline += " " + RoomText("int_res.slip");
             if (o.Diminished) headline += " " + RoomText("int_res.diminished");
             SfxPlayer.Play(o.MateHateDelta > 0 ? SfxId.None : SfxId.Positive);
-            ShowResult(RoomText("int." + def.Id), headline, Deltas(before, inv, x, unit, o), ShowLibraryNotice, o.Mate);
+            ShowResult(RoomText("int." + def.Id), headline, Deltas(before, inv, x, unit, o), ShowLibraryNotice, o.Mate,
+                tone: o.MateCloseDelta + o.MateTrustDelta + o.MateRespectDelta - o.MateHateDelta, irritated: o.MateHateDelta > 0);
         }
 
         void RunRisky(RoomInventory inv, RoomItemRuntime x, int unit, string riskyId, string name, Action rerender)
@@ -1126,7 +1133,7 @@ namespace ClassAndClan.Game
                     tiles.Add(SocialModals.StatTile(LineIconKind.Coin, Loc.Get("game.stat.money"), "-฿" + (money - _state.player.money), false));
                 string key = choice == WitnessChoice.Plead ? (kept ? "witness.plead_ok" : "witness.plead_fail")
                     : kept ? "witness.bribe_ok" : "witness.bribe_fail";
-                ShowResult(nick, RoomText(key, nick), tiles, ShowLibraryNotice, who);
+                ShowResult(nick, RoomText(key, nick), tiles, ShowLibraryNotice, who, tone: kept ? 1 : -1);
             }
             card = SocialModals.OpenResultCard(_overlayHost, _state, nick, null, who, body =>
             {
@@ -1134,7 +1141,7 @@ namespace ClassAndClan.Game
                 Option(body, RoomText("witness.plead"), null, null, () => Choose(WitnessChoice.Plead));
                 string bribeWhy = RoomRiskSystem.WitnessBlocker(_state, WitnessChoice.Bribe);
                 Option(body, RoomText("witness.bribe", price), null, bribeWhy != null ? Loc.Get(bribeWhy) : null, () => Choose(WitnessChoice.Bribe));
-            }, () => Choose(WitnessChoice.LetGo), RoomText("witness.letgo"));
+            }, () => Choose(WitnessChoice.LetGo), RoomText("witness.letgo"), tone: -1);
         }
     }
 }
