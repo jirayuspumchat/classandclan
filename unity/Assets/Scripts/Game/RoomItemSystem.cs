@@ -166,6 +166,23 @@ namespace ClassAndClan.Game
 
         // ---------- สร้างห้อง ----------
 
+        static readonly Dictionary<string, int> CatalogCount = RoomItemCatalog.All.GroupBy(d => d.PlaceId).ToDictionary(g => g.Key, g => g.Count());
+
+        /// <summary>เกมเวอร์ชันใหม่เพิ่มของในห้องส่วนกลาง: เซฟเดิมได้ของชิ้นนั้นด้วย สภาพใกล้เคียงกับห้องตอนนี้</summary>
+        static void AddNewItems(GameState s, RoomInventory inv)
+        {
+            if (!CatalogCount.TryGetValue(inv.placeId, out int want) || inv.items.Count >= want) return;
+            foreach (var d in RoomItemCatalog.All)
+            {
+                if (d.PlaceId != inv.placeId || inv.items.Exists(x => x.id == d.Id)) continue;
+                var rng = new Random(unchecked(s.seed + RoomSalt(inv.placeId, inv.roomId) + d.Id.Aggregate(17, (h, c) => h * 31 + c)));
+                var item = new RoomItemRuntime { id = d.Id };
+                Seed(item, d.Id, Bound(inv.condition + rng.Next(-14, 15)), rng);
+                inv.items.Add(item);
+            }
+            inv.condition = Score(inv);
+        }
+
         /// <summary>
         /// ของในห้องเรียนที่ระบบห้องทุกตัวใช้อยู่ตอนนี้: ห้องที่ผู้เล่นกำลังเดินดู (SchoolRoomsSystem) หรือห้องของผู้เล่นเอง
         /// ระบบที่ต้องได้ห้องของผู้เล่นเสมอ (เวลาเดิน ผลต่อผู้เล่น) ใช้ EnsureOwn
@@ -203,6 +220,7 @@ namespace ClassAndClan.Game
             if (inv != null && inv.roomId == roomId)
             {
                 if (placeId == Classroom) SyncUnits(s, inv, s.world.playerRoom);
+                else AddNewItems(s, inv);
                 MigrateCauses(s, inv);
                 return inv;
             }

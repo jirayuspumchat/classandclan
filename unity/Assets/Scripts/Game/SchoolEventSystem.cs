@@ -228,10 +228,16 @@ namespace ClassAndClan.Game
         public static int PowerFor(GameState state, Stage stage, Option opt)
         {
             int p = SkillValue(state, opt.Skill) / 2;
-            if (stage.Id == "sports2" && Ensure(state).sportsPrepared) p += 12;
+            if (stage.Id == "sports2") p += SportsDayBonus(state);
+            p += AuditoriumSystem.EventPower(state, stage.Id);
             if (stage.Id == "meet_sports" && RivalSchoolSystem.SportsDayBonus(state)) p += 10;
             return p;
         }
+
+        /// <summary>เตรียมตัวก่อนวันกีฬาสี: ซ้อมในงานซ้อมเชียร์หรือซ้อมที่สนามนับแทนกัน ป้ายเชียร์ช่วยเติม รวมไม่เกินโบนัสเดิม 12</summary>
+        public static int SportsDayBonus(GameState state)
+            => Math.Min(SportsSystem.HouseCap, Math.Max(Ensure(state).sportsPrepared ? SportsSystem.HouseCap : 0, SportsSystem.HouseBonus(state))
+                + ClubZoneSystem.PosterQuality(state, ClubZoneSystem.House));
 
         static int Clamp(int n, int lo, int hi) => Math.Max(lo, Math.Min(hi, n));
 
@@ -263,7 +269,8 @@ namespace ClassAndClan.Game
                 else
                 {
                     int chance = opt.Base + SkillValue(state, opt.Skill) / 2;
-                    if (stage.Id == "sports2" && s.sportsPrepared) chance += 10;
+                    if (stage.Id == "sports2") chance += SportsDayBonus(state) * 10 / SportsSystem.HouseCap;
+                    chance += AuditoriumSystem.EventPower(state, stage.Id);
                     chance = Clamp(chance, 15, 92);
                     good = (int)(Mix(state.seed, state.clock.Turn, stageIdx, Array.IndexOf(stage.Options, opt)) % 100u) < chance;
                 }
@@ -278,6 +285,8 @@ namespace ClassAndClan.Game
             TurnEngine.AddHappiness(p, hap);
             p.recognition = Clamp(p.recognition + rec, 0, 100);
             if (stage.Id == "sports1") s.sportsPrepared = !opt.Rest;
+            if (stage.Id == "sports2") ClubZoneSystem.TakePoster(state, ClubZoneSystem.House);
+            AuditoriumSystem.AfterStageEvent(state, stage.Id, opt.Rest);
 
             // เพื่อนร่วมคณะสีในห้อง สนิทขึ้นนิดหน่อยจากการทำงานด้วยกัน
             if (!opt.Rest && !stage.Ranking)

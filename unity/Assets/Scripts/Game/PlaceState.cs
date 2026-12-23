@@ -34,6 +34,8 @@ namespace ClassAndClan.Game
         public string placeId = "";
         public int studentId = -1;       // -1 หากไม่ได้ผูกกับนักเรียน
         public int teacherId = -1;       // -1 หากไม่ได้ผูกกับครู
+        public int otherId = -1;         // นักเรียนคนที่สองในเรื่องของห้องโซน 2 กับ 3
+        public string detail = "";       // ชื่อหรือเรื่องจริงที่อ้างถึง
         public int turn = -1;
 
         public bool Active => !string.IsNullOrEmpty(eventId) && !string.IsNullOrEmpty(placeId);
@@ -62,6 +64,17 @@ namespace ClassAndClan.Game
         public StaffRoomState staff;
         /// <summary>เวรห้องเรียนของผู้เล่น (ClassDutySystem) เซฟเก่าไม่มี สร้างเมื่อใช้ครั้งแรก</summary>
         public ClassDutyState duty;
+        // --- ห้องโซน 2 กับโซน 3 (docs/zone2-3-rooms.md) เซฟเก่าไม่มี สร้างเมื่อใช้ครั้งแรก ---
+        public DaySlotState slots;
+        public AilmentState ailment;
+        public SchoolIssueState issues;
+        public CafeteriaState cafeteria;
+        public CoopState coop;
+        public InfirmaryState infirmary;
+        public ToiletsState toilets;
+        public SportsState sports;
+        public ClubZoneState clubZone;
+        public AuditoriumState auditorium;
         public string activeSection = "school"; // school · outside
         public int turnTracker;                 // เก็บเป็น turn + 1 (0 = ยังไม่เคย) เพื่อปลอดภัยกับเซฟเก่า
         public int weekTracker;                 // เลขสัปดาห์ล่าสุดที่รีเซ็ตโควตารายสัปดาห์

@@ -15,7 +15,9 @@ namespace ClassAndClan.Game
     /// </summary>
     public sealed partial class PlaceView
     {
-        public const string SheetOffice = "office", SheetProject = "project";
+        public const string SheetOffice = "office", SheetProject = "project", SheetMyBooks = "lib:mine", SheetFindBook = "lib:search";
+        /// <summary>ห้องโซน 2 กับ 3: ปราศรัย ทำป้าย ผังตึกไปคุยตามห้อง และประเด็นในโรงเรียน (ต่อท้ายด้วยรหัสประเด็น) · แผ่นของห้องเหล่านี้ยังไม่ได้ทำ</summary>
+        public const string SheetRally = "rally", SheetPoster = "poster", SheetCampus = "campus", SheetIssue = "issue:";
 
         readonly Action _afterClearance;
         VisualElement _fixQuiz;
@@ -23,14 +25,24 @@ namespace ClassAndClan.Game
 
         public static string FixKey(int term, int subject) => "fix:" + term + ":" + subject;
 
-        /// <summary>เปิดห้องพร้อมเรื่องที่จะทำ · open = แผ่นฝ่ายวิชาการ โครงงาน ชื่อคำร้อง เรื่องที่จะแก้ หรือครู ("t:รหัส")</summary>
+        /// <summary>เปิดห้องพร้อมเรื่องที่จะทำ · open = แผ่นฝ่ายวิชาการ โครงงาน หนังสือของฉัน ค้นหาหนังสือ ชื่อคำร้อง เรื่องที่จะแก้ หรือครู ("t:รหัส")</summary>
         public void GoToRoom(string placeId, string open)
         {
             var place = PlaceCatalog.FindPlace(placeId);
             if (place == null) return;
             OpenPlaceModal(place);
             if (string.IsNullOrEmpty(open)) return;
+            if (open == SheetCampus) { OpenCampusMap(); return; }
+            if (open == SheetRally || open == SheetPoster || open.StartsWith(SheetIssue)) return;
             if (open == SheetProject) OpenRoomSheet(LabText("card.project"), FillLabProjects);
+            else if (open == SheetMyBooks) OpenLibSheet("mine", FillMyBooks);
+            else if (open == SheetFindBook)
+            {
+                // โดนเชิญออกอยู่: ค้นหาไม่ได้ หน้าห้องบอกเองว่าเข้าได้อีกทีเมื่อไร
+                if (LibrarySystem.Banned(_state)) return;
+                _libOpenBook = null;
+                OpenLibSheet("search", FillSearch);
+            }
             else if (open.StartsWith("t:"))
             {
                 bool here = PlaceNpcPresence.GetOccupants(_state, placeId).Exists(o => o.Key == open);

@@ -134,6 +134,10 @@ namespace ClassAndClan.Game
         // ---------- ยืมและคืน ----------
 
         public static List<LibraryLoan> MyLoans(GameState s) => Get(s).loans.Where(l => l.borrower < 0).OrderBy(l => l.dueTurn).ToList();
+        /// <summary>เล่มที่อยู่ในมือผู้เล่น ใกล้ครบกำหนดคืนก่อน · loan = null เตรียมไว้ให้เล่มที่ซื้อเอง (ยังไม่มีร้านหนังสือ)</summary>
+        public static List<(BookDef book, LibraryLoan loan)> HeldBooks(GameState s)
+            => Get(s) == null ? new List<(BookDef, LibraryLoan)>()
+                : MyLoans(s).Select(l => (book: Find(l.bookId), loan: l)).Where(x => x.book != null).ToList();
         public static LibraryLoan MyLoan(GameState s, string bookId) => Get(s).loans.Find(l => l.borrower < 0 && l.bookId == bookId);
         public static int LateTurns(GameState s, LibraryLoan l) => Math.Max(0, Turn(s) - l.dueTurn);
         static int FineOf(GameState s, LibraryLoan l) => Math.Min(FineCap, LateTurns(s, l) * FinePerTurn);

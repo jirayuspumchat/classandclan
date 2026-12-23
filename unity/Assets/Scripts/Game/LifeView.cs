@@ -21,21 +21,26 @@ namespace ClassAndClan.Game
         CouncilView _council;
         RivalView _rival;
         FutureView _future;
+        ReadingView _reading;
+        readonly Action<string, string> _goToRoom;
         bool _inCouncil;
         bool _inRival;
         bool _inFuture;
+        bool _inReading;
 
-        public LifeView(GameState state, VisualElement host, Action<string> toast, Action onChanged, Action<Student> inspectStudent)
+        public LifeView(GameState state, VisualElement host, Action<string> toast, Action onChanged, Action<Student> inspectStudent,
+            Action<string, string> goToRoom)
         {
             _state = state;
             _host = host;
             _toast = toast;
             _onChanged = onChanged;
             _inspectStudent = inspectStudent;
+            _goToRoom = goToRoom;
             _page = Box("gm-page", "lf-page");
         }
 
-        CouncilView EnsureCouncil() => _council ?? (_council = new CouncilView(_state, _host, _toast, _onChanged, () => { _inCouncil = false; Refresh(); }, _inspectStudent));
+        CouncilView EnsureCouncil() => _council ?? (_council = new CouncilView(_state, _host, _toast, _onChanged, () => { _inCouncil = false; Refresh(); }, _inspectStudent, _goToRoom));
 
         public VisualElement Build()
         {
@@ -48,6 +53,7 @@ namespace ClassAndClan.Game
         public void OpenElectionModal(Action onDone) => EnsureCouncil().OpenElectionModal(onDone);
         public void OpenSessionModal(Action onDone) => EnsureCouncil().OpenSessionModal(onDone);
         public void OpenDramaModal(Action onDone) => EnsureCouncil().OpenDramaModal(onDone);
+        public void OpenRally(int action, string placeId, Action onDone) => EnsureCouncil().OpenRally(action, placeId, onDone);
 
         public void Refresh()
         {
@@ -66,6 +72,11 @@ namespace ClassAndClan.Game
             if (_inRival)
             {
                 _page.Add((_rival ?? (_rival = new RivalView(_state, () => { _inRival = false; Refresh(); }))).Build());
+                return;
+            }
+            if (_inReading)
+            {
+                _page.Add((_reading ?? (_reading = new ReadingView(_state, _host, _toast, _onChanged, () => { _inReading = false; Refresh(); }, _goToRoom))).Build());
                 return;
             }
             StudentCouncilSystem.Ensure(_state);
@@ -136,7 +147,40 @@ namespace ClassAndClan.Game
             Tap(cardF, () => { _inFuture = true; Refresh(); }, SfxId.Select);
             scroll.Add(cardF);
 
+            scroll.Add(BuildReadingCard());
+
             scroll.Add(Box("st-end"));
+        }
+
+        /// <summary>อ่านหนังสือ: บอกชื่อเล่มที่ถืออยู่ ถ้าไม่มีบอกวิธีหาหนังสือแทน</summary>
+        VisualElement BuildReadingCard()
+        {
+            const int maxTitles = 2;
+            var held = LibrarySystem.HeldBooks(_state);
+            var card = Box("lf-card");
+            card.name = "lf-reading";
+            var row = Box("lf-row");
+            var tile = Box("lf-tile", "reading");
+            tile.Add(EmojiLabel("📖", "lf-emoji"));
+            row.Add(tile);
+            var col = Box("lf-col");
+            col.Add(Text(PlaceView.LibText("life.title"), "lf-name", "bold"));
+            col.Add(Text(held.Count > 0 ? PlaceView.LibText("life.sub") : PlaceView.LibText("life.empty"), "lf-sub"));
+            for (int i = 0; i < held.Count && i < maxTitles; i++)
+                col.Add(Text(held[i].book.Title, "lf-book", "medium"));
+            if (held.Count > maxTitles) col.Add(Text(PlaceView.LibText("life.more", held.Count - maxTitles), "lf-sub"));
+            // เรียงเล่มที่ต้องคืนก่อนไว้หน้าสุดแล้ว
+            if (held.Count > 0 && held[0].loan != null)
+            {
+                var due = Text(PlaceView.DueText(_state, held[0].loan.dueTurn), "lf-chip", "bold");
+                due.EnableInClassList("warn", held[0].loan.dueTurn <= _state.clock.Turn);
+                col.Add(due);
+            }
+            row.Add(col);
+            row.Add(Icon(LineIconKind.ChevronRight, "lf-chev"));
+            card.Add(row);
+            Tap(card, () => { _inReading = true; Refresh(); }, SfxId.Select);
+            return card;
         }
     }
 }

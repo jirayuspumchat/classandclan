@@ -129,7 +129,7 @@ namespace ClassAndClan.EditorTools
                         shown.Add(ev.eventId);
                         if (ev.eventId == "sol_forgot_pe_kit") Check(StudyPlan.HasClassOnDay(health, g.clock.day), "forgotten PE kit only on a PE day");
                         if (ev.eventId == "sol_classroom_duty") Check(!ClassDutySystem.IsToday(g), "generic duty story stays off the player's duty day");
-                        if (def.Layer == "daily")
+                        if (def.Layer == "daily" && DailyStoryCatalog.Find(ev.eventId) == null) // เรื่องจากไฟล์ข้อมูลมีระยะพักของตัวเอง ตรวจใน DailyStoryChecks
                         {
                             string key = ev.eventId + "@" + ev.primaryStudentId;
                             Check(!lastSeen.TryGetValue(ev.eventId, out int e0) || now - e0 >= GameCatalog.DailyEventRestTurns, "daily story rests before returning: " + ev.eventId);

@@ -449,7 +449,7 @@ namespace ClassAndClan.Game
                         var dot = Icon(LineIconKind.Info, "ri-dmg-icon");
                         dot.EnableInClassList("warn", Warn(x, t.condition) || k.damage >= 15 || k.escalated);
                         row.Add(dot);
-                        string label = RoomText("cause." + k.id);
+                        string label = Loc.Get(RoomDamageCatalog.CauseKey(k.id));
                         if (k.culpritId >= 0)
                         {
                             var culprit = _state.world.students.Find(z => z != null && z.id == k.culpritId);
@@ -520,6 +520,9 @@ namespace ClassAndClan.Game
 
         /// <summary>แถวตัวเลือก: ชื่อตัวหนา บรรทัดรอง (ข้อความหรือแถบไอคอน) ลูกศรขวา = ทำทันที (#239)</summary>
         VisualElement Option(VisualElement parent, string label, string sub, string blockerText, Action run, VisualElement badges = null)
+            => OptionRow(parent, label, sub, blockerText, run, _toast, badges);
+
+        internal static VisualElement OptionRow(VisualElement parent, string label, string sub, string blockerText, Action run, Action<string> toast, VisualElement badges = null)
         {
             var row = Box("ri-opt");
             row.EnableInClassList("off", blockerText != null);
@@ -542,7 +545,7 @@ namespace ClassAndClan.Game
             row.Add(Icon(LineIconKind.ChevronRight, "ri-opt-chev"));
             Tap(row, () =>
             {
-                if (blockerText != null) { _toast?.Invoke(blockerText); return; }
+                if (blockerText != null) { toast?.Invoke(blockerText); return; }
                 run();
             });
             parent.Add(row);
@@ -585,7 +588,7 @@ namespace ClassAndClan.Game
                 var r = RoomDamageCatalog.RepairFor(k.id);
                 if (r == null) continue;
                 var group = Box("ri-cause");
-                string headTxt = RoomText("cause." + k.id);
+                string headTxt = Loc.Get(RoomDamageCatalog.CauseKey(k.id));
                 if (k.escalated) headTxt += "  " + RoomText("dmg.escalated");
                 else if (k.patched) headTxt += "  " + RoomText("dmg.patched");
                 group.Add(Text(headTxt, "ri-cause-name", "bold"));
@@ -796,7 +799,7 @@ namespace ClassAndClan.Game
             {
                 var captured = def;
                 string why = RoomInteractSystem.Blocker(_state, x.id, unit, captured.Id);
-                Option(body, RoomText("int." + captured.Id), null, why != null ? Loc.Get(why) : null,
+                Option(body, Loc.Get(RoomDamageCatalog.InteractKey(captured)), null, why != null ? Loc.Get(why) : null,
                     () => RunInteract(inv, x, unit, captured, name, rerender), InteractBadges(captured));
             }
 
@@ -1085,7 +1088,7 @@ namespace ClassAndClan.Game
             else if (o.UsedCheck && o.CheckGrade < 0) headline += " " + RoomText("int_res.slip");
             if (o.Diminished) headline += " " + RoomText("int_res.diminished");
             SfxPlayer.Play(o.MateHateDelta > 0 ? SfxId.None : SfxId.Positive);
-            ShowResult(RoomText("int." + def.Id), headline, Deltas(before, inv, x, unit, o), ShowLibraryNotice, o.Mate,
+            ShowResult(Loc.Get(RoomDamageCatalog.InteractKey(def)), headline, Deltas(before, inv, x, unit, o), ShowLibraryNotice, o.Mate,
                 tone: o.MateCloseDelta + o.MateTrustDelta + o.MateRespectDelta - o.MateHateDelta, irritated: o.MateHateDelta > 0);
         }
 
@@ -1099,7 +1102,7 @@ namespace ClassAndClan.Game
                 return;
             }
             AfterAction(rerender);
-            string headline = o.Damaged ? RoomText("res.risky_broke", RoomText("cause." + o.CauseId)) : RoomText("res.risky_safe");
+            string headline = o.Damaged ? RoomText("res.risky_broke", Loc.Get(RoomDamageCatalog.CauseKey(o.CauseId))) : RoomText("res.risky_safe");
             if (o.CaughtBy != null) headline = Loc.Format(o.Paid > 0 ? "game.staff.res.caught_paid" : "game.staff.res.caught", GameText.TeacherName(o.CaughtBy));
             var who = o.ConfrontId >= 0 ? _state.world.students.Find(s => s != null && s.id == o.ConfrontId) : null;
             SfxPlayer.Play(o.Damaged || o.CaughtBy != null ? SfxId.None : SfxId.Positive);

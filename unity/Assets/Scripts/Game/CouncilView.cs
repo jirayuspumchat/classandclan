@@ -27,6 +27,7 @@ namespace ClassAndClan.Game
         readonly Action _onChanged;
         readonly Action _onBack;
         readonly Action<Student> _inspectStudent;
+        readonly Action<string, string> _goToRoom;
 
         readonly VisualElement _page;
         VisualElement _content;
@@ -35,8 +36,10 @@ namespace ClassAndClan.Game
         string _seg = "overview";
         int _resultYear = -1;
 
-        public CouncilView(GameState state, VisualElement host, Action<string> toast, Action onChanged, Action onBack, Action<Student> inspectStudent)
+        public CouncilView(GameState state, VisualElement host, Action<string> toast, Action onChanged, Action onBack, Action<Student> inspectStudent,
+            Action<string, string> goToRoom)
         {
+            _goToRoom = goToRoom;
             _state = state;
             _host = host;
             _toast = toast;
@@ -216,8 +219,23 @@ namespace ClassAndClan.Game
                 foreach (var p in gov.policies) pol.Add(Chip(Loc.Get("game.council.policy." + p)));
                 g.Add(pol);
                 foreach (var p in gov.policies) g.Add(Text(Loc.Get("game.council.policy." + p) + ": " + Loc.Get("game.council.fx." + p), "cv-sub"));
+                AddPromises(g, StudentCouncilSystem.PromiseChanges(_state));
             }
             _content.Add(g);
+
+            // เรื่องที่คนในโรงเรียนพูดถึง แตะแล้วไปห้องที่มีปัญหา
+            var issues = SchoolIssueSystem.Live(_state);
+            if (issues.Count > 0)
+            {
+                var ic = Card();
+                ic.Add(Text(Loc.Get("game.issue.head"), "cv-h3", "bold"));
+                foreach (var x in issues.Take(3))
+                {
+                    var issue = x;
+                    ic.Add(SchoolIssueWidgets.Row(_state, issue, () => _goToRoom?.Invoke(SchoolIssueSystem.Def(issue.id).Place, PlaceView.SheetIssue + issue.id)));
+                }
+                _content.Add(ic);
+            }
 
             // สถานะของผู้เล่น
             int mine = StudentCouncilSystem.PlayerParty(_state);
@@ -290,15 +308,17 @@ namespace ClassAndClan.Game
             var card = Card();
             card.Add(Text(Loc.Get("game.council.campaign"), "cv-h3", "bold"));
             card.Add(Text(Loc.Format("game.council.campaign_pts", p?.campaign ?? 0), "cv-sub"));
+            // แท็บนี้เป็นที่ดู การหาเสียงแต่ละแบบไปทำที่ห้องจริง
             for (int i = 0; i < StudentCouncilSystem.CampaignActions.Length; i++)
             {
                 int a = i;
                 bool used = StudentCouncilSystem.UsedNow(_state, a);
-                bool afford = _state.player.energy >= StudentCouncilSystem.CostOf(a);
                 var row = Box("cv-opt");
+                bool afford = CommonRoomSystem.NewRoomsOpen || _state.player.energy >= StudentCouncilSystem.CostOf(a);
                 row.EnableInClassList("disabled", used || !afford);
                 var left = Box("cv-col");
                 left.Add(Text(Loc.Get("game.council.act." + StudentCouncilSystem.CampaignActions[a]), "cv-name", "bold"));
+                if (CommonRoomSystem.NewRoomsOpen) left.Add(Text(Loc.Get("game.council.at." + StudentCouncilSystem.CampaignActions[a]), "cv-sub"));
                 var meta = Box("cv-chips");
                 meta.Add(Chip(Loc.Get("game.skill." + StudentCouncilSystem.SkillOf(a))));
                 meta.Add(Chip(Loc.Format("game.sev.cost", StudentCouncilSystem.CostOf(a))));
@@ -306,19 +326,41 @@ namespace ClassAndClan.Game
                 left.Add(meta);
                 row.Add(left);
                 if (used) row.Add(Chip(Loc.Get("game.council.used"), "warn"));
-                else if (afford)
-                    Tap(row, () =>
-                    {
-                        if (StudentCouncilSystem.IsRally(a)) { OpenRallyModal(a); return; }
-                        var f = StudentCouncilSystem.Campaign(_state, a);
-                        if (f != Fail.None) _toast?.Invoke(Err(f));
-                        else SfxPlayer.Play(SfxId.Positive);
-                        Changed();
-                        Refresh();
-                    }, SfxId.None);
+                else if (!CommonRoomSystem.NewRoomsOpen)
+                {
+                    // ห้องจริงยังไม่เปิด ทำจากแท็บนี้แบบเดิมไปก่อน
+                    if (afford)
+                        Tap(row, () =>
+                        {
+                            if (StudentCouncilSystem.IsRally(a)) { OpenRally(a, null, null); return; }
+                            var f = StudentCouncilSystem.Campaign(_state, a);
+                            if (f != Fail.None) _toast?.Invoke(Err(f));
+                            else SfxPlayer.Play(SfxId.Positive);
+                            Changed();
+                            Refresh();
+                        }, SfxId.None);
+                }
+                else
+                {
+                    row.Add(Icon(LineIconKind.ChevronRight, "ri-opt-chev"));
+                    var (place, sheet) = a == StudentCouncilSystem.PosterAction ? (PlaceCatalog.PlaceClubZone, PlaceView.SheetPoster)
+                        : a == StudentCouncilSystem.DoorAction ? (PlaceCatalog.PlaceClassroom, PlaceView.SheetCampus)
+                        : (PlaceCatalog.PlaceAuditorium, PlaceView.SheetRally);
+                    Tap(row, () => _goToRoom?.Invoke(place, sheet), SfxId.Select);
+                }
                 card.Add(row);
             }
             return card;
+        }
+
+        /// <summary>ห้องที่รัฐบาลสัญญาไว้ ดีขึ้นหรือแย่ลงเท่าไรตั้งแต่วันที่ได้เป็นรัฐบาล</summary>
+        void AddPromises(VisualElement host, List<(string placeId, int change)> list)
+        {
+            if (list.Count == 0) return;
+            host.Add(Text(Loc.Get("game.council.promise.head"), "cv-sub"));
+            foreach (var (placeId, change) in list)
+                host.Add(KeyValue(Loc.Get("game.place." + placeId + ".title"), change == 0 ? Loc.Get("game.council.promise.same")
+                    : Loc.Format(change > 0 ? "game.council.promise.up" : "game.council.promise.down", Math.Abs(change))));
         }
 
         // ================= พรรคของฉัน =================
@@ -944,16 +986,63 @@ namespace ClassAndClan.Game
 
         // ---------- มินิเกมปราศรัย / ดีเบต ----------
 
-        void OpenRallyModal(int action)
+        Action _afterRally;
+
+        /// <summary>เริ่มจากห้องที่ใช้จริง: ปราศรัยที่หอประชุมหรือโรงอาหาร ดีเบตที่หอประชุม · จบแล้วเรียก onDone ให้หน้าห้องวาดใหม่</summary>
+        public void OpenRally(int action, string placeId, Action onDone)
         {
-            var f = StudentCouncilSystem.RallyBegin(_state, action);
-            if (f != Fail.None) { _toast?.Invoke(Err(f)); return; }
+            if (placeId == null)
+            {
+                var f = StudentCouncilSystem.RallyBegin(_state, action);
+                if (f != Fail.None) { _toast?.Invoke(Err(f)); return; }
+                _afterRally = onDone;
+                Changed();
+                RallyRound(action, 0, 0);
+                return;
+            }
+            string why = AuditoriumSystem.RallyBlocker(_state, action, placeId);
+            if (why != null || !AuditoriumSystem.BeginRally(_state, action, placeId))
+            {
+                _toast?.Invoke(DaySlotSystem.WhyText(_state, why ?? RoomActs.WhyUsed));
+                return;
+            }
+            _afterRally = onDone;
             Changed();
             RallyRound(action, 0, 0);
         }
 
+        /// <summary>ไมค์ดับกลางเวที เกิดแทนคำถามของรอบนั้น</summary>
+        void RallyMic(int action, int round, int total)
+        {
+            int mine = StudentCouncilSystem.PlayerParty(_state);
+            var (_, body) = OpenModal(Loc.Get("game.council.act." + StudentCouncilSystem.CampaignActions[action]), false);
+            body.Add(Text(Loc.Format("game.council.rally.round", round + 1, StudentCouncilSystem.RallyRounds(action)), "cv-sub"));
+            var q = Box("cv-champ");
+            q.style.backgroundColor = Hex(StudentCouncilSystem.PartyColor(_state, mine));
+            q.Add(EmojiLabel("🎤", "cv-champ-emoji"));
+            var col = Box("cv-col");
+            col.Add(Text(Loc.Get("game.aud.mic.title"), "cv-champ-txt", "bold"));
+            q.Add(col);
+            body.Add(q);
+            body.Add(Text(Loc.Get("game.aud.mic.body"), "cv-sub"));
+            foreach (var ch in new[] { "voice", "clap", "wait" })
+            {
+                string choice = ch, why = AuditoriumSystem.MicBlocker(_state, ch);
+                var btn = SocialModals.ChoiceButton(Loc.Get("game.aud.mic.c." + choice), "mint", null, choice == "clap" ? new[] { "leadership" } : null,
+                    why != null ? Loc.Get(why) : null);
+                body.Add(btn);
+                if (why != null) continue;
+                Tap(btn, () =>
+                {
+                    int pts = AuditoriumSystem.MicPoints(_state, choice);
+                    RallyFeedback(action, round, total + pts, pts, Loc.Get("game.aud.mic.r." + choice), null);
+                }, SfxId.Select);
+            }
+        }
+
         void RallyRound(int action, int round, int total)
         {
+            if (AuditoriumSystem.MicFails(_state, action, round)) { RallyMic(action, round, total); return; }
             int mine = StudentCouncilSystem.PlayerParty(_state);
             var party = StudentCouncilSystem.PartyAt(_state, mine);
             int rounds = StudentCouncilSystem.RallyRounds(action);
@@ -977,20 +1066,18 @@ namespace ClassAndClan.Game
             foreach (var o in StudentCouncilSystem.RallyOptions(_state, action, round))
             {
                 string opt = o;
-                var row = Box("cv-opt");
-                var col = Box("cv-col");
-                col.Add(Text(Loc.Get("game.council.rally.a." + opt), "cv-name", "bold"));
-                row.Add(col);
-                Tap(row, () =>
+                var btn = SocialModals.ChoiceButton(Loc.Get("game.council.rally.a." + opt), "mint");
+                Tap(btn, () =>
                 {
                     int pts = StudentCouncilSystem.RallyPick(_state, action, round, opt);
-                    RallyFeedback(action, round, total + pts, pts, opt);
+                    bool proof = StudentCouncilSystem.RallyProof(_state, action, round, opt);
+                    RallyFeedback(action, round, total + pts, pts, Loc.Get("game.council.rally.a." + opt), proof ? Loc.Get("game.council.rally.proof") : null);
                 }, SfxId.Select);
-                body.Add(row);
+                body.Add(btn);
             }
         }
 
-        void RallyFeedback(int action, int round, int total, int pts, string picked)
+        void RallyFeedback(int action, int round, int total, int pts, string answered, string note)
         {
             int rounds = StudentCouncilSystem.RallyRounds(action);
             var (card, body) = OpenModal(Loc.Get("game.council.act." + StudentCouncilSystem.CampaignActions[action]), false);
@@ -1002,7 +1089,8 @@ namespace ClassAndClan.Game
             col.Add(Text(Loc.Format("game.council.rally.pts", pts, StudentCouncilSystem.RallyMaxPerRound), "cv-champ-sub"));
             stamp.Add(col);
             body.Add(stamp);
-            body.Add(Text(Loc.Get("game.council.rally.a." + picked), "cv-sub"));
+            body.Add(Text(answered, "cv-sub"));
+            if (note != null) body.Add(Text(note, "cv-sub"));
             bool last = round + 1 >= rounds;
             body.Add(Btn(Loc.Get(last ? "game.council.rally.finish" : "game.sev.continue"), () =>
             {
@@ -1020,7 +1108,15 @@ namespace ClassAndClan.Game
             int max = StudentCouncilSystem.RallyRounds(action) * StudentCouncilSystem.RallyMaxPerRound;
             body.Add(KeyValue(Loc.Get("game.council.rally.score"), total + "/" + max));
             body.Add(KeyValue(Loc.Get("game.council.campaign"), "+" + gain));
-            body.Add(Btn(Loc.Get("game.sev.continue"), () => { CloseOverlay(); Changed(); Refresh(); }));
+            body.Add(Btn(Loc.Get("game.sev.continue"), () =>
+            {
+                CloseOverlay();
+                Changed();
+                Refresh();
+                var done = _afterRally;
+                _afterRally = null;
+                done?.Invoke();
+            }));
         }
 
         // ---------- ข่าวและดราม่าช่วงหาเสียง ----------
@@ -1088,6 +1184,7 @@ namespace ClassAndClan.Game
             body.Add(Text(Loc.Get("game.council.sess." + id + ".intro"), "cv-sub"));
             body.Add(Text(Loc.Format("game.council.sess_side", Loc.Get(inGov ? "game.council.side.gov" : "game.council.side.opp"), c.approval), "cv-sub"));
             body.Add(Text(Loc.Format("game.council.energy_left", _state.player.energy), "cv-sub"));
+            if (id == "review") AddPromises(body, StudentCouncilSystem.PromiseChanges(_state));
             string[] choices = { "support", "debate", "abstain" };
             foreach (var ch in choices)
             {
@@ -1122,6 +1219,7 @@ namespace ClassAndClan.Game
             stamp.Add(col);
             body.Add(stamp);
             body.Add(KeyValue(Loc.Get("game.council.approval"), (o.ApprovalDelta >= 0 ? "+" : "") + o.ApprovalDelta));
+            AddPromises(body, o.Promises);
             if (o.Fell) body.Add(Text(Loc.Format("game.council.sess.fell", o.NewPresident), "cv-err"));
             body.Add(Btn(Loc.Get("game.sev.continue"), () => { CloseOverlay(); Changed(); onDone?.Invoke(); }));
         }

@@ -476,6 +476,14 @@ namespace ClassAndClan.Game
             return Loc.Format("game.npc.life.mood.ok", nick);
         }
 
+        /// <summary>ปัญหาที่เขาเจออยู่ตอนนี้เป็นหนึ่งประโยค ไม่มีคำใบ้ว่าควรช่วยอย่างไร</summary>
+        public static string ProblemLine(GameState state, Student s)
+        {
+            if (string.IsNullOrEmpty(s?.problem)) return "";
+            bool person = s.problem == "fight" || s.problem == "left_out" || s.problem == "heartbroken" || s.problem == "bullied" || s.problem == "depressed";
+            return Loc.Format("game.npc.life.problem." + s.problem, GameText.Nick(s), ArgText(state, person ? "s" : "subj", s.problemArg));
+        }
+
         public static string GoalText(GameState state, Student s)
         {
             var g = s?.personalGoal;

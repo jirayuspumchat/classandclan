@@ -50,7 +50,7 @@ namespace ClassAndClan.Game
     /// คำนวณรายชื่อ NPC ประจำแต่ละสถานที่ในโซน 1 แบบ Deterministic ตาม (seed + turn + placeId)
     /// รีเฟรชหน้าซ้ำในเทิร์นเดิมจะได้คนชุดเดิมเสมอ และหมุนเวียนตามธรรมชาติเมื่อขึ้นวันใหม่
     /// </summary>
-    public static class PlaceNpcPresence
+    public static partial class PlaceNpcPresence
     {
         public static List<PlaceOccupant> GetOccupants(GameState state, string placeId)
         {
@@ -70,6 +70,9 @@ namespace ClassAndClan.Game
                     break;
                 case PlaceCatalog.PlaceTeachersRoom:
                     BuildTeachersRoom(state, list);
+                    break;
+                default:
+                    if (CommonRoomSystem.IsCommon(placeId)) BuildCommonRoom(state, placeId, list);
                     break;
             }
             return list;

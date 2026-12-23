@@ -210,6 +210,14 @@ namespace ClassAndClan.UI
         ItemTrMicrowave,
         ItemTrSnacks,
         ItemTrSuggestion,
+
+        // ห้องโซน 2 กับโซน 3 ช่วงเวลาในวัน และของในห้องเหล่านั้น (วาดใน LineIconRooms.cs)
+        PlaceCafeteria, PlaceCoop, PlaceInfirmary, PlaceToilets, PlaceSports, PlaceClubZone, PlaceAuditorium,
+        SlotLunch, SlotAfter, ItemBag, ItemFoodStall, ItemNoodle, ItemDrink, ItemFruit, ItemIceCream, ItemPlate, ItemDiningTable,
+        ItemTray, ItemWaterTap, ItemCashier, ItemUniform, ItemKeychain, ItemPoster, ItemCrate, ItemHeightScale, ItemBed,
+        ItemPillow, ItemPlaster, ItemPurifier, ItemMirror, ItemToilet, ItemPipe, ItemPaperRoll, ItemPitch, ItemNet, ItemHoop,
+        ItemBall, ItemRacket, ItemDumbbell, ItemMat, ItemUmbrella, ItemShower, ItemDrum, ItemStage, ItemPodium, ItemMixer,
+        ItemTheaterSeat, ItemSpotlight, ItemPhotoArch,
     }
 
     /// <summary>
@@ -842,6 +850,9 @@ namespace ClassAndClan.UI
                     break;
                 case LineIconKind.MateActivity:
                     DrawDuoMateActivity(p, P, k, duo);
+                    break;
+                default:
+                    DrawRoomIcon(_kind, p, P, k, duo);
                     break;
             }
         }

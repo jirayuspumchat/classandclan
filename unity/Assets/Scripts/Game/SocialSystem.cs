@@ -108,6 +108,8 @@ namespace ClassAndClan.Game
             if (soc.delayedQueue == null) soc.delayedQueue = new List<DelayedConsequence>();
             if (soc.pendingEvent == null) soc.pendingEvent = new PendingSocialEvent();
             if (soc.eventQueue == null) soc.eventQueue = new List<PendingSocialEvent>();
+            if (soc.storyLog == null) soc.storyLog = new List<StoryMark>();
+            if (soc.storyFollowUps == null) soc.storyFollowUps = new List<StoryFollowUp>();
             if (soc.recentEventIds == null) soc.recentEventIds = new List<string>();
             if (soc.eventCooldowns == null) soc.eventCooldowns = new List<EventCooldown>();
             if (soc.promises == null) soc.promises = new List<PromiseRecord>();
@@ -3060,12 +3062,13 @@ namespace ClassAndClan.Game
         /// <summary>เรื่องที่แต่ละคนมีเหตุของตัวเองกับผู้เล่น จึงเกิดซ้ำในเทิร์นเดียวกันได้ถ้าเป็นคนละคน</summary>
         static bool RepeatsPerPerson(string eventId) => eventId == "react_debt_confront" || eventId == "react_gossip_confront";
 
-        static string PersonKey(string eventId, int studentId) => eventId + "@" + studentId;
+        internal static string PersonKey(string eventId, int studentId) => eventId + "@" + studentId;
 
         /// <summary>หัวข้อของเรื่อง เหตุการณ์ที่เล่าเรื่องทำนองเดียวกันใช้หัวข้อเดียวกัน จะได้ไม่เจอสองใบติดกันในเทิร์นเดียว</summary>
         static string EventTopic(string eventId, int primaryId)
         {
             if (RepeatsPerPerson(eventId)) return PersonKey(eventId, primaryId);
+            if (DailyStoryCatalog.Find(eventId) is StoryDef story) return story.Topic;
             switch (eventId)
             {
                 case "react_teacher_warning": case "react_parent_pressure": case "react_strict_family_warn": return "grades";
@@ -3084,11 +3087,11 @@ namespace ClassAndClan.Game
 
         /// <summary>ระยะห้ามซ้ำของเรื่อง: เรื่องประจำวันวนกลับมาได้เร็วกว่าเพราะเปลี่ยนคน ยกเว้นย้ายที่นั่งที่ครูไม่ประกาศบ่อย</summary>
         static int EventRestTurns(SocialCatalog.SocialEventDef def) =>
-            def.Layer != "daily" ? def.CooldownTurns
+            def.Layer != "daily" || DailyStoryCatalog.Find(def.Id) != null ? def.CooldownTurns
             : def.Id == "sol_seat_swap_drama" ? def.CooldownTurns * 2 : GameCatalog.DailyEventRestTurns;
 
         /// <summary>ต่อคิวเหตุการณ์ คืน false เมื่อจะซ้ำโดยไม่มีเหตุ (เรื่องเดิมเพิ่งเกิด หัวข้อซ้ำ หรือคนนี้มีการ์ดแล้วในเทิร์นนี้)</summary>
-        internal static bool TryQueueEvent(GameState state, string eventId, int p1Id, int p2Id, int arcStage = 0, string ctx = "")
+        internal static bool TryQueueEvent(GameState state, string eventId, int p1Id, int p2Id, int arcStage = 0, string ctx = "", int teacherId = -1)
         {
             var def = SocialCatalog.FindEvent(eventId);
             if (def == null) return false;
@@ -3099,6 +3102,8 @@ namespace ClassAndClan.Game
             if (arcStage <= 1 && IsEventOnCooldown(state, restKey, turn)) return false;
             string topic = EventTopic(eventId, p1Id);
             if (soc.eventQueue.Any(e => EventTopic(e.eventId, e.primaryStudentId) == topic)) return false;
+            // ครูคนเดิมมีเรื่องเดียวต่อเทิร์นเหมือนเพื่อน
+            if (teacherId >= 0 && soc.eventQueue.Any(e => e.teacherId == teacherId || e.eventId == "react_teacher_warning")) return false;
             if (HasRealPerson(def))
             {
                 if (RemembersPerson(def) && IsEventOnCooldown(state, PersonKey(eventId, p1Id), turn)) return false;
@@ -3109,6 +3114,7 @@ namespace ClassAndClan.Game
             RecordEventShown(state, eventId, 0);
             StartCooldown(soc, restKey, turn, EventRestTurns(def));
             if (RemembersPerson(def)) StartCooldown(soc, PersonKey(eventId, p1Id), turn, def.CooldownTurns * 2);
+            if (def.Layer == "daily") DailyStorySystem.Log(state, eventId, p1Id);
             soc.eventQueue.Add(new PendingSocialEvent
             {
                 active = true,
@@ -3118,6 +3124,7 @@ namespace ClassAndClan.Game
                 turnKey = turn + 1,
                 arcStage = arcStage,
                 contextTag = ctx ?? "",
+                teacherId = teacherId,
             });
             return true;
         }
@@ -3151,6 +3158,7 @@ namespace ClassAndClan.Game
         public static void RollPostTurnEvents(GameState state, Random rng)
         {
             var soc = Ensure(state);
+            DailyStorySystem.ApplyAftermath(state); // ผลระยะยาวของเรื่องก่อน ๆ เล่าในเรื่องราวของวัน ไม่เด้งการ์ด
             var st = state.study;
             // วันสอบ วันเลื่อนชั้น และวันแจกสมุดพก เป็นวันของเรื่องนั้น เรื่องอื่นรอวันถัดไป
             if (st != null && (st.pendingExamKind != StudyPlan.ExamNone
@@ -3175,7 +3183,10 @@ namespace ClassAndClan.Game
             QueueReactiveEvents(state, soc, turn, pool, rng);
             // 2. เรื่องต่อเนื่องหลายตอน
             QueueArcEvent(state, soc, turn, pool, rng);
-            // 3. เรื่องประจำวัน
+            DailyStorySystem.QueueParts(state);
+            // 3. เรื่องบังเอิญที่นาน ๆ เกิดที แล้วเรื่องประจำวัน
+            var busy = PeopleWithCards(state);
+            DailyStorySystem.RollRare(state, pool.Where(s => !busy.Contains(s.id)).ToList(), turn, rng);
             QueueDailyEvents(state, turn, pool, rng);
         }
 
@@ -3234,7 +3245,7 @@ namespace ClassAndClan.Game
             var busy = PeopleWithCards(state);
             var free = pool.Where(s => !busy.Contains(s.id)).ToList();
 
-            var options = new List<(SocialCatalog.SocialEventDef def, List<Student> people, int w)>();
+            var options = new List<(string id, StoryDef story, List<Student> people, int w)>();
             foreach (var d in SocialCatalog.RandomEvents)
             {
                 if (d.Layer != "daily" || wInTerm < d.MinWeek || wInTerm > d.MaxWeek || IsEventOnCooldown(state, d.Id, turn)) continue;
@@ -3249,10 +3260,11 @@ namespace ClassAndClan.Game
                 if (d.Id.StartsWith("dilemma_") && hasPendingWork) w += 8;
                 if (d.Id.StartsWith("sol_") && phase == 0) w += 8;
                 if (d.Id == "npc_ask_study_help") w = phase >= 1 ? 18 : 12;
-                // เรื่องที่เพิ่งเห็นไม่นานมีโอกาสน้อยลง ให้เรื่องที่ไม่ได้เจอนานขึ้นมาก่อน
-                if (IsEventRecentlyShown(state, d.Id)) w = Math.Max(1, w / 4);
-                options.Add((d, people, w));
+                // เรื่องที่ยังไม่เคยเจอมาก่อน เรื่องที่เพิ่งเห็นมีโอกาสน้อย แล้วค่อยเพิ่มตามเวลาที่ผ่านไป
+                options.Add((d.Id, null, people, DailyStorySystem.FreshWeight(state, d.Id, w)));
             }
+            foreach (var (story, people, w) in DailyStorySystem.Options(state, free, turn))
+                if (!soc.eventQueue.Any(e => EventTopic(e.eventId, e.primaryStudentId) == story.Topic)) options.Add((story.Id, story, people, w));
             if (options.Count == 0) return false;
 
             int roll = rng.Next(options.Sum(o => o.w));
@@ -3262,7 +3274,8 @@ namespace ClassAndClan.Game
                 if (roll < o.w) { pick = o; break; }
                 roll -= o.w;
             }
-            return TryQueueEvent(state, pick.def.Id, pick.people[rng.Next(pick.people.Count)].id, -1);
+            if (pick.story != null) return DailyStorySystem.TryQueue(state, pick.story, pick.people, rng);
+            return TryQueueEvent(state, pick.id, pick.people[rng.Next(pick.people.Count)].id, -1);
         }
 
         /// <summary>วันนี้เรื่องนี้เกิดขึ้นได้จริงไหม เช่น ลืมชุดพละเฉพาะวันที่มีคาบพละ</summary>
@@ -3430,7 +3443,7 @@ namespace ClassAndClan.Game
             }
         }
 
-        static void AddGroupPopularity(GameState state, int delta, int specificGroup = -1)
+        internal static void AddGroupPopularity(GameState state, int delta, int specificGroup = -1)
         {
             if (delta == 0 || state?.player?.reputation == null) return;
             int maxStudentGroups = Math.Min(CreationCatalog.Groups.Length, state.player.reputation.Length);
@@ -3448,6 +3461,7 @@ namespace ClassAndClan.Game
             var soc = Ensure(state);
             var ev = soc.pendingEvent;
             if (ev == null || !ev.active) return default;
+            if (DailyStoryCatalog.Find(ev.eventId) is StoryDef story) return DailyStorySystem.Resolve(state, ev, story, choiceId);
 
             ev.active = false;
             int turn = state.clock.Turn;

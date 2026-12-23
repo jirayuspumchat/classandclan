@@ -12,6 +12,13 @@ namespace ClassAndClan.Game
         LibCounter, LibShelves, LibSeats, LibMedia, LibAir, LibEntrance,
         LabBench, LabChem, LabTools, LabMake, LabSafety, LabSystems,
         TrDesks, TrCounter, TrOffice, TrLounge, TrWaiting, TrSystems,
+        CafStalls, CafDrinks, CafCounter, CafTables, CafWash, CafAir,
+        CoopCounter, CoopStationery, CoopUniform, CoopSnacks, CoopGifts, CoopStock,
+        InfDesk, InfBeds, InfMeds, InfCare, InfCalm, InfAir,
+        ToiSinks, ToiStalls, ToiWalls, ToiPlumbing, ToiAir, ToiEntry,
+        SpoField, SpoGym, SpoGear, SpoFit, SpoStands, SpoLocker,
+        ClbHall, ClbMusic, ClbArt, ClbMind, ClbStorage, ClbLounge,
+        AudStage, AudBooth, AudSeats, AudBackstage, AudFoyer, AudAir,
     }
 
     /// <summary>

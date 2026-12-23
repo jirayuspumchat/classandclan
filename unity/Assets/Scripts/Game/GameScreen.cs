@@ -79,7 +79,8 @@ namespace ClassAndClan.Game
             Root,
             Toast,
             () => SyncOtherViews("life"),
-            st => EnsurePeopleView().OpenStudentProfile(st, SyncViews)));
+            st => EnsurePeopleView().OpenStudentProfile(st, SyncViews),
+            GoToRoom));
 
         PeopleView EnsurePeopleView() => _peopleView ?? (_peopleView = new PeopleView(_state, Root, ShowActivityFeed, ShowPeopleTab, SyncViews));
 
@@ -107,7 +108,8 @@ namespace ClassAndClan.Game
             s => EnsurePeopleView().OpenStudentProfile(s, SyncViews),
             Toast,
             () => SyncOtherViews("places"),
-            CheckPendingExamOrReport));
+            CheckPendingExamOrReport,
+            (action, placeId, done) => EnsureLifeView().OpenRally(action, placeId, done)));
 
         StudyView EnsureStudyView() => _studyView ?? (_studyView = new StudyView(
             _state,
@@ -118,7 +120,7 @@ namespace ClassAndClan.Game
             () => SyncOtherViews("study"),
             GoToRoom));
 
-        /// <summary>ปุ่ม "ไปห้องพักครู" หรือ "ไปทำที่แล็บ" จากแท็บการเรียน: สลับแท็บแล้วเปิดห้องรอไว้</summary>
+        /// <summary>ปุ่ม "ไปห้องพักครู" หรือ "ไปทำที่แล็บ" จากแท็บการเรียน และ "ยืมที่ห้องสมุด" จากแท็บชีวิต: สลับแท็บแล้วเปิดห้องรอไว้</summary>
         void GoToRoom(string placeId, string open)
         {
             _studyView?.CloseOverlay();

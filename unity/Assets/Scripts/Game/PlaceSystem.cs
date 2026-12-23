@@ -13,6 +13,8 @@ namespace ClassAndClan.Game
         public string Summary = "";
         public readonly List<string> Chips = new List<string>();
         public bool NegativeNote;
+        /// <summary>ผลของเรื่องในห้องโซน 2 กับ 3 หน้าจอขึ้นเป็นการ์ดผลลอยที่มีหน้าคน</summary>
+        public RoomOutcome Room;
         internal int TeacherClose, TeacherRespect;
     }
 
@@ -1148,7 +1150,7 @@ namespace ClassAndClan.Game
             return Loc.Get("game.skill." + GameCatalog.Skills[idx]);
         }
 
-        static void IncrementCounter(List<PlaceActionCounter> list, string id)
+        internal static void IncrementCounter(List<PlaceActionCounter> list, string id)
         {
             foreach (var c in list)
             {
@@ -1162,7 +1164,7 @@ namespace ClassAndClan.Game
         }
 
         /// <summary>นับว่ามาที่นี่ครั้งหนึ่ง (ห้องที่มีระบบของตัวเองเรียกเอง)</summary>
-        internal static void NoteVisit(GameState state, string placeId)
+        public static void NoteVisit(GameState state, string placeId)
         {
             var ps = Ensure(state);
             if (ps != null) RecordVisit(ps, placeId, state.clock.Turn);

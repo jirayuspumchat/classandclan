@@ -199,7 +199,12 @@ namespace ClassAndClan.Game
         public const int DailyEventChanceFirstWeek = 70;                          // 3 เทิร์นแรกของเกม
         public static readonly int[] DailyEventChancePct = { 60, 65, 70 };        // ใบแรก: สัปดาห์ 1–3 · 4–10 · 11–20 ของเทอม
         public const int DailyEventChainPct = 55;                                 // ใบถัดไปเหลือกี่ % ของโอกาสใบก่อนหน้า
-        public const int DailyEventRestTurns = 8;                                 // เรื่องเดิมกลับมาได้หลังกี่เทิร์น และต้องเป็นคนอื่น
+        public const int DailyEventRestTurns = 15;                                // เรื่องเดิมกลับมาได้หลังกี่เทิร์น และต้องเป็นคนอื่น (เรื่องในไฟล์ข้อมูลตั้งเองรายเรื่อง)
+        public const int StoryUnseenBoost = 3;                                    // เรื่องที่ยังไม่เคยเจอมีน้ำหนักกี่เท่า
+        public const int StoryHeavyGapTurns = 4;                                  // เรื่องกระทบชีวิตและเรื่องหลายเทิร์นเริ่มห่างกันอย่างน้อยกี่เทิร์น
+        public const int StoryRareChancePct = 4;                                  // เรื่องบังเอิญ: โอกาสต่อเทิร์น
+        public const int StoryRareGapTurns = 15;                                  // เรื่องบังเอิญห่างกันอย่างน้อยกี่เทิร์น
+        public const int StoryRareFromTurn = 6;                                   // เรื่องบังเอิญเริ่มได้ตั้งแต่สัปดาห์ที่ 3 ของเกม
         public const int ArcStartChancePct = 10;                                  // โอกาสเริ่มเรื่องต่อเนื่องหลายตอน ต่อเทิร์น
 
         // ---------- สัดส่วนนักเรียน 💡 (school-settings ส่วนที่ 4 เลื่อนค่าเหล่านี้ทีละจุดร้อยละ) ----------

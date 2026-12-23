@@ -236,6 +236,8 @@ namespace ClassAndClan.Game
             bool treated = aid != null && RoomItemSystem.WordKey(RoomItemSystem.DefOf(aid), aid.condition).EndsWith(".0");
             p.health = Clamp(p.health - (treated ? AccidentHealth / 2 : AccidentHealth));
             TurnEngine.AddFeed(s, "FaceWarn", "game.lab.feed.accident", "k:game.lab.exp." + e.Id + ".name");
+            // ไม่มีตู้ยาพร้อมใช้ แผลจึงยังไม่หาย ต้องไปห้องพยาบาลหรือใช้พลาสเตอร์
+            if (!treated && !AilmentSystem.Immune(s)) AilmentSystem.Catch(s, AilmentSystem.Wound, Place);
             if (cause == null) return;
             bool careless = method != LabMethod.Steps;
             RoomItemSystem.AddDamage(x, cause.Id, 10 + rng.Next(16), byPlayer: careless, turn: s.clock.Turn);

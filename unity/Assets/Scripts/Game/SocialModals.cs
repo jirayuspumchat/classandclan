@@ -2455,6 +2455,7 @@ namespace ClassAndClan.Game
         {
             if (!SocialSystem.HasPendingEvent(state)) { onDone?.Invoke(); return; }
             var ev = state.social.pendingEvent;
+            if (DailyStoryCatalog.Find(ev.eventId) is StoryDef story) { OpenStoryModal(host, state, ev, story, onDone); return; }
             var def = SocialCatalog.FindEvent(ev.eventId);
             if (def == null) { ev.active = false; onDone?.Invoke(); return; }
 
@@ -2620,7 +2621,7 @@ namespace ClassAndClan.Game
                         friend = GameText.Nick(state.world.students[inv.reasonArg]);
                     else reason = "random";
                 }
-                body.Add(Text(Loc.Format("game.soc.invite.reason." + reason, NpcLifeSystem.RoomLabel(state, s), friend), "gm-modal-quote"));
+                body.Add(Text(Loc.Format("game.soc.invite.reason." + reason, NpcLifeSystem.RoomLabel(state, s), friend), "vn-context"));
             }
             var say = Box("st-quiz-box");
             say.Add(Text(heartInv ? RomanceSystem.InviteSpeech(state, inv, s) : InviteSpeech(state, inv, s, subj, actName), "st-quiz-q", "medium"));
@@ -2943,7 +2944,7 @@ namespace ClassAndClan.Game
                 case "game.stat.health": return LineIconKind.MedicalCross;
                 case "game.stat.popularity": return LineIconKind.Users;
                 case "game.hos.bar.hate": return LineIconKind.HeartCrit;
-                default: return LineIconKind.Info;
+                default: return labelKey.StartsWith("game.skill.") ? ClubStorySystem.SkillIcon(labelKey.Substring(11)) : LineIconKind.Info;
             }
         }
 
@@ -2957,6 +2958,8 @@ namespace ClassAndClan.Game
             dim == "close" || dim == "trust" || dim == "respect" ? "game.people.bar." + dim
             : dim == "fatigue" ? "game.soc.fx.fatigue"
             : dim == "hate" ? "game.hos.bar.hate"
+            : dim == "stress" ? "game.soc.fx.stress"
+            : dim.StartsWith("skill.") ? "game." + dim
             : "game.stat." + dim;
 
         /// <summary>คำบอกขนาดผล ไม่มีตัวเลข: ความสัมพันธ์ใช้คำเฉพาะของแต่ละด้าน ค่าของผู้เล่นใช้ เพิ่มขึ้น/ลดลง 3 ระดับ</summary>

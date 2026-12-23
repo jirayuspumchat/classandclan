@@ -1028,7 +1028,7 @@ namespace ClassAndClan.Game
             }
 
             var b = Breakdown(state);
-            st.studyEnergyMax = Math.Max(GameCatalog.MinStudyEnergyMax, b.TotalMax + RoomPillarSystem.StudyEnergyBonus(state));
+            st.studyEnergyMax = Math.Max(GameCatalog.MinStudyEnergyMax, b.TotalMax + RoomPillarSystem.StudyEnergyBonus(state) - AilmentSystem.StudyPenalty(state));
 
             bool trimmed = false;
             int safety = 32;
@@ -1530,6 +1530,15 @@ namespace ClassAndClan.Game
                 var rel = t != null ? PeopleSystem.FindOrCreateTeacherRelation(state, t) : null;
                 int decay = ClassDecayForSubject(state, i, prevTurnKey, classWeek, classDay);
                 int classesPerWk = ClassesPerWeek(i);
+
+                // ขอพักที่ห้องพยาบาลไว้: ลาป่วยแค่ไม่ได้เรียนคาบนี้ ไม่นับว่าขาด · ครูจับได้ว่าแกล้งป่วยนับเป็นโดด
+                int pass = InfirmarySystem.PassFor(state, prevTurnKey, i);
+                if (pass > 0)
+                {
+                    st.understanding[i] = Clamp(st.understanding[i] - decay, 0, 100);
+                    continue;
+                }
+                if (pass < 0) stance = StanceOf(Skip);
 
                 if (stance.Id == Skip)
                 {
@@ -2685,10 +2694,22 @@ namespace ClassAndClan.Game
                 ruM = 5;
             }
 
+            // มีวัสดุโครงงานในกระเป๋า ขั้นลงมือทำใช้พลังงานการเรียนน้อยลง 1
+            if (HasProjectMaterials(state, stage))
+            {
+                thS = Math.Max(1, thS - 1);
+                reS = Math.Max(1, reS - 1);
+                ruS = Math.Max(1, ruS - 1);
+            }
+
             return new ProjectScenarioInfo(
                 task.id, subjIdx, subjId, stepIndex + 1, task.maxSteps, scenarioId, cat, stage,
                 thS, thM, reS, reM, reMoney, ruS, ruM, thMainOnly, reMainOnly);
         }
+
+        /// <summary>ขั้นนี้ใช้วัสดุโครงงานจากสหกรณ์ได้ และผู้เล่นมีอยู่ในกระเป๋า</summary>
+        public static bool HasProjectMaterials(GameState state, string stage)
+            => stage == StageBuild && CoopSystem.Count(state, "materials") > 0;
 
         public static TaskResult SubmitProjectStep(GameState state, int taskId, string approachId, bool useMainEnergy, string labGear = null)
         {
@@ -2805,6 +2826,7 @@ namespace ClassAndClan.Game
                 return new TaskResult(false, "game.people.act.no_energy", "", labEnergy + (useMainEnergy ? mainCost : 0));
             if (!TrySpendTaskEnergy(state, studyCost, mainCost, useMainEnergy, out var err))
                 return err;
+            if (!useMainEnergy && HasProjectMaterials(state, info.Stage)) CoopSystem.Take(state, "materials");
             int gearBonus = 0;
             if (gear != null)
             {

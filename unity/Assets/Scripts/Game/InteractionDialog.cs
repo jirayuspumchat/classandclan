@@ -10,7 +10,7 @@ using Face = ClassAndClan.Creation.ChibiEmotion;
 
 namespace ClassAndClan.Game
 {
-    internal enum SceneTone { Talk, Friend, Heart, Joy, Conflict, Sad, Mystery }
+    public enum SceneTone { Talk, Friend, Heart, Joy, Conflict, Sad, Mystery }
 
     internal static class InteractionSceneTheme
     {
@@ -192,7 +192,7 @@ namespace ClassAndClan.Game
                 if (a.student != null && effects != null)
                 {
                     var own = effects.Where(e => e.who == a.student.id).ToList();
-                    if (own.Count > 0) score = own.Sum(e => e.dim is "hate" or "fatigue" or "pain" ? -e.delta : e.delta);
+                    if (own.Count > 0) score = own.Sum(e => e.dim is "hate" or "fatigue" or "pain" or "stress" ? -e.delta : e.delta);
                 }
                 var mood = a.student != null ? PeopleSystem.EmotionOf(state, a.student) : PeopleSystem.EmotionOf(state, a.teacher);
                 var (impulse, resting) = InteractionReactionResolver.Resolve(a.student, a.teacher,

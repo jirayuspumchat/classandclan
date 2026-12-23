@@ -17,6 +17,8 @@ namespace ClassAndClan.Game
         public sealed class CauseDef
         {
             public string Id, Item, Kind, Repair;
+            /// <summary>ข้อความที่ใช้ (game.room.cause.*) ของหลายชิ้นเสียแบบเดียวกันใช้ข้อความร่วมกันได้ ไม่ระบุ = ใช้ id</summary>
+            public string Text;
             public int WeeklyChance, DamageMin, DamageMax;
             public bool IsWear => Kind == "wear";
         }
@@ -50,6 +52,8 @@ namespace ClassAndClan.Game
         public sealed class InteractDef
         {
             public string Id, Item, Scope, Tone;
+            /// <summary>ข้อความที่ใช้ (game.room.int.*) ไม่ระบุ = ใช้ id</summary>
+            public string Text;
             public int Energy, Money, MinCond;
             public int Happiness, Fatigue, Health, Popularity, Conduct, Study, Mastery, StudyEnergy, MoneyGain, FundGain, Suspicion;
             public int[] Skills = new int[5];
@@ -71,6 +75,8 @@ namespace ClassAndClan.Game
         static Dictionary<string, RepairDef> _repairById;
         static Dictionary<string, RiskyDef> _riskyById;
         static Dictionary<string, InteractDef> _interactById;
+        static ILookup<string, CauseDef> _causesByItem;
+        static ILookup<string, InteractDef> _interactsByItem;
 
         static string Load(string name)
         {
@@ -98,6 +104,7 @@ namespace ClassAndClan.Game
             {
                 Id = p[0], Item = p[1], Kind = p[2], WeeklyChance = Int(p[3]),
                 DamageMin = Int(p[4]), DamageMax = Math.Max(Int(p[4]), Int(p[5])), Repair = p[6],
+                Text = p.Length > 7 && p[7].Length > 0 ? p[7] : p[0],
             }).ToList();
             _repairs = Rows(repairs, 11).Select(p => new RepairDef
             {
@@ -132,7 +139,7 @@ namespace ClassAndClan.Game
                 var d = new InteractDef
                 {
                     Id = p[0], Item = p[1], Scope = p[2], Energy = Int(p[3]), Money = Int(p[4]),
-                    Tone = p[5], MinCond = Int(p[6]),
+                    Tone = p[5], MinCond = Int(p[6]), Text = p.Length > 8 && p[8].Length > 0 ? p[8] : p[0],
                 };
                 foreach (var kv in p[7].Split(','))
                 {
@@ -178,6 +185,8 @@ namespace ClassAndClan.Game
             _repairById = _repairs.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
             _riskyById = _risky.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
             _interactById = _interactions.GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First());
+            _causesByItem = _causes.ToLookup(c => c.Item);
+            _interactsByItem = _interactions.ToLookup(c => c.Item);
         }
 
         static void Ensure()
@@ -197,11 +206,14 @@ namespace ClassAndClan.Game
         public static RiskyDef RiskyAction(string id) { Ensure(); return id != null && _riskyById.TryGetValue(id, out var r) ? r : null; }
         public static InteractDef InteractAction(string id) { Ensure(); return id != null && _interactById.TryGetValue(id, out var r) ? r : null; }
 
-        public static IEnumerable<CauseDef> CausesOf(string item) => Causes.Where(c => c.Item == item);
+        public static IEnumerable<CauseDef> CausesOf(string item) { Ensure(); return _causesByItem[item]; }
         public static IEnumerable<RiskyDef> RiskyOf(string item) => Risky.Where(r => r.Item == item);
-        public static IEnumerable<InteractDef> InteractionsOf(string item) => Interactions.Where(r => r.Item == item);
+        public static IEnumerable<InteractDef> InteractionsOf(string item) { Ensure(); return _interactsByItem[item]; }
         /// <summary>สาเหตุสึกตามเวลาของของชิ้นนี้ (ทุกชิ้นมีหนึ่งสาเหตุ เช็กใน PlaceSystemChecks)</summary>
-        public static CauseDef WearOf(string item) => Causes.FirstOrDefault(c => c.Item == item && c.IsWear);
+        public static CauseDef WearOf(string item) => CausesOf(item).FirstOrDefault(c => c.IsWear);
         public static RepairDef RepairFor(string causeId) => Repair(Cause(causeId)?.Repair);
+        /// <summary>คีย์ข้อความของสาเหตุและการโต้ตอบ (หลายรายการใช้ข้อความเดียวกันได้)</summary>
+        public static string CauseKey(string causeId) => "game.room.cause." + (Cause(causeId)?.Text ?? causeId);
+        public static string InteractKey(InteractDef d) => "game.room.int." + d.Text;
     }
 }

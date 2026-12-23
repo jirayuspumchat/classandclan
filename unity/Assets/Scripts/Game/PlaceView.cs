@@ -20,6 +20,7 @@ namespace ClassAndClan.Game
         readonly GameState _state;
         readonly VisualElement _overlayHost;
         readonly Action<Teacher> _inspectTeacher;
+        readonly Action<int, string, Action> _openRally;   // เริ่มปราศรัยหรือดีเบตจากหน้าห้อง
         readonly Action<Student> _inspectStudent;
         readonly Action<string> _toast;
         readonly Action _onStateChanged;
@@ -39,9 +40,11 @@ namespace ClassAndClan.Game
             Action<Student> inspectStudent,
             Action<string> toast,
             Action onStateChanged,
-            Action afterClearance = null)
+            Action afterClearance = null,
+            Action<int, string, Action> openRally = null)
         {
             _afterClearance = afterClearance;
+            _openRally = openRally;
             _state = state;
             _overlayHost = overlayHost;
             _inspectTeacher = inspectTeacher;
@@ -143,10 +146,12 @@ namespace ClassAndClan.Game
             host.Add(btn);
         }
 
-        VisualElement BuildResourceBar(bool compact)
+        VisualElement BuildResourceBar(bool compact) => BuildResourceBar(_state, compact);
+
+        internal static VisualElement BuildResourceBar(GameState s, bool compact)
         {
-            var p = _state.player;
-            var st = _state.study;
+            var p = s.player;
+            var st = s.study;
             var bar = Box(compact ? "pl-res-bar-compact" : "pl-res-bar");
 
             AddResPill(bar, LineIconKind.Bolt, p.energy + "/" + p.energyMax, "pl-res-energy", sep: false);

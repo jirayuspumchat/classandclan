@@ -129,6 +129,13 @@ namespace ClassAndClan.Game
         public const string PlaceLibrary = "library";
         public const string PlaceLab = "lab";
         public const string PlaceTeachersRoom = "teachers_room";
+        public const string PlaceCafeteria = "cafeteria";
+        public const string PlaceCoop = "coop";
+        public const string PlaceInfirmary = "infirmary";
+        public const string PlaceToilets = "toilets";
+        public const string PlaceSports = "sports";
+        public const string PlaceClubZone = "club_zone";
+        public const string PlaceAuditorium = "auditorium";
 
         public const string ActClassroomReview = "classroom_review";
         public const string ActClassroomNap = "classroom_nap";
