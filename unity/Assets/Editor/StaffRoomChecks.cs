@@ -206,12 +206,22 @@ namespace ClassAndClan.EditorTools
             var deputy = CommonRoomSystem.Caretaker(s, Room);
             Check(homeroom != null && deputy != null && deputy.role == "deputy_academic", "the deputy for academics looks after the room");
             var absent = new Dictionary<int, HashSet<int>>();
+            var here = new List<int>();
             for (int turn = 0; turn < 60; turn++)
             {
                 s.clock.week = turn / 3 + 1;
                 s.clock.day = turn % 3;
                 var desks = StaffRoomSystem.Desks(s);
-                Check(desks.Count is >= 4 and <= 10 && desks.Select(d => d.Teacher.id).Distinct().Count() == desks.Count, "one desk per teacher, ten at most");
+                Check(desks.Select(d => d.Teacher.id).Distinct().Count() == desks.Count, "one desk per teacher");
+                int myGrade = PlaceSystem.SafeMyRoom(s).grade;
+                var elsewhere = new[] { CommonRoomSystem.Caretaker(s, PlaceCatalog.PlaceLibrary).id, CommonRoomSystem.Caretaker(s, PlaceCatalog.PlaceLab).id };
+                var expected = s.world.teachers.Where(t => t.role == "subject" && t.grade == myGrade && !elsewhere.Contains(t.id)).Select(t => t.id).ToList();
+                Check(expected.Count >= 20 && expected.All(id => desks.Exists(d => d.Teacher.id == id)) && desks.Count >= expected.Count + 1 && desks.Count <= expected.Count + 3, "every teacher of the grade has a desk, got " + desks.Count);
+                here.Add(desks.Count(d => d.Present));
+                Check(desks.SkipWhile(d => !d.Other).All(d => d.Other), "teachers who don't teach you come last");
+                var rows = PlaceNpcPresence.GetOccupants(s, Room);
+                int firstOther = rows.FindIndex(o => desks.Exists(d => d.Other && d.Teacher.id == o.Teacher.id));
+                Check(firstOther < 0 || rows.Skip(firstOther).All(o => desks.Exists(d => d.Other && d.Teacher.id == o.Teacher.id)), "the people list keeps your own teachers first");
                 Check(desks.First(d => d.Teacher.id == homeroom.id).Present && desks.First(d => d.Teacher.id == deputy.id).Present, "the homeroom teacher and the deputy are always in");
                 Check(PlaceNpcPresence.GetOccupants(s, Room).Select(o => o.Teacher.id).OrderBy(i => i).SequenceEqual(desks.Where(d => d.Present).Select(d => d.Teacher.id).OrderBy(i => i)), "the people list matches the desks");
                 foreach (var d in desks.Where(d => !d.Present))
@@ -222,6 +232,17 @@ namespace ClassAndClan.EditorTools
                 }
             }
             Check(absent.Count > 0 && absent.Values.All(d => d.Count == 1), "each subject teacher is away on one fixed day");
+            Check(here.Average() is >= 13 and <= 19, "about two thirds of the desks are taken, got " + here.Average());
+
+            // ครูในชั้นที่ไม่ได้สอนผู้เล่นตอบวิชาของตัวเอง ติวตัวต่อตัวไม่ได้
+            s = Plain(12);
+            s.clock.week = 3;
+            var otherDesk = StaffRoomSystem.Desks(s).First(d => d.Other && d.Present);
+            int own = PlaceNpcPresence.SubjectIndexOf(otherDesk.Teacher.subject), knew = s.study.understanding[own] = 30;
+            s.player.energy = 100;
+            var answered = PlaceSystem.Run(s, PlaceCatalog.ActTeachersConsult, Occ(s, otherDesk.Teacher));
+            Check(answered.Ok && s.study.understanding[own] == knew + 5, "another teacher of the grade answers about their own subject");
+            Check(!PlaceSystem.CanRun(s, PlaceCatalog.FindPlace(Room).Actions.First(a => a.Id == PlaceCatalog.ActTeachersClinic), Occ(s, otherDesk.Teacher), out _), "only your own teacher tutors you");
 
             // ===== อารมณ์ =====
             int[] Moods(Action<GameState> setup, int week = 3)

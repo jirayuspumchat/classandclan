@@ -7512,5 +7512,6 @@
   "game.staff.sign_now": "Langsung disetujui",
   "game.place.err.tutor_none": "Saat ini tidak ada pelajaran yang bisa dibantu teman ini",
   "game.place.tutor_subject": "Pelajaran hari ini: {0}",
-  "game.place.delta.learned": "Lebih mengenal {0}: {1}"
+  "game.place.delta.learned": "Lebih mengenal {0}: {1}",
+  "game.staff.others": "Guru lain di angkatanmu"
 }

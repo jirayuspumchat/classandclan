@@ -105,7 +105,7 @@ namespace ClassAndClan.Game
                 var nameLine = Box("pl-occ-name-row");
                 nameLine.Add(Text(GameText.TeacherName(d.Teacher), "pl-occ-name", "bold"));
                 var badge = Box("pl-occ-tag");
-                badge.Add(Text(SubjectText(d.Subject), "pl-occ-tag-txt", "bold"));
+                badge.Add(Text(d.Subject >= 0 ? SubjectText(d.Subject) : PeopleSystem.TeacherRoleText(d.Teacher), "pl-occ-tag-txt", "bold"));
                 nameLine.Add(badge);
                 info.Add(nameLine);
                 info.Add(Text(noted || StaffRoomSystem.ScheduleReadable(_state) ? StaffText("away_back", When(next)) : StaffText("away_unknown"), "pl-occ-doing"));

@@ -689,13 +689,13 @@ namespace ClassAndClan.Game
             res.Summary = Loc.Format(key, name);
         }
 
-        /// <summary>ถามข้อสงสัย: ครูประจำวิชาตอบวิชาของตัวเอง ครูคนอื่นช่วยวิชาที่ผู้เล่นอ่อนที่สุด</summary>
+        /// <summary>ถามข้อสงสัย: ครูประจำวิชาตอบวิชาของตัวเอง ครูตำแหน่งพิเศษช่วยวิชาที่ผู้เล่นอ่อนที่สุด</summary>
         static void ExecuteTeachersConsult(GameState state, PlaceOccupant target, int turnKey, PlaceActionResult res)
         {
             var p = state.player;
             var st = state.study;
             int taught = ResolveTeacherSubject(state, target.Teacher, target.SubjectIndex);
-            int subj = taught >= 0 ? taught : PickWeakestSubject(st, null);
+            int subj = OwnSubject(st, target.Teacher, taught);
             int before = st.understanding[subj];
             st.understanding[subj] = Clamp(before + 5, 0, 100);
             int delta = st.understanding[subj] - before;
@@ -926,7 +926,7 @@ namespace ClassAndClan.Game
             var st = state.study;
             var teacher = target.Teacher;
             int taughtSubj = ResolveTeacherSubject(state, teacher, target.SubjectIndex);
-            int subjIdx = taughtSubj >= 0 ? taughtSubj : PickWeakestSubject(st, null);
+            int subjIdx = OwnSubject(st, teacher, taughtSubj);
 
             var rel = PeopleSystem.FindOrCreateTeacherRelation(state, teacher);
             TouchTeacherTalkDay(state, rel);
@@ -969,6 +969,14 @@ namespace ClassAndClan.Game
         // ================= Helpers =================
 
         /// <summary>คืนดัชนีวิชา (0..7) เฉพาะเมื่อครูคนนี้เป็นครูประจำวิชานั้นของห้องผู้เล่นจริง ๆ (ตรงกับ StudyPlan.TeacherOf)</summary>
+        /// <summary>วิชาที่ครูคนนี้ช่วยได้: วิชาที่สอนผู้เล่น · วิชาที่ครูถนัดแม้ไม่ได้สอนผู้เล่น · ครูตำแหน่งพิเศษช่วยวิชาที่อ่อนที่สุด</summary>
+        static int OwnSubject(StudyState st, Teacher t, int taught)
+        {
+            if (taught >= 0) return taught;
+            int own = t.role == "subject" ? PlaceNpcPresence.SubjectIndexOf(t.subject) : -1;
+            return own >= 0 ? own : PickWeakestSubject(st, null);
+        }
+
         public static int ResolveTeacherSubject(GameState state, Teacher t, int hintIndex = -1)
         {
             if (t == null) return -1;

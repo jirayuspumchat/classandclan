@@ -42,9 +42,18 @@ namespace ClassAndClan.Game
                 mine.Clear();
                 bool solo = !CommonRoomSystem.IsCommon(place.Id) || place.Id == PlaceCatalog.PlaceLibrary;
                 if (_state.Me != null && solo) mine.Add(MateRow(place, null, Toggle, animate));
+                bool others = false;
                 foreach (var occ in occupants)
+                {
+                    // ห้องพักครู: ครูในชั้นที่ไม่ได้สอนผู้เล่นอยู่ใต้หัวข้อของตัวเอง
+                    if (!others && place.Id == PlaceCatalog.PlaceTeachersRoom && occ.IsTeacher && occ.SubjectIndex < 0 && !occ.IsHomeroom && occ.Teacher.role == "subject")
+                    {
+                        others = true;
+                        list.Add(Text(StaffText("others"), "ri-sec-head", "bold"));
+                    }
                     if (occ.IsStudent) list.Add(MateRow(place, occ, Toggle, animate));
                     else if (CommonRoomSystem.IsCommon(place.Id)) list.Add(TeacherRow(place, occ, Toggle, animate));
+                }
                 if (place.Id == PlaceCatalog.PlaceTeachersRoom) AddAwayDesks(list, Toggle, animate);
             }
             void Toggle(string key)

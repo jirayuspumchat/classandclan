@@ -9,8 +9,13 @@ namespace ClassAndClan.Game
     public sealed class StaffDesk
     {
         public Teacher Teacher;
+        /// <summary>วิชาที่ครูคนนี้สอนผู้เล่น · -1 = ไม่ได้สอนผู้เล่น</summary>
         public int Subject = -1;
         public bool Homeroom, Present;
+        /// <summary>อยู่โต๊ะทุกวัน: ครูประจำชั้นกับรองผู้อำนวยการฝ่ายวิชาการ</summary>
+        public bool Always;
+        /// <summary>ครูในระดับชั้นเดียวกันที่ไม่ได้สอนผู้เล่น</summary>
+        public bool Other => Subject < 0 && !Always;
         /// <summary>วันถัดไปที่ครูอยู่โต๊ะ 0 จันทร์ 1 พุธ 2 ศุกร์</summary>
         public int NextDay;
     }
@@ -83,7 +88,7 @@ namespace ClassAndClan.Game
         static bool Scheduled(GameState s, Teacher t, int turn)
             => Roll(s, t.id + 1, 7000 + turn / (GameCatalog.TermWeeks * School.SchoolProfile.TurnsPerWeek)) % 3 != turn % School.SchoolProfile.TurnsPerWeek;
 
-        /// <summary>โต๊ะของครูที่เกี่ยวกับผู้เล่น ไม่เกิน 10 ตัว: ครูประจำชั้น · รองผู้อำนวยการฝ่ายวิชาการ · ครูประจำวิชา 8 วิชา</summary>
+        /// <summary>โต๊ะของครูทุกคนในระดับชั้นของผู้เล่น กับรองผู้อำนวยการฝ่ายวิชาการ (ข้อตัดสินใจ 324) · เรียงครูประจำชั้น รองผู้อำนวยการ ครูที่สอนผู้เล่น แล้วครูคนอื่นในชั้น</summary>
         public static List<StaffDesk> Desks(GameState s)
         {
             var list = new List<StaffDesk>();
@@ -98,7 +103,7 @@ namespace ClassAndClan.Game
                 while (!always && !Scheduled(s, t, next)) next++;
                 list.Add(new StaffDesk
                 {
-                    Teacher = t, Subject = subject, Homeroom = homeroom,
+                    Teacher = t, Subject = subject, Homeroom = homeroom, Always = always,
                     Present = always || noted || Scheduled(s, t, turn), NextDay = next % School.SchoolProfile.TurnsPerWeek,
                 });
             }
@@ -106,11 +111,19 @@ namespace ClassAndClan.Game
             if (homeroomTeacher != null) Add(homeroomTeacher, PlaceSystem.ResolveTeacherSubject(s, homeroomTeacher), true, true);
             Add(CommonRoomSystem.Caretaker(s, Place), -1, false, true);
             for (int i = 0; i < GameCatalog.Subjects.Length; i++) Add(StudyPlan.TeacherOf(s, GameCatalog.Subjects[i]), i, false, false);
+            int grade = PlaceSystem.SafeMyRoom(s)?.grade ?? 0;
+            if (grade > 0)
+            {
+                // ครูผู้ดูแลห้องสมุดกับแล็บประจำอยู่ที่ห้องของตัวเอง
+                int library = CommonRoomSystem.Caretaker(s, PlaceCatalog.PlaceLibrary)?.id ?? -1, lab = CommonRoomSystem.Caretaker(s, PlaceCatalog.PlaceLab)?.id ?? -1;
+                foreach (var t in s.world.teachers)
+                    if (t != null && t.role == "subject" && t.grade == grade && t.id != library && t.id != lab) Add(t, -1, false, false);
+            }
 
             // ห้องร้อนหรือไฟเสีย ครูออกไปทำงานที่อื่นหนึ่งคน
             if (Zone(s, RoomSubZone.TrSystems) < 0)
             {
-                var leaves = list.Where(d => d.Present && d.Subject >= 0 && !d.Homeroom && !Noted(s, d.Teacher)).ToList();
+                var leaves = list.Where(d => d.Present && !d.Always && !Noted(s, d.Teacher)).ToList();
                 if (leaves.Count > 0) leaves[Roll(s, turn, 41) % leaves.Count].Present = false;
             }
             return list;

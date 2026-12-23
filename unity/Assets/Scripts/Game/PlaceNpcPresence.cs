@@ -234,15 +234,22 @@ namespace ClassAndClan.Game
             int turn = state.clock != null ? state.clock.Turn : 0;
             StudyPlan.Ensure(state);
 
-            // โต๊ะของครูที่เกี่ยวกับผู้เล่น ไม่เกิน 10 ตัว (StaffRoomSystem.Desks) ที่นี่เอาเฉพาะคนที่อยู่วันนี้
-            // ครูประจำชั้นกับรองผู้อำนวยการฝ่ายวิชาการอยู่ทุกวัน แล้วเรียงครูประจำวิชาที่มีเรื่องต้องคุยก่อน
+            // โต๊ะของครูทั้งระดับชั้น (StaffRoomSystem.Desks) ที่นี่เอาเฉพาะคนที่อยู่วันนี้
+            // ครูประจำชั้นกับรองผู้อำนวยการฝ่ายวิชาการอยู่ทุกวัน แล้วเรียงครูที่สอนผู้เล่นตามเรื่องที่ต้องคุย ปิดท้ายด้วยครูคนอื่นในชั้น
+            var others = new List<(Teacher t, int score)>();
             var candidates = new List<(Teacher t, int subjIdx, int score)>();
             foreach (var desk in StaffRoomSystem.Desks(state))
             {
                 if (!desk.Present) continue;
                 var t = desk.Teacher;
                 int i = desk.Subject;
-                if (desk.Homeroom || i < 0)
+                if (desk.Other)
+                {
+                    var known = PeopleSystem.FindTeacherRelation(state, t.id);
+                    others.Add((t, known == null ? 0 : (known.starred ? 200 : 0) + (known.known ? 1 + known.close : 0)));
+                    continue;
+                }
+                if (desk.Always)
                 {
                     outList.Add(MakeTeacherOccupant(state, t, i, desk.Homeroom, desk.Homeroom ? "game.place.doing.teacher_homeroom" : "game.place.doing.teacher_deputy"));
                     continue;
@@ -266,6 +273,8 @@ namespace ClassAndClan.Game
                     : "game.place.doing.teacher_grading";
                 outList.Add(MakeTeacherOccupant(state, c.t, c.subjIdx, false, doing));
             }
+            others.Sort((a, b) => b.score != a.score ? b.score.CompareTo(a.score) : a.t.id.CompareTo(b.t.id));
+            foreach (var o in others) outList.Add(MakeTeacherOccupant(state, o.t, -1, false, "game.place.doing.teacher_grading"));
         }
 
         // ================= Helpers =================
