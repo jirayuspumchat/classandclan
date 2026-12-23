@@ -4495,7 +4495,6 @@
   "game.room.cond.tile": "{0} {1}%",
   "game.room.cond.num": "สภาพ {0}/100",
   "game.room.dmg.head": "อาการเสียหาย ({0})",
-  "game.room.dmg.val": "-{0}%",
   "game.room.impact.head": "ผลกระทบ",
   "game.room.impact.broken": "พังหนัก ใช้งานทั่วไปไม่ได้จนกว่าจะซ่อม และดึงสภาพห้องเรียนลง",
   "game.room.impact.worn": "ชำรุด ผลดีจากการโต้ตอบลดลง เหนื่อยง่ายขึ้น และดึงสภาพห้องเรียนลง",
@@ -4818,8 +4817,7 @@
   "game.room.int.fund_organize_coins": "แยกเหรียญและธนบัตรในกระปุกให้เป็นระเบียบ",
   "game.room.int.fund_suggest_spend": "คุยเสนอไอเดียซื้อของส่วนรวมกับเพื่อน",
   "game.room.summary_v2": "สภาพ {0}%  เรื่องสด {1}  สิทธิ์ {2}/{3}  เงินห้อง ฿{4}",
-  "game.room.sec.interact_budget": "ใช้งานและโต้ตอบ (เหลือ {0}/{1})",
-  "game.room.pillar.line": "{0} ({1}%) {2}",
+  "game.room.pillar.line": "{0} {1}",
   "game.room.pillar.Front.good": "ดีเยี่ยม ความเข้าใจในคาบหลัก +1",
   "game.room.pillar.Front.ok": "ปกติ การสอนหน้าชั้นราบรื่น",
   "game.room.pillar.Front.bad": "โทรม ความเข้าใจในคาบหลักลดลง",
@@ -4843,7 +4841,7 @@
   "game.room.pillar.Shared.bad": "โทรม ขาดของใช้ส่วนรวมช่วยดูแลตัวเองและเพื่อน",
   "game.room.dmg.culprit": "ฝีมือ {0}",
   "game.room.dmg.patched": "ซ่อมประทัง",
-  "game.room.dmg.escalated": "ลุกลาม +50%",
+  "game.room.dmg.escalated": "ลุกลาม",
   "game.room.cost.fail_pct": "เสี่ยงพลาด {0}%",
   "game.room.patch.warn": "ชั่วคราว เสื่อมเร็ว",
   "game.room.repair.patch_now": "ซ่อมประทังชั่วคราว",
@@ -7522,5 +7520,6 @@
   "game.staff.stand.0.good": "ครูกลุ่มอนุรักษ์เอ็นดูคุณ โดนเตือนครั้งแรกของสัปดาห์จะไม่โดนหักความประพฤติ",
   "game.staff.stand.0.bad": "ครูกลุ่มอนุรักษ์ไม่ค่อยชอบคุณ โดนเตือนเมื่อไรก็น่าสงสัยขึ้นอีก",
   "game.staff.stand.1.good": "ครูกลุ่มหัวก้าวหน้าเข้าข้างคุณ คำร้องผ่านง่ายขึ้น",
-  "game.staff.stand.1.bad": "ครูกลุ่มหัวก้าวหน้าไม่ค่อยชอบคุณ คำร้องผ่านยากขึ้น"
+  "game.staff.stand.1.bad": "ครูกลุ่มหัวก้าวหน้าไม่ค่อยชอบคุณ คำร้องผ่านยากขึ้น",
+  "game.room.sec.interact_use": "ใช้งานและโต้ตอบ"
 }

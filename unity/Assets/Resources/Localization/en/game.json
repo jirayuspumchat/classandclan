@@ -4495,7 +4495,6 @@
   "game.room.cond.tile": "{0} {1}%",
   "game.room.cond.num": "Condition {0}/100",
   "game.room.dmg.head": "Damage symptoms ({0})",
-  "game.room.dmg.val": "-{0}%",
   "game.room.impact.head": "Impact",
   "game.room.impact.broken": "Severely broken, normal use is locked until repaired and drags down room condition",
   "game.room.impact.worn": "Worn down, interaction gains are reduced, fatigue rises, and room condition drops",
@@ -4818,8 +4817,7 @@
   "game.room.int.fund_organize_coins": "Sort coins and bills neatly inside the box",
   "game.room.int.fund_suggest_spend": "Discuss shared purchase ideas with classmates",
   "game.room.summary_v2": "Room {0}%  Live {1}  Acts {2}/{3}  Fund ฿{4}",
-  "game.room.sec.interact_budget": "Use and interact ({0}/{1} left)",
-  "game.room.pillar.line": "{0} ({1}%) {2}",
+  "game.room.pillar.line": "{0}: {1}",
   "game.room.pillar.Front.good": "Optimal, core class mastery +1",
   "game.room.pillar.Front.ok": "Normal, front-of-class teaching is steady",
   "game.room.pillar.Front.bad": "Degraded, class mastery gain is penalized",
@@ -4843,7 +4841,7 @@
   "game.room.pillar.Shared.bad": "Degraded, lacks shared welfare supplies",
   "game.room.dmg.culprit": "by {0}",
   "game.room.dmg.patched": "Patched",
-  "game.room.dmg.escalated": "Escalated +50%",
+  "game.room.dmg.escalated": "Escalated",
   "game.room.cost.fail_pct": "{0}% fail risk",
   "game.room.patch.warn": "Temporary, wears faster",
   "game.room.repair.patch_now": "Quick temporary patch",
@@ -7522,5 +7520,6 @@
   "game.staff.stand.0.good": "Traditional teachers are fond of you. Your first warning each week won't cost conduct",
   "game.staff.stand.0.bad": "Traditional teachers dislike you. Every warning makes you look more suspicious",
   "game.staff.stand.1.good": "Progressive teachers are on your side. Requests get approved more easily",
-  "game.staff.stand.1.bad": "Progressive teachers dislike you. Requests are harder to get approved"
+  "game.staff.stand.1.bad": "Progressive teachers dislike you. Requests are harder to get approved",
+  "game.room.sec.interact_use": "Use and interact"
 }

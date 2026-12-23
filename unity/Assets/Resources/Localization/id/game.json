@@ -4495,7 +4495,6 @@
   "game.room.cond.tile": "{0} {1}%",
   "game.room.cond.num": "Kondisi {0}/100",
   "game.room.dmg.head": "Gejala kerusakan ({0})",
-  "game.room.dmg.val": "-{0}%",
   "game.room.impact.head": "Dampak",
   "game.room.impact.broken": "Rusak parah, pemakaian biasa terkunci hingga diperbaiki dan menurunkan kondisi kelas",
   "game.room.impact.worn": "Aus, hasil interaksi berkurang, lebih cepat lelah, dan kondisi kelas menurun",
@@ -4818,8 +4817,7 @@
   "game.room.int.fund_organize_coins": "Kelompokkan koin dan uang kertas dengan rapi",
   "game.room.int.fund_suggest_spend": "Diskusikan ide pembelian barang kelas bersama teman",
   "game.room.summary_v2": "Kondisi {0}%  Kejadian {1}  Jatah {2}/{3}  Kas ฿{4}",
-  "game.room.sec.interact_budget": "Gunakan dan interaksi (sisa {0}/{1})",
-  "game.room.pillar.line": "{0} ({1}%) {2}",
+  "game.room.pillar.line": "{0}: {1}",
   "game.room.pillar.Front.good": "Prima, pemahaman pelajaran +1",
   "game.room.pillar.Front.ok": "Normal, pengajaran berjalan lancar",
   "game.room.pillar.Front.bad": "Buruk, pemahaman di kelas berkurang",
@@ -4843,7 +4841,7 @@
   "game.room.pillar.Shared.bad": "Buruk, perlengkapan bersama kurang untuk saling bantu",
   "game.room.dmg.culprit": "ulah {0}",
   "game.room.dmg.patched": "Tambalan",
-  "game.room.dmg.escalated": "Parah +50%",
+  "game.room.dmg.escalated": "Parah",
   "game.room.cost.fail_pct": "Risiko gagal {0}%",
   "game.room.patch.warn": "Sementara, cepat rusak lagi",
   "game.room.repair.patch_now": "Tambal sementara cepat",
@@ -7522,5 +7520,6 @@
   "game.staff.stand.0.good": "Guru tradisional menyukaimu. Teguran pertama tiap minggu tidak mengurangi perilaku",
   "game.staff.stand.0.bad": "Guru tradisional kurang menyukaimu. Setiap teguran membuatmu makin dicurigai",
   "game.staff.stand.1.good": "Guru progresif memihakmu. Permohonan lebih mudah disetujui",
-  "game.staff.stand.1.bad": "Guru progresif kurang menyukaimu. Permohonan lebih sulit disetujui"
+  "game.staff.stand.1.bad": "Guru progresif kurang menyukaimu. Permohonan lebih sulit disetujui",
+  "game.room.sec.interact_use": "Gunakan dan interaksi"
 }

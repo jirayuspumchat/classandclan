@@ -2300,6 +2300,7 @@ namespace ClassAndClan.Creation
             var scroll = new ScrollView(ScrollViewMode.Vertical);
             scroll.AddToClassList("cc-content");
             scroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             _root.Add(scroll);
             ScrollGestures.Attach(scroll);
             Pad(scroll);

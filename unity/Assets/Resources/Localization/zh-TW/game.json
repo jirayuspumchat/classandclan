@@ -4495,7 +4495,6 @@
   "game.room.cond.tile": "{0} {1}%",
   "game.room.cond.num": "狀態 {0}/100",
   "game.room.dmg.head": "損壞症狀 ({0})",
-  "game.room.dmg.val": "-{0}%",
   "game.room.impact.head": "影響",
   "game.room.impact.broken": "嚴重損壞，修復前無法正常使用並會拉低教室狀態",
   "game.room.impact.worn": "已有磨損，互動收益降低、更容易疲勞，並拉低教室狀態",
@@ -4818,8 +4817,7 @@
   "game.room.int.fund_organize_coins": "把零錢與紙鈔分門別類收整齊",
   "game.room.int.fund_suggest_spend": "和同學討論班費採購公用物品的點子",
   "game.room.summary_v2": "教室 {0}%  事件 {1}  互動 {2}/{3}  班費 ฿{4}",
-  "game.room.sec.interact_budget": "使用與互動（剩餘 {0}/{1}）",
-  "game.room.pillar.line": "{0}（{1}%）{2}",
+  "game.room.pillar.line": "{0}：{1}",
   "game.room.pillar.Front.good": "狀態極佳，主科課堂理解 +1",
   "game.room.pillar.Front.ok": "正常，講台教學運作平穩",
   "game.room.pillar.Front.bad": "偏低，課堂理解收益下降",
@@ -4843,7 +4841,7 @@
   "game.room.pillar.Shared.bad": "偏低，缺少公用物資照顧自己與同學",
   "game.room.dmg.culprit": "{0}弄壞的",
   "game.room.dmg.patched": "暫時修補",
-  "game.room.dmg.escalated": "惡化 +50%",
+  "game.room.dmg.escalated": "惡化",
   "game.room.cost.fail_pct": "失敗率 {0}%",
   "game.room.patch.warn": "暫時有效、容易再壞",
   "game.room.repair.patch_now": "暫時應急修補",
@@ -7522,5 +7520,6 @@
   "game.staff.stand.0.good": "傳統派老師很疼你，每週第一次被提醒不會扣品行",
   "game.staff.stand.0.bad": "傳統派老師不太喜歡你，每次被提醒都會更可疑",
   "game.staff.stand.1.good": "改革派老師支持你，申請更容易通過",
-  "game.staff.stand.1.bad": "改革派老師不太喜歡你，申請更難通過"
+  "game.staff.stand.1.bad": "改革派老師不太喜歡你，申請更難通過",
+  "game.room.sec.interact_use": "使用與互動"
 }

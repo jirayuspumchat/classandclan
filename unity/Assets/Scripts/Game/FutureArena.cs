@@ -80,6 +80,7 @@ namespace ClassAndClan.Game
             if (!string.IsNullOrEmpty(sub)) body.Add(Text(sub, "sv-story"));
             var sc = new ScrollView(ScrollViewMode.Vertical);
             sc.AddToClassList("sv-scroll");
+            sc.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             sc.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             ScrollGestures.Attach(sc);
             sc.Add(body);

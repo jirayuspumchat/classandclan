@@ -584,6 +584,7 @@ namespace ClassAndClan.Game
             card.Add(head);
             var body = new ScrollView(ScrollViewMode.Vertical);
             body.AddToClassList("cv-modal-body");
+            body.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             body.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             ScrollGestures.Attach(body);
             card.Add(body);

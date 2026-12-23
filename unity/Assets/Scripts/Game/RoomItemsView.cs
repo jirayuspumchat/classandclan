@@ -458,9 +458,6 @@ namespace ClassAndClan.Game
                         row.Add(Text(label, "ri-dmg-txt", "medium"));
                         if (k.patched) row.Add(Text(RoomText("dmg.patched"), "ri-dmg-tag", "bold"));
                         if (k.escalated) row.Add(Text(RoomText("dmg.escalated"), "ri-dmg-tag", "bad", "bold"));
-                        var pill = Text(RoomText("dmg.val", k.damage), "ri-dmg-pill", "bold");
-                        pill.EnableInClassList("bad", k.damage >= 15 || k.escalated);
-                        row.Add(pill);
                         box.Add(row);
                     }
                 }
@@ -469,7 +466,7 @@ namespace ClassAndClan.Game
                 pillarRow.EnableInClassList("on", zoneTier < 0);
                 pillarRow.EnableInClassList("good", zoneTier > 0);
                 pillarRow.Add(Icon(RoomPillarSystem.ZoneIcon(d.SubZone), "ri-effect-icon"));
-                pillarRow.Add(Text(RoomText("pillar.line", RoomText("zone." + d.SubZone), zoneScore,
+                pillarRow.Add(Text(RoomText("pillar.line", RoomText("zone." + d.SubZone),
                     Loc.Get(RoomPillarSystem.ZoneEffectKey(d.SubZone, zoneTier))), "ri-effect-txt", zoneTier != 0 ? "bold" : "medium"));
                 box.Add(pillarRow);
 
@@ -786,8 +783,7 @@ namespace ClassAndClan.Game
             var interactions = RoomInteractSystem.InteractionsFor(_state, x, unit);
             if (locked != null) interactions = interactions.GetRange(0, 0);
             var special = unit < 0 ? RoomItemSystem.SpecialAction(x) : null;
-            int left = RoomInteractSystem.RemainingBudget(_state);
-            if (locked == null) body.Add(Text(RoomText("sec.interact_budget", left, RoomInteractSystem.MaxInteractionsPerTurn), "ri-sec-head", "bold"));
+            if (locked == null) body.Add(Text(RoomText("sec.interact_use"), "ri-sec-head", "bold"));
 
             if (special is { } sp)
             {

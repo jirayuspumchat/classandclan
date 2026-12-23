@@ -105,6 +105,7 @@ namespace ClassAndClan.Game
 
             var sc = new ScrollView(ScrollViewMode.Vertical);
             sc.AddToClassList("sv-scroll");
+            sc.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             sc.Add(body);
             _card.Add(sc);
         }
@@ -136,6 +137,7 @@ namespace ClassAndClan.Game
             body.Add(SchoolEventGames.Build(kind, power, score => Finish(opt.Id, score)));
             var sc = new ScrollView(ScrollViewMode.Vertical);
             sc.AddToClassList("sv-scroll");
+            sc.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             sc.Add(body);
             _card.Add(sc);
         }
@@ -206,6 +208,7 @@ namespace ClassAndClan.Game
 
             var sc = new ScrollView(ScrollViewMode.Vertical);
             sc.AddToClassList("sv-scroll");
+            sc.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             sc.Add(body);
             _card.Add(sc);
 
@@ -267,6 +270,7 @@ namespace ClassAndClan.Game
             }
             var sc = new ScrollView(ScrollViewMode.Vertical);
             sc.AddToClassList("sv-scroll");
+            sc.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             sc.Add(body);
             _card.Add(sc);
             var go = Box("st-modal-cta");

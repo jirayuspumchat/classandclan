@@ -97,6 +97,7 @@ namespace ClassAndClan.Game
             {
                 var sc = new ScrollView(ScrollViewMode.Vertical);
                 sc.AddToClassList("gb-scroll");
+                sc.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
                 sc.verticalScrollerVisibility = ScrollerVisibility.Hidden;
                 ScrollGestures.Attach(sc);
                 sc.Add(_pages[_i].Build());

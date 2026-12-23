@@ -48,6 +48,7 @@ namespace ClassAndClan.Game
 
             var sc = new ScrollView(ScrollViewMode.Vertical);
             sc.AddToClassList("ad-scroll");
+            sc.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             ScrollGestures.Attach(sc);
 
             AddTime(sc);

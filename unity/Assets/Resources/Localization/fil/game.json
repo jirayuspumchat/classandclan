@@ -4495,7 +4495,6 @@
   "game.room.cond.tile": "{0} {1}%",
   "game.room.cond.num": "Kondisyon {0}/100",
   "game.room.dmg.head": "Mga sintomas ng sira ({0})",
-  "game.room.dmg.val": "-{0}%",
   "game.room.impact.head": "Epekto",
   "game.room.impact.broken": "Malubhang sira, hindi magagamit nang normal hangga't hindi naaayos at nagpapababa ng kondisyon ng silid",
   "game.room.impact.worn": "Luma o may sira, mas mababa ang benepisyo sa interaksyon, nakakapagod, at bumababa ang kondisyon ng silid",
@@ -4818,8 +4817,7 @@
   "game.room.int.fund_organize_coins": "Ayusin at paghiwalayin ang mga barya at papel na pera",
   "game.room.int.fund_suggest_spend": "Pag-usapan ang mga ideya kung saan gagamitin ang pondo",
   "game.room.summary_v2": "Silid {0}%  Live {1}  Kilos {2}/{3}  Pondo ฿{4}",
-  "game.room.sec.interact_budget": "Gamitin at makipag-ugnayan ({0}/{1} natitira)",
-  "game.room.pillar.line": "{0} ({1}%) {2}",
+  "game.room.pillar.line": "{0}: {1}",
   "game.room.pillar.Front.good": "Napakahusay, pag-unawa sa klase +1",
   "game.room.pillar.Front.ok": "Normal, maayos ang pagtuturo sa harap",
   "game.room.pillar.Front.bad": "Luma, nababawasan ang pag-unawa sa klase",
@@ -4843,7 +4841,7 @@
   "game.room.pillar.Shared.bad": "Luma, kulang sa gamit para alagaan ang sarili at kaklase",
   "game.room.dmg.culprit": "gawa ni {0}",
   "game.room.dmg.patched": "Pansamantala",
-  "game.room.dmg.escalated": "Lumala +50%",
+  "game.room.dmg.escalated": "Lumala",
   "game.room.cost.fail_pct": "{0}% tsansang pumalya",
   "game.room.patch.warn": "Pansamantala, madaling masira ulit",
   "game.room.repair.patch_now": "Pansamantalang ayos",
@@ -7522,5 +7520,6 @@
   "game.staff.stand.0.good": "Gusto ka ng mga tradisyonal. Hindi bawas sa asal ang unang paalala kada linggo",
   "game.staff.stand.0.bad": "Ayaw sa iyo ng mga tradisyonal. Mas kahina-hinala ka sa bawat paalala",
   "game.staff.stand.1.good": "Kakampi mo ang mga progresibo. Mas madaling maaprubahan ang kahilingan",
-  "game.staff.stand.1.bad": "Ayaw sa iyo ng mga progresibo. Mas mahirap maaprubahan ang kahilingan"
+  "game.staff.stand.1.bad": "Ayaw sa iyo ng mga progresibo. Mas mahirap maaprubahan ang kahilingan",
+  "game.room.sec.interact_use": "Gamitin at makipag-ugnayan"
 }
