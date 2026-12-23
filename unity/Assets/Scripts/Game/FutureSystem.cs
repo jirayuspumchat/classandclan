@@ -300,7 +300,8 @@ namespace ClassAndClan.Game
                 {
                     if (t.StartsWith("honor:")) honor++;
                     else if (t.StartsWith("mastery:")) mastery++;
-                    else if (t.StartsWith("proj10:")) proj++;
+                    // ผลงานจากแล็บ (วางบนชั้น ทำแบบยากครบ) นับเป็นงานวิชาการเหมือนโครงงานเต็มสิบ
+                    else if (t.StartsWith("proj10:") || t.StartsWith(LabCatalog.ShowToken) || t == LabCatalog.BookToken) proj++;
                 }
             int academic = Mathf.Min(40, Mathf.Min(16, honor * 4) + Mathf.Min(12, mastery * 3) + Mathf.Min(12, proj * 3));
             int skill = SkillScore(state, career) / 5;                       // 0-20
@@ -649,7 +650,8 @@ namespace ClassAndClan.Game
             Mathf.Max(0, TierCost[TierOf(uni)] - (state.Me?.wealth ?? 3));
 
         public static int ScholarChance(GameState state) =>
-            Mathf.Clamp(Mathf.RoundToInt(20 + (GpaxScore(state) + Portfolio(state)) / 2f * 0.5f + (5 - (state.Me?.wealth ?? 3)) * 6), 5, 90);
+            Mathf.Clamp(Mathf.RoundToInt(20 + (GpaxScore(state) + Portfolio(state)) / 2f * 0.5f + (5 - (state.Me?.wealth ?? 3)) * 6)
+                + (StaffRoomSystem.HasUniCert(state) ? StaffRoomCatalog.CertUniBonus : 0), 5, 90);
 
         /// <summary>ขอทุน: ได้ทุน = true · ไม่ได้ทุนจะกลายเป็นกู้ กยศ. ให้เอง</summary>
         public static bool RollScholarship(GameState state) =>

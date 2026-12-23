@@ -1,0 +1,12 @@
+// เรื่องที่ครูคุยกันในห้องพักครู (docs/zone1-rooms.md ส่วนที่ 5.5) ข้อความ: game.staff.topic.{id} และ .0 (ฝั่งอนุรักษ์) .1 (ฝั่งหัวก้าวหน้า)
+// รูปแบบ: id|แกน (0 ระเบียบกับเสรีภาพ 1 วิชาการกับกิจกรรม 2 ความเสมอภาค)
+hair|0
+phone|0
+casual|0
+bags|0
+homework|1
+eventtime|1
+projexam|1
+budget|2
+trip|2
+compete|2

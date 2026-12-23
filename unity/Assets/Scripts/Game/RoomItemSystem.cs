@@ -207,8 +207,10 @@ namespace ClassAndClan.Game
                 return inv;
             }
             var building = s.world.buildings.Find(b => b?.id == placeId);
-            if (building == null || !RoomItemCatalog.All.Any(d => d.PlaceId == placeId)) return null;
-            int target = inv == null ? Clamp(building.condition) : Profile(s).Condition(placeId);
+            if (!RoomItemCatalog.All.Any(d => d.PlaceId == placeId)) return null;
+            // แล็บกับห้องพักครูไม่มีอาคารของตัวเอง เริ่มที่สภาพเดียวกับอาคารเรียน
+            int target = building == null ? Profile(s).Condition(Classroom)
+                : inv == null ? Clamp(building.condition) : Profile(s).Condition(placeId);
             if (inv != null)
             {
                 rooms.Remove(inv);
@@ -236,7 +238,8 @@ namespace ClassAndClan.Game
                 if (placeId == Classroom) SchoolRoomsSystem.Dress(s, inv, room, s.world.playerRoom);
             }
             rooms.Add(inv);
-            building.condition = Score(inv);
+            inv.condition = Score(inv);
+            if (building != null) building.condition = inv.condition;
             return inv;
         }
 
@@ -375,8 +378,9 @@ namespace ClassAndClan.Game
             // ห้องที่เดินดูอยู่ไม่ใช่อาคารห้องเรียนของผู้เล่น ให้แค่คะแนนห้องนั้น ไม่เขียนทับสภาพอาคาร
             if (placeId == Classroom && Visiting(s)) return inv == null ? -1 : Score(inv);
             var building = s?.world?.buildings?.Find(b => b?.id == placeId);
-            if (building == null) return -1;
-            if (inv != null) building.condition = Score(inv);
+            if (inv != null) inv.condition = Score(inv);
+            if (building == null) return inv == null ? -1 : inv.condition;
+            if (inv != null) building.condition = inv.condition;
             return building.condition;
         }
 

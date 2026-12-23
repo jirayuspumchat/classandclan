@@ -139,8 +139,6 @@ namespace ClassAndClan.Game
 
         public const string ActLibraryPeerTutor = "library_peer_tutor";
 
-        public const string ActLabPractice = "lab_practice";
-        public const string ActLabProject = "lab_project";
         public const string ActLabPairTrain = "lab_pair_train";
 
         public const string ActTeachersHelp = "teachers_help";
@@ -192,8 +190,6 @@ namespace ClassAndClan.Game
                 LineIconKind.PlaceLab,
                 "",
                 "pl-accent-lab",
-                new PlaceActionDef(ActLabPractice, PlaceLab, LineIconKind.Flask, 6, 2, 0, 1),
-                new PlaceActionDef(ActLabProject, PlaceLab, LineIconKind.GraduationCap, 8, 3, 0, 1, 1),
                 new PlaceActionDef(ActLabPairTrain, PlaceLab, LineIconKind.Trophy, 6, 2, 0, 1, 0, PlaceActionTarget.AnyPerson)
             ),
             new PlaceDef(
@@ -203,8 +199,8 @@ namespace ClassAndClan.Game
                 LineIconKind.PlaceTeachersRoom,
                 "",
                 "pl-accent-teachers",
-                new PlaceActionDef(ActTeachersHelp, PlaceTeachersRoom, LineIconKind.Briefcase, 6, 0, 0, 1),
-                new PlaceActionDef(ActTeachersConsult, PlaceTeachersRoom, LineIconKind.Chat, 4, 1, 0, 1),
+                new PlaceActionDef(ActTeachersHelp, PlaceTeachersRoom, LineIconKind.Briefcase, 6, 0, 0, 1, 0, PlaceActionTarget.Teacher),
+                new PlaceActionDef(ActTeachersConsult, PlaceTeachersRoom, LineIconKind.Chat, 4, 1, 0, 1, 0, PlaceActionTarget.Teacher),
                 new PlaceActionDef(ActTeachersClinic, PlaceTeachersRoom, LineIconKind.Book, GameCatalog.TeacherClinicMainCost, GameCatalog.TeacherClinicStudyCost, 0, 2, 0, PlaceActionTarget.Teacher),
                 new PlaceActionDef(ActTeachersExamHint, PlaceTeachersRoom, LineIconKind.Info, 4, 0, 0, 3, 0, PlaceActionTarget.Teacher),
                 new PlaceActionDef(ActTeachersFollowup, PlaceTeachersRoom, LineIconKind.ExamPaper, 4, 1, 0, 1, 1, PlaceActionTarget.Teacher)

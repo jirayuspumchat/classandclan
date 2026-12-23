@@ -130,7 +130,7 @@ namespace ClassAndClan.EditorTools
                 if (!ok) failures.Add(msg);
             }
 
-            // 1. ตรวจสอบนิยาม Catalog โซน 1 และสถานที่ทั้ง 4 จุด (15 กิจกรรม ส่วนการอ่านในห้องสมุดอยู่ใน LibrarySystem)
+            // 1. ตรวจสอบนิยาม Catalog โซน 1 และสถานที่ทั้ง 4 จุด (ส่วนการอ่านในห้องสมุดอยู่ใน LibrarySystem และการทดลองอยู่ใน LabSystem)
             Check(PlaceCatalog.Zones.Length == 5, "Expected 5 school zones in PlaceCatalog");
             Check(PlaceCatalog.Places.Length >= 4, "Expected at least 4 places in Zone 1");
             int totalActions = 0;
@@ -142,7 +142,7 @@ namespace ClassAndClan.EditorTools
                 foreach (var a in p.Actions)
                     Check(PlaceCatalog.FindAction(a.Id) == a, "FindAction failed for " + a.Id);
             }
-            Check(totalActions >= 15, "Expected at least 15 actions across Zone 1 (reading moved to LibrarySystem)");
+            Check(totalActions >= 13, "Expected at least 13 actions across Zone 1 (reading moved to LibrarySystem, experiments to LabSystem)");
 
             // 2. ตรวจสอบ Localization 5 ภาษาและห้ามมี middle dot ·
             foreach (string lang in Languages)
@@ -265,6 +265,9 @@ namespace ClassAndClan.EditorTools
             // 8. ตรวจสอบ Phase 1.2: คลินิกครู / ขอแนวข้อสอบ / ผ่อนผันงาน (ห้ามหักพลังงานซ้ำซ้อน!)
             var sTeacher = MakeTestState("regular");
             var mathTeacherOcc = PlaceNpcPresence.GetOccupants(sTeacher, PlaceCatalog.PlaceTeachersRoom).First(o => o.Teacher.id == 0);
+
+            // ครูที่งานเต็มมือติวให้ไม่ได้ (StaffRoomSystem) จึงเลือกวันที่ครูว่าง
+            while (StaffRoomSystem.Mood(sTeacher, mathTeacherOcc.Teacher) == StaffMood.Busy) sTeacher.clock.Next();
 
             // ตอนแรกยังไม่สนิท ต้องเข้าคลินิกไม่ได้
             Check(!PlaceSystem.CanRun(sTeacher, PlaceCatalog.FindAction(PlaceCatalog.ActTeachersClinic), mathTeacherOcc, out _),

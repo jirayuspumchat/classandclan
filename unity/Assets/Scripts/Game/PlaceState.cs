@@ -56,6 +56,10 @@ namespace ClassAndClan.Game
         [NonSerialized] public string placeFocus;
         /// <summary>ระบบห้องสมุด (LibrarySystem) เซฟเก่าไม่มี สร้างเมื่อใช้ครั้งแรก</summary>
         public LibraryState library;
+        /// <summary>ศูนย์แล็บวิทย์-คอม (LabSystem) เซฟเก่าไม่มี สร้างเมื่อใช้ครั้งแรก</summary>
+        public LabState lab;
+        /// <summary>ห้องพักครูและฝ่ายวิชาการ (StaffRoomSystem) เซฟเก่าไม่มี สร้างเมื่อใช้ครั้งแรก</summary>
+        public StaffRoomState staff;
         public string activeSection = "school"; // school · outside
         public int turnTracker;                 // เก็บเป็น turn + 1 (0 = ยังไม่เคย) เพื่อปลอดภัยกับเซฟเก่า
         public int weekTracker;                 // เลขสัปดาห์ล่าสุดที่รีเซ็ตโควตารายสัปดาห์

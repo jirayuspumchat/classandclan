@@ -559,3 +559,352 @@ lfloor_spill|lib_floor|all|1|0|civic|0|con:1,care:3,repC:1
 ltrash_empty|lib_trash|all|1|0|care|0|care:7,con:1
 ltrash_sort|lib_trash|all|1|0|civic|0|con:2,care:4
 ltrash_paper|lib_trash|all|0|0|observe|0|cr3:1,hap:1
+
+// ==================== ศูนย์แล็บวิทย์-คอม 36 ชิ้น (docs/zone1-rooms.md ส่วนที่ 4.1) ====================
+
+// lab_benches (โต๊ะทดลอง)
+labbench_wipe|lab_benches|all|1|0|care|0|care:5,con:1
+labbench_layout|lab_benches|all|1|0|study|15|mst:1,se:1
+labbench_mate|lab_benches|all|1|0|social|15|mate:2,mst:1
+
+// lab_stools (เก้าอี้แล็บ)
+labstool_adjust|lab_stools|all|0|0|self_care|0|fat:-1,hlt:1
+labstool_stack|lab_stools|all|1|0|care|0|care:5,con:1
+labstool_tighten|lab_stools|all|1|0|craft|0|cr0:2,care:3
+
+// lab_sinks (อ่างล้างและก๊อกน้ำ)
+labsink_wash|lab_sinks|all|1|0|care|0|care:5,con:1
+labsink_hands|lab_sinks|all|0|0|self_care|0|hlt:1,con:1
+labsink_tap|lab_sinks|all|1|0|craft|15|cr2:2,care:3
+
+// lab_burners (ตะเกียงแอลกอฮอล์)
+labburn_cap|lab_burners|all|0|0|care|0|care:3,con:1
+labburn_flame|lab_burners|all|1|0|observe|15|mst:1,sk4:1
+labburn_teach|lab_burners|all|1|0|social|15|mate:2,mResp:1
+
+// lab_board (ไวต์บอร์ดแล็บ)
+labboard_solve|lab_board|all|1|0|study|15|mst:2
+labboard_draw|lab_board|all|1|0|creative|15|sk3:2
+labboard_erase|lab_board|all|0|0|care|0|care:3,con:1
+
+// lab_demo_bench (โต๊ะสาธิตของครู)
+labdemo_watch|lab_demo_bench|all|0|0|observe|15|mst:1
+labdemo_help|lab_demo_bench|all|1|0|teacher|0|teach:2,con:1
+labdemo_present|lab_demo_bench|all|1|0|creative|15|sk0:2,hap:1
+
+// lab_chem_cabinet (ตู้เก็บสารเคมี)
+labcab_read|lab_chem_cabinet|all|0|0|observe|0|mst:1,sk4:1
+labcab_list|lab_chem_cabinet|all|1|0|teacher|0|teach:2,care:3
+labcab_label|lab_chem_cabinet|all|1|0|care|0|care:5,con:1
+
+// lab_reagents (ชุดสารพื้นฐาน)
+labreag_check|lab_reagents|all|0|0|observe|0|sk4:1,con:1
+labreag_measure|lab_reagents|all|1|0|study|15|mst:2
+labreag_wipe|lab_reagents|all|1|0|care|0|care:5
+
+// lab_indicators (กระดาษลิตมัสและอินดิเคเตอร์)
+labind_drink|lab_indicators|all|1|0|study|15|mst:1,hap:1
+labind_art|lab_indicators|all|1|0|creative|15|sk3:2,hap:1
+labind_dry|lab_indicators|all|0|0|care|0|care:4
+
+// lab_glassware (บีกเกอร์และหลอดทดลอง)
+labglass_rinse|lab_glassware|all|1|0|care|0|care:5,con:1
+labglass_read|lab_glassware|all|1|0|study|15|mst:1,se:1
+labglass_sort|lab_glassware|all|1|0|social|15|mate:2,care:2
+
+// lab_specimens (ตัวอย่างและสไลด์)
+labspec_browse|lab_specimens|all|0|0|observe|15|hap:1,mst:1
+labspec_make|lab_specimens|all|1|0|craft|15|cr3:2,mst:1
+labspec_label|lab_specimens|all|1|0|care|0|care:6,con:1
+
+// lab_tool_drawers (ลิ้นชักอุปกรณ์เล็ก)
+labdraw_sort|lab_tool_drawers|all|1|0|care|0|care:6,con:1
+labdraw_find|lab_tool_drawers|all|0|0|observe|0|sk4:1,hap:1
+labdraw_lend|lab_tool_drawers|all|0|0|social|15|mate:1,mTrust:1
+
+// lab_microscopes (กล้องจุลทรรศน์)
+labmicro_look|lab_microscopes|all|1|0|study|15|mst:2
+labmicro_clean|lab_microscopes|all|1|0|craft|0|cr2:1,care:5
+labmicro_share|lab_microscopes|all|1|0|social|15|mate:2,hap:1
+
+// lab_scales (เครื่องชั่งดิจิทัล)
+labscale_weigh|lab_scales|all|0|0|observe|15|hap:1,mst:1
+labscale_zero|lab_scales|all|0|0|care|0|care:4,con:1
+labscale_brush|lab_scales|all|1|0|care|0|care:5
+
+// lab_meters (มัลติมิเตอร์)
+labmeter_battery|lab_meters|all|1|0|study|15|mst:1,cr1:1
+labmeter_coil|lab_meters|all|1|0|care|0|care:5,con:1
+labmeter_teach|lab_meters|all|1|0|social|15|mate:2,mResp:1
+
+// lab_thermometers (เทอร์โมมิเตอร์)
+labthermo_room|lab_thermometers|all|0|0|observe|0|mst:1
+labthermo_case|lab_thermometers|all|0|0|care|0|care:4,con:1
+labthermo_race|lab_thermometers|all|1|0|social|15|mate:2,hap:1
+
+// lab_circuit_kits (ชุดต่อวงจร)
+labcirc_build|lab_circuit_kits|all|1|0|craft|15|cr1:2,mst:1
+labcirc_count|lab_circuit_kits|all|1|0|care|0|care:6,con:1
+labcirc_pair|lab_circuit_kits|all|1|0|social|15|mate:2,sk4:1
+
+// lab_telescope (กล้องดูดาว)
+labtele_window|lab_telescope|all|0|0|rest|15|hap:2
+labtele_map|lab_telescope|all|1|0|study|15|mst:1,sk4:1
+labtele_cover|lab_telescope|all|0|0|care|0|care:4
+
+// lab_pcs (คอมพิวเตอร์นักเรียน)
+labpc_code|lab_pcs|all|1|0|study|15|mst:1,sk4:1
+labpc_design|lab_pcs|all|1|0|creative|15|sk3:2
+labpc_shutdown|lab_pcs|all|0|0|civic|0|con:1,care:2
+labpc_mate|lab_pcs|all|1|0|social|15|mate:2,mst:1
+
+// lab_network (เน็ตและเราเตอร์)
+labnet_restart|lab_network|all|0|0|craft|0|cr2:1,care:2
+labnet_tape|lab_network|all|1|0|civic|0|con:1,care:5
+labnet_speed|lab_network|all|0|0|observe|15|hap:1
+
+// lab_printer3d (เครื่องพิมพ์ 3 มิติ)
+labp3d_watch|lab_printer3d|all|0|0|rest|15|hap:2
+labp3d_model|lab_printer3d|all|1|0|creative|15|sk3:1,sk4:1,hap:1
+labp3d_bed|lab_printer3d|all|1|0|craft|15|cr2:2,care:4
+
+// lab_robot_kits (ชุดหุ่นยนต์)
+labrobo_drive|lab_robot_kits|all|1|0|rest|15|hap:2,mst:1
+labrobo_sort|lab_robot_kits|all|1|0|care|0|care:6,con:1
+labrobo_team|lab_robot_kits|all|1|0|social|15|mate:2,sk1:1
+
+// lab_projector (จอและโปรเจกเตอร์)
+labproj_rehearse|lab_projector|all|1|0|creative|15|sk0:2,mst:1
+labproj_clip|lab_projector|all|0|0|rest|15|hap:1,mst:1
+labproj_off|lab_projector|all|0|0|civic|0|con:1,care:2
+
+// lab_headsets (หูฟังฝึกภาษา)
+labhead_repeat|lab_headsets|all|1|0|study|15|mst:1,sk0:1
+labhead_pair|lab_headsets|all|1|0|social|15|mate:2,sk0:1
+labhead_hang|lab_headsets|all|0|0|care|0|care:4,con:1
+
+// lab_project_shelf (ชั้นเก็บชิ้นงาน)
+labshelf_look|lab_project_shelf|all|0|0|observe|15|hap:1,sk4:1
+labshelf_tidy|lab_project_shelf|all|1|0|care|0|care:6,con:1
+labshelf_note|lab_project_shelf|all|1|0|creative|15|sk0:1,sk3:1
+
+// lab_goggles (แว่นและถุงมือ)
+labgog_wash|lab_goggles|all|1|0|care|0|care:6,hlt:1
+labgog_remind|lab_goggles|all|0|0|social|15|mate:1,mTrust:1
+labgog_fit|lab_goggles|all|0|0|self_care|0|hlt:1,con:1
+
+// lab_coats (เสื้อกาวน์)
+labcoat_wear|lab_coats|all|0|0|rest|15|hap:1,se:1
+labcoat_hang|lab_coats|all|1|0|care|0|care:5,con:1
+labcoat_sew|lab_coats|all|1|0|craft|0|cr3:2,care:3
+
+// lab_eyewash (อ่างล้างตาฉุกเฉิน)
+labeye_test|lab_eyewash|all|0|0|civic|0|con:1,care:3
+labeye_clear|lab_eyewash|all|1|0|care|0|care:5,con:1
+labeye_learn|lab_eyewash|all|0|0|observe|0|mst:1,hlt:1
+
+// lab_extinguisher (ถังดับเพลิง)
+labext_check|lab_extinguisher|all|0|0|civic|0|con:1,care:3
+labext_learn|lab_extinguisher|all|1|0|study|0|hlt:1,sk4:1,con:1
+labext_dust|lab_extinguisher|all|1|0|care|0|care:5
+
+// lab_first_aid (ตู้ยาแล็บ)
+labaid_check|lab_first_aid|all|1|0|civic|0|con:1,care:5
+labaid_plaster|lab_first_aid|all|0|0|self_care|15|hlt:2
+labaid_friend|lab_first_aid|all|1|0|social|15|mate:2,mTrust:1
+
+// lab_rules (ป้ายกฎความปลอดภัย)
+labrule_read|lab_rules|all|0|0|civic|0|con:1,mst:1
+labrule_redraw|lab_rules|all|2|0|creative|0|sk3:2,care:6,teach:1
+labrule_quiz|lab_rules|all|0|0|social|15|mate:1,hap:1
+
+// lab_hood (ตู้ดูดควัน)
+labhood_feel|lab_hood|all|0|0|observe|0|mst:1
+labhood_glass|lab_hood|all|1|0|care|0|care:5,con:1
+labhood_clear|lab_hood|all|1|0|teacher|0|teach:1,care:4
+
+// lab_ac (แอร์แล็บ)
+labac_cool|lab_ac|all|0|0|rest|35|fat:-1,hap:1
+labac_pc|lab_ac|all|0|0|civic|15|con:1,care:2
+labac_filter_wash|lab_ac|all|2|0|craft|0|cr2:2,care:6
+
+// lab_lights (ไฟเพดาน)
+lablight_seat|lab_lights|all|0|0|self_care|15|hlt:1,se:1
+lablight_report|lab_lights|all|0|0|civic|0|con:1,teach:1
+lablight_off|lab_lights|all|0|0|care|0|con:1,care:2
+
+// lab_breaker (ตู้ไฟแล็บ)
+labbrk_read|lab_breaker|all|0|0|observe|0|cr1:1,sk4:1
+labbrk_label|lab_breaker|all|1|0|care|0|care:5,con:1
+labbrk_unplug|lab_breaker|all|0|0|civic|0|con:1,care:3
+
+// lab_waste (ถังแยกของเสีย)
+labwaste_sort|lab_waste|all|1|0|civic|0|con:2,care:4
+labwaste_empty|lab_waste|all|1|0|care|0|care:7,con:1
+labwaste_poster|lab_waste|all|1|0|creative|0|sk3:1,care:3,teach:1
+
+// ==================== ห้องพักครูและฝ่ายวิชาการ 34 ชิ้น (docs/zone1-rooms.md ส่วนที่ 5.1) ====================
+
+// tr_desks (โต๊ะครูรายคน)
+trdesk_wipe|tr_desks|all|1|0|care|0|care:5,con:1
+trdesk_deliver|tr_desks|all|1|0|teacher|15|teach:2,repT:1
+trdesk_photo|tr_desks|all|0|0|observe|15|sk4:1,hap:1
+
+// tr_chairs (เก้าอี้ครู)
+trchair_push|tr_chairs|all|0|0|care|0|care:3,con:1
+trchair_oil|tr_chairs|all|1|0|craft|0|care:4,cr2:1
+trchair_cushion|tr_chairs|all|1|0|teacher|15|teach:2,hap:1
+
+// tr_homework_piles (กองสมุดการบ้าน)
+trpile_sort|tr_homework_piles|all|1|0|care|0|care:6,con:1
+trpile_count|tr_homework_piles|all|1|0|teacher|15|teach:2,mst:1
+trpile_good|tr_homework_piles|all|1|0|study|15|mst:2
+
+// tr_dividers (ฉากกั้นโต๊ะ)
+trdiv_straighten|tr_dividers|all|1|0|care|0|care:5
+trdiv_pins|tr_dividers|all|1|0|craft|15|cr3:1,care:2
+trdiv_schedule|tr_dividers|all|0|0|observe|15|se:1,mst:1
+
+// tr_visitor_stools (เก้าอี้ข้างโต๊ะครู)
+trstool_ask|tr_visitor_stools|all|1|0|study|15|mst:2
+trstool_tidy|tr_visitor_stools|all|0|0|care|0|care:4,con:1
+trstool_fix|tr_visitor_stools|all|1|0|craft|0|care:4,cr0:1
+
+// tr_counter (เคาน์เตอร์รับเรื่อง)
+trcounter_wipe|tr_counter|all|1|0|care|0|care:5,con:1
+trcounter_guide|tr_counter|all|1|0|civic|15|sk0:1,repT:1
+trcounter_ask|tr_counter|all|0|0|observe|15|se:1,mst:1
+
+// tr_form_rack (ชั้นแบบฟอร์ม)
+trform_sort|tr_form_rack|all|1|0|care|0|care:5,con:1
+trform_label|tr_form_rack|all|1|0|creative|0|care:3,cr3:1,sk3:1
+trform_read|tr_form_rack|all|0|0|observe|15|se:1,sk4:1
+
+// tr_queue (ที่กดบัตรคิว)
+trqueue_reset|tr_queue|all|1|0|craft|0|care:5,cr2:1
+trqueue_give|tr_queue|all|0|0|civic|15|con:1,pop:1
+trqueue_wait|tr_queue|all|0|0|rest|15|fat:-1,mst:1
+
+// tr_stamp (ตรายางและแท่นหมึก)
+trstamp_clean|tr_stamp|all|1|0|care|0|care:5
+trstamp_help|tr_stamp|all|1|0|teacher|15|teach:2,repT:1
+trstamp_order|tr_stamp|all|1|0|civic|0|care:3,con:1
+
+// tr_grade_pc (คอมงานทะเบียน)
+trpc_dust|tr_grade_pc|all|1|0|care|0|care:5,cr2:1
+trpc_cable|tr_grade_pc|all|1|0|craft|0|care:4,cr1:1
+trpc_check|tr_grade_pc|all|0|0|observe|15|stu:1,se:1
+
+// tr_records (ตู้เก็บระเบียนนักเรียน)
+
+// tr_exam_safe (ตู้เก็บข้อสอบ)
+
+// tr_copier (เครื่องถ่ายเอกสาร)
+trcopier_clear|tr_copier|all|1|0|craft|0|care:5,cr2:1
+trcopier_glass|tr_copier|all|1|0|care|0|care:5
+trcopier_sheets|tr_copier|all|1|0|teacher|15|teach:2,mst:1
+
+// tr_printer (เครื่องพิมพ์)
+trprint_tray|tr_printer|all|1|0|care|0|care:5
+trprint_staple|tr_printer|all|1|0|teacher|15|teach:2,repT:1
+trprint_fix|tr_printer|all|1|0|craft|0|care:3,cr2:2
+
+// tr_paper (กระดาษและหมึก)
+trpaper_stack|tr_paper|all|1|0|care|0|care:5
+trpaper_reuse|tr_paper|all|1|0|civic|0|care:3,con:1
+trpaper_carry|tr_paper|all|2|0|teacher|0|teach:2,sk2:1,care:2
+
+// tr_stationery (เครื่องเขียนกลาง)
+trpen_sort|tr_stationery|all|1|0|care|0|care:5
+trpen_refill|tr_stationery|all|1|10|teacher|0|teach:2,care:4
+trpen_label|tr_stationery|all|1|0|creative|0|sk3:1,cr3:1,care:2
+
+// tr_shredder (เครื่องทำลายเอกสาร)
+trshred_empty|tr_shredder|all|1|0|care|0|care:5,con:1
+trshred_help|tr_shredder|all|1|0|teacher|15|teach:2,repT:1
+trshred_pack|tr_shredder|all|1|0|creative|15|sk3:1,hap:1
+
+// tr_file_cabinets (ตู้แฟ้มงานครู)
+trfile_sort|tr_file_cabinets|all|1|0|care|0|care:5,con:1
+trfile_label|tr_file_cabinets|all|1|0|teacher|15|teach:2,cr3:1
+trfile_old|tr_file_cabinets|all|0|0|observe|15|sk4:1,mst:1
+
+// tr_schedule (กระดานตารางสอน)
+trsched_look|tr_schedule|all|0|0|observe|15|se:1,sk4:1
+trsched_update|tr_schedule|all|1|0|care|0|care:6,repT:1
+trsched_color|tr_schedule|all|1|0|creative|0|sk3:1,care:3
+
+// tr_kettle (กระติกน้ำร้อนและกาแฟ)
+trkettle_fill|tr_kettle|all|1|0|care|0|care:5
+trkettle_serve|tr_kettle|all|1|0|teacher|15|teach:3,hap:1
+trkettle_buy|tr_kettle|all|1|20|teacher|0|teach:2,care:6
+
+// tr_fridge (ตู้เย็นครู)
+trfridge_clean|tr_fridge|all|1|0|care|0|care:6,con:1
+trfridge_label|tr_fridge|all|1|0|creative|0|care:3,cr3:1
+trfridge_ice|tr_fridge|all|1|0|teacher|15|teach:2,hlt:1
+
+// tr_microwave (ไมโครเวฟ)
+trmicro_wipe|tr_microwave|all|1|0|care|0|care:6
+trmicro_warm|tr_microwave|all|0|0|teacher|15|teach:2
+trmicro_note|tr_microwave|all|0|0|civic|0|care:2,con:1
+
+// tr_sofa (โซฟารับแขก)
+trsofa_fluff|tr_sofa|all|0|0|care|0|care:4
+trsofa_listen|tr_sofa|all|1|0|teacher|15|teach:2,sk4:1
+trsofa_parent|tr_sofa|all|1|0|civic|15|sk0:1,repT:1
+
+// tr_snacks (ถาดขนมและของฝาก)
+trsnack_share|tr_snacks|all|1|30|teacher|0|teach:3,repT:1,care:6
+trsnack_wipe|tr_snacks|all|1|0|care|0|care:4,con:1
+trsnack_taste|tr_snacks|all|0|0|rest|15|hap:2,fat:-1
+
+// tr_plants (ต้นไม้ในห้องพักครู)
+trplant_water|tr_plants|all|1|0|care|0|care:6,hap:1
+trplant_turn|tr_plants|all|0|0|care|0|care:4
+trplant_look|tr_plants|all|0|0|rest|15|fat:-1,hap:1
+
+// tr_bench (ม้านั่งรอพบครู)
+trbench_wipe|tr_bench|all|1|0|care|0|care:5,con:1
+trbench_plan|tr_bench|all|0|0|self_care|15|se:1,hap:1
+trbench_read|tr_bench|all|1|0|study|15|mst:2
+
+// tr_visit_book (สมุดลงชื่อเข้าพบ)
+trvisit_sign|tr_visit_book|all|0|0|civic|15|con:1,repT:1
+trvisit_rule|tr_visit_book|all|1|0|care|0|care:6
+trvisit_look|tr_visit_book|all|0|0|observe|15|sk4:1
+
+// tr_duty_board (ป้ายครูเวร)
+trduty_flip|tr_duty_board|all|0|0|care|0|care:5,con:1
+trduty_look|tr_duty_board|all|0|0|observe|15|se:1
+trduty_art|tr_duty_board|all|1|0|creative|0|sk3:1,cr3:1,care:3
+
+// tr_suggestion (กล่องความคิดเห็น)
+trsugg_write|tr_suggestion|all|1|0|civic|15|sk1:1,repT:1
+trsugg_thanks|tr_suggestion|all|0|0|teacher|15|teach:2,hap:1
+trsugg_clean|tr_suggestion|all|1|0|care|0|care:5
+
+// tr_ac (แอร์ห้องพักครู)
+trac_temp|tr_ac|all|0|0|civic|15|con:1
+trac_filter|tr_ac|all|1|0|craft|0|care:5,cr2:1
+trac_cool|tr_ac|all|0|0|rest|15|fat:-2
+
+// tr_lights (ไฟเพดาน)
+trlight_off|tr_lights|all|0|0|civic|15|con:1
+trlight_wipe|tr_lights|all|1|0|care|0|care:5
+trlight_note|tr_lights|all|0|0|observe|0|care:2,cr1:1
+
+// tr_door (ประตูห้องพักครู)
+trdoor_greet|tr_door|all|0|0|civic|15|con:1,repT:1
+trdoor_hold|tr_door|all|0|0|teacher|15|teach:2
+trdoor_oil|tr_door|all|1|0|craft|0|care:5,cr0:1
+
+// tr_floor (พื้นห้องพักครู)
+trfloor_sweep|tr_floor|all|1|0|care|0|care:6,con:1
+trfloor_mop|tr_floor|all|2|0|care|0|care:8,sk2:1
+trfloor_shoes|tr_floor|all|0|0|civic|15|con:1
+
+// tr_trash (ถังขยะ)
+trtrash_empty|tr_trash|all|1|0|care|0|care:8,con:1
+trtrash_sort|tr_trash|all|1|0|civic|0|care:5,con:1
+trtrash_bag|tr_trash|all|0|0|care|0|care:4

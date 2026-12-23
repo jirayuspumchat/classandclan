@@ -39,6 +39,18 @@ namespace ClassAndClan.Game
                 case RoomSubZone.LibMedia: return LineIconKind.ItemLibCatalogPc;
                 case RoomSubZone.LibAir: return LineIconKind.ItemAc;
                 case RoomSubZone.LibEntrance: return LineIconKind.ItemDoor;
+                case RoomSubZone.LabBench: return LineIconKind.ItemLabBench;
+                case RoomSubZone.LabChem: return LineIconKind.ItemLabGlassware;
+                case RoomSubZone.LabTools: return LineIconKind.ItemLabMicroscope;
+                case RoomSubZone.LabMake: return LineIconKind.ItemLibPcs;
+                case RoomSubZone.LabSafety: return LineIconKind.ItemLabGoggles;
+                case RoomSubZone.LabSystems: return LineIconKind.ItemLabHood;
+                case RoomSubZone.TrDesks: return LineIconKind.ItemTeacherDesk;
+                case RoomSubZone.TrCounter: return LineIconKind.ItemTrCounter;
+                case RoomSubZone.TrOffice: return LineIconKind.ItemTrCopier;
+                case RoomSubZone.TrLounge: return LineIconKind.ItemTrKettle;
+                case RoomSubZone.TrWaiting: return LineIconKind.Seat;
+                case RoomSubZone.TrSystems: return LineIconKind.ItemAc;
                 default: return LineIconKind.ItemFirstAid;
             }
         }
@@ -180,7 +192,7 @@ namespace ClassAndClan.Game
                 }
                 else if (clean < 35)
                 {
-                    p.conduct = Clamp(p.conduct - 1);
+                    p.conduct = Clamp(p.conduct - StaffRoomSystem.Penalty(s, 1));
                     if (p.reputation != null && p.reputation.Length > GameCatalog.TeacherGroup)
                         p.reputation[GameCatalog.TeacherGroup] = Clamp(p.reputation[GameCatalog.TeacherGroup] - 1);
                     TurnEngine.AddFeed(s, "BookWarn", "game.room.feed.inspect_bad");

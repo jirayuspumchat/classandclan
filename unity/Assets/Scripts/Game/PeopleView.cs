@@ -2122,7 +2122,13 @@ namespace ClassAndClan.Game
                     host.Add(secretNote);
                 }
             }
-            else host.Add(Text(Loc.Get("game.people.profile.teacher_locked"), "gm-modal-locked-hint"));
+            else
+            {
+                // จุดยืนที่รู้จากเรื่องที่ครูคุยกันในห้องพักครู
+                for (int axis = 0; axis < 3; axis++)
+                    if (StaffRoomSystem.Knows(_state, t, axis)) host.Add(Text(PlaceView.StanceText(t, axis), "gm-modal-sub"));
+                host.Add(Text(Loc.Get("game.people.profile.teacher_locked"), "gm-modal-locked-hint"));
+            }
         }
 
         static VisualElement SpecCell(string label, string value, bool emptySlot = false)

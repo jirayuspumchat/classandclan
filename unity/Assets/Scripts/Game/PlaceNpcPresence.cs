@@ -173,19 +173,10 @@ namespace ClassAndClan.Game
         {
             int turn = state.clock != null ? state.clock.Turn : 0;
 
-            // ครูประจำแล็บ 1 คน หมุนเวียนระหว่าง วิทย์ (2), คณิต (1), อังกฤษ (4), การงาน/เทค (7)
-            int[] labSubjects = { 2, 1, 4, 7 };
-            int pickOffset = Math.Abs(DailyJitter(state.seed, turn, 303, 0)) % labSubjects.Length;
-            for (int k = 0; k < labSubjects.Length; k++)
-            {
-                int subjIdx = labSubjects[(pickOffset + k) % labSubjects.Length];
-                var t = StudyPlan.TeacherOf(state, GameCatalog.Subjects[subjIdx]);
-                if (t != null)
-                {
-                    outList.Add(MakeTeacherOccupant(state, t, subjIdx, false, "game.place.doing.lab_teacher"));
-                    break;
-                }
-            }
+            // ครูหัวหน้าแล็บอยู่ประจำทุกวัน
+            var head = CommonRoomSystem.Caretaker(state, PlaceCatalog.PlaceLab);
+            if (head != null)
+                outList.Add(MakeTeacherOccupant(state, head, SubjectIndexOf(head.subject), PlaceSystem.SafeMyRoom(state)?.homeroomTeacher == head.id, "game.place.doing.lab_teacher"));
 
             var students = state.world.students;
             if (students == null || students.Count == 0) return;
@@ -240,26 +231,22 @@ namespace ClassAndClan.Game
         // ================= 4. ห้องพักครู & ฝ่ายวิชาการ =================
         static void BuildTeachersRoom(GameState state, List<PlaceOccupant> outList)
         {
-            var addedIds = new HashSet<int>();
             int turn = state.clock != null ? state.clock.Turn : 0;
-
-            // 1) ครูประจำชั้นอยู่เป็นหลักเสมอ (ถ้ามี)
-            var hr = PlaceSystem.FindHomeroomTeacher(state, out _);
-            if (hr != null)
-            {
-                int hrSubj = PlaceSystem.ResolveTeacherSubject(state, hr);
-                outList.Add(MakeTeacherOccupant(state, hr, hrSubj, true, "game.place.doing.teacher_homeroom"));
-                addedIds.Add(hr.id);
-            }
-
-            // 2) ครูประจำวิชาที่สอนผู้เล่น (เน้นวิชาที่มีงานค้าง/พร้อมเข้าคลินิก/ขอแนวข้อสอบก่อน)
             StudyPlan.Ensure(state);
+
+            // โต๊ะของครูที่เกี่ยวกับผู้เล่น ไม่เกิน 10 ตัว (StaffRoomSystem.Desks) ที่นี่เอาเฉพาะคนที่อยู่วันนี้
+            // ครูประจำชั้นกับรองผู้อำนวยการฝ่ายวิชาการอยู่ทุกวัน แล้วเรียงครูประจำวิชาที่มีเรื่องต้องคุยก่อน
             var candidates = new List<(Teacher t, int subjIdx, int score)>();
-            for (int i = 0; i < GameCatalog.Subjects.Length; i++)
+            foreach (var desk in StaffRoomSystem.Desks(state))
             {
-                var t = StudyPlan.TeacherOf(state, GameCatalog.Subjects[i]);
-                if (t == null || addedIds.Contains(t.id)) continue;
-                addedIds.Add(t.id);
+                if (!desk.Present) continue;
+                var t = desk.Teacher;
+                int i = desk.Subject;
+                if (desk.Homeroom || i < 0)
+                {
+                    outList.Add(MakeTeacherOccupant(state, t, i, desk.Homeroom, desk.Homeroom ? "game.place.doing.teacher_homeroom" : "game.place.doing.teacher_deputy"));
+                    continue;
+                }
 
                 int score = DailyJitter(state.seed, turn, 409, i) % 40;
                 if (StudyPlan.CanUseTeacherClinic(state, i, out _)) score += 50;
@@ -272,11 +259,8 @@ namespace ClassAndClan.Game
             }
 
             candidates.Sort((a, b) => b.score != a.score ? b.score.CompareTo(a.score) : a.subjIdx.CompareTo(b.subjIdx));
-            int slotsLeft = Math.Max(0, 4 - outList.Count);
-            int take = Math.Min(slotsLeft, candidates.Count);
-            for (int i = 0; i < take; i++)
+            foreach (var c in candidates)
             {
-                var c = candidates[i];
                 string doing = StudyPlan.CanUseTeacherClinic(state, c.subjIdx, out _)
                     ? "game.place.doing.teacher_clinic_open"
                     : "game.place.doing.teacher_grading";

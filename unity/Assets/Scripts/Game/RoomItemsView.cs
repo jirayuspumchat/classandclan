@@ -258,6 +258,15 @@ namespace ClassAndClan.Game
                             RoomItemSystem.HasUnits(x)
                                 ? () => EnterUnits(item.id)
                                 : (Action)(() => OpenItemCard(inv, item, -1, () => Render())), EffectFor(x, -1), null, hasLive));
+                        // ห้องพักครู: ของในเขตที่ยังไม่มีสิทธิ์มีกุญแจ เหตุผลอยู่ในการ์ดของชิ้นนั้น
+                        if (inv.placeId == PlaceCatalog.PlaceTeachersRoom && StaffRoomSystem.ItemLock(_state, x.id) != null)
+                        {
+                            var tile = tiles[tiles.Count - 1];
+                            tile.Q(className: "ri-tile-fx")?.RemoveFromHierarchy();
+                            var mark = Icon(LineIconKind.Lock, "ri-tile-fx");
+                            mark.pickingMode = PickingMode.Ignore;
+                            tile.Add(mark);
+                        }
                     }
                 }
                 if (tiles.Count == 0) body.Add(Text(RoomText("ready"), "ri-good", "ri-empty"));
@@ -772,10 +781,13 @@ namespace ClassAndClan.Game
             }
 
             // 2. กิจกรรมโต้ตอบปกติ (มีโควต้า 3 ครั้ง/เทิร์น)
+            string locked = inv.placeId == PlaceCatalog.PlaceTeachersRoom ? StaffRoomSystem.ItemLock(_state, x.id) : null;
+            if (locked != null) body.Add(Text(Loc.Get(locked), "lib-note", "warn", "medium"));
             var interactions = RoomInteractSystem.InteractionsFor(_state, x, unit);
+            if (locked != null) interactions = interactions.GetRange(0, 0);
             var special = unit < 0 ? RoomItemSystem.SpecialAction(x) : null;
             int left = RoomInteractSystem.RemainingBudget(_state);
-            body.Add(Text(RoomText("sec.interact_budget", left, RoomInteractSystem.MaxInteractionsPerTurn), "ri-sec-head", "bold"));
+            if (locked == null) body.Add(Text(RoomText("sec.interact_budget", left, RoomInteractSystem.MaxInteractionsPerTurn), "ri-sec-head", "bold"));
 
             if (special is { } sp)
             {
@@ -1085,9 +1097,12 @@ namespace ClassAndClan.Game
             }
             AfterAction(rerender);
             string headline = o.Damaged ? RoomText("res.risky_broke", RoomText("cause." + o.CauseId)) : RoomText("res.risky_safe");
+            if (o.CaughtBy != null) headline = Loc.Format(o.Paid > 0 ? "game.staff.res.caught_paid" : "game.staff.res.caught", GameText.TeacherName(o.CaughtBy));
             var who = o.ConfrontId >= 0 ? _state.world.students.Find(s => s != null && s.id == o.ConfrontId) : null;
-            SfxPlayer.Play(o.Damaged ? SfxId.None : SfxId.Positive);
-            ShowResult(RoomText("risky." + riskyId), headline, Deltas(before, inv, x, unit),
+            SfxPlayer.Play(o.Damaged || o.CaughtBy != null ? SfxId.None : SfxId.Positive);
+            var tiles = Deltas(before, inv, x, unit);
+            if (o.SuspicionDelta > 0) tiles.Add(SocialModals.StatTile(LineIconKind.Info, RoomText("fx.suspicion"), "+" + o.SuspicionDelta, false));
+            ShowResult(RoomText("risky." + riskyId), headline, tiles,
                 who != null ? () => OpenWitnessCard(inv, who, name) : ShowLibraryNotice);
         }
 

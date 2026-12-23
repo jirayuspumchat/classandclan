@@ -103,11 +103,13 @@ namespace ClassAndClan.Game
             if (RoomItemSystem.HasUnits(x) != (unit >= 0) || (RoomItemSystem.HasUnits(x) && unit >= x.units.Count)) return "game.room.why.none";
             if (def.Scope != ScopeFor(s, x, unit)) return "game.room.why.none";
             if (inv.pendingWitness >= 0) return "game.room.why.witness";
+            if (inv.placeId == PlaceCatalog.PlaceTeachersRoom && StaffRoomSystem.ItemLock(s, itemId) is { } locked) return locked;
             if (RemainingBudget(s) <= 0) return "game.room.why.budget";
             var t = RoomItemSystem.Target(x, unit);
             if (with != null ? DoneWith(t, s.clock.Turn, interactId, with) : DoneThisTurn(t, s.clock.Turn, interactId)) return "game.room.why.int_done";
             if (t.condition < def.MinCond) return "game.room.why.broken";
             if ((itemId == "lib_pcs" || itemId == "lib_catalog_pc") && def.Care == 0 && LibrarySystem.ComputersDown(s)) return "game.lib.why.computers";
+            if (LabSystem.NeedsPower(itemId) && def.Care == 0 && LabSystem.PowerOut(s)) return "game.lab.why.power";
             if (s.player.energy < def.Energy) return "game.room.why.energy";
             if (s.player.money < def.Money) return "game.room.why.money";
             // ห้องคนอื่น: ไม่ยุ่งกับเงินกองกลางของห้องนั้น
@@ -180,6 +182,7 @@ namespace ClassAndClan.Game
             o.Tone = def.Tone;
             if (RoomItemSystem.Visiting(s)) SchoolRoomsSystem.OnPlayerInteract(s, def);
             if (inv.placeId == PlaceCatalog.PlaceLibrary) LibrarySystem.OnUse(s, def.Id, def.Tone == "social");
+            if (inv.placeId == PlaceCatalog.PlaceTeachersRoom) StaffRoomSystem.OnUseItem(s);
 
             // สภาพสิ่งของชำรุดมีผลจริง + Skill Check 3 ระดับ (เยี่ยม / ปกติ / ติดขัด)
             bool diminished = def.Care == 0 && RoomItemSystem.NeedsCare(itemDef, t.condition);

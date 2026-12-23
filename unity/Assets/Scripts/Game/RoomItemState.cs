@@ -10,6 +10,8 @@ namespace ClassAndClan.Game
     {
         Front, Seating, Wall, Utilities, Entrance, Cleaning, Shared,
         LibCounter, LibShelves, LibSeats, LibMedia, LibAir, LibEntrance,
+        LabBench, LabChem, LabTools, LabMake, LabSafety, LabSystems,
+        TrDesks, TrCounter, TrOffice, TrLounge, TrWaiting, TrSystems,
     }
 
     /// <summary>
@@ -116,6 +118,8 @@ namespace ClassAndClan.Game
     {
         public string placeId;
         public int roomId = -1, classFund = 350;
+        /// <summary>สภาพห้องที่คิดจากของทุกชิ้นครั้งล่าสุด · แล็บกับห้องพักครูไม่มีอาคารใน World.buildings จึงอ่านจากตรงนี้</summary>
+        public int condition = 60;
         /// <summary>นิสัยห้อง (SchoolRoomsCatalog.Vibes) คิดจากนักเรียนในห้องทุกวันจันทร์ ห้องของผู้เล่นก็มี</summary>
         public string vibe = "";
         public List<RoomDecorRuntime> decor = new List<RoomDecorRuntime>();

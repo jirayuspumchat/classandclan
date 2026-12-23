@@ -4042,3 +4042,9 @@
 .ri-opt.lib-on { border-color: var(--mint-deep); }
 .lib-check { color: var(--mint-deep); }
 .ri-opt.lib-armed { background-color: var(--warn-soft); }
+
+/* ศูนย์แล็บ: อุปกรณ์กับสภาพเป็นคำ */
+.lab-gear { flex-direction: row; justify-content: space-between; align-items: center; min-height: 28px; padding: 2px 8px; flex-shrink: 0; }
+.lab-gear-name { font-size: 14px; color: var(--ink); white-space: normal; flex-shrink: 1; }
+.lab-gear-word { font-size: 13px; color: var(--mint-deep); margin-left: 12px; flex-shrink: 0; }
+.lab-gear-word.warn { color: var(--warn-text); }

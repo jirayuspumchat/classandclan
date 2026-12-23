@@ -367,7 +367,9 @@ namespace ClassAndClan.Game
             {
                 lib.notice = "banned";
                 lib.bannedUntilTurn = turn + 3;
-                s.player.conduct = Clamp(s.player.conduct - 2);
+                int conduct = s.player.conduct;
+                s.player.conduct = Clamp(conduct - StaffRoomSystem.Penalty(s, 2));
+                lib.noticeLoss = conduct - s.player.conduct;
                 TurnEngine.AddFeed(s, "PlaceLibrary", "game.lib.feed.banned");
             }
         }
@@ -719,7 +721,7 @@ namespace ClassAndClan.Game
             int gain = AddClose(s, who, 4);
             caught = Roll100(s, Turn(s) + 9000, who.id) < WaiveCaughtChance;
             if (!caught) return gain;
-            s.player.conduct = Clamp(s.player.conduct - 4);
+            s.player.conduct = Clamp(s.player.conduct - StaffRoomSystem.Penalty(s, 4));
             Quit(s);
             TurnEngine.AddFeed(s, "PlaceLibrary", "game.lib.feed.waive_caught");
             return gain;
@@ -791,7 +793,7 @@ namespace ClassAndClan.Game
                 else if (late >= LateReportAt && !l.lateReported)
                 {
                     l.lateReported = true;
-                    s.player.conduct = Clamp(s.player.conduct - 1);
+                    s.player.conduct = Clamp(s.player.conduct - StaffRoomSystem.Penalty(s, 1));
                     TurnEngine.AddFeed(s, "FaceWarn", "game.lib.feed.late_report", BookArg(b));
                 }
                 else if (late == 1) TurnEngine.AddFeed(s, "PlaceLibrary", "game.lib.feed.late", BookArg(b), "n:" + FinePerTurn);

@@ -105,6 +105,8 @@ namespace ClassAndClan.Game
         public const string ApproachThorough = "thorough";
         public const string ApproachResource = "resource";
         public const string ApproachRush = "rush";
+        /// <summary>ทำขั้นลงมือที่ศูนย์แล็บ ต้องบอกชุดเครื่องมือ (LabCatalog.Gears) ด้วย</summary>
+        public const string ApproachLab = "lab";
 
         public const int ExamNone = 0;
         public const int ExamMidterm = 1;
@@ -1330,21 +1332,57 @@ namespace ClassAndClan.Game
             string subjId = GameCatalog.Subjects[Clamp(task.subject, 0, GameCatalog.Subjects.Length - 1)];
             var teacher = TeacherOf(state, subjId);
             var rel = teacher != null ? PeopleSystem.FindTeacherRelation(state, teacher.id) : null;
-            int curTerm = CurrentTermNumber(state);
             if (teacher == null || rel == null || TeacherBondLevel(rel) < 3)
                 return new TaskResult(false, "game.teacher.grace.need_bond", subjId);
-            if (rel.graceUsedTerm == curTerm)
+            if (rel.graceUsedTerm == CurrentTermNumber(state))
                 return new TaskResult(false, "game.teacher.grace.used", subjId);
 
+            ExtendProject(state, taskId, teacher);
+            return new TaskResult(true, "game.teacher.grace.ok", subjId);
+        }
+
+        /// <summary>เลื่อนวันส่งโครงงาน 1 เทิร์น ใช้สิทธิ์ผ่อนผันของครูคนนี้ในเทอมนี้ (ขอครูโดยตรง หรือคำร้องฝ่ายวิชาการ)</summary>
+        internal static bool ExtendProject(GameState state, int taskId, Teacher teacher)
+        {
+            var st = Ensure(state);
+            var task = st.tasks.FirstOrDefault(t => t.id == taskId && t.kind == KindProject && !t.waitingGrade && !t.graceExtended);
+            if (task == null || teacher == null) return false;
             int dueTurn = (task.dueWeek - 1) * 3 + task.dueDay + 1;
             task.dueWeek = dueTurn / 3 + 1;
             task.dueDay = dueTurn % 3;
             task.graceExtended = true;
             task.overdue = false;
-            rel.graceUsedTerm = curTerm;
+            PeopleSystem.FindOrCreateTeacherRelation(state, teacher).graceUsedTerm = CurrentTermNumber(state);
             SortTasks(st);
-            TurnEngine.AddFeed(state, "Check", "game.feed.teacher.grace", "t:" + teacher.id, "k:game.subject." + subjId);
-            return new TaskResult(true, "game.teacher.grace.ok", subjId);
+            TurnEngine.AddFeed(state, "Check", "game.feed.teacher.grace", "t:" + teacher.id, "k:game.subject." + GameCatalog.Subjects[Clamp(task.subject, 0, GameCatalog.Subjects.Length - 1)]);
+            return true;
+        }
+
+        /// <summary>ได้คะแนนสอบคืนจากคำร้องขอดูคะแนน · สอบปลายภาคที่ปิดเทอมไปแล้วแก้ในสมุดพกของเทอมนั้น</summary>
+        internal static bool AddExamPoints(GameState state, int examKind, int term, int subject, int points)
+        {
+            var st = Ensure(state);
+            if (subject < 0 || subject >= GameCatalog.Subjects.Length) return false;
+            var report = st.reports?.Find(r => r != null && r.term == term);
+            if (report == null)
+            {
+                if (term != CurrentTermNumber(state)) return false;
+                var target = examKind == ExamFinal ? st.finalScore : st.midtermScore;
+                target[subject] = Clamp(target[subject] + points, 0, examKind == ExamFinal ? GameCatalog.CapFinalScore : GameCatalog.CapMidtermScore);
+                SyncStudy(state);
+                return true;
+            }
+            if (report.scores == null || subject >= report.scores.Length) return false;
+            int before = report.scores[subject];
+            report.scores[subject] = Clamp(before + points, 0, 100);
+            report.totalScore += report.scores[subject] - before;
+            // ติด ร หรือ มส อยู่ คะแนนเพิ่มแต่ผลการเรียนยังต้องแก้ตามเดิม
+            if (RemedialKindOfGrade(report.grades[subject]) is "" or RemZero && !(report.remedialFixed != null && subject < report.remedialFixed.Length && report.remedialFixed[subject]))
+                report.grades[subject] = GradeOfSubject(report.scores[subject], 0, 1, false);
+            report.gpaX100 = ComputeGpaX100(report.grades, report.halfCredits);
+            RecalculateCumulativeGpax(st);
+            st.reports[st.reports.Count - 1].gpaxX100 = CurrentGpaxX100(state);
+            return true;
         }
 
         // ---------- ดัชนีการเรียนหลัก (Academic Standing), ความเข้าใจ และความยากตามหน่วยเรียน ----------
@@ -1579,7 +1617,7 @@ namespace ClassAndClan.Game
                         rel.respect = Clamp(rel.respect - 4, 0, 100);
                         rel.trust = Clamp(rel.trust - 3, 0, 100);
                     }
-                    p.conduct = Clamp(p.conduct - 2, 0, 100);
+                    p.conduct = Clamp(p.conduct - StaffRoomSystem.Penalty(state, 2), 0, 100);
                     AddClassScoreX10(st, i, -5);
                     TurnEngine.AddFeed(state, "BookWarn", "game.feed.class.caught", "t:" + t.id, "k:game.subject." + subject);
                 }
@@ -2025,7 +2063,7 @@ namespace ClassAndClan.Game
         public static void SpawnTasksForTurn(GameState state)
         {
             var st = Ensure(state);
-            RefillRemedialQueue(state, st.clearance != null && st.clearance.active ? 99 : GameCatalog.RemedialQueueSize);
+            RefillRemedialQueue(state, RemedialLimit(state));
             if (TurnEngine.SeniorBreak(state)) return;   // ม.6 หลังสอบปลายภาค ไม่มีการบ้านหรือโครงงานใหม่
             if (NormalRowCount(st) >= MaxTotalTaskRows || ActiveNormalTaskCount(st) >= MaxActiveTasks) return;
 
@@ -2242,6 +2280,7 @@ namespace ClassAndClan.Game
             st.aptWorkCorrect[proj.subject]++;
 
             if (gain >= 10) AddPortfolioEntry(state, "proj10:" + CurrentGrade(state) + ":" + subjId);
+            LabSystem.OnProjectGraded(state, proj.subject, gain);
 
             if (rel != null)
             {
@@ -2651,7 +2690,7 @@ namespace ClassAndClan.Game
                 thS, thM, reS, reM, reMoney, ruS, ruM, thMainOnly, reMainOnly);
         }
 
-        public static TaskResult SubmitProjectStep(GameState state, int taskId, string approachId, bool useMainEnergy)
+        public static TaskResult SubmitProjectStep(GameState state, int taskId, string approachId, bool useMainEnergy, string labGear = null)
         {
             var st = Ensure(state);
             var task = st.tasks.FirstOrDefault(t => t.id == taskId && t.kind == KindProject);
@@ -2659,6 +2698,18 @@ namespace ClassAndClan.Game
 
             if (task.lastStepTurn == state.clock.Turn)
                 return new TaskResult(false, "game.study.proj.wait_next_turn", GameCatalog.Subjects[Clamp(task.subject, 0, GameCatalog.Subjects.Length - 1)]);
+
+            // ทำที่ศูนย์แล็บ = แบบตั้งใจทำเต็มที่ บวกพลังงานเดินไปทำ และได้คุณภาพเพิ่มตามสภาพเครื่องมือที่เลือก
+            LabGearDef gear = null;
+            int labEnergy = 0;
+            if (approachId == ApproachLab)
+            {
+                gear = LabCatalog.Gear(labGear);
+                string why = LabSystem.GearBlocker(state, task, gear);
+                if (why != null) return new TaskResult(false, why);
+                approachId = ApproachThorough;
+                labEnergy = LabSystem.ProjectEnergy(state);
+            }
 
             var info = GetProjectScenario(state, task);
             int studyCost = info.ThoroughStudyCost;
@@ -2750,8 +2801,17 @@ namespace ClassAndClan.Game
             var cPerks = CliqueSystem.ComputePlayerPerks(state);
             if (cPerks.StudyEfficiencyBonus >= 0.10 && studyCost > 1) studyCost--;
 
+            if (gear != null && state.player.energy < labEnergy + (useMainEnergy ? mainCost : 0))
+                return new TaskResult(false, "game.people.act.no_energy", "", labEnergy + (useMainEnergy ? mainCost : 0));
             if (!TrySpendTaskEnergy(state, studyCost, mainCost, useMainEnergy, out var err))
                 return err;
+            int gearBonus = 0;
+            if (gear != null)
+            {
+                gearBonus = LabSystem.GearBonus(LabSystem.GearCondition(state, gear));
+                if (LabSystem.Jams(state, task, gear)) labEnergy += LabCatalog.JamEnergy;
+                state.player.energy = Math.Max(0, state.player.energy - labEnergy);
+            }
 
             if (moneyCost > 0) state.player.money -= moneyCost;
             if (teamFatigueDelta != 0) state.player.fatigue = Clamp(state.player.fatigue + teamFatigueDelta, 0, 100);
@@ -2838,7 +2898,7 @@ namespace ClassAndClan.Game
             }
 
             if (info.Stage == StageFrame) qualityGain += LibrarySystem.ResearchBonus(state);
-            qualityGain = Math.Max(1, qualityGain + Clamp(teamBonus, -2, 2));
+            qualityGain = Math.Max(1, qualityGain + Clamp(teamBonus, -2, 2)) + gearBonus;
             task.quality += qualityGain;
             task.step++;
             if (studiedProperly) AddSubjectScore(state, info.SubjectIndex, 2);
@@ -2992,12 +3052,16 @@ namespace ClassAndClan.Game
             t.isRemedial && t.remedialTerm == it.Term &&
             (it.Kind == RemActivity ? t.isActivityRemedial : !t.isActivityRemedial && t.subject == it.Subject);
 
+        /// <summary>งานแก้ที่ทำพร้อมกันได้: ปกติ 3 เรื่อง · ยื่นคำร้องแก้ผลการเรียนแล้วเป็น 4 ตลอดเทอมนั้น · ช่วงซ่อมก่อนจบไม่จำกัด</summary>
+        public static int RemedialLimit(GameState state)
+            => state?.study?.clearance is { active: true } ? 99 : GameCatalog.RemedialQueueSize + (StaffRoomSystem.FixActive(state) ? StaffRoomCatalog.FixExtra : 0);
+
         /// <summary>ปล่อยงานแก้เข้าหมวด "งานของคุณ" ครั้งละไม่เกิน limit งาน แก้เสร็จหนึ่งงาน ระบบดึงวิชาถัดไปที่ยังค้างขึ้นมาทันที</summary>
         public static void RefillRemedialQueue(GameState state, int limit = GameCatalog.RemedialQueueSize)
         {
             var st = state?.study;
             if (st?.tasks == null) return;
-            var items = OutstandingRemedials(state);
+            var items = OutstandingRemedials(state).OrderBy(it => StaffRoomSystem.FixFirst(state, it.Term, it.Subject) ? 0 : 1).ToList();
             st.tasks.RemoveAll(t => t.isRemedial && !items.Any(it => TaskMatches(t, it)));
             foreach (var t in st.tasks.Where(t => t.isRemedial))
             {
@@ -3108,7 +3172,7 @@ namespace ClassAndClan.Game
                     "k:game.subject." + subjId, "n:" + task.remedialTerm, newGrade);
                 res = new TaskResult(true, "game.study.task.remedial_done", subjId, task.remedialTerm, GradeHalfPoints(newGrade));
             }
-            RefillRemedialQueue(state, st.clearance != null && st.clearance.active ? 99 : GameCatalog.RemedialQueueSize);
+            RefillRemedialQueue(state, RemedialLimit(state));
             GradePromotionSystem.CheckClearance(state);
             SyncStudy(state);
             return res;
@@ -3407,7 +3471,7 @@ namespace ClassAndClan.Game
             if (rng.Next(100) < catchChance)
             {
                 AddHwScoreX10(st, task.subject, -10);
-                p.conduct = Clamp(p.conduct - 6, 0, 100);
+                p.conduct = Clamp(p.conduct - StaffRoomSystem.Penalty(state, 6), 0, 100);
                 rel.close = Clamp(rel.close - 6, 0, 100);
                 rel.trust = Clamp(rel.trust - 5, 0, 100);
                 if (teacher != null)
@@ -3730,6 +3794,7 @@ namespace ClassAndClan.Game
             }
 
             st.pendingExamKind = ExamNone;
+            StaffRoomSystem.OnExamDone(state, kind);
             int avgExam = Clamp((int)Math.Round(sum / (double)GameCatalog.Subjects.Length, MidpointRounding.AwayFromZero), 0, 20);
             int avgPct = avgExam * 5;
 

@@ -158,15 +158,19 @@ namespace ClassAndClan.Game
         }
 
         VisualElement LibCard(LineIconKind icon, string id, string status, bool warn, Action open)
+            => RoomCard("pl-lib-" + id, icon, LibText("card." + id), status, warn, open);
+
+        /// <summary>การ์ดระบบเด่นของห้องส่วนกลาง: ไอคอน ชื่อ และบรรทัดสถานะ</summary>
+        VisualElement RoomCard(string name, LineIconKind icon, string label, string status, bool warn, Action open)
         {
             var card = Box("lib-card");
-            card.name = "pl-lib-" + id;
+            card.name = name;
             var circle = Box("lib-card-circle");
             var ic = Icon(icon, "lib-card-icon");
             ic.emphasized = true;
             circle.Add(ic);
             card.Add(circle);
-            card.Add(Text(LibText("card." + id), "lib-card-title", "bold"));
+            card.Add(Text(label, "lib-card-title", "bold"));
             if (!string.IsNullOrEmpty(status))
             {
                 var line = Text(status, "lib-card-status", "medium");
@@ -179,7 +183,9 @@ namespace ClassAndClan.Game
 
         // ---------- แผ่นของแต่ละระบบ ----------
 
-        void OpenLibSheet(string id, Action<VisualElement> fill)
+        void OpenLibSheet(string id, Action<VisualElement> fill) => OpenRoomSheet(LibText("card." + id), fill);
+
+        void OpenRoomSheet(string label, Action<VisualElement> fill)
         {
             CloseLibSheet();
             var scrim = _libSheet = Box("gm-modal-scrim", "sheet");
@@ -189,7 +195,7 @@ namespace ClassAndClan.Game
             var head = Box("soc-page-head");
             var title = Box("soc-page-title");
             title.style.marginLeft = 0;
-            title.Add(Text(LibText("card." + id), "soc-page-title-txt", "bold"));
+            title.Add(Text(label, "soc-page-title-txt", "bold"));
             head.Add(title);
             var close = Box("gm-sheet-icon-btn");
             close.Add(Icon(LineIconKind.Close, "gm-sheet-icon"));
@@ -226,10 +232,10 @@ namespace ClassAndClan.Game
             _renderLib?.Invoke();
         }
 
-        /// <summary>ปิดการ์ดผลแล้ว ถ้ามีเหตุการณ์เกิดขึ้นในห้องสมุด พากลับไปที่การ์ดเหตุการณ์</summary>
+        /// <summary>ปิดการ์ดผลแล้ว ถ้ามีเหตุการณ์เกิดขึ้นในห้องที่เปิดอยู่ พากลับไปที่การ์ดเหตุการณ์</summary>
         void ShowLibraryEvent()
         {
-            if (!PlaceEventSystem.HasPendingAt(_state, PlaceCatalog.PlaceLibrary) || _openPlaceId != PlaceCatalog.PlaceLibrary) return;
+            if (!CommonRoomSystem.IsCommon(_openPlaceId) || !PlaceEventSystem.HasPendingAt(_state, _openPlaceId)) return;
             CloseLibSheet();
             var ev = _overlay?.Q(className: "pl-ev-card");
             ev?.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(ev);
@@ -238,6 +244,7 @@ namespace ClassAndClan.Game
         /// <summary>ครูบรรณารักษ์เดินมาเตือนหลังผู้เล่นทำเสียงดัง</summary>
         void ShowLibraryNotice()
         {
+            if (ShowStaffNotice()) return;
             string notice = LibrarySystem.TakeNotice(_state);
             if (notice == null) return;
             var teacher = LibrarySystem.Librarian(_state);
@@ -251,8 +258,9 @@ namespace ClassAndClan.Game
             SocialModals.OpenResultCard(_overlayHost, _state, who, null, null, body =>
             {
                 body.Add(Text(LibText("notice." + notice, who), "soc-fx-headline", "bold"));
-                if (notice == "banned")
-                    body.Add(SocialModals.StatGrid(new List<VisualElement> { SocialModals.StatTile(LineIconKind.Shield, Loc.Get("game.stat.conduct"), "-2", false) }));
+                int loss = _state.places.library.noticeLoss;
+                if (notice == "banned" && loss > 0)
+                    body.Add(SocialModals.StatGrid(new List<VisualElement> { SocialModals.StatTile(LineIconKind.Shield, Loc.Get("game.stat.conduct"), "-" + loss, false) }));
             }, null, teacher: teacher, tone: -1);
         }
 
@@ -455,13 +463,18 @@ namespace ClassAndClan.Game
                     if (LibrarySystem.Sit(_state, st)) SfxPlayer.Play(SfxId.Select);
                     AfterLibrary();
                 });
-                row.EnableInClassList("lib-on", mine);
-                if (!mine) continue;
-                row.Q<LineIcon>(className: "ri-opt-chev")?.RemoveFromHierarchy();
-                var check = Icon(LineIconKind.Check, "ri-opt-chev");
-                check.AddToClassList("lib-check");
-                row.Add(check);
+                if (mine) MarkChosen(row);
             }
+        }
+
+        /// <summary>แถวที่เลือกอยู่: ขอบเขียวและติ๊กแทนลูกศร</summary>
+        static void MarkChosen(VisualElement row)
+        {
+            row.AddToClassList("lib-on");
+            row.Q<LineIcon>(className: "ri-opt-chev")?.RemoveFromHierarchy();
+            var check = Icon(LineIconKind.Check, "ri-opt-chev");
+            check.AddToClassList("lib-check");
+            row.Add(check);
         }
 
         // ---------- อาสาบรรณารักษ์ ----------
@@ -549,17 +562,19 @@ namespace ClassAndClan.Game
 
         // ================= ทำแล้วขึ้นการ์ดผล =================
 
-        (int energy, int study, int money, int conduct, int happy, int fatigue) LibSnap()
+        (int energy, int study, int money, int conduct, int happy, int fatigue, int health, int known) LibSnap()
         {
             var p = _state.player;
-            return (p.energy, _state.study?.studyEnergy ?? 0, p.money, p.conduct, p.happiness, p.fatigue);
+            return (p.energy, _state.study?.studyEnergy ?? 0, p.money, p.conduct, p.happiness, p.fatigue, p.health, p.recognition);
         }
 
-        List<VisualElement> LibDeltas((int energy, int study, int money, int conduct, int happy, int fatigue) b)
+        List<VisualElement> LibDeltas((int energy, int study, int money, int conduct, int happy, int fatigue, int health, int known) b)
         {
             var n = LibSnap();
             var tiles = new List<VisualElement>();
+            AddDelta(tiles, LineIconKind.Star, Loc.Get("game.stat.popularity"), n.known - b.known);
             AddDelta(tiles, LineIconKind.Smile, Loc.Get("game.stat.happiness"), n.happy - b.happy);
+            AddDelta(tiles, LineIconKind.Heart, Loc.Get("game.stat.health"), n.health - b.health);
             AddDelta(tiles, LineIconKind.Moon, RoomText("effect.Fatigue.name"), n.fatigue - b.fatigue, lowerIsGood: true);
             AddDelta(tiles, LineIconKind.Shield, Loc.Get("game.stat.conduct"), n.conduct - b.conduct);
             if (n.money != b.money) tiles.Add(SocialModals.StatTile(LineIconKind.Coin, Loc.Get("game.stat.money"), "-฿" + (b.money - n.money), false));

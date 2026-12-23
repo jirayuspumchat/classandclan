@@ -85,5 +85,7 @@ namespace ClassAndClan.Game
         public int[] policyPoints = new int[9];
         /// <summary>คำเตือนล่าสุดของครูบรรณารักษ์ที่หน้าจอยังไม่ได้แสดง (warned moved banned)</summary>
         [NonSerialized] public string notice;
+        /// <summary>ความประพฤติที่โดนหักจริงพร้อมคำเตือนล่าสุด (0 เมื่อครูแค่ตักเตือน)</summary>
+        [NonSerialized] public int noticeLoss;
     }
 }

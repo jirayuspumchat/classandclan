@@ -1,0 +1,14 @@
+// การทดลองในศูนย์แล็บวิทย์-คอม (docs/zone1-rooms.md ส่วนที่ 4.2)
+// รหัส | วิชา | ระดับ 1-3 | อุปกรณ์หลัก คั่นด้วยจุลภาค | code = งานโค้ด (เน็ตไม่ดีแล้วเหนื่อยขึ้น)
+ink|science|1|lab_indicators,lab_glassware|
+onion|science|1|lab_microscopes,lab_specimens|
+bulb|science|1|lab_circuit_kits,lab_meters|
+blink|career|1|lab_pcs,lab_network|code
+ph|science|2|lab_reagents,lab_indicators,lab_scales|
+ramp|science|2|lab_benches,lab_meters|
+graph|math|2|lab_thermometers,lab_pcs|
+dub|english|2|lab_headsets,lab_pcs|
+titrate|science|3|lab_reagents,lab_glassware,lab_hood|
+robot|career|3|lab_robot_kits,lab_pcs,lab_circuit_kits|code
+moon|science|3|lab_telescope,lab_pcs|
+talk|english|3|lab_projector,lab_headsets|

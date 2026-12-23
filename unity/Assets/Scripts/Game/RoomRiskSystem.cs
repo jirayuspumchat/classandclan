@@ -14,6 +14,9 @@ namespace ClassAndClan.Game
         public int Happiness, Popularity, Fatigue;
         /// <summary>เพื่อนที่เห็นแล้วมาบอกผู้เล่นตรงๆ (-1 = ไม่มี) · คนที่ฟ้องครูไม่บอกผู้เล่น (ครูสืบเงียบ)</summary>
         public int ConfrontId = -1;
+        /// <summary>ครูที่เห็นในห้องพักครู (null = ไม่มีใครเห็น) กับสิ่งที่เสียไปทันที</summary>
+        public Teacher CaughtBy;
+        public int ConductDelta, SuspicionDelta, Paid;
     }
 
     /// <summary>
@@ -84,14 +87,22 @@ namespace ClassAndClan.Game
 
             int salt = riskyId.Aggregate(17, (h, c) => unchecked(h * 31 + c)) + unit;
             uint roll = Hash(s.seed, turn, salt);
-            if ((int)(roll % 100u) >= k.DamageChance) return o;
-
+            bool staff = inv.placeId == PlaceCatalog.PlaceTeachersRoom;
             var cause = RoomDamageCatalog.Cause(k.Cause);
-            if (cause == null) return o;
+            if ((int)(roll % 100u) >= k.DamageChance || cause == null)
+            {
+                if (staff) StaffRoomSystem.OnRisky(s, o, itemId, k.Severity, k.WitnessChance, (int)((roll >> 16) % 100u));
+                return o;
+            }
             o.Damaged = true;
             o.CauseId = cause.Id;
             RoomItemSystem.AddDamage(t, cause.Id, cause.DamageMin + (int)((roll >> 8) % (uint)(cause.DamageMax - cause.DamageMin + 1)), byPlayer: true, turn: turn);
             RoomItemSystem.ComputeRoomCondition(s);
+            if (staff)
+            {
+                StaffRoomSystem.OnRisky(s, o, itemId, k.Severity, k.WitnessChance, (int)((roll >> 16) % 100u));
+                return o;
+            }
 
             bool visiting = RoomItemSystem.Visiting(s);
             if ((int)((roll >> 16) % 100u) >= k.WitnessChance)

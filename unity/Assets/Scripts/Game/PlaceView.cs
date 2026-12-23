@@ -481,6 +481,8 @@ namespace ClassAndClan.Game
             {
                 if (!banned) body.Add(BuildCommonRoomOverview(place, cond, tier));
                 if (place.Id == PlaceCatalog.PlaceLibrary) body.Add(BuildLibraryCards(banned));
+                if (place.Id == PlaceCatalog.PlaceLab) body.Add(BuildLabCards());
+                if (place.Id == PlaceCatalog.PlaceTeachersRoom) body.Add(BuildStaffCards());
             }
             else if (cond >= 0)
             {
@@ -499,28 +501,6 @@ namespace ClassAndClan.Game
                 condBox.Add(Text(TierEffectText(tier), "pl-cond-box-eff"));
                 if (place.Id == PlaceCatalog.PlaceClassroom) AddRoomOverview(condBox);
                 body.Add(condBox);
-            }
-            else if (place.Id == PlaceCatalog.PlaceLab)
-            {
-                int prepStep = _state.places.labPrepPoints % 3;
-                var perk = Box("pl-perk-banner");
-                perk.Add(Icon(LineIconKind.Trophy, "pl-perk-icon"));
-                string perkMsg = (roomKind == "ep" || roomKind == "stem")
-                    ? Loc.Format("game.place.lab.special_and_prep", Loc.Get("game.program." + roomKind), prepStep, 3)
-                    : Loc.Format("game.place.lab.prep_status", prepStep, 3);
-                perk.Add(Text(perkMsg, "pl-perk-txt", "medium"));
-                body.Add(perk);
-            }
-            else if (place.Id == PlaceCatalog.PlaceTeachersRoom)
-            {
-                var hr = FindHomeroomTeacher();
-                if (hr != null)
-                {
-                    var perk = Box("pl-perk-banner");
-                    perk.Add(Icon(LineIconKind.User, "pl-perk-icon"));
-                    perk.Add(Text(Loc.Format("game.place.teachers_room.homeroom", GameText.TeacherName(hr)), "pl-perk-txt", "medium"));
-                    body.Add(perk);
-                }
             }
 
             // แบนเนอร์สรุปผลลัพธ์หลังกดทำกิจกรรม
@@ -969,7 +949,6 @@ namespace ClassAndClan.Game
             return Loc.Get("game.place." + place.Id + ".title");
         }
 
-        Teacher FindHomeroomTeacher() => PlaceSystem.FindHomeroomTeacher(_state, out _);
 
         static ScrollView VerticalScroll(params string[] classes)
         {

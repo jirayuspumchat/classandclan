@@ -205,11 +205,12 @@ namespace ClassAndClan.Game
             return rooms != null && idx >= 0 && idx < rooms.Count ? rooms[idx] : null;
         }
 
-        /// <summary>คืนค่าสภาพอาคาร 0–100 หรือ -1 หากสถานที่ไม่ได้ผูกกับอาคารใน World.buildings</summary>
+        /// <summary>คืนค่าสภาพ 0–100 จากอาคารใน World.buildings หรือจากของในห้องเมื่อไม่มีอาคาร · -1 = สถานที่ที่ไม่มีสภาพ</summary>
         public static int BuildingCondition(GameState state, PlaceDef place)
         {
-            if (state?.world?.buildings == null || place == null || string.IsNullOrEmpty(place.BuildingId))
-                return -1;
+            if (state?.world?.buildings == null || place == null) return -1;
+            if (string.IsNullOrEmpty(place.BuildingId))
+                return CommonRoomSystem.IsCommon(place.Id) ? RoomItemSystem.EnsureOwn(state, place.Id)?.condition ?? -1 : -1;
             foreach (var b in state.world.buildings)
                 if (b != null && b.id == place.BuildingId)
                     return Clamp(b.condition, 0, 100);
@@ -308,7 +309,8 @@ namespace ClassAndClan.Game
         /// <summary>พลังงานหลักที่ใช้จริง · ติวคู่ในห้องติวของห้องสมุดใช้น้อยลง 1</summary>
         public static int EffectiveMainCost(GameState state, PlaceActionDef action)
             => action == null ? 0 : action.MainEnergyCost
-                - (action.Id == PlaceCatalog.ActLibraryPeerTutor && LibrarySystem.Seat(state) == LibrarySeat.Tutor ? 1 : 0);
+                - (action.Id == PlaceCatalog.ActLibraryPeerTutor && LibrarySystem.Seat(state) == LibrarySeat.Tutor ? 1 : 0)
+                + (action.Id == PlaceCatalog.ActTeachersHelp ? StaffRoomSystem.HelpEnergyDelta(state) : 0);
 
         /// <summary>คำนวณต้นทุนพลังงานการเรียนจริง (เช่น คลินิกครูลดแต้มเมื่อผู้เล่นถนัดวิชานั้น)</summary>
         public static int EffectiveStudyCost(GameState state, PlaceActionDef action, PlaceOccupant target = null)
@@ -409,6 +411,11 @@ namespace ClassAndClan.Game
             }
 
             int sCost = EffectiveStudyCost(state, action, target);
+            if (action.PlaceId == PlaceCatalog.PlaceTeachersRoom && StaffRoomSystem.ActBlocker(state, action.Id, target?.Teacher) is { } staffWhy)
+            {
+                reasonKey = staffWhy;
+                return false;
+            }
             if (action.Id == PlaceCatalog.ActLibraryPeerTutor && LibrarySystem.TutorBlocker(state) is { } seatWhy)
             {
                 reasonKey = seatWhy;
@@ -497,17 +504,11 @@ namespace ClassAndClan.Game
                 case PlaceCatalog.ActClassroomTidy:
                     ExecuteClassroomTidy(state, tier, turnKey, result);
                     break;
-                case PlaceCatalog.ActLabPractice:
-                    ExecuteLabPractice(state, turnKey, result);
-                    break;
-                case PlaceCatalog.ActLabProject:
-                    ExecuteLabProject(state, turnKey, result);
-                    break;
                 case PlaceCatalog.ActTeachersHelp:
-                    ExecuteTeachersHelp(state, result);
+                    ExecuteTeachersHelp(state, target.Teacher, result);
                     break;
                 case PlaceCatalog.ActTeachersConsult:
-                    ExecuteTeachersConsult(state, turnKey, result);
+                    ExecuteTeachersConsult(state, target, turnKey, result);
                     break;
 
                 // --- Phase 1.2: กิจกรรมร่วมกับ NPC & เชื่อมระบบครู ---
@@ -537,6 +538,12 @@ namespace ClassAndClan.Game
                     break;
             }
 
+            if (action.PlaceId == PlaceCatalog.PlaceTeachersRoom && target?.Teacher != null)
+            {
+                var (moodClose, moodRespect) = StaffRoomSystem.AfterTeacherAct(state, action.Id, target.Teacher);
+                if (moodClose > 0) result.Chips.Add(Loc.Format("game.staff.delta.close", GameText.TeacherName(target.Teacher), moodClose));
+                if (moodRespect > 0) result.Chips.Add(Loc.Format("game.place.delta.teacher_respect", GameText.TeacherName(target.Teacher), moodRespect));
+            }
             IncrementCounter(ps.turnCounts, TurnKey(action, target));
             if (action.MaxPerWeek > 0) IncrementCounter(ps.weekCounts, action.Id);
             RecordVisit(ps, place.Id, state.clock.Turn);
@@ -648,77 +655,8 @@ namespace ClassAndClan.Game
             res.Summary = Loc.Get("game.place.feed.classroom_tidy");
         }
 
-        static void ExecuteLabPractice(GameState state, int turnKey, PlaceActionResult res)
-        {
-            var p = state.player;
-            var st = state.study;
-            var room = SafeMyRoom(state);
-            string roomKind = room != null ? room.kind : "regular";
-            bool isEp = roomKind == "ep";
-            bool isStem = roomKind == "stem";
-
-            int[] pool = isEp ? new[] { 4, 2 } : isStem ? new[] { 2, 1 } : new[] { 2, 1, 4 };
-            int subj = PickWeakestInPool(st, pool);
-            int gain = (isEp || isStem) ? 7 : 5;
-            int before = st.understanding[subj];
-            st.understanding[subj] = Clamp(before + gain, 0, 100);
-            int delta = st.understanding[subj] - before;
-            StudyPlan.SyncStudy(state);
-            p.studyActTurn = turnKey;
-            p.fatigue = Clamp(p.fatigue + 3, 0, 100);
-
-            int skillIdx = isEp ? 0 : 4;
-            AddSkill(p, skillIdx, 1);
-            p.recognition = Clamp(p.recognition + 1, 0, 100);
-
-            if (delta > 0)
-                res.Chips.Add(Loc.Format("game.place.delta.subj_up", SubjectLabel(subj), delta));
-            res.Chips.Add(Loc.Format("game.place.delta.skill_up", SkillLabel(skillIdx), 1));
-            res.Chips.Add(Loc.Format("game.place.delta.recog_up", 1));
-
-            string feedKey = (isEp || isStem) ? "game.place.feed.lab_practice_special" : "game.place.feed.lab_practice";
-            TurnEngine.AddFeed(state, "PlaceLab", feedKey, "k:game.subject." + GameCatalog.Subjects[subj]);
-            res.Summary = Loc.Format(feedKey, SubjectLabel(subj));
-        }
-
-        static void ExecuteLabProject(GameState state, int turnKey, PlaceActionResult res)
-        {
-            var p = state.player;
-            var st = state.study;
-            var room = SafeMyRoom(state);
-            string roomKind = room != null ? room.kind : "regular";
-            bool isEp = roomKind == "ep";
-
-            int s1 = isEp ? 4 : 2;
-            int s2 = isEp ? 2 : 1;
-            int b1 = st.understanding[s1];
-            int b2 = st.understanding[s2];
-            int bonus = (roomKind == "ep" || roomKind == "stem") ? 7 : 5;
-            st.understanding[s1] = Clamp(b1 + bonus, 0, 100);
-            st.understanding[s2] = Clamp(b2 + bonus - 1, 0, 100);
-            int d1 = st.understanding[s1] - b1;
-            int d2 = st.understanding[s2] - b2;
-            StudyPlan.SyncStudy(state);
-            p.studyActTurn = turnKey;
-
-            int skillIdx = isEp ? 0 : 4;
-            AddSkill(p, skillIdx, 2);
-            p.recognition = Clamp(p.recognition + 3, 0, 100);
-            AddTeacherRep(p, 2);
-            p.fatigue = Clamp(p.fatigue + 4, 0, 100);
-
-            if (d1 > 0)
-                res.Chips.Add(Loc.Format("game.place.delta.subj_up", SubjectLabel(s1), d1));
-            if (d2 > 0)
-                res.Chips.Add(Loc.Format("game.place.delta.subj_up", SubjectLabel(s2), d2));
-            res.Chips.Add(Loc.Format("game.place.delta.skill_up", SkillLabel(skillIdx), 2));
-            res.Chips.Add(Loc.Format("game.place.delta.recog_up", 3));
-
-            TurnEngine.AddFeed(state, "PlaceLab", "game.place.feed.lab_project");
-            res.Summary = Loc.Get("game.place.feed.lab_project");
-        }
-
-        static void ExecuteTeachersHelp(GameState state, PlaceActionResult res)
+        /// <summary>ช่วยงานครูที่เลือก งานเปลี่ยนตามวันและของที่ใช้ได้ (StaffRoomSystem.Errand)</summary>
+        static void ExecuteTeachersHelp(GameState state, Teacher teacher, PlaceActionResult res)
         {
             var p = state.player;
             p.conduct = Clamp(p.conduct + 3, 0, 100);
@@ -731,31 +669,25 @@ namespace ClassAndClan.Game
             res.Chips.Add(Loc.Format("game.place.delta.teacher_rep_up", 3));
             res.Chips.Add(Loc.Format("game.place.delta.skill_up", SkillLabel(1), 1));
 
-            var hr = FindHomeroomTeacher(state, out int hrIdx);
-            if (hr != null)
-            {
-                var rel = PeopleSystem.FindOrCreateTeacherRelation(state, hr);
-                TouchTeacherTalkDay(state, rel);
-                rel.known = true;
-                rel.respect = Clamp(rel.respect + 3, 0, 100);
-                rel.trust = Clamp(rel.trust + 2, 0, 100);
-                SocialSystem.AddClose(rel, 1);
-                res.Chips.Add(Loc.Format("game.place.delta.teacher_respect", GameText.TeacherName(hr), 3));
-                TurnEngine.AddFeed(state, "PlaceTeachersRoom", "game.place.feed.teachers_help_hr", "t:" + hrIdx);
-                res.Summary = Loc.Format("game.place.feed.teachers_help_hr", GameText.TeacherName(hr));
-            }
-            else
-            {
-                TurnEngine.AddFeed(state, "PlaceTeachersRoom", "game.place.feed.teachers_help");
-                res.Summary = Loc.Get("game.place.feed.teachers_help");
-            }
+            var rel = PeopleSystem.FindOrCreateTeacherRelation(state, teacher);
+            TouchTeacherTalkDay(state, rel);
+            rel.known = true;
+            rel.respect = Clamp(rel.respect + 3, 0, 100);
+            rel.trust = Clamp(rel.trust + 2, 0, 100);
+            SocialSystem.AddClose(rel, 1);
+            string name = GameText.TeacherName(teacher), key = "game.staff.feed.errand." + StaffRoomSystem.Errand(state, teacher);
+            res.Chips.Add(Loc.Format("game.place.delta.teacher_respect", name, 3));
+            TurnEngine.AddFeed(state, "PlaceTeachersRoom", key, "t:" + IndexOfTeacher(state, teacher.id));
+            res.Summary = Loc.Format(key, name);
         }
 
-        static void ExecuteTeachersConsult(GameState state, int turnKey, PlaceActionResult res)
+        /// <summary>ถามข้อสงสัย: ครูประจำวิชาตอบวิชาของตัวเอง ครูคนอื่นช่วยวิชาที่ผู้เล่นอ่อนที่สุด</summary>
+        static void ExecuteTeachersConsult(GameState state, PlaceOccupant target, int turnKey, PlaceActionResult res)
         {
             var p = state.player;
             var st = state.study;
-            int subj = PickWeakestSubject(st, null);
+            int taught = ResolveTeacherSubject(state, target.Teacher, target.SubjectIndex);
+            int subj = taught >= 0 ? taught : PickWeakestSubject(st, null);
             int before = st.understanding[subj];
             st.understanding[subj] = Clamp(before + 5, 0, 100);
             int delta = st.understanding[subj] - before;
@@ -769,22 +701,14 @@ namespace ClassAndClan.Game
                 res.Chips.Add(Loc.Format("game.place.delta.subj_up", SubjectLabel(subj), delta));
             res.Chips.Add(Loc.Format("game.place.delta.teacher_rep_up", 2));
 
-            var hr = FindHomeroomTeacher(state, out int hrIdx);
-            if (hr != null)
-            {
-                var rel = PeopleSystem.FindOrCreateTeacherRelation(state, hr);
-                TouchTeacherTalkDay(state, rel);
-                rel.known = true;
-                rel.respect = Clamp(rel.respect + 2, 0, 100);
-                rel.trust = Clamp(rel.trust + 1, 0, 100);
-                TurnEngine.AddFeed(state, "PlaceTeachersRoom", "game.place.feed.teachers_consult_hr", "t:" + hrIdx, "k:game.subject." + GameCatalog.Subjects[subj]);
-                res.Summary = Loc.Format("game.place.feed.teachers_consult_hr", GameText.TeacherName(hr), SubjectLabel(subj));
-            }
-            else
-            {
-                TurnEngine.AddFeed(state, "PlaceTeachersRoom", "game.place.feed.teachers_consult", "k:game.subject." + GameCatalog.Subjects[subj]);
-                res.Summary = Loc.Format("game.place.feed.teachers_consult", SubjectLabel(subj));
-            }
+            var rel = PeopleSystem.FindOrCreateTeacherRelation(state, target.Teacher);
+            TouchTeacherTalkDay(state, rel);
+            rel.known = true;
+            rel.respect = Clamp(rel.respect + 2, 0, 100);
+            rel.trust = Clamp(rel.trust + 1, 0, 100);
+            string name = GameText.TeacherName(target.Teacher);
+            TurnEngine.AddFeed(state, "PlaceTeachersRoom", "game.place.feed.teachers_consult_hr", "t:" + IndexOfTeacher(state, target.Teacher.id), "k:game.subject." + GameCatalog.Subjects[subj]);
+            res.Summary = Loc.Format("game.place.feed.teachers_consult_hr", name, SubjectLabel(subj));
         }
 
         // ================= กิจกรรมร่วมกับ NPC & เชื่อมระบบ Phase 1.2 =================

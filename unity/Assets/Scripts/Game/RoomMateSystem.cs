@@ -107,6 +107,27 @@ namespace ClassAndClan.Game
 
         public static IEnumerable<string> LibraryTable => LibraryPicks.Select(p => p.Id);
 
+        /// <summary>กิจกรรมกับคนในแล็บ คู่กับสิ่งที่คนนั้นกำลังทำ (PlaceNpcPresence.BuildLab: lab_ep lab_exp)</summary>
+        static readonly Pick[] LabPicks =
+        {
+            P("labbench_mate", "lab_exp"),
+            P("labburn_teach", "lab_exp"),
+            P("labglass_sort"),
+            P("labdraw_lend", "lab_exp"),
+            P("labmicro_share", "lab_exp"),
+            P("labmeter_teach", "lab_exp"),
+            P("labthermo_race"),
+            P("labcirc_pair", "lab_exp"),
+            P("labpc_mate", "lab_ep", "lab_exp"),
+            P("labrobo_team", "lab_exp"),
+            P("labhead_pair", "lab_ep"),
+            P("labgog_remind", "lab_exp"),
+            P("labaid_friend"),
+            P("labrule_quiz", "lab_ep"),
+        };
+
+        public static IEnumerable<string> LabTable => LabPicks.Select(p => p.Id);
+
         /// <summary>รหัสการโต้ตอบทั้งหมดในตาราง คู่กับสิ่งที่เพื่อนกำลังทำ (ใช้ตรวจใน SchoolRoomsChecks)</summary>
         public static IEnumerable<(string id, string[] doings)> Table => Picks.Select(p => (p.Id, p.Doings));
 
@@ -125,6 +146,12 @@ namespace ClassAndClan.Game
         {
             var inv = friend == null ? null : RoomItemSystem.EnsureOwn(s, PlaceCatalog.PlaceLibrary);
             return inv == null ? new List<RoomMateOption>() : Build(s, friend, inv, LibraryPicks, (doingKey ?? "").Split('.').Last());
+        }
+
+        public static List<RoomMateOption> LabOptions(GameState s, Student friend, string doingKey)
+        {
+            var inv = friend == null ? null : RoomItemSystem.EnsureOwn(s, PlaceCatalog.PlaceLab);
+            return inv == null ? new List<RoomMateOption>() : Build(s, friend, inv, LabPicks, (doingKey ?? "").Split('.').Last());
         }
 
         static List<RoomMateOption> Build(GameState s, Student friend, RoomInventory inv, Pick[] picks, string doing)

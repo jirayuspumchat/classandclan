@@ -5,7 +5,7 @@ using System.Linq;
 namespace ClassAndClan.Game
 {
     /// <summary>
-    /// ห้องส่วนกลางของโรงเรียน (docs/zone1-rooms.md ส่วนที่ 2 · ข้อตัดสินใจ 313) ตอนนี้มีห้องสมุดกลาง
+    /// ห้องส่วนกลางของโรงเรียน (docs/zone1-rooms.md ส่วนที่ 2 · ข้อตัดสินใจ 313) มีห้องสมุดกลาง ศูนย์แล็บวิทย์-คอม และห้องพักครูและฝ่ายวิชาการ
     /// ครูผู้ดูแลซ่อมของด้วยงบโรงเรียนทุกวันจันทร์ ผู้เล่นแจ้งซ่อมหรืออาสาช่วยได้ ไม่ต้องจ่ายเอง ยกเว้นของที่ตัวเองทำพัง
     /// ห้องใหม่ที่ใส่ของใน RoomItemCatalog แล้วเดินเวลา มีครูผู้ดูแล และมีคิวซ่อมให้เอง
     /// </summary>
@@ -50,7 +50,8 @@ namespace ClassAndClan.Game
         // ---------- ครูผู้ดูแล ----------
 
         /// <summary>
-        /// ครูผู้ดูแลห้อง: ห้องสมุดเป็นครูภาษาไทยที่ไม่ได้เป็นครูประจำชั้น (ไม่มีก็ใช้ครูภาษาไทยคนแรก)
+        /// ครูผู้ดูแลห้อง: ห้องสมุดเป็นครูภาษาไทย แล็บเป็นครูวิทยาศาสตร์ ที่ไม่ได้เป็นครูประจำชั้น (ไม่มีก็ใช้คนแรกของวิชานั้น)
+        /// ห้องพักครูเป็นรองผู้อำนวยการฝ่ายวิชาการ
         /// เลือกครั้งแรกแล้วจำไว้ เปลี่ยนเมื่อครูคนนั้นไม่อยู่แล้วเท่านั้น
         /// </summary>
         public static Teacher Caretaker(GameState s, string placeId)
@@ -60,7 +61,9 @@ namespace ClassAndClan.Game
             var inv = s.places?.roomInventories?.Find(x => x?.placeId == placeId);
             var kept = inv == null || inv.caretakerId < 0 ? null : teachers.Find(t => t != null && t.id == inv.caretakerId);
             if (kept != null) return kept;
-            var pick = Pick(s, "thai");
+            var pick = placeId == PlaceCatalog.PlaceTeachersRoom
+                ? teachers.Where(t => t != null && t.role == "deputy_academic").OrderBy(t => t.id).FirstOrDefault()
+                : Pick(s, placeId == PlaceCatalog.PlaceLab ? "science" : "thai");
             if (inv != null && pick != null) inv.caretakerId = pick.id;
             return pick;
         }
@@ -77,6 +80,12 @@ namespace ClassAndClan.Game
             => PlaceNpcPresence.GetOccupants(s, placeId).Where(o => o.IsStudent).Select(o => o.Student).ToList();
 
         // ---------- เหตุการณ์สด ----------
+
+        /// <summary>ของที่เป็นฉากของเหตุการณ์สดในแต่ละห้อง: คนเครียดนั่งพัก · เถียงเรื่องแอร์ · นั่งทำงานอยู่ (ห้องพักครูไม่มีนักเรียนอยู่ประจำ จึงไม่มีเหตุการณ์นี้)</summary>
+        static (string[] rest, string[] air, string[] work) TraceItems(string placeId)
+            => placeId == PlaceCatalog.PlaceLab
+                ? (new[] { "lab_stools", "lab_benches" }, new[] { "lab_ac", "lab_ac" }, new[] { "lab_pcs", "lab_board" })
+                : (new[] { "lib_sofa", "lib_window_seat" }, new[] { "lib_ac", "lib_fans" }, new[] { "lib_table_big", "lib_printer" });
 
         /// <summary>เหตุการณ์สดของห้องส่วนกลาง: ไม่เกิน 1 เรื่องต่อเทิร์น เกิดตอนเดินเข้าห้อง คนในเรื่องอยู่ในห้องนั้นจริง</summary>
         internal static List<RoomLiveTrace> EnsureTraces(GameState s, RoomInventory inv)
@@ -107,16 +116,18 @@ namespace ClassAndClan.Game
             }
             var actor = here[Roll(402, here.Count)];
             var stressed = here.OrderByDescending(z => z.stress).First();
+            var (rest, air, work) = TraceItems(inv.placeId);
+            int spot = Roll(404, 2) == 0 ? 0 : 1;
             switch (Roll(403, 3))
             {
                 case 0 when stressed.stress >= 45:
-                    Add("mate_crisis", Roll(404, 2) == 0 ? "lib_sofa" : "lib_window_seat", stressed);
+                    Add("mate_crisis", rest[spot], stressed);
                     break;
                 case 1 when here.Count >= 2:
-                    Add("ac_debate", Roll(404, 2) == 0 ? "lib_ac" : "lib_fans", actor, here.First(z => z.id != actor.id));
+                    Add("ac_debate", air[spot], actor, here.First(z => z.id != actor.id));
                     break;
                 default:
-                    Add("hw_opportunity", Roll(404, 2) == 0 ? "lib_table_big" : "lib_printer", actor);
+                    Add("hw_opportunity", work[spot], actor);
                     break;
             }
             return inv.liveTraces;
@@ -147,10 +158,13 @@ namespace ClassAndClan.Game
                 int budget = Math.Sign(RoomItemSystem.Profile(s).BudgetPercent);
                 int entrance = RoomPillarSystem.ZoneScore(s, CommonRoomZones.EntranceOf(placeId));
                 var peers = StudentsHere(s, placeId);
+                // โซนสารและเครื่องแก้วของแล็บดีเยี่ยม: ของสิ้นเปลืองในโซนนั้นหมดช้าลงครึ่งหนึ่ง
+                bool saves = placeId == PlaceCatalog.PlaceLab && LabSystem.SavesSupplies(s);
                 foreach (var x in inv.items)
                 {
                     var d = RoomItemSystem.DefOf(x);
-                    RoomItemSystem.WeeklyDamage(s, x, d, budget, entrance, peers, rng, wearCut: -ExtraWearPercent);
+                    bool slow = saves && d.SubZone == RoomSubZone.LabChem && d.DecayKind == ItemDecayKind.Consumable;
+                    RoomItemSystem.WeeklyDamage(s, x, d, budget, entrance, peers, rng, wearCut: slow ? (100 - ExtraWearPercent) / 2 : -ExtraWearPercent);
                 }
                 RunRepairQueue(s, inv);
                 RoomItemSystem.ComputeRoomCondition(s, placeId);
@@ -161,15 +175,24 @@ namespace ClassAndClan.Game
         {
             foreach (var inv in Existing(s)) RoomRiskSystem.ExpireWitness(s, inv);
             LibrarySystem.OnTurnStart(s);
+            LabSystem.OnTurnStart(s);
+            StaffRoomSystem.OnTurnStart(s);
         }
 
-        /// <summary>คิวซ่อมของครูผู้ดูแล: ของที่ผู้เล่นแจ้งไว้มาก่อน แล้วเรียงจากความเสียหาย × น้ำหนัก</summary>
+        /// <summary>ของในโซนความปลอดภัยของแล็บที่ต้องดูแลด่วน ครูหัวหน้าแล็บซ่อมก่อนทุกอย่าง</summary>
+        static bool SafetyFirst(RoomItemRuntime x)
+        {
+            var d = RoomItemSystem.DefOf(x);
+            return d.SubZone == RoomSubZone.LabSafety && RoomItemSystem.NeedsCare(d, x.condition);
+        }
+
+        /// <summary>คิวซ่อมของครูผู้ดูแล: ของความปลอดภัยที่ต้องดูแลด่วน แล้วของที่ผู้เล่นแจ้งไว้ แล้วเรียงจากความเสียหาย × น้ำหนัก</summary>
         public static List<(RoomItemRuntime item, RoomCauseRuntime cause)> Queue(RoomInventory inv)
             => inv.items
                 .SelectMany(x => (x.causes ?? new List<RoomCauseRuntime>()).Select(k => (item: x, cause: k)))
                 .Where(q => RoomDamageCatalog.RepairFor(q.cause.id) != null
                     && (q.cause.damage >= RepairFrom || IsReported(inv, q.item.id)))
-                .OrderByDescending(q => IsReported(inv, q.item.id) ? 1 : 0)
+                .OrderByDescending(q => SafetyFirst(q.item) ? 2 : IsReported(inv, q.item.id) ? 1 : 0)
                 .ThenByDescending(q => q.cause.damage * RoomItemSystem.DefOf(q.item).Weight)
                 .ThenBy(q => q.item.id, StringComparer.Ordinal)
                 .ToList();
@@ -250,6 +273,7 @@ namespace ClassAndClan.Game
             var r = RoomDamageCatalog.RepairFor(causeId);
             if (k == null || r == null || s.player == null || !IsCommon(inv.placeId)) return "game.room.why.none";
             if (!r.SelfRepairable) return "game.room.why.craftsman";
+            if (StaffRoomCatalog.Untouchable(itemId)) return StaffRoomSystem.ItemLock(s, itemId);
             if (inv.volunteerTurn == s.clock.Turn) return "game.room.why.volunteered";
             if (r.Skill >= 0 && RoomRepairSystem.Skills(s)[r.Skill] < r.MinSkill) return "game.room.why.skill";
             if (s.player.energy < r.EnergyPerTurn) return "game.room.why.energy";
@@ -282,6 +306,7 @@ namespace ClassAndClan.Game
             }
             p.conduct = Clamp(p.conduct + VolunteerConduct);
             AddTeacher(s, Caretaker(s, inv.placeId), trust: VolunteerTrust);
+            if (inv.placeId == PlaceCatalog.PlaceTeachersRoom) StaffRoomSystem.AddFamiliarity(s, StaffRoomCatalog.GainVolunteer);
             RoomItemSystem.ComputeRoomCondition(s);
             return o;
         }

@@ -1477,6 +1477,57 @@ namespace ClassAndClan.Game
                 info.ResourceStudyCost, info.ResourceMainCost, info.ResourceMoneyCost, st, p, info.ResourceMainOnly);
             AddApproachOption(card, task.id, StudyPlan.ApproachRush, Loc.Get(optBase + ".rush"), tone,
                 info.RushStudyCost, info.RushMainCost, 0, st, p);
+            if (LabSystem.FitsProject(task))
+            {
+                var lab = SocialModals.ChoiceButton(Loc.Get("game.lab.study_opt"), tone, new List<(LineIconKind, string)>
+                {
+                    (LineIconKind.Bolt, "+" + LabSystem.ProjectEnergy(_state)),
+                });
+                Tap(lab, () => OpenLabGearModal(task));
+                card.Add(lab);
+            }
+        }
+
+        /// <summary>ทำขั้นลงมือที่ศูนย์แล็บ: เลือกเครื่องมือ 1 ชุด</summary>
+        void OpenLabGearModal(StudyTask task)
+        {
+            CloseOverlay();
+            var (_, card) = CreateCenterModal(allowScrimClose: true);
+            var head = Box("st-sheet-head");
+            var titles = Box("st-sheet-titles");
+            titles.Add(Text(Loc.Get("game.lab.study_opt"), "st-sheet-title", "bold"));
+            titles.Add(Text(Loc.Get("game.lab.gear_pick"), "st-sheet-sub"));
+            head.Add(titles);
+            var close = Box("gm-stat-popup-close");
+            close.Add(Icon(LineIconKind.Close, "gm-stat-popup-close-icon"));
+            Tap(close, () => OpenProjectStepModal(task));
+            head.Add(close);
+            card.Add(head);
+            PlaceView.LabGearOptions(_state, task, (g, useMain, badges, why, _) =>
+            {
+                var row = Box("ri-opt");
+                row.EnableInClassList("off", why != null);
+                var txt = Box("ri-opt-txt");
+                txt.Add(Text(Loc.Get("game.lab.gear." + g.Id), "ri-opt-label", "bold"));
+                txt.Add(why != null ? Text(why, "ri-opt-sub", "warn") : badges);
+                row.Add(txt);
+                Tap(row, () =>
+                {
+                    if (why != null) { _toast?.Invoke(why); return; }
+                    var res = StudyPlan.SubmitProjectStep(_state, task.id, StudyPlan.ApproachLab, useMain, g.Id);
+                    string msg = StudyPlan.FormatTaskResult(_state, res);
+                    if (res.Ok)
+                    {
+                        PlaceSystem.NoteVisit(_state, PlaceCatalog.PlaceLab);
+                        SaveQuiet();
+                        CloseOverlay();
+                        _onStateChanged?.Invoke();
+                        Refresh();
+                    }
+                    if (!string.IsNullOrEmpty(msg)) _toast?.Invoke(msg);
+                });
+                card.Add(row);
+            });
         }
 
         void OpenGroupTeamSheet(StudyTask task)

@@ -40,10 +40,12 @@ namespace ClassAndClan.Game
             {
                 list.Clear();
                 mine.Clear();
-                if (_state.Me != null) mine.Add(MateRow(place, null, Toggle, animate));
+                bool solo = !CommonRoomSystem.IsCommon(place.Id) || place.Id == PlaceCatalog.PlaceLibrary;
+                if (_state.Me != null && solo) mine.Add(MateRow(place, null, Toggle, animate));
                 foreach (var occ in occupants)
                     if (occ.IsStudent) list.Add(MateRow(place, occ, Toggle, animate));
-                    else if (CommonRoomSystem.IsCommon(place.Id)) list.Add(CaretakerRow(occ));
+                    else if (CommonRoomSystem.IsCommon(place.Id)) list.Add(TeacherRow(place, occ, Toggle, animate));
+                if (place.Id == PlaceCatalog.PlaceTeachersRoom) AddAwayDesks(list, Toggle, animate);
             }
             void Toggle(string key)
             {
@@ -58,10 +60,19 @@ namespace ClassAndClan.Game
             return wrap;
         }
 
-        /// <summary>แถวครูผู้ดูแลห้อง: แตะชื่อหรือปุ่มคุยเพื่อเปิดการ์ดครู</summary>
-        VisualElement CaretakerRow(PlaceOccupant occ)
+        /// <summary>ป้ายหน้าที่ของครูในห้องนี้ เช่น ครูบรรณารักษ์ · ว่าง = ไม่มีหน้าที่ประจำห้อง</summary>
+        static string TeacherRole(PlaceDef place)
+            => place.Id == PlaceCatalog.PlaceLibrary ? Loc.Get("game.lib.role_teacher")
+            : place.Id == PlaceCatalog.PlaceLab ? LabText("role_teacher") : "";
+
+        /// <summary>แถวครูในห้องส่วนกลาง: แตะชื่อหรือปุ่มคุยเพื่อเปิดการ์ดครู · ห้องที่มีกิจกรรมกับครูมีปุ่มกางเมนูด้วย</summary>
+        VisualElement TeacherRow(PlaceDef place, PlaceOccupant occ, Action<string> toggle, bool animate)
         {
+            bool hasMenu = place.Actions.Any(a => PlaceNeedsPerson(a, occ));
+            bool open = hasMenu && _openMateKey == occ.Key;
             var card = Box("pl-mate");
+            card.name = "pl-mate-" + occ.Key.Replace(':', '-');
+            card.EnableInClassList("open", open);
             var row = Box("pl-mate-row");
             var person = Box("pl-mate-person");
             var avWrap = Box("pl-occ-av", "teacher");
@@ -72,11 +83,16 @@ namespace ClassAndClan.Game
             var info = Box("pl-occ-info");
             var nameLine = Box("pl-occ-name-row");
             nameLine.Add(Text(OccupantDisplayName(occ), "pl-occ-name", "bold"));
-            var badge = Box("pl-occ-tag");
-            badge.Add(Text(Loc.Get("game.lib.role_teacher"), "pl-occ-tag-txt", "bold"));
-            nameLine.Add(badge);
+            // ห้องพักครู: บอกวิชาที่สอนหรือตำแหน่ง ห้องอื่นบอกหน้าที่ประจำห้อง
+            string role = place.Id == PlaceCatalog.PlaceTeachersRoom ? DeskRole(occ) : TeacherRole(place);
+            if (role.Length > 0)
+            {
+                var badge = Box("pl-occ-tag");
+                badge.Add(Text(role, "pl-occ-tag-txt", "bold"));
+                nameLine.Add(badge);
+            }
             info.Add(nameLine);
-            info.Add(Text(Loc.Get(occ.DoingKey), "pl-occ-doing"));
+            info.Add(Text(TeacherDoing(place, occ), "pl-occ-doing"));
             person.Add(info);
             Tap(person, () => _inspectTeacher?.Invoke(occ.Teacher), SfxId.Select);
             row.Add(person);
@@ -85,8 +101,46 @@ namespace ClassAndClan.Game
             talk.Add(Icon(LineIconKind.MateTalk, "pl-mate-btn-icon"));
             Tap(talk, () => _inspectTeacher?.Invoke(occ.Teacher), SfxId.Select);
             row.Add(talk);
+            if (hasMenu) row.Add(ActivityButton(open, () => toggle(occ.Key)));
             card.Add(row);
+            if (open)
+                card.Add(OpenMenu(animate, menu =>
+                {
+                    if (place.Id == PlaceCatalog.PlaceTeachersRoom) AddDeskNotes(menu, occ.Teacher);
+                    int notes = menu.childCount;
+                    FillPlaceActs(menu, place, occ);
+                    if (notes > 0 && menu.childCount == notes) menu.Add(Text(Loc.Get("game.place.mate.done"), "pl-mate-note"));
+                }));
             return card;
+        }
+
+        /// <summary>ปุ่ม "กิจกรรม" ท้ายแถว ลูกศรชี้ขึ้นเมื่อเมนูกางอยู่</summary>
+        static VisualElement ActivityButton(bool open, Action toggle)
+        {
+            var act = Box("pl-mate-btn", "act");
+            act.name = "pl-mate-act";
+            act.tooltip = Loc.Get("game.place.mate.activity");
+            act.Add(Icon(LineIconKind.MateActivity, "pl-mate-btn-icon"));
+            var chev = Icon(LineIconKind.ChevronDown, "pl-mate-btn-chev");
+            if (open) chev.style.rotate = new Rotate(180f);
+            act.Add(chev);
+            Tap(act, toggle, SfxId.Select);
+            return act;
+        }
+
+        static VisualElement OpenMenu(bool animate, Action<VisualElement> fill)
+        {
+            var menu = Box("pl-mate-menu");
+            fill(menu);
+            if (menu.childCount == 0) menu.Add(Text(Loc.Get("game.place.mate.done"), "pl-mate-note"));
+            if (!animate) return menu;
+            menu.style.opacity = 0;
+            Tween.Run(menu, 0.18f, Easing.OutCubic, t =>
+            {
+                menu.style.opacity = t;
+                menu.style.translate = new Translate(0, -8f * (1f - t));
+            });
+            return menu;
         }
 
         /// <summary>แถวของคนหนึ่งคน · occ = null คือแถวของผู้เล่นเอง (ไม่มีปุ่มคุย)</summary>
@@ -144,32 +198,9 @@ namespace ClassAndClan.Game
                 Tap(talk, () => TalkTo(who));
                 row.Add(talk);
             }
-            var act = Box("pl-mate-btn", "act");
-            act.name = "pl-mate-act";
-            act.tooltip = Loc.Get("game.place.mate.activity");
-            act.Add(Icon(LineIconKind.MateActivity, "pl-mate-btn-icon"));
-            var chev = Icon(LineIconKind.ChevronDown, "pl-mate-btn-chev");
-            if (open) chev.style.rotate = new Rotate(180f);
-            act.Add(chev);
-            Tap(act, () => toggle(key), SfxId.Select);
-            row.Add(act);
+            row.Add(ActivityButton(open, () => toggle(key)));
             card.Add(row);
-
-            if (open)
-            {
-                var menu = Box("pl-mate-menu");
-                FillMateMenu(menu, place, occ);
-                card.Add(menu);
-                if (animate)
-                {
-                    menu.style.opacity = 0;
-                    Tween.Run(menu, 0.18f, Easing.OutCubic, t =>
-                    {
-                        menu.style.opacity = t;
-                        menu.style.translate = new Translate(0, -8f * (1f - t));
-                    });
-                }
-            }
+            if (open) card.Add(OpenMenu(animate, menu => FillMateMenu(menu, place, occ)));
             return card;
         }
 
@@ -206,19 +237,24 @@ namespace ClassAndClan.Game
 
         // ---------- เมนูกิจกรรม ----------
 
-        void FillMateMenu(VisualElement menu, PlaceDef place, PlaceOccupant occ)
+        /// <summary>กิจกรรมของสถานที่: แถวของคนอื่นขึ้นเฉพาะอย่างที่ทำกับคนนั้น แถวผู้เล่น (occ = null) ขึ้นเฉพาะอย่างที่ทำคนเดียว</summary>
+        void FillPlaceActs(VisualElement menu, PlaceDef place, PlaceOccupant occ)
         {
-            // กิจกรรมของสถานที่: แถวเพื่อนขึ้นเฉพาะอย่างที่ทำกับเพื่อน แถวผู้เล่นขึ้นเฉพาะอย่างที่ทำคนเดียว
             foreach (var act in place.Actions)
             {
                 if (occ == null ? act.Target != PlaceActionTarget.None : !PlaceNeedsPerson(act, occ)) continue;
-                if (PlaceSystem.DoneThisTurn(_state, act, occ)) continue;
+                if (PlaceSystem.DoneThisTurn(_state, act, occ) || (occ?.Teacher != null && HideStaffAct(act, occ))) continue;
                 var captured = act;
                 string why = PlaceSystem.CanRun(_state, act, occ, out string reason) ? null : Loc.Get(reason);
-                Option(menu, Loc.Get("game.place.act." + act.Id + ".title"), null, why,
+                Option(menu, PlaceActTitle(act, occ), null, why,
                     () => RunPlaceAct(place, captured, occ), PlaceActBadges(captured, occ));
             }
-            bool library = place.Id == PlaceCatalog.PlaceLibrary;
+        }
+
+        void FillMateMenu(VisualElement menu, PlaceDef place, PlaceOccupant occ)
+        {
+            FillPlaceActs(menu, place, occ);
+            bool library = place.Id == PlaceCatalog.PlaceLibrary, lab = place.Id == PlaceCatalog.PlaceLab;
             if (occ == null)
             {
                 AddReadOptions(menu, library);
@@ -227,10 +263,11 @@ namespace ClassAndClan.Game
             }
             AddBookFriendOptions(menu, occ.Student, library);
 
-            if (library) CommonRoomSystem.Enter(_state, place.Id);
+            if (library || lab) CommonRoomSystem.Enter(_state, place.Id);
             else SchoolRoomsSystem.Leave(_state);
             var inv = RoomItemSystem.EnsureOwn(_state, place.Id);
-            var options = library ? RoomMateSystem.LibraryOptions(_state, occ.Student, occ.DoingKey) : RoomMateSystem.Options(_state, occ.Student);
+            var options = library ? RoomMateSystem.LibraryOptions(_state, occ.Student, occ.DoingKey)
+                : lab ? RoomMateSystem.LabOptions(_state, occ.Student, occ.DoingKey) : RoomMateSystem.Options(_state, occ.Student);
             if (inv == null || options.Count == 0) return;
             // ใช้ของในห้องครบโควต้าแล้ว: บอกบรรทัดเดียวแทนแถวจางที่เหตุผลซ้ำกันทุกแถว
             if (RoomInteractSystem.RemainingBudget(_state) <= 0)
@@ -273,6 +310,10 @@ namespace ClassAndClan.Game
                     row.Add(FxBadge(LineIconKind.Users, "mint"));
                     row.Add(FxBadge(LineIconKind.Smile, "lime"));
                     break;
+                case PlaceCatalog.ActLabPairTrain:
+                    row.Add(FxBadge(LineIconKind.Book, "sea"));
+                    row.Add(FxBadge(LineIconKind.Trophy, "mint"));
+                    break;
                 case PlaceCatalog.ActClassroomNoteSweet:
                     row.Add(FxBadge(LineIconKind.Users, "mint"));
                     row.Add(FxBadge(LineIconKind.Smile, "lime"));
@@ -288,6 +329,7 @@ namespace ClassAndClan.Game
         /// <summary>ทำกิจกรรมของสถานที่จากเมนู ผลขึ้นเป็นการ์ดผลลัพธ์ · ถ้ามีเหตุการณ์ตามมา ปิดการ์ดแล้วเลื่อนไปที่เหตุการณ์</summary>
         void RunPlaceAct(PlaceDef place, PlaceActionDef act, PlaceOccupant occ)
         {
+            string title = PlaceActTitle(act, occ);
             var res = PlaceSystem.Run(_state, act.Id, occ);
             if (!res.Ok) { _toast?.Invoke(res.Summary); return; }
             bool hasEvent = PlaceEventSystem.HasPendingAt(_state, place.Id);
@@ -295,7 +337,7 @@ namespace ClassAndClan.Game
             _lastResult = null;
             _onStateChanged?.Invoke();
             Refresh();
-            SocialModals.OpenResultCard(_overlayHost, _state, Loc.Get("game.place.act." + act.Id + ".title"), null, occ?.Student, body =>
+            SocialModals.OpenResultCard(_overlayHost, _state, title, null, occ?.Student, body =>
             {
                 body.Add(Text(res.Summary, "soc-fx-headline", "bold"));
                 if (res.Chips.Count == 0) return;
@@ -310,6 +352,7 @@ namespace ClassAndClan.Game
                 body.Add(chips);
             }, () =>
             {
+                if (place.Id == PlaceCatalog.PlaceTeachersRoom) ShowLibraryNotice();
                 if (!hasEvent) return;
                 var ev = _overlay?.Q(className: "pl-ev-card");
                 ev?.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(ev);
